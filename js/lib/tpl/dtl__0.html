@@ -1,4 +1,5 @@
-<div id="<%= id %>">
+<div id="<%= id %>" data-category="<%= category %>">
+  <% if (category === 4) { %><span class="mobile-task-state" id="<%= id %>-task-state"></span><% } %>
   <% if (needrouting) { %>
   <div class="wig-spacer" id="<%= id %>-routing"></div>
   <% } %>

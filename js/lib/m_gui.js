@@ -24,6 +24,33 @@ define([
 ], function(mLUA, mWIG, mGPS, mSCR, mTPL) {
 
   var _this = {}
+  var cartridgeName = ""
+  var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
+
+  function updateCategoryBar() {
+    var panel = $("#id-emul").parent()
+    var bar = panel.children(".mobile-category-bar")
+    if (!bar.length) {
+      bar = $('<nav class="mobile-category-bar" aria-label="Cartridge categories"></nav>').appendTo(panel)
+      for (var i = LOCATIONSCREEN; i <= TASKSCREEN; i++) {
+        var tab = $('<button type="button"></button>').attr("data-category", i).appendTo(bar)
+        $("<i aria-hidden='true'>").addClass("fa fa-" + categoryIcons[i]).appendTo(tab)
+        $("<span>").appendTo(tab)
+      }
+      bar.on("click", "button", function() {
+        var category = Number(this.dataset.category)
+        var listOpen = $("#id-listscreen:not([hidden])").attr("data-category") == category
+        if (panel.hasClass("mobile-player-hidden")) panel.find(".mobile-player-toggle").click()
+        mSCR.Hide(mSCR.LEVEL_3RD)
+        if (listOpen) mSCR.Hide(mSCR.LEVEL_2ND)
+        else ListScreen(category)
+      })
+    }
+    bar.children().each(function() {
+      var screen = _screens[Number(this.dataset.category)]
+      $(this).find("span").text(screen.name + " " + screen.items.length)
+    })
+  }
 
   //
   // utility routine to replace <br> by spaces in a string (for ellipsis)
@@ -50,6 +77,7 @@ define([
 
   _this.ShowSplashScreen = function(gwx) {
     var meta = gwx.getCartMetaData()
+    cartridgeName = meta.name || ""
     var data = {
       id       : "id-splashscreen",
       media    : meta.media       ,
@@ -123,6 +151,7 @@ define([
   function GetInput(txt, media, type, choices) {
     var data = {
       id      : "id-getinput",
+      cartridgeName: cartridgeName,
       media   : media        ,
       txt     : mTPL.richText(txt),
       type    : type         ,
@@ -180,6 +209,7 @@ define([
   function MessageBox(text, media, btn1, btn2) {
     var data = {
       id    : "id-messagebox",
+      cartridgeName: cartridgeName,
       media : media          ,
       text  : mTPL.richText(text),
       btn1  : btn1           ,
@@ -275,6 +305,7 @@ define([
       object: $(_.template(mTPL.main_0)({ id : "id-mainscreen"})),
       level : mSCR.LEVEL_1ST,
       update: function() {
+        updateCategoryBar()
         $("#id-mainscreen-items").empty()
         for(var i = LOCATIONSCREEN ; i <= TASKSCREEN ; i++) {
           var lst = function(v) {
@@ -317,7 +348,7 @@ define([
   //
   function ListScreen(screenidx) {
     var gobj = {
-      object: $(_.template(mTPL.list_0)({ id : "id-listscreen"})),
+      object: $(_.template(mTPL.list_0)({ id: "id-listscreen", category: screenidx, title: _screens[screenidx].name })),
       level : mSCR.LEVEL_2ND,
       update: function() {
         var items = _screens[screenidx].items
@@ -329,6 +360,7 @@ define([
             var data = {
               id          : "id-listscreen-items-"+i,
               name        : item.name               ,
+              fallbackIcon: categoryIcons[screenidx],
               icon        : item.icon               ,
               desc        : mTPL.richText(nobr(item.description)) ,
               complete    : item.complete           ,
@@ -344,7 +376,9 @@ define([
             })
           }
         } else {
-          mSCR.Hide(gobj)
+          if (window.matchMedia("(max-width:700px), (max-height:480px) and (pointer:coarse)").matches)
+            $("#id-listscreen-items").text(_screens[screenidx].if0name)
+          else mSCR.Hide(gobj)
         }
       },
       onshow: function() {
@@ -387,6 +421,7 @@ define([
     var item = __itembyobjidx(_screens[screenidx].items, objidx)
     var data = {
       id          : "id-detailscreen"     ,
+      category    : screenidx,
       media       : undefined             ,
       name        : undefined             ,
       desc        : undefined             ,
@@ -411,6 +446,7 @@ define([
 
           mTPL.setimage(data)
           $("#"+data.id+"-name").text(data.name)
+          $("#"+data.id+"-task-state").text(item.complete ? "Complete" : "Incomplete")
           $("#"+data.id+"-desc").html(mTPL.richText(data.desc))
           mTPL.setrouting(data, mTPL.routxl)
 

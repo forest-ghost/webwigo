@@ -4,6 +4,8 @@
   <% } %>
   <% if (icon) { %>
     <img class="wig-list-icon" id="<%= id %>-ico" alt="" aria-hidden="true">
+  <% } else { %>
+    <i class="mobile-row-icon fa fa-<%- fallbackIcon %>" aria-hidden="true"></i>
   <% } %>
   <span class="wig-list-label">
     <span class="wig-list-name">

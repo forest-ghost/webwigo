@@ -446,8 +446,8 @@ test("tall cartridge icons and long descriptions stay inside their list rows", a
   await page.setViewportSize({ width: 320, height: 568 })
   await load(page, "layout.gwz", await archive({ "cartridge.lua": source, "tall.png": icon }))
   await page.locator("#id-splashscreen-play").click()
-  const inventory = page.locator("#id-mainscreen-items-3")
-  await expect(inventory).toContainText("Tall icon")
+  const inventory = page.getByRole("button", { name: "Inventory 2", exact: true })
+  await expect(inventory).toBeVisible()
   await inventory.click()
 
   const first = page.getByRole("button", { name: /^Tall icon/ })
@@ -625,4 +625,22 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       await reachable(message(page).getByRole("button", { name: "Gameplay" }))
     })
   }
+})
+
+test("mobile cartridge categories stay available between lists and task details", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await expect(page.locator(".mobile-task-state")).toHaveText("Incomplete")
+  const categories = page.getByRole("navigation", { name: "Cartridge categories" })
+  await categories.getByRole("button", { name: "You see 0" }).click()
+  await expect(page.locator("#id-listscreen-items")).toContainText("Nothing of interest")
+  await categories.getByRole("button", { name: "Inventory 2" }).click()
+  await page.locator("#id-listscreen").getByRole("button", { name: "Test tool" }).click()
+  await page.getByRole("button", { name: "Use the tool" }).click()
+  await page.locator("#id-detailscreen-items").getByRole("button", { name: "Test token" }).click()
+  await expect(message(page)).toContainText("Used the tool on the token")
+  await expect(categories).toBeHidden()
 })

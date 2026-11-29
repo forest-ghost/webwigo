@@ -95,6 +95,31 @@ async function packageClassic() {
     "-xzf", "-", "--strip-components", "1", "-C", classic,
     ...playerFiles.map(file => "webwigo-" + revision + "/" + file),
   ], { input: Buffer.from(await archive.arrayBuffer()) })
+
+  const classicPlayer = path.join(classic, "index.html")
+  const classicHtml = fs.readFileSync(classicPlayer, "utf8")
+  const classicMenu = '<ul id="menu-right" class="menu">'
+  if (!classicHtml.includes(classicMenu))
+    throw new Error("Could not add the return link to the Classic WebWigo menu")
+  fs.writeFileSync(classicPlayer, classicHtml
+    .replace("</head>", `  <style>
+      #webwigo-current-link { font-size: 14px; }
+      @media (max-width: 700px) {
+        #webwigo-current-link {
+          position: fixed;
+          bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 0 12px;
+          border-radius: 4px;
+          background: #0f59c1;
+          color: white;
+          line-height: 44px;
+        }
+      }
+    </style>
+  </head>`)
+    .replace(classicMenu, classicMenu + '\n        <li><a id="webwigo-current-link" href="../">Back to Current WebWigo</a></li>'))
 }
 
 packageClassic().then(function() {

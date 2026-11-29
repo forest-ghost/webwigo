@@ -16,7 +16,8 @@ function message(page) {
 
 test.beforeEach(async ({ page, baseURL }) => {
   await page.route("**/*", route => {
-    return route.request().url().startsWith(baseURL) ? route.continue() : route.abort()
+    const url = route.request().url()
+    return url.startsWith(baseURL) || url.startsWith("blob:" + baseURL) ? route.continue() : route.abort()
   })
   await page.goto("/", { waitUntil: "networkidle" })
   await page.locator("#id-load-loc-inp").waitFor({ state: "attached" })
@@ -528,4 +529,100 @@ test("the map starts at world zoom and the location and cartridge controls work"
 
   await page.getByLabel("Move player to cartridge start location", { exact: true }).click()
   await expect.poll(marker).toEqual(start)
+})
+
+test("phone player follows device fixes into a zone and releases GPS on stop", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await page.evaluate(() => {
+    navigator.geolocation.watchPosition = success => {
+      window.sendFix = (lat, lng) => success({ coords: { latitude: lat, longitude: lng, accuracy: 7 } })
+      return 42
+    }
+    navigator.geolocation.clearWatch = id => { window.clearedWatch = id }
+  })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.getByRole("button", { name: "Play", exact: true }).click()
+  await expect(message(page)).toContainText("Choose a test")
+  await page.getByRole("button", { name: "Expand", exact: true }).click()
+  await page.getByRole("button", { name: "Hide player" }).click()
+  await expect(message(page)).toBeHidden()
+  await page.getByRole("button", { name: "Show player" }).click()
+  await page.locator("#id-builder-tools").click()
+  await page.getByRole("button", { name: "Use device GPS" }).click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
+  await page.evaluate(() => window.sendFix(0.05, 0.05))
+  await expect(message(page)).toContainText("Entered the test zone")
+  await expect(page.locator("#id-accuracy")).toHaveText("7m")
+  await page.locator("#id-tab-btn-playstop").click()
+  expect(await page.evaluate(() => window.clearedWatch)).toBe(42)
+})
+
+test("toolbar menus and the player sheet fit at responsive boundaries", async ({ page }) => {
+  test.setTimeout(150000)
+  const longName = "LongCartridgeName".repeat(7) + ".lua"
+  await load(page, longName, fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toContainText("Choose a test")
+  const tools = page.locator("#id-builder-tools")
+  const more = page.locator("#id-webwigo-more-menu")
+  const sheet = page.locator(".emulator-dialog")
+  // Suppress animation delays so each check measures the settled layout.
+  await page.evaluate(() => { jQuery.fx.off = true })
+  async function reachable(element) {
+    await element.scrollIntoViewIfNeeded()
+    await expect(element).toBeInViewport({ ratio: 0.99 })
+    const problem = await element.evaluate(el => {
+      const r = el.getBoundingClientRect()
+      const atCenter = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      if (!el.contains(atCenter) && !(el.disabled && el.parentElement === atCenter)) return "covered by " + atCenter?.outerHTML.slice(0, 100)
+      // jQuery UI visually hides the text of its icon-only Close button.
+      return !el.classList.contains("ui-button-icon-only") && el.scrollWidth > el.clientWidth + 1 ? "horizontal clipping" : ""
+    })
+    expect(problem, await element.innerText()).toBe("")
+  }
+  for (const [width, height] of [[320, 568], [359, 640], [360, 640], [361, 640],
+    [390, 844], [430, 932], [699, 900], [700, 900], [701, 900], [768, 1024],
+    [844, 390], [900, 479], [900, 480], [900, 481], [1024, 768], [1440, 900]]) {
+    await test.step(width + " x " + height, async () => {
+      await page.setViewportSize({ width, height })
+      for (const dropdown of [tools, more]) {
+        await dropdown.click()
+        const entries = dropdown.locator("+ ul li > :is(button,a)")
+        for (const entry of await entries.all()) await reachable(entry)
+        await dropdown.click()
+      }
+      await tools.click()
+      await page.locator("#id-tab-btn-info").click()
+      const info = page.locator("#id-tab-info-toaster")
+      await expect(info).toBeVisible()
+      expect(await info.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+      await tools.click()
+      await page.locator("#id-tab-btn-info").click()
+      await more.click()
+      await page.locator("#id-webwigo-about-link").click()
+      const close = page.getByRole("button", { name: "Close", exact: true })
+      await reachable(close)
+      await close.click()
+      await tools.click()
+      await page.locator("#id-tab-btn-debug").click()
+      const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: "Close"})
+      await reachable(consoleClose)
+      await consoleClose.click()
+      const mobile = await page.evaluate(() => matchMedia("(max-width:700px), (max-height:480px) and (pointer:coarse)").matches)
+      if (mobile) {
+        const expand = sheet.getByRole("button", { name: "Expand", exact: true })
+        await reachable(expand)
+        const before = await sheet.boundingBox()
+        await expand.click()
+        const after = await sheet.boundingBox()
+        expect(after.height).toBeGreaterThan(before.height)
+        await sheet.getByRole("button", { name: "Hide player" }).click()
+        await expect(message(page)).toBeHidden()
+        await sheet.getByRole("button", { name: "Show player" }).click()
+      }
+      await reachable(message(page).getByRole("button", { name: "Gameplay" }))
+    })
+  }
 })

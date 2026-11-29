@@ -58,6 +58,15 @@ define([
     },
     template  : _.template(T),
     initialize: function() {
+      $("#device-gps").on("click", mGPS.ToggleDevice)
+      this.listenTo(mEMU, "evt-emu-cartridge-playing", function() { $("#device-gps").prop("disabled", false) })
+      this.listenTo(mEMU, "evt-emu-started evt-emu-stopped", function() { $("#device-gps").prop("disabled", true) })
+      this.listenTo(mGPS, "evt-device-status", function(active, message) {
+        $("#device-gps").attr("aria-pressed", active).text(active ? "Stop device GPS" : "Use device GPS")
+        _gpsdata.device = active
+        _gpsdata.status = message
+        this.render()
+      })
       mGPS.Create()
       this.render()
 
@@ -103,6 +112,7 @@ define([
     render: function() {
       var focused = document.activeElement.id
       this.$el.html(this.template({
+        device: _gpsdata.device, status: _gpsdata.status,
         running  :      _gpsdata.run ,
         latitude : formatCoordinate(_gpsdata.lat, "N", "S", 2),
         longitude: formatCoordinate(_gpsdata.lng, "E", "W", 3),

@@ -36,6 +36,50 @@ define([
     lng: 360.0000
   }
 
+  var deviceWatch
+  var deviceGeneration = 0
+
+  function stopDevice() {
+    deviceGeneration++
+    if (deviceWatch !== undefined) {
+      navigator.geolocation.clearWatch(deviceWatch)
+      deviceWatch = undefined
+    }
+    _this.trigger("evt-device-status", false, "")
+  }
+
+  _this.ToggleDevice = function() {
+    if (!playing) return
+    if (deviceWatch !== undefined) {
+      _this.SetPlaying(true)
+      return
+    }
+    if (!navigator.geolocation) {
+      _this.trigger("evt-device-status", false, "Device GPS unavailable")
+      return
+    }
+    clearInterval(gpstimer_tid)
+    var generation = ++deviceGeneration
+    _this.trigger("evt-gps-accuracy-change", undefined)
+    _this.trigger("evt-device-status", true, "Finding location")
+    deviceWatch = navigator.geolocation.watchPosition(function(position) {
+      if (generation !== deviceGeneration) return
+      accuracy = position.coords.accuracy
+      var loc = mMAP.setPlayerLocation({lat: position.coords.latitude, lng: position.coords.longitude})
+      _this.trigger("evt-gps-set-player-location", loc, accuracy)
+      _this.trigger("evt-gps-accuracy-change", accuracy)
+      _this.trigger("evt-device-status", true, "")
+    }, function(error) {
+      if (generation !== deviceGeneration) return
+      if (error.code === 1) {
+        _this.SetPlaying(true)
+        _this.trigger("evt-device-status", false, "Location permission denied")
+      } else {
+        _this.trigger("evt-device-status", true, "Waiting for GPS")
+      }
+    }, { enableHighAccuracy: true })
+  }
+
   function gpsTimerUpdate() {
     accuracy = Math.max(accuracy_min, Math.floor(accuracy / 2))
     _this.trigger("evt-gps-accuracy-change", accuracy)
@@ -46,7 +90,7 @@ define([
   _this.setPlayerLocation = function(loc) {
     currloc.lat = loc.lat
     currloc.lng = loc.lng
-    if (isrunning)
+    if (isrunning && deviceWatch === undefined)
       _this.trigger("evt-gps-set-player-location", currloc, accuracy)
   }
 
@@ -74,6 +118,7 @@ define([
   }
 
   _this.SetPlaying = function(enabled) {
+    stopDevice()
     playing = enabled
     clearInterval(gpstimer_tid)
     accuracy = accuracy_max

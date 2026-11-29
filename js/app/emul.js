@@ -30,7 +30,7 @@ define([
   function fitEmulator() {
     if (!_emulvdlg)
       return
-    var wide = window.innerWidth > 700
+    var wide = !window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)").matches
     $("#id-emul").dialog("option", {
       width: Math.min(400, Math.max(0, window.innerWidth - 24)),
       maxHeight: Math.max(120, window.innerHeight - 60),
@@ -101,9 +101,21 @@ define([
           })
           _emulvdlg = $("#id-emul").dialog("widget")
 
+          var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')
+          _emulvdlg.find(".ui-dialog-titlebar").append(panelButton)
+          panelButton.on("click", function() {
+            var wasExpanded = _emulvdlg.hasClass("mobile-player-expanded")
+            var wasHidden = _emulvdlg.hasClass("mobile-player-hidden")
+            _emulvdlg.toggleClass("mobile-player-expanded", !wasExpanded && !wasHidden)
+              .toggleClass("mobile-player-hidden", wasExpanded)
+            panelButton.attr("aria-expanded", !wasExpanded)
+              .text(wasExpanded ? "Show player" : wasHidden ? "Expand" : "Hide player")
+          })
           fitEmulator()
           mEMU.Create("#id-emul")
         }
+        _emulvdlg.removeClass("mobile-player-hidden mobile-player-expanded").find(".mobile-player-toggle")
+          .attr("aria-expanded", true).text("Expand")
         mEMU.Start()
         $.fn.fullpage.moveTo(SECTION_HOME)
       })

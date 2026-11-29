@@ -20,8 +20,9 @@ define([
   "awesomemarkers",
   "custombutton",
   "lib/m_map",
+  "lib/m_gps",
   "app/app0"
-], function(L, AwesomeMarkers, custombutton, mMAP, App) {
+], function(L, AwesomeMarkers, custombutton, mMAP, mGPS, App) {
 
   var map    = undefined
   var player = undefined
@@ -123,7 +124,7 @@ define([
       }
     }).addTo(map)
 
-    L.control.custombutton({
+    var movePlayer = L.control.custombutton({
       title   : "Move player to cartridge start location",
       icon    : "fa fa-dot-circle-o fa-lg",
       callback: function() {
@@ -159,6 +160,11 @@ define([
     player.on("dragend", _mapOnPlayerMoveEnd)
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
     player.addTo(map)
+    mGPS.on("evt-device-status", function(active) {
+      if (active) player.dragging.disable()
+      else player.dragging.enable()
+      movePlayer.getContainer().style.display = active ? "none" : ""
+    })
   }
 
   var ViewEMap = Backbone.View.extend({

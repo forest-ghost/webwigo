@@ -218,6 +218,17 @@ li > a {
     font-size: 14px;
 }
 
+#id-tab-load-toaster, #id-tab-info-toaster {
+    max-height: calc(100dvh - 64px);
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+#header:has(#id-tab-load-toaster:not([style*="display: none"]):not(:empty)),
+#header:has(#id-tab-info-toaster[style*="display: block"]) {
+    z-index: 1000;
+}
+
 /* Dialogs */
 .vdlg-margin-top {
     max-width: calc(100% - 24px);
@@ -404,14 +415,16 @@ li > a {
     }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 700px) {
     #id-builder-tools + .dropdown-menu {
         position: fixed;
         top: 48px;
         left: auto;
         right: 8px;
     }
+}
 
+@media (max-width: 360px) {
     #menu-left, #menu-right {
         padding: 0;
     }
@@ -444,4 +457,40 @@ li > a {
     #id-emap .leaflet-control-attribution {
         margin-top: 0;
     }
+}
+
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+    .console-dialog.ui-dialog {
+        position: fixed !important;
+        top: 50px !important;
+        left: 8px !important;
+        box-sizing: border-box;
+        width: calc(100% - 16px) !important;
+        max-width: none;
+    }
+    .console-dialog .ui-dialog-titlebar { min-height: 36px; }
+    .console-dialog .ui-dialog-titlebar-close {
+        width: 40px;
+        height: 40px;
+        margin-top: -20px;
+    }
+    .console-dialog #id-term { max-height: calc(100dvh - 124px) !important; }
+}
+
+.data-file {
+    display: inline-block;
+    width: 12%;
+    vertical-align: top;
+}
+.data-file p { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+    #id-data .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 8px;
+        margin: 0 0 8px;
+    }
+    #id-data .row::before, #id-data .row::after { display: none; }
+    #id-data .data-file { width: auto; }
+    #id-data .thumbnail { margin-bottom: 0; }
 }

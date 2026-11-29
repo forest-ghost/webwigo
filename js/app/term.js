@@ -68,12 +68,13 @@ define([
         button.prop("disabled", true)
         require(["tinyterm"], function(Constructor) {
           TinyTerm = Constructor
-          ["lib/tinyterm.min.css", "lib/themes/solarized.css"].forEach(function(href) {
+          var stylesheets = ["lib/tinyterm.min.css", "lib/themes/solarized.css"]
+          stylesheets.forEach(function(href) {
             $("<link>", { rel: "stylesheet", href: window.webwigoAsset(href) }).appendTo("head")
           })
           renderConsole()
           consolePanel.dialog({
-            classes: { "ui-dialog": "vdlg-margin-top" },
+            classes: { "ui-dialog": "vdlg-margin-top console-dialog" },
             position: { at: "left bottom" },
             minWidth: 0,
             width: Math.min(800, Math.max(0, window.innerWidth - 24)),

@@ -266,6 +266,10 @@ li > a {
     color: #27384a;
 }
 
+#id-builder-tools + .dropdown-menu {
+    width: 200px;
+}
+
 #header .toolbar-dropdown .dropdown-menu li {
     display: block;
     padding: 0;
@@ -286,10 +290,6 @@ li > a {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-}
-
-.toggle-state {
-    font-weight: 700;
 }
 
 [aria-pressed="true"] .toggle-off,
@@ -362,6 +362,13 @@ li > a {
 }
 
 @media (max-width: 360px) {
+    #id-builder-tools + .dropdown-menu {
+        position: fixed;
+        top: 48px;
+        left: auto;
+        right: 8px;
+    }
+
     #menu-left, #menu-right {
         padding: 0;
     }

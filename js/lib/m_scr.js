@@ -62,11 +62,11 @@ define([
   }
 
   function hide(obj) {
-    gobj(obj).css("display", "none")
+    gobj(obj).prop("hidden", true)
   }
 
   function show(obj) {
-    gobj(obj).css("display", "block")
+    gobj(obj).prop("hidden", false)
   }
 
   function gobj(obj) {

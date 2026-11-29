@@ -106,17 +106,32 @@
 }
 
 .emulator-dialog #id-emul {
+  --webwigo-panel-height: calc(100vh - 100px);
+  --webwigo-panel-height: calc(100dvh - 100px);
   box-sizing: border-box;
-  max-height: calc(100vh - 100px);
-  max-height: calc(100dvh - 100px);
+  max-height: var(--webwigo-panel-height);
   overflow: auto;
   overscroll-behavior: contain;
 }
 
+#id-emul:has(> #id-splashscreen:not([hidden])) {
+  overflow: hidden;
+}
+
+#id-splashscreen:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--webwigo-panel-height) - 1em);
+}
+
 #id-splashscreen-description {
-  max-height: min(52vh, 32rem);
-  overflow: auto;
+  min-height: 0;
+  overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+#id-splashscreen > .wig-spacer {
+  flex: none;
 }
 
 .emulator-dialog .wig-image {
@@ -169,13 +184,9 @@
   }
 
   .emulator-dialog #id-emul {
-    max-height: min(58vh, calc(100vh - 136px)) !important;
-    max-height: min(58dvh, max(80px, calc(var(--webwigo-visible-height, 100dvh) - 107px))) !important;
-  }
-
-  #id-splashscreen-description {
-    max-height: min(34vh, 15rem);
-    max-height: min(34dvh, max(24px, calc(var(--webwigo-visible-height, 100dvh) - 175px)), 15rem);
+    --webwigo-panel-height: min(58vh, calc(100vh - 136px));
+    --webwigo-panel-height: min(58dvh, max(92px, calc(var(--webwigo-visible-height, 100dvh) - 107px)));
+    max-height: var(--webwigo-panel-height) !important;
   }
 
   .emulator-dialog .wig-btn {

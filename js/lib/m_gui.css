@@ -321,6 +321,7 @@
   .emulator-dialog .wig-list-item:hover, .emulator-dialog .wig-list-item:focus { background: #edf4ff; color: #0a2a5c; }
   .mobile-row-icon.fa { display: grid; place-items: center; width: 40px; height: 40px; flex: none; background: #edf4ff; color: #1565d8; border-radius: 10px; }
   .wig-list-routing { order: 2; }
+  #id-listscreen[data-category="1"] :is(.wig-list-description, .wig-list-routing) { display: none; }
   #id-detailscreen { display: flex; flex-direction: column; }
   #id-detailscreen[hidden] { display: none; }
   #id-detailscreen-name { order: -1; margin: 0 0 8px; text-align: left; color: #0a2a5c; }
@@ -338,4 +339,42 @@
     border-radius: 18px;
     box-shadow: 0 6px 32px #05102652;
   }
+}
+
+#id-emul:has(> #id-messagebox:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+
+#id-messagebox:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 3em;
+}
+
+.wig-message-body {
+  min-height: 2em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-color: #708399 #eef2f6;
+}
+
+.wig-message-body .wig-image {
+  max-height: none;
+  height: auto;
+}
+
+.wig-message-actions {
+  flex: none;
+  padding-top: 8px;
+}
+
+.wig-message-more {
+  flex: none;
+  padding: 4px 0;
+  border-top: 1px solid #ccd8e5;
+  color: #27486e;
+  font: 14px/20px Arial, sans-serif;
+  text-align: center;
 }

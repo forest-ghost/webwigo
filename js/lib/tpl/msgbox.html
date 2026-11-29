@@ -1,23 +1,17 @@
 <div id="<%= id %>">
-  <p class="mobile-game-heading"><%- cartridgeName %></p>
-  <div class="wig-spacer">
-    <div class="wig-image-container">
+  <div class="wig-message-body" role="region" aria-label="Cartridge message" tabindex="0">
+    <p class="mobile-game-heading"><%- cartridgeName %></p>
     <% if (media) { %>
-      <img id="<%= id %>-img" class="wig-image" alt="<%- media %>" title="<%- media %>"/>
+      <div class="wig-image-container">
+        <img id="<%= id %>-img" class="wig-image" alt="<%- media %>" title="<%- media %>"/>
+      </div>
     <% } %>
-    </div>
-  </div>
-  <div class="wig-spacer">
     <p class="wig-text"><%= text %></p>
-    <%
-    var buttons = [ btn1, btn2 ]
-    for(var i = 0 ; i < buttons.length ; i++) {
-      if (buttons[i] != undefined) {
-    %>
-        <button type="button" id="<%= id %>-button-<%= i+1 %>" class="btn btn-info btn-block wig-btn"><%- buttons[i] %></button>
-    <%
-      }
-    }
-    %>
+  </div>
+  <div class="wig-message-more" hidden><i class="fa fa-chevron-down" aria-hidden="true"></i> Scroll for more</div>
+  <div class="wig-message-actions">
+    <% [btn1, btn2].forEach(function(label, index) { if (label != undefined) { %>
+      <button type="button" id="<%= id %>-button-<%= index + 1 %>" class="btn btn-info btn-block wig-btn"><%- label %></button>
+    <% } }) %>
   </div>
 </div>

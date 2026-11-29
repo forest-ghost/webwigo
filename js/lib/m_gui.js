@@ -220,6 +220,23 @@ define([
       level : mSCR.LEVEL_TOP,
       update: null,
       onshow: function() {
+        var body = gobj.object.find(".wig-message-body")[0]
+        var cue = gobj.object.find(".wig-message-more")[0]
+        function updateCue() {
+          if (!body.isConnected) {
+            observer.disconnect()
+            return
+          }
+          // Include the cue's space when deciding whether the entire message fits.
+          var fits = body.scrollHeight <= body.clientHeight + cue.offsetHeight + 1
+          var atEnd = body.scrollHeight - body.scrollTop - body.clientHeight <= 1
+          cue.hidden = fits || atEnd
+        }
+        var observer = new ResizeObserver(updateCue)
+        observer.observe(body)
+        body.addEventListener("scroll", updateCue, { passive: true })
+        body.addEventListener("load", updateCue, true)
+        gobj.object.one("remove", function() { observer.disconnect() })
         mTPL.setimage(data)
 
         var buttons = [ btn1, btn2 ]

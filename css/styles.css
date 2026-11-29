@@ -34,6 +34,37 @@ body {
     color: #444;
 }
 
+.map-action-label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 8px);
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: calc(100vw - 64px);
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #17385f;
+    color: #fff;
+    font-size: 14px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.map-action:hover > .map-action-label,
+.map-action > a:focus-visible + .map-action-label {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 100ms ease-out 70ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .map-action:hover > .map-action-label,
+    .map-action > a:focus-visible + .map-action-label {
+        transition: none;
+    }
+}
+
 /* Header and footer */
 #header, #footer {
     min-width : 1024px;
@@ -45,7 +76,11 @@ body {
 }
 
 #header {
+    background    : #0f59c1;
     top           : 0px;
+    display       : flex;
+    align-items   : center;
+    justify-content: space-between;
     min-width     : 0;
     font-size     : 14px;
     vertical-align: middle;
@@ -63,9 +98,13 @@ body {
 }
 
 /* Left (emulator) and right (social/fullscreen) menus */
+#menu-left, #menu-right {
+    display: flex;
+    align-items: center;
+}
+
 #menu-left {
     position  : relative;
-    float     : left;
     padding   : 0 0 0 8px;
     margin    : 0;
     z-index   : 5001;
@@ -78,7 +117,6 @@ body {
 
 #menu-right {
     position  : relative;
-    float     : right;
     padding   : 0 8px 0 0;
     margin    : 0;
     z-index   : 5001;
@@ -186,18 +224,12 @@ li > a {
 }
 
 @media (max-width: 700px) {
-    #header {
-        display: flex;
-        justify-content: space-between;
-    }
-
     #header .menu > li > a > .fa,
     #header .menu > li > button > .fa {
         font-size: 16px;
     }
 
     #menu-left, #menu-right {
-        float: none;
         white-space: nowrap;
     }
 
@@ -250,17 +282,28 @@ li > a {
     outline-offset: -2px;
 }
 
+#header .menu > li {
+    display: flex;
+    align-items: center;
+    height: 48px;
+}
+
 #header .menu > li > button, #header .menu > li > a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
     min-width: 36px;
-    min-height: 44px;
+    height: 48px;
+    line-height: 20px;
 }
 
 #header:has(.toolbar-dropdown.open) {
     z-index: 1000;
+}
+
+#header:has(.toolbar-dropdown.open) #id-tab-gpsr-toaster {
+    visibility: hidden;
 }
 
 #header .toolbar-dropdown > .dropdown-toggle {
@@ -284,8 +327,11 @@ li > a {
 
 #header .toolbar-dropdown .dropdown-menu .menu-action,
 #header .toolbar-dropdown .dropdown-menu a {
+    display: flex;
+    align-items: center;
     box-sizing: border-box;
     color: inherit;
+    line-height: 20px;
     width: 100%;
     min-height: 40px;
     padding: 0 12px;
@@ -293,8 +339,6 @@ li > a {
 }
 
 #header .toolbar-dropdown .dropdown-menu button[aria-pressed] {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
     gap: 16px;
 }
@@ -302,12 +346,6 @@ li > a {
 [aria-pressed="true"] .toggle-off,
 [aria-pressed="false"] .toggle-on {
     display: none;
-}
-
-#header .toolbar-dropdown .dropdown-menu a {
-    display: flex;
-    align-items: center;
-    line-height: normal;
 }
 
 #header .toolbar-dropdown .dropdown-menu .menu-action:hover:not(:disabled),
@@ -345,8 +383,6 @@ li > a {
 
 @media (max-width: 700px) {
     #menu-left, #menu-right {
-        display: flex;
-        align-items: center;
         padding: 0 3px;
     }
 

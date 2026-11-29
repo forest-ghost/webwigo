@@ -300,6 +300,7 @@ test.describe("touch navigation", () => {
     await expect(more).toBeFocused()
     const tools = page.getByRole("button", { name: "Tools" })
     await tools.tap()
+    await expect(page.locator("#id-tab-gpsr-toaster")).toBeHidden()
     const reload = page.getByRole("button", { name: "Reload file" })
     await expect(reload).toBeInViewport({ ratio: 1 })
     const zones = page.getByRole("button", { name: "Show Hidden Zones" })
@@ -311,6 +312,7 @@ test.describe("touch navigation", () => {
     })).toBe(true)
     await tools.tap()
     await expect(tools).toHaveAttribute("aria-expanded", "false")
+    await expect(page.locator("#id-tab-gpsr-toaster")).toBeVisible()
     await splashPlay.tap()
 
     const input = page.getByRole("textbox", { name: "Answer" })
@@ -463,4 +465,67 @@ test("tall cartridge icons and long descriptions stay inside their list rows", a
     const [upper, lower] = [row, next].sort((left, right) => left.y - right.y)
     expect(upper.y + upper.height).toBeLessThanOrEqual(lower.y)
   }
+})
+
+
+test("the map starts at world zoom and the location and cartridge controls work", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.locationRequests = 0
+    navigator.geolocation.getCurrentPosition = (success, error) => {
+      window.locationRequests++
+      if (window.locationRequests === 1)
+        success({ coords: { latitude: 12.5, longitude: -6.25 } })
+      else
+        error({ code: 1 })
+    }
+  })
+  await page.reload({ waitUntil: "networkidle" })
+  const map = page.locator("#id-emap")
+  const tiles = map.locator("img.leaflet-tile")
+  await expect.poll(() => tiles.evaluateAll(images => Array.from(new Set(images.map(image => new URL(image.src).pathname.split("/")[1]))))).toEqual(["2"])
+  expect(await page.evaluate(() => window.locationRequests)).toBe(0)
+
+  await page.evaluate(() => new Promise(resolve => {
+    require(["leaflet"], Leaflet => {
+      const original = Leaflet.Map.prototype.setView
+      Leaflet.Map.prototype.setView = function(coords, zoom, options) {
+        const center = Leaflet.latLng(coords)
+        window.testMapView = { lat: center.lat, lng: center.lng, zoom }
+        return original.call(this, coords, zoom, options)
+      }
+      resolve()
+    })
+  }))
+  const view = () => page.evaluate(() => window.testMapView)
+  const marker = () => page.evaluate(() => new Promise(resolve => {
+    require(["lib/m_gps"], gps => resolve(gps.getPlayerLocation()))
+  }))
+  const locate = page.getByRole("button", { name: "Center on my location", exact: true })
+  await locate.hover()
+  await expect(map.getByText("Center on my location", { exact: true })).toBeVisible()
+  await locate.click()
+  await expect.poll(view).toEqual({ lat: 12.5, lng: -6.25, zoom: 16 })
+  expect(await marker()).toEqual({ lat: 0, lng: 0 })
+  await locate.click()
+  await expect(map.getByText("Location permission was denied.", { exact: false })).toBeVisible()
+
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const start = { lat: 0.05, lng: 0.04 }
+  const moved = { lat: 0.055, lng: 0.043 }
+  await expect.poll(view).toEqual({ ...start, zoom: 16 })
+  await page.evaluate(position => new Promise(resolve => {
+    require(["lib/m_map"], map => {
+      map.setPlayerLocation(position)
+      resolve()
+    })
+  }), moved)
+  await page.getByLabel("Zoom and center map to player location", { exact: true }).click()
+  await expect.poll(view).toEqual({ ...moved, zoom: 16 })
+
+  await page.getByLabel("Zoom and center map to cartridge start location", { exact: true }).click()
+  await expect.poll(view).toEqual({ ...start, zoom: 16 })
+  expect(await marker()).toEqual(moved)
+
+  await page.getByLabel("Move player to cartridge start location", { exact: true }).click()
+  await expect.poll(marker).toEqual(start)
 })

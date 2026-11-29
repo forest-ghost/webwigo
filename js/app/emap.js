@@ -28,6 +28,7 @@ define([
   var origin = undefined
   var zones  = []
   var basemap
+  var locationRequest = 0
 
   function _mapOnPlayerMoveEnd(event) {
     player.setLatLng(
@@ -41,16 +42,37 @@ define([
     )
   }
 
-  function _mapPanTo(location) {
-    map.panTo(location)
+  function centerOnDevice() {
+    var request = ++locationRequest
+    function showLocationError(message) {
+      var status = document.createElement("span")
+      status.setAttribute("role", "status")
+      status.textContent = message
+      L.popup().setLatLng(map.getCenter()).setContent(status).openOn(map)
+    }
+
+    if (!navigator.geolocation) {
+      showLocationError("Your browser does not provide your location.")
+      return
+    }
+
+    navigator.geolocation.getCurrentPosition(function(position) {
+      if (request === locationRequest)
+        map.setView([position.coords.latitude, position.coords.longitude], 16, { animate: false })
+    }, function(error) {
+      if (request === locationRequest)
+        showLocationError(error.code === 1
+          ? "Location permission was denied. You can still move around the map."
+          : "Could not find your location. You can try again or move around the map.")
+    }, { timeout: 10000, maximumAge: 60000 })
   }
 
   function _mapCreate(div, loc) {
     map = L.map(div, {
-      minZoom    : 3,
+      minZoom    : 2,
       maxZoom    : 18,
     })
-    map.setView(loc, 16)
+    map.setView(loc, 2)
     map.setMaxBounds([[-85, -190], [+85, +190]])
 
     basemap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -112,6 +134,12 @@ define([
       }
     }).addTo(map)
 
+    L.control.custombutton({
+      title   : "Center on my location",
+      icon    : "fa fa-crosshairs fa-lg",
+      callback: centerOnDevice
+    }).addTo(map)
+
     L.control.scale({
       position: "bottomleft",
       maxWidth: 200
@@ -135,17 +163,12 @@ define([
 
   var ViewEMap = Backbone.View.extend({
     initialize: function() {
-      // FIXME: use localstorage to retrieve default location
-      // default location = Paris
-      origin = {
-        lat: 48.8567,
-        lng:  2.3508
-      }
+      origin = { lat: 0, lng: 0 }
 
       _mapCreate($("#id-emap")[0], origin)
 
       mMAP.Create()
-      mMAP.Start (origin)
+      mMAP.setPlayerLocation(origin)
 
       // fullpage plugin event: redraw map when section1 (= map) is loaded
       this.listenTo(App, "evt-app-on-section-loaded", function(anchor, index) {
@@ -164,8 +187,8 @@ define([
 
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
-        player.setLatLng(loc)
-        _mapPanTo(loc)
+        locationRequest++
+        map.setView(loc, 16, { animate: false })
         origin = loc
       })
 

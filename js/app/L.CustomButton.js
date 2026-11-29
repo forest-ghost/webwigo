@@ -26,15 +26,22 @@
     },
 
     onAdd: function(map) {
-      var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+      var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control map-action');
 
       this.link       = L.DomUtil.create('a', 'leaflet-bar-part', container);
       this.link.href  = '#';
-      this.link.title = this.options.title;
+      this.link.setAttribute("role", "button");
       this.link.setAttribute("aria-label", this.options.title);
 
       L.DomUtil.create('i', this.options.icon, this.link).setAttribute("aria-hidden", "true");
+      var label = L.DomUtil.create('span', 'map-action-label', container);
+      label.textContent = this.options.title;
+      label.setAttribute("aria-hidden", "true");
       L.DomEvent.on(this.link, 'click', this._click, this);
+      L.DomEvent.on(this.link, 'keydown', function(event) {
+        if (event.key === " ")
+          this._click(event);
+      }, this);
 
       return container;
     },

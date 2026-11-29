@@ -44,7 +44,7 @@ define([
   function _toggle_playstop(fl) {
     $("#id-tab-btn-playstop").removeClass("disabled").prop("disabled", false)
       .attr("aria-label", fl ? "Play cartridge" : "Stop cartridge")
-    $("#id-tab-btn-playstop .mobile-play-label").text(fl ? "Play" : "Stop")
+
     $("#id-tab-btn-playstop i")
       .attr("title", fl ? "Play cartridge from the beginning" : "Stop and reset the current run")
       .toggleClass("fa-stop" , ! fl)
@@ -104,6 +104,12 @@ define([
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')
           _emulvdlg.find(".ui-dialog-titlebar").append(panelButton)
+          $('<button type="button" class="mobile-view-map" aria-controls="id-emul">View map</button>')
+            .appendTo(_emulvdlg.find(".ui-dialog-titlebar"))
+            .on("click", function() {
+              _emulvdlg.removeClass("mobile-player-expanded").addClass("mobile-player-hidden")
+              panelButton.attr("aria-expanded", false).text("Show player").trigger("focus")
+            })
           panelButton.on("click", function() {
             var wasExpanded = _emulvdlg.hasClass("mobile-player-expanded")
             var wasHidden = _emulvdlg.hasClass("mobile-player-hidden")

@@ -126,7 +126,10 @@ define([
 
   _this.SetStarting = function(starting) {
     $("#id-splashscreen-play").prop("disabled", starting)
-      .text(starting ? "Loading" : "Play")
+      .attr("aria-label", starting ? "Loading" : "Play")
+      .attr("title", starting ? "Loading" : "Play")
+      .find("i").toggle(!starting)
+    $("#id-splashscreen-play span").prop("hidden", !starting)
   }
 
   function respondToPopup(popup, callback, value) {

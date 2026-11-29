@@ -142,7 +142,7 @@
 
 .emulator-dialog .wig-input {
   box-sizing: border-box;
-  min-height: 42px;
+  min-height: 44px;
   padding: 6px 10px;
   font-size: 16px;
 }
@@ -172,7 +172,7 @@
   background: #1c4b79;
 }
 
-.mobile-player-toggle { display: none; }
+.mobile-view-map, .mobile-player-toggle { display: none; }
 
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
   .emulator-dialog .ui-dialog-titlebar-buttonpane,
@@ -186,8 +186,8 @@
     background: #edf4ff;
     padding: 0 12px;
   }
-  .mobile-player-toggle {
-    display: block;
+  .mobile-player-toggle { display: block; }
+  .mobile-view-map, .mobile-player-toggle {
     min-height: 44px;
     background: transparent;
     border: 0;
@@ -296,7 +296,7 @@
     background: transparent;
     color: #fff;
     border: 0;
-    font: 14px/1.25 Arial,sans-serif;
+    font: 16px/1.25 Arial,sans-serif;
   }
   .mobile-category-bar i { display: block; margin: 0 auto 3px; width: 44px; border-radius: 14px; font-size: 20px; line-height: 26px; }
   .emulator-dialog:has([data-category="1"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="1"] i,
@@ -330,20 +330,7 @@
   .emulator-dialog #id-messagebox button + button { background: #e7f0ff; border-color: #d8e6fa; color: #0b52b8; }
   .emulator-dialog #id-messagebox button:first-of-type { background: #1565d8; color: white; }
   .emulator-dialog :is(#id-messagebox,#id-getinput) .wig-btn { border-radius: 12px; white-space: normal; }
-  /* Messages grow upward from the bottom, leaving the toolbar and sheet header visible. */
-  .emulator-dialog #id-emul:has(> #id-messagebox:not([hidden])) {
-    --webwigo-panel-height: calc(var(--webwigo-visible-height, 100dvh) - 104px - env(safe-area-inset-bottom, 0px));
-  }
 
-  .emulator-dialog:not(.mobile-player-hidden):has(#id-getinput:not([hidden])) {
-    top: calc(48px + (var(--webwigo-visible-height,100dvh) - 48px)/2) !important;
-    left: 50% !important;
-    bottom: auto;
-    transform: translate(-50%, -50%);
-    width: min(440px, calc(100% - 24px)) !important;
-    border-radius: 18px;
-    box-shadow: 0 6px 32px #05102652;
-  }
 }
 
 #id-emul:has(> #id-messagebox:not([hidden])) {
@@ -380,6 +367,53 @@
   padding: 4px 0;
   border-top: 1px solid #ccd8e5;
   color: #27486e;
-  font: 14px/20px Arial, sans-serif;
+  font: 16px/20px Arial, sans-serif;
   text-align: center;
 }
+
+/* Cartridge popups fill the visible browser viewport at every screen size. */
+.emulator-dialog:has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])) {
+  & .ui-dialog-titlebar-buttonpane, & .ui-dialog-titlebar-close, & .ui-resizable-handle { display: none !important; }
+  & .ui-dialog-titlebar { display: flex; align-items: center; justify-content: space-between; flex: none; }
+  & .ui-dialog-title { width: auto; }
+  & .mobile-view-map, & .mobile-player-toggle { min-height: 44px; padding: 0 12px; }
+
+  &:not(.mobile-player-hidden) {
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    bottom: var(--webwigo-bottom-inset, 0px);
+    margin: 0;
+    z-index: 1100 !important;
+    width: 100% !important;
+    max-width: none;
+    height: var(--webwigo-visible-height, 100dvh) !important;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    & > #id-emul { flex: 1 1 0; min-height: 0 !important; max-height: none !important; height: auto !important; }
+    & .mobile-player-toggle { display: none; }
+    & .mobile-view-map { display: block; }
+    & #id-messagebox:not([hidden]), & .wig-message-body { flex: 1; }
+    & .wig-image { max-height: none; height: auto; }
+    & .wig-text { text-align: left; }
+  }
+  &.mobile-player-hidden {
+    position: fixed !important;
+    left: auto !important;
+    right: 0;
+    top: auto !important;
+    bottom: var(--webwigo-bottom-inset, 0px);
+    width: min(400px, 100%) !important;
+    height: auto !important;
+    & > #id-emul { display: none !important; }
+    & .mobile-player-toggle { display: block; }
+  }
+}
+
+.emulator-dialog .wig-text { font-size: 18px; line-height: 1.5; }

@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "..")
 const vercel = process.argv.includes("--vercel")
 const output = vercel ? path.join(root, "dist") : fs.mkdtempSync(path.join(os.tmpdir(), "webwigo-site-"))
 const publicFiles = new Set([
-  "index.html", "LICENSE", "js/startup.js", "js/lib/lua-worker.js", "lib/leaflet.LICENSE", "lib/jszip.LICENSE",
+  "index.html", "site.webmanifest", "LICENSE", "js/startup.js", "js/lib/lua-worker.js", "lib/leaflet.LICENSE", "lib/jszip.LICENSE",
   "lua/Wherigo.Engine.luac", "lua/WIGInternal.lua", "lua/dkjson-v2.5.lua",
   "lua/base64.lua", "lua/Loader.lua",
 ])
@@ -82,7 +82,7 @@ if (!vercel)
     "",
   ].join("\n"))
 async function packageClassic() {
-  const revision = "5188cf7cd476bec195a55b4ccbb55741f875198a"
+  const revision = "7b15e06d50c6c81aaa605cc4f184a2d923628194"
   const archive = await fetch("https://codeload.github.com/forest-ghost/webwigo/tar.gz/" + revision, {
     signal: AbortSignal.timeout(30000),
   })
@@ -95,31 +95,6 @@ async function packageClassic() {
     "-xzf", "-", "--strip-components", "1", "-C", classic,
     ...playerFiles.map(file => "webwigo-" + revision + "/" + file),
   ], { input: Buffer.from(await archive.arrayBuffer()) })
-
-  const classicPlayer = path.join(classic, "index.html")
-  const classicHtml = fs.readFileSync(classicPlayer, "utf8")
-  const classicMenu = '<ul id="menu-right" class="menu">'
-  if (!classicHtml.includes(classicMenu))
-    throw new Error("Could not add the return link to the Classic WebWigo menu")
-  fs.writeFileSync(classicPlayer, classicHtml
-    .replace("</head>", `  <style>
-      #webwigo-current-link { font-size: 14px; }
-      @media (max-width: 700px) {
-        #webwigo-current-link {
-          position: fixed;
-          bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-          left: 50%;
-          transform: translateX(-50%);
-          padding: 0 12px;
-          border-radius: 4px;
-          background: #0f59c1;
-          color: white;
-          line-height: 44px;
-        }
-      }
-    </style>
-  </head>`)
-    .replace(classicMenu, classicMenu + '\n        <li><a id="webwigo-current-link" href="../">Back to Current WebWigo</a></li>'))
 }
 
 packageClassic().then(function() {

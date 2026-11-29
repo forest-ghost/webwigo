@@ -22,9 +22,18 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta name="webwigo-assets" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"/>
-    <title>webwigo</title>
+    <title>WebWigo</title>
     <meta name="author" content="Nicolas Bertin"/>
-    <meta name="description" content="webwigo - the online Wherigo&copy; emulator"/>
+    <meta name="description" content="A browser-based Wherigo emulator"/>
+    <link rel="icon" href="img/webwigo.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/webwigo-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="WebWigo">
+    <meta property="og:description" content="A browser-based Wherigo emulator">
+    <meta property="og:image" content="https://webwigo.vercel.app/img/webwigo-share.png">
+    <meta property="og:image:alt" content="WebWigo. A browser-based Wherigo emulator.">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="keywords" content="geocaching,geocache,groundspeak,game,gps,wherigo,cartridge,emulator,player,development,web, online"/>
 
     <link rel="stylesheet" href="lib/css/bootstrap-3.4.1.min.css">
@@ -102,7 +111,7 @@
           <a href="#map">Back to map</a>
         </li>
         <li>
-          <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play" aria-hidden="true" title="Play/Stop"></i><span class="mobile-play-label">Play</span></button>
+          <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play" aria-hidden="true" title="Play/Stop"></i></button>
         </li>
         <li>
           <button type="button" id="id-tab-btn-load" class="menu-action" aria-label="Load cartridge" autocomplete="off" disabled>
@@ -113,6 +122,7 @@
           <button type="button" id="id-builder-tools" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fa fa-bars mobile-menu-icon" aria-hidden="true"></i><span id="tools-label">Tools</span> <span class="caret" aria-hidden="true"></span></button>
           <ul class="dropdown-menu" aria-labelledby="id-builder-tools">
             <li><button type="button" id="device-gps" class="menu-action" disabled aria-pressed="false">Use device GPS</button></li>
+            <li><button type="button" id="id-center-device" class="menu-action">Center on my location</button></li>
             <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>

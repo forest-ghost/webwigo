@@ -26,7 +26,6 @@ define([
 
   var map    = undefined
   var player = undefined
-  var origin = undefined
   var zones  = []
   var basemap
   var locationRequest = 0
@@ -108,37 +107,42 @@ define([
       mMAP.showHiddenZones(enabled)
     })
 
+    $("#id-center-device").on("click", centerOnDevice)
     L.control.custombutton({
-      title   : "Zoom and center map to player location",
-      icon    : "fa fa-user fa-lg",
+      title: "Center on player",
+      icon: "fa fa-circle-o fa-lg",
       callback: function() {
-        map.setView(player.getLatLng(), 16)
+        locationRequest++
+        map.closePopup().setView(player.getLatLng(), 16, { animate: false })
       }
     }).addTo(map)
 
     L.control.custombutton({
-      title   : "Zoom and center map to cartridge start location",
-      icon    : "fa fa-circle-o fa-lg",
+      title: "Fit zones on map",
+      icon: "fa fa-square-o fa-lg",
       callback: function() {
-        map.setView(origin, 16)
+        locationRequest++
+        var bounds = L.latLngBounds([])
+        zones.forEach(function(zone) {
+          if (zone && map.hasLayer(zone) && zone.getBounds().isValid())
+            bounds.extend(zone.getBounds())
+        })
+        if (!bounds.isValid()) {
+          L.popup().setLatLng(map.getCenter()).setContent("No zones are shown on the map yet.").openOn(map)
+          return
+        }
+        var padding = L.point(24, 24)
+        var panel = document.querySelector(".emulator-dialog")
+        if (panel && panel.offsetWidth) {
+          var frame = map.getContainer().getBoundingClientRect()
+          var rect = panel.getBoundingClientRect()
+          if (rect.width >= frame.width - 4)
+            padding.y += Math.min(frame.height / 2, Math.max(0, frame.bottom - rect.top))
+          else if (rect.right >= frame.right - 24)
+            padding.x += Math.min(frame.width / 2, rect.width)
+        }
+        map.closePopup().fitBounds(bounds, { paddingTopLeft: [48, 48], paddingBottomRight: padding, maxZoom: 17, animate: false })
       }
-    }).addTo(map)
-
-    var movePlayer = L.control.custombutton({
-      title   : "Move player to cartridge start location",
-      icon    : "fa fa-dot-circle-o fa-lg",
-      callback: function() {
-        player.setLatLng(
-          mMAP.setPlayerLocation(origin)
-        )
-        map.setView(origin, 16)
-      }
-    }).addTo(map)
-
-    L.control.custombutton({
-      title   : "Center on my location",
-      icon    : "fa fa-crosshairs fa-lg",
-      callback: centerOnDevice
     }).addTo(map)
 
     L.control.scale({
@@ -163,13 +167,12 @@ define([
     mGPS.on("evt-device-status", function(active) {
       if (active) player.dragging.disable()
       else player.dragging.enable()
-      movePlayer.getContainer().style.display = active ? "none" : ""
     })
   }
 
   var ViewEMap = Backbone.View.extend({
     initialize: function() {
-      origin = { lat: 0, lng: 0 }
+      var origin = { lat: 0, lng: 0 }
 
       _mapCreate($("#id-emap")[0], origin)
 
@@ -195,7 +198,6 @@ define([
       this.listenTo(mMAP, "evt-map-start", function(loc) {
         locationRequest++
         map.setView(loc, 16, { animate: false })
-        origin = loc
       })
 
       // mMAP.Reset() event

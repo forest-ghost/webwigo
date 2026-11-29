@@ -76,6 +76,8 @@ define([
           consolePanel.dialog({
             classes: { "ui-dialog": "vdlg-margin-top console-dialog" },
             position: { at: "left bottom" },
+            draggable: false,
+            resizable: false,
             minWidth: 0,
             width: Math.min(800, Math.max(0, window.innerWidth - 24)),
             maxHeight: Math.max(120, window.innerHeight - 60),

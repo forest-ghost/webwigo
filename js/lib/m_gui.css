@@ -330,7 +330,12 @@
   .emulator-dialog #id-messagebox button + button { background: #e7f0ff; border-color: #d8e6fa; color: #0b52b8; }
   .emulator-dialog #id-messagebox button:first-of-type { background: #1565d8; color: white; }
   .emulator-dialog :is(#id-messagebox,#id-getinput) .wig-btn { border-radius: 12px; white-space: normal; }
-  .emulator-dialog:not(.mobile-player-hidden):has(:is(#id-messagebox,#id-getinput):not([hidden])) {
+  /* Messages grow upward from the bottom, leaving the toolbar and sheet header visible. */
+  .emulator-dialog #id-emul:has(> #id-messagebox:not([hidden])) {
+    --webwigo-panel-height: calc(var(--webwigo-visible-height, 100dvh) - 104px - env(safe-area-inset-bottom, 0px));
+  }
+
+  .emulator-dialog:not(.mobile-player-hidden):has(#id-getinput:not([hidden])) {
     top: calc(48px + (var(--webwigo-visible-height,100dvh) - 48px)/2) !important;
     left: 50% !important;
     bottom: auto;

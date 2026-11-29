@@ -44,6 +44,7 @@ define([
   function _toggle_playstop(fl) {
     $("#id-tab-btn-playstop").removeClass("disabled").prop("disabled", false)
       .attr("aria-label", fl ? "Play cartridge" : "Stop cartridge")
+    $("#id-tab-btn-playstop .mobile-play-label").text(fl ? "Play" : "Stop")
     $("#id-tab-btn-playstop i")
       .attr("title", fl ? "Play cartridge from the beginning" : "Stop and reset the current run")
       .toggleClass("fa-stop" , ! fl)

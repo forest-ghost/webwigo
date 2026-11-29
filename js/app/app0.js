@@ -37,8 +37,28 @@ define([
   // boot 1st stage (before fullpage rendering)
   //
   _this.init0 = function() {
+    var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+    var toolsMenu = $("#id-builder-tools + ul")
+    var moreMenu = $("#id-webwigo-more-menu + ul")
+    var moreEntries = moreMenu.children()
+    function arrangeMenus() {
+      $("#header .toolbar-dropdown.open > button").trigger("click")
+      if (compact.matches) {
+        moreEntries.appendTo(toolsMenu)
+        $("#id-webwigo-audio-toggle").parent().insertAfter($("#device-gps").parent())
+      } else {
+        moreEntries.appendTo(moreMenu)
+      }
+      var menuLabel = compact.matches ? "Menu" : "Tools"
+      $("#tools-label").text(menuLabel)
+      $("#id-builder-tools").attr("aria-label", menuLabel)
+      $("#load-label").text(compact.matches ? "Load file" : "Load")
+      $("#id-tab-btn-load").attr("aria-label", compact.matches ? "Load file" : "Load cartridge")
+    }
+    arrangeMenus()
+    compact.addEventListener("change", arrangeMenus)
     $("#id-webwigo-about").on("hidden.bs.modal", function() {
-      $("#id-webwigo-more-menu").trigger("focus")
+      $(compact.matches ? "#id-builder-tools" : "#id-webwigo-more-menu").trigger("focus")
     })
 
     // fullscreen management (screenfull)

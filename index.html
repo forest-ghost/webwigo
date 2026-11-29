@@ -98,28 +98,28 @@
   <body>
     <div id="header">
       <ul id="menu-left" class="menu">
-        <li data-menuanchor="map">
-          <a href="#map" aria-label="Map"><i class="fa fa-map-o" aria-hidden="true"></i></a>
+        <li data-menuanchor="map" class="return-to-map">
+          <a href="#map">Back to map</a>
         </li>
         <li>
-          <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play" aria-hidden="true" title="Play/Stop"></i></button>
+          <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play" aria-hidden="true" title="Play/Stop"></i><span class="mobile-play-label">Play</span></button>
         </li>
         <li>
           <button type="button" id="id-tab-btn-load" class="menu-action" aria-label="Load cartridge" autocomplete="off" disabled>
-            <i class="fa fa-folder-open-o" aria-hidden="true"></i> <span>Load</span>
+            <i class="fa fa-folder-open-o" aria-hidden="true"></i> <span id="load-label">Load</span>
           </button>
         </li>
         <li class="dropdown toolbar-dropdown">
-          <button type="button" id="id-builder-tools" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Tools <span class="caret" aria-hidden="true"></span></button>
+          <button type="button" id="id-builder-tools" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fa fa-bars mobile-menu-icon" aria-hidden="true"></i><span id="tools-label">Tools</span> <span class="caret" aria-hidden="true"></span></button>
           <ul class="dropdown-menu" aria-labelledby="id-builder-tools">
+            <li><button type="button" id="device-gps" class="menu-action" disabled aria-pressed="false">Use device GPS</button></li>
+            <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>
             <li><button type="button" id="id-tab-btn-info" class="menu-action" disabled>Cartridge info</button></li>
             <li data-menuanchor="code"><button type="button" id="id-tab-btn-code" class="menu-action disabled" disabled>Code</button></li>
             <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Data</button></li>
-            <li><button type="button" id="device-gps" class="menu-action" disabled aria-pressed="false">Use device GPS</button></li>
             <li><button type="button" id="id-tab-btn-debug" class="menu-action">Debug console</button></li>
-            <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
-            <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
           </ul>
         </li>
       </ul>

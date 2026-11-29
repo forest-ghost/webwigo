@@ -282,8 +282,7 @@ test.describe("touch navigation", () => {
     const description = page.locator("#id-splashscreen-description")
     expect(await description.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
     await page.setViewportSize({ width: 320, height: 568 })
-    await expect(page.getByRole("button", { name: "Tools" })).toBeInViewport({ ratio: 1 })
-    const more = page.getByRole("button", { name: "More", exact: true })
+    const more = page.getByRole("button", { name: "Menu", exact: true })
     await expect(more).toBeInViewport({ ratio: 1 })
     await more.tap()
     await expect(page.getByRole("button", { name: "Cartridge sound" })).toBeInViewport({ ratio: 1 })
@@ -299,7 +298,7 @@ test.describe("touch navigation", () => {
     await expect(aboutDialog.getByRole("heading")).toHaveCSS("font-size", "14px")
     await page.getByRole("button", { name: "Close", exact: true }).tap()
     await expect(more).toBeFocused()
-    const tools = page.getByRole("button", { name: "Tools" })
+    const tools = more
     await tools.tap()
     await expect(page.locator("#id-tab-gpsr-toaster")).toBeHidden()
     const reload = page.getByRole("button", { name: "Reload file" })
@@ -587,9 +586,10 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
     [844, 390], [900, 479], [900, 480], [900, 481], [1024, 768], [1440, 900]]) {
     await test.step(width + " x " + height, async () => {
       await page.setViewportSize({ width, height })
-      for (const dropdown of [tools, more]) {
+      const menus = await more.isVisible() ? [tools, more] : [tools]
+      for (const dropdown of menus) {
         await dropdown.click()
-        const entries = dropdown.locator("+ ul li > :is(button,a)")
+        const entries = dropdown.locator("~ ul li > :is(button,a)")
         for (const entry of await entries.all()) await reachable(entry)
         await dropdown.click()
       }
@@ -600,7 +600,7 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       expect(await info.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
       await tools.click()
       await page.locator("#id-tab-btn-info").click()
-      await more.click()
+      await menus[menus.length - 1].click()
       await page.locator("#id-webwigo-about-link").click()
       const close = page.getByRole("button", { name: "Close", exact: true })
       await reachable(close)

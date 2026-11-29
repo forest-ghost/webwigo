@@ -47,7 +47,7 @@ body {
 #header {
     top           : 0px;
     min-width     : 0;
-    font-size     : 20px;
+    font-size     : 14px;
     vertical-align: middle;
     height        : 48px;
     line-height   : 48px;
@@ -89,8 +89,13 @@ body {
     padding: 0 8px 0 8px;
 }
 
-#id-webwigo-more-menu {
-    font-size: 14px;
+#header .menu > li > a > .fa,
+#header .menu > li > button > .fa {
+    font-size: 20px;
+}
+
+#id-webwigo-about .modal-title {
+    font: inherit;
 }
 
 li > a {
@@ -150,7 +155,6 @@ li > a {
     width                : 320px;
     padding              : 8px 16px 8px 16px;
     z-index              : 5000;
-    font-size            : 16px;
 }
 
 #id-tab-load-toaster {
@@ -185,6 +189,10 @@ li > a {
     #header {
         display: flex;
         justify-content: space-between;
+    }
+
+    #header .menu > li > a > .fa,
+    #header .menu > li > button > .fa {
         font-size: 16px;
     }
 
@@ -206,7 +214,6 @@ li > a {
     #id-tab-gpsr-toaster {
         padding-left: 8px;
         padding-right: 8px;
-        font-size: 14px;
     }
 }
 

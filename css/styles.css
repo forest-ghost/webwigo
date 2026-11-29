@@ -77,10 +77,11 @@ body {
 }
 
 #menu-right {
+    position  : relative;
     float     : right;
     padding   : 0 8px 0 0;
     margin    : 0;
-    z-index   : 70;
+    z-index   : 5001;
     text-align: right;
 }
 
@@ -88,7 +89,7 @@ body {
     padding: 0 8px 0 8px;
 }
 
-#id-webwigo-about-link {
+#id-webwigo-more-menu {
     font-size: 14px;
 }
 
@@ -251,22 +252,27 @@ li > a {
     min-height: 44px;
 }
 
-#header .builder-tools > .dropdown-toggle {
+#header:has(.toolbar-dropdown.open) {
+    z-index: 1000;
+}
+
+#header .toolbar-dropdown > .dropdown-toggle {
     position: relative;
     z-index: 1001;
 }
 
-#header .builder-tools .dropdown-menu {
+#header .toolbar-dropdown .dropdown-menu {
     min-width: 178px;
     color: #27384a;
 }
 
-#header .builder-tools .dropdown-menu li {
+#header .toolbar-dropdown .dropdown-menu li {
     display: block;
     padding: 0;
 }
 
-#header .builder-tools .dropdown-menu .menu-action {
+#header .toolbar-dropdown .dropdown-menu .menu-action,
+#header .toolbar-dropdown .dropdown-menu a {
     box-sizing: border-box;
     color: inherit;
     width: 100%;
@@ -275,7 +281,30 @@ li > a {
     text-align: left;
 }
 
-#header .builder-tools .dropdown-menu .menu-action:hover:not(:disabled) {
+#header .toolbar-dropdown .dropdown-menu button[aria-pressed] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.toggle-state {
+    font-weight: 700;
+}
+
+[aria-pressed="true"] .toggle-off,
+[aria-pressed="false"] .toggle-on {
+    display: none;
+}
+
+#header .toolbar-dropdown .dropdown-menu a {
+    display: flex;
+    align-items: center;
+    line-height: normal;
+}
+
+#header .toolbar-dropdown .dropdown-menu .menu-action:hover:not(:disabled),
+#header .toolbar-dropdown .dropdown-menu a:hover {
     color: #163c63;
     background: #e8f1fa;
 }
@@ -303,7 +332,7 @@ li > a {
     width: auto;
 }
 
-#id-tab-gpsr-toaster button {
+#id-tab-gpsr-toaster button, #id-tab-gpsr-toaster .gps-accuracy {
     pointer-events: auto;
 }
 
@@ -350,7 +379,7 @@ li > a {
     }
 }
 
-#header .builder-tools .dropdown-menu {
+#header .toolbar-dropdown .dropdown-menu {
     max-height: calc(100vh - 48px);
     max-height: calc(100dvh - 48px);
     overflow-y: auto;

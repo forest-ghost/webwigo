@@ -37,6 +37,10 @@ define([
   // boot 1st stage (before fullpage rendering)
   //
   _this.init0 = function() {
+    $("#id-webwigo-about").on("hidden.bs.modal", function() {
+      $("#id-webwigo-more-menu").trigger("focus")
+    })
+
     // fullscreen management (screenfull)
     if (screenfull.enabled) {
       $("#id-menu1-separator").show()

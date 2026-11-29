@@ -42,6 +42,8 @@ rereads the local cartridge. Refreshing the browser clears the play session.
 Vercel builds the static player from this repository. Push a feature branch
 for a preview. Updates to the production branch deploy automatically. The
 build publishes the player assets and licenses from the dist directory.
+The **Classic WebWigo** link opens a separate page built from pinned commit
+5188cf7, the last release before the mobile redesign.
 
 ## Cloudflare preview
 

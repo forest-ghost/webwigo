@@ -1,3 +1,4 @@
+const { execFileSync } = require("node:child_process")
 const fs = require("node:fs")
 const { createHash } = require("node:crypto")
 const os = require("node:os")
@@ -80,4 +81,25 @@ if (!vercel)
     "  Cache-Control: no-cache",
     "",
   ].join("\n"))
-console.log(output)
+async function packageClassic() {
+  const revision = "5188cf7cd476bec195a55b4ccbb55741f875198a"
+  const archive = await fetch("https://codeload.github.com/forest-ghost/webwigo/tar.gz/" + revision, {
+    signal: AbortSignal.timeout(30000),
+  })
+  if (!archive.ok)
+    throw new Error("Could not fetch Classic WebWigo from GitHub (HTTP " + archive.status + ")")
+  const classic = path.join(output, "classic")
+  fs.mkdirSync(classic)
+  const playerFiles = ["index.html", "import.css", "manifest.cache", "LICENSE", "css", "img", "js", "lib", "lua"]
+  execFileSync("tar", [
+    "-xzf", "-", "--strip-components", "1", "-C", classic,
+    ...playerFiles.map(file => "webwigo-" + revision + "/" + file),
+  ], { input: Buffer.from(await archive.arrayBuffer()) })
+}
+
+packageClassic().then(function() {
+  console.log(output)
+}).catch(function(error) {
+  console.error(error.message)
+  process.exitCode = 1
+})

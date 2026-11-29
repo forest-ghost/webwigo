@@ -115,7 +115,8 @@ define([
       .find("i").toggleClass("fa-volume-up", enabled).toggleClass("fa-volume-off", !enabled)
   }
 
-  $(document).on("click", "#id-webwigo-audio-toggle", function() {
+  $("#id-webwigo-audio-toggle").on("click", function(event) {
+    event.stopPropagation()
     if (_audioRequest && _audioRequest.blocked) {
       _audio.muted = false
       playAudio(_audioRequest)

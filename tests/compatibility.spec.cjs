@@ -109,9 +109,11 @@ for (const extension of ["gwc", "gwz"]) {
     await play(page).click()
     await expect(popup(page)).toContainText("Audio requested")
     await page.waitForFunction(() => Number.isFinite(window.testTone?.duration))
-    const speaker = page.getByRole("button", { name: "Cartridge sound" })
-    if (await speaker.getAttribute("title") === "Enable cartridge sound")
+    const speaker = page.locator("#id-webwigo-audio-toggle")
+    if (await speaker.getAttribute("title") === "Enable cartridge sound") {
+      await page.getByRole("button", { name: "More", exact: true }).click()
       await speaker.click()
+    }
     await page.waitForFunction(() => window.testTone?.ended)
     const duration = await page.evaluate(() => window.testTone.duration)
     expect(duration).toBeCloseTo(0.25, 2)

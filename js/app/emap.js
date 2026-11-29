@@ -64,7 +64,8 @@ define([
     }
     if (basemapEnabled)
       basemap.addTo(map)
-    $("#id-tab-btn-basemap").attr("aria-pressed", basemapEnabled).on("click", function() {
+    $("#id-tab-btn-basemap").attr("aria-pressed", basemapEnabled).on("click", function(event) {
+      event.stopPropagation()
       basemapEnabled = !basemapEnabled
       $(this).attr("aria-pressed", basemapEnabled)
       if (basemapEnabled)
@@ -77,7 +78,8 @@ define([
         // The setting still applies to this tab.
       }
     })
-    $("#id-tab-btn-hidden-zones").on("click", function() {
+    $("#id-tab-btn-hidden-zones").on("click", function(event) {
+      event.stopPropagation()
       var enabled = this.getAttribute("aria-pressed") !== "true"
       this.setAttribute("aria-pressed", enabled)
       mMAP.showHiddenZones(enabled)

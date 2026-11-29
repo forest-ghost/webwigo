@@ -9,8 +9,10 @@
         &nbsp;
         <span id="id-latitude"><%= latitude %></span> <span id="id-longitude"><%= longitude %></span>
         &nbsp;&nbsp;&nbsp;
-        <i class="fa fa-wifi"></i>
-        &nbsp;
-        <span id="id-accuracy"><%= accuracy %></span>
+        <span class="gps-accuracy" title="Simulated GPS accuracy updates while playing with simulated GPS on">
+          <i class="fa fa-wifi" aria-hidden="true"></i>
+          &nbsp;
+          <span id="id-accuracy"><%= accuracy %></span>
+        </span>
     </span>
 </div>

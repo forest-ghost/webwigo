@@ -550,3 +550,19 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 @media (min-width: 701px) {
     #id-builder-tools ~ .dropdown-menu { left: auto; right: 0; }
 }
+
+/* The player icon is anchored at (17, 42) in Leaflet's marker sprite. */
+#id-emap .awesome-marker[title="Player"]::before {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 42px;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    width: 23px;
+    height: 14px;
+    border: 2px solid #16754b;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+}

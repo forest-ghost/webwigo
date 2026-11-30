@@ -562,7 +562,28 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 .leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
 
 #id-tab-btn-playstop .fa-play-circle { font-size: 24px; vertical-align: middle; }
-#id-splashscreen-play .fa-play-circle { font-size: 32px; vertical-align: middle; color: #0f59c1; }
+#id-splashscreen-play {
+    display: grid;
+    place-items: center;
+    min-height: 60px;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: #0f59c1;
+    color: white;
+}
+#id-splashscreen-play:hover { background: #104da2; }
+#id-splashscreen-play .fa-play {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding-left: 3px;
+    border-radius: 50%;
+    background: white;
+    color: #0f59c1;
+    font-size: 21px;
+}
 
 @media (min-width: 701px) {
     #id-builder-tools ~ .dropdown-menu { left: auto; right: 0; }

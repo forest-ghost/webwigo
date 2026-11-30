@@ -61,6 +61,7 @@ define([
           group.wrapper.detach()
         }
       })
+      $("#id-tab-load-toaster").appendTo(compact.matches ? "#header" : "#menu-left > .load-action")
       var menuLabel = compact.matches ? "Menu" : "Tools"
       $("#tools-label").text(menuLabel)
       $("#id-builder-tools").attr("aria-label", menuLabel)

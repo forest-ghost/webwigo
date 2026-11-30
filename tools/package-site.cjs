@@ -59,7 +59,8 @@ fs.writeFileSync(player, html
   .replace('name="webwigo-assets" content=""', 'name="webwigo-assets" content="' + version + '"')
   .replace(/((?:src|href)=")((?:js|lib|css)\/[^"]+)"/g, "$1$2?v=" + version + '"'))
 
-if (!vercel)
+// Pages also uses the dist output mode, but reads its policies from _headers.
+if (!vercel || process.env.CF_PAGES === "1")
   fs.writeFileSync(path.join(output, "_headers"), [
     "/*",
     "  X-Content-Type-Options: nosniff",

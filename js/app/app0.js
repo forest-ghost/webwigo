@@ -87,20 +87,20 @@ define([
 
     // fullscreen management (screenfull)
     if (screenfull.enabled) {
-      $("#id-menu1-separator").show()
-      $("#id-fullscreen-ico" ).addClass("fa-expand")
-
-      $("#id-fullscreen-btn" ).show()
-      $("#id-fullscreen-btn" ).click(function() {
-        screenfull.toggle()
-      });
-
-      document.addEventListener(screenfull.raw.fullscreenchange, function () {
-        if (screenfull.isFullscreen)
-          $("#id-fullscreen-ico").removeClass("fa-expand"  ).addClass("fa-compress")
-        else
-          $("#id-fullscreen-ico").removeClass("fa-compress").addClass("fa-expand")
-      });
+      var fullscreenButton = $("#id-fullscreen-btn")
+      function updateFullscreenLabel() {
+        fullscreenButton.text(screenfull.isFullscreen ? "Exit fullscreen" : "Enter fullscreen")
+      }
+      fullscreenButton.parent().show()
+      updateFullscreenLabel()
+      fullscreenButton.on("click", function() {
+        var api = screenfull.raw
+        var target = document.documentElement
+        var action = screenfull.isFullscreen ? document[api.exitFullscreen]() : target[api.requestFullscreen]()
+        if (action && action.catch)
+          action.catch(function() { window.alert("Fullscreen is unavailable in this browser window.") })
+      })
+      document.addEventListener(screenfull.raw.fullscreenchange, updateFullscreenLabel)
     }
   }
 

@@ -429,7 +429,7 @@
     box-sizing: border-box;
   }
   .emulator-dialog[style*="height: auto"]:not(.mobile-player-hidden) {
-    height: min(640px, calc(100dvh - 60px)) !important;
+    height: min(var(--desktop-player-height, 640px), calc(100dvh - 60px)) !important;
   }
   .emulator-dialog > .ui-dialog-titlebar { flex: none; }
   .emulator-dialog:not(.mobile-player-hidden) > #id-emul {

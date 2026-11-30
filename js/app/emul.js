@@ -27,13 +27,22 @@ define([
   // emulator window (dialog)
   var _emulvdlg   = undefined
 
+  var desktopSize = { width: 400, height: 640 }
+  var lastViewport
+
   function fitEmulator() {
     if (!_emulvdlg)
       return
     var wide = !window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)").matches
+    var viewport = [window.innerWidth, window.innerHeight, wide].join("/")
+    if (viewport === lastViewport)
+      return
+    lastViewport = viewport
+    var height = Math.min(desktopSize.height, window.innerHeight - 60)
+    _emulvdlg.css("--desktop-player-height", height + "px")
     $("#id-emul").dialog("option", {
-      width: Math.min(400, Math.max(0, window.innerWidth - 24)),
-      height: wide ? Math.min(640, window.innerHeight - 60) : "auto",
+      width: Math.min(desktopSize.width, Math.max(0, window.innerWidth - 24)),
+      height: wide ? height : "auto",
       maxHeight: Math.max(120, window.innerHeight - 60),
       draggable: wide,
       resizable: wide,
@@ -102,6 +111,11 @@ define([
             minWidth   : 0,
             width      : Math.min(400, Math.max(0, window.innerWidth - 24)),
             maxHeight  : Math.max(120, window.innerHeight - 60),
+            resizeStop: function() {
+              var bounds = _emulvdlg[0].getBoundingClientRect()
+              desktopSize = { width: bounds.width, height: bounds.height }
+              _emulvdlg.css("--desktop-player-height", bounds.height + "px")
+            },
             title      : "Emulator"
           }).dialogExtend({
             titlebar   : "transparent",

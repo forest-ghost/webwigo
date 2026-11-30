@@ -53,8 +53,8 @@ define([
     map.setMaxBounds([[-85, -190], [+85, +190]])
 
     // layers setup
-    var osmll = L.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: 'Map data &copy; <a href="http://openstreetmap.org">OpenStreetMap</a> contributors, <a href="http://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>, Imagery © <a href="http://www.openstreetmap.org/">OpenStreetMap</a>'
+    var osmll = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
     })
 
     var broad = new L.BingLayer("Ahu63wITytGR4Yr2oT0_Ow60Ulern6C8LWf_50dpDVE8Fk3E6VSWge1jSF_px2V1", {
@@ -71,11 +71,11 @@ define([
       "&nbsp;Bing Road"     : broad,
       "&nbsp;Bing Hybrid"   : bhybr,
       "&nbsp;Bing Satellite": bsate,
-      "&nbsp;OSM Legacy"    : osmll
+      "&nbsp;OpenStreetMap"    : osmll
     }
 
     // select default layer
-    map.addLayer(broad)
+    map.addLayer(osmll)
 
     // map controls
     L.control.layers(layers, {}, {

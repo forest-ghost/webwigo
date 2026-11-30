@@ -33,9 +33,8 @@
   padding      : 0;
   margin       : 0;
   text-align   : left;
-  white-space  : nowrap;
-  overflow     : hidden;
-  text-overflow: ellipsis;
+  white-space  : normal;
+  overflow-wrap: anywhere;
 }
 
 .wig-ellipsis {
@@ -59,7 +58,12 @@
 }
 
 .wig-btn-large {
-  height: 96px;
+  min-height: 96px;
+}
+
+.wig-btn-large > .wig-table {
+  width: 100%;
+  table-layout: fixed;
 }
 
 .wig-table {
@@ -371,7 +375,7 @@
   text-align: center;
 }
 
-/* On compact layouts, cartridge popups use the visible phone viewport. */
+/* On compact layouts, cartridge popups fill the space below the toolbar. */
 .emulator-dialog:has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])) {
   & .ui-dialog-titlebar-buttonpane, & .ui-dialog-titlebar-close { display: none !important; }
   & .ui-dialog-titlebar { display: flex; align-items: center; justify-content: space-between; flex: none; }
@@ -385,10 +389,10 @@
       left: 0 !important;
       bottom: var(--webwigo-bottom-inset, 0px);
       margin: 0;
-      z-index: 1100 !important;
+      z-index: 999 !important;
       width: 100% !important;
       max-width: none;
-      height: var(--webwigo-visible-height, 100dvh) !important;
+      height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
       box-sizing: border-box;
       border: 0;
       border-radius: 0;

@@ -19,16 +19,13 @@ define([
   "text!app/tpl/gpsr.html",
   "lib/m_gps",
   "lib/m_map",
-  "lib/m_rdr",
-  "lib/m_emu",
   "app/app0",
-], function(T, mGPS, mMAP, mRDR, mEMU, App) {
+], function(T, mGPS, mMAP, App) {
 
   var _gpsdata = {
     run: mGPS.IsEnabled(),
     lat: undefined,
-    lng: undefined,
-    acc: undefined
+    lng: undefined
   }
 
   function formatCoordinate(value, positive, negative, degreeWidth) {
@@ -52,16 +49,6 @@ define([
     },
     template  : _.template(T),
     initialize: function() {
-      $("#device-gps").on("click", mGPS.ToggleDevice)
-      this.listenTo(mEMU, "evt-emu-cartridge-playing", function() { $("#device-gps").prop("disabled", false) })
-      this.listenTo(mEMU, "evt-emu-started evt-emu-stopped", function() { $("#device-gps").prop("disabled", true) })
-      this.listenTo(mGPS, "evt-device-status", function(active, message) {
-        $("#device-gps").attr("aria-pressed", active).text(active ? "Stop device GPS" : "Use device GPS")
-        if (!active || message) _gpsdata.acc = undefined
-        _gpsdata.device = active
-        _gpsdata.status = message
-        this.render()
-      })
       mGPS.Create()
       this.render()
 
@@ -87,32 +74,14 @@ define([
         _gpsdata.run = status
         this.render()
       })
-
-      this.listenTo(mGPS, "evt-gps-accuracy-change", function(acc) {
-        if (!_gpsdata.device) return
-        _gpsdata.acc = Number.isFinite(acc) && acc >= 0 ? Math.round(acc) : undefined
-        this.render()
-      })
-
-      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
-        _gpsdata.acc = undefined
-        this.render()
-      })
-
-      this.listenTo(mEMU, "evt-emu-stopped", function() {
-        _gpsdata.acc = undefined
-        this.render()
-      })
     },
 
     render: function() {
       var focused = document.activeElement.id
       this.$el.html(this.template({
-        device: _gpsdata.device, status: _gpsdata.status,
         running  :      _gpsdata.run ,
         latitude : formatCoordinate(_gpsdata.lat, "N", "S", 2),
-        longitude: formatCoordinate(_gpsdata.lng, "E", "W", 3),
-        accuracy : _gpsdata.acc
+        longitude: formatCoordinate(_gpsdata.lng, "E", "W", 3)
       }))
       if (focused === "id-gpsr-toggle-onoff")
         $("#id-gpsr-toggle-onoff").focus()

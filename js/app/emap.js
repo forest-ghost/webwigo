@@ -20,15 +20,13 @@ define([
   "awesomemarkers",
   "custombutton",
   "lib/m_map",
-  "lib/m_gps",
   "app/app0"
-], function(L, AwesomeMarkers, custombutton, mMAP, mGPS, App) {
+], function(L, AwesomeMarkers, custombutton, mMAP, App) {
 
   var map    = undefined
   var player = undefined
   var zones  = []
   var basemap
-  var locationRequest = 0
 
   function _mapOnPlayerMoveEnd(event) {
     player.setLatLng(
@@ -40,31 +38,6 @@ define([
     player.setLatLng(
       mMAP.setPlayerLocation(event.target.getLatLng())
     )
-  }
-
-  function centerOnDevice() {
-    var request = ++locationRequest
-    function showLocationError(message) {
-      var status = document.createElement("span")
-      status.setAttribute("role", "status")
-      status.textContent = message
-      L.popup().setLatLng(map.getCenter()).setContent(status).openOn(map)
-    }
-
-    if (!navigator.geolocation) {
-      showLocationError("Your browser does not provide your location.")
-      return
-    }
-
-    navigator.geolocation.getCurrentPosition(function(position) {
-      if (request === locationRequest)
-        map.setView([position.coords.latitude, position.coords.longitude], 16, { animate: false })
-    }, function(error) {
-      if (request === locationRequest)
-        showLocationError(error.code === 1
-          ? "Location permission was denied. You can still move around the map."
-          : "Could not find your location. You can try again or move around the map.")
-    }, { timeout: 10000, maximumAge: 60000 })
   }
 
   function _mapCreate(div, loc) {
@@ -107,12 +80,10 @@ define([
       mMAP.showHiddenZones(enabled)
     })
 
-    $("#id-center-device").on("click", centerOnDevice)
     L.control.custombutton({
       title: "Center on player",
       icon: "fa fa-circle-o fa-lg",
       callback: function() {
-        locationRequest++
         map.closePopup().setView(player.getLatLng(), 16, { animate: false })
       }
     }).addTo(map)
@@ -121,7 +92,6 @@ define([
       title: "Fit zones on map",
       icon: "fa fa-square-o fa-lg",
       callback: function() {
-        locationRequest++
         var bounds = L.latLngBounds([])
         zones.forEach(function(zone) {
           if (zone && map.hasLayer(zone) && zone.getBounds().isValid())
@@ -164,10 +134,6 @@ define([
     player.on("dragend", _mapOnPlayerMoveEnd)
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
     player.addTo(map)
-    mGPS.on("evt-device-status", function(active) {
-      if (active) player.dragging.disable()
-      else player.dragging.enable()
-    })
   }
 
   var ViewEMap = Backbone.View.extend({
@@ -196,7 +162,6 @@ define([
 
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
-        locationRequest++
         map.setView(loc, 16, { animate: false })
       })
 

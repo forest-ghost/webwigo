@@ -479,13 +479,7 @@ test("tall cartridge icons and long descriptions stay inside their list rows", a
 test("the map starts at world zoom and the location and cartridge controls work", async ({ page }) => {
   await page.addInitScript(() => {
     window.locationRequests = 0
-    navigator.geolocation.getCurrentPosition = (success, error) => {
-      window.locationRequests++
-      if (window.locationRequests === 1)
-        success({ coords: { latitude: 12.5, longitude: -6.25 } })
-      else
-        error({ code: 1 })
-    }
+    navigator.geolocation.getCurrentPosition = navigator.geolocation.watchPosition = () => ++window.locationRequests
   })
   await page.reload({ waitUntil: "networkidle" })
   const map = page.locator("#id-emap")
@@ -508,14 +502,7 @@ test("the map starts at world zoom and the location and cartridge controls work"
   const marker = () => page.evaluate(() => new Promise(resolve => {
     require(["lib/m_gps"], gps => resolve(gps.getPlayerLocation()))
   }))
-  const locate = page.getByRole("button", { name: "Center on my location", exact: true })
-  await page.locator("#id-webwigo-more-menu").click()
-  await locate.click()
-  await expect.poll(view).toEqual({ lat: 12.5, lng: -6.25, zoom: 16 })
-  expect(await marker()).toEqual({ lat: 0, lng: 0 })
-  await page.locator("#id-webwigo-more-menu").click()
-  await locate.click()
-  await expect(map.getByText("Location permission was denied.", { exact: false })).toBeVisible()
+  await expect(page.locator("#device-gps, #id-center-device")).toHaveCount(0)
 
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const start = { lat: 0.05, lng: 0.04 }
@@ -546,36 +533,31 @@ test("the map starts at world zoom and the location and cartridge controls work"
   expect(center.lat).toBeLessThan(21)
   expect(center.zoom).toBeLessThan(16)
   expect(await marker()).toEqual(moved)
+  expect(await page.evaluate(() => window.locationRequests)).toBe(0)
 })
 
-test("phone player follows device fixes into a zone and releases GPS on stop", async ({ page }) => {
+test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
-  await page.evaluate(() => {
-    navigator.geolocation.watchPosition = success => {
-      window.sendFix = (lat, lng) => success({ coords: { latitude: lat, longitude: lng, accuracy: 7 } })
-      return 42
-    }
-    navigator.geolocation.clearWatch = id => { window.clearedWatch = id }
-  })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await page.getByRole("button", { name: "Play", exact: true }).click()
   await expect(message(page)).toContainText("Choose a test")
   await page.getByRole("button", { name: "View map" }).click()
   await expect(message(page)).toBeHidden()
-  await page.getByRole("button", { name: "Menu", exact: true }).click()
-  await page.getByRole("button", { name: "Use device GPS" }).click()
   await page.getByRole("button", { name: "Show player" }).click()
   await message(page).getByRole("button", { name: "Gameplay" }).click()
   await message(page).getByRole("button", { name: "Ok" }).click()
   await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
-  await page.evaluate(() => window.sendFix(0.05, 0.05))
+  await page.evaluate(() => new Promise(resolve => {
+    require(["lib/m_map"], map => {
+      map.setPlayerLocation({ lat: 0.05, lng: 0.05 })
+      resolve()
+    })
+  }))
   await expect(message(page)).toContainText("Entered the test zone")
   await page.getByRole("button", { name: "View map" }).click()
-  await expect(page.locator("#id-accuracy")).toHaveText("7 m")
   await page.getByRole("button", { name: "Menu", exact: true }).click()
   await page.locator("summary").filter({ hasText: "Tools" }).click()
   await page.locator("#id-stop-cartridge").click()
-  expect(await page.evaluate(() => window.clearedWatch)).toBe(42)
 })
 
 test("toolbar menus and the player sheet fit at responsive boundaries", async ({ page }) => {
@@ -614,8 +596,14 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         expect(bounds.width).toBeLessThanOrEqual(400)
         expect(bounds.y + bounds.height).toBeLessThanOrEqual(height)
       } else {
-        expect(bounds.y).toBeCloseTo(0, 0)
-        expect(bounds.height).toBeCloseTo(height, 0)
+        const header = await page.locator("#header").boundingBox()
+        expect(bounds.y).toBeCloseTo(header.y + header.height, 0)
+        expect(bounds.y + bounds.height).toBeCloseTo(height, 0)
+        await reachable(tools)
+        await tools.click()
+        await reachable(page.locator("#id-webwigo-audio-toggle"))
+        await tools.click()
+        await expect(message(page)).toBeVisible()
         expect(bounds.width).toBeCloseTo(width, 0)
       }
       await viewMap.click()

@@ -382,7 +382,7 @@ define([
               name        : item.name               ,
               fallbackIcon: categoryIcons[screenidx],
               icon        : item.icon               ,
-              desc        : mTPL.richText(nobr(item.description)) ,
+              desc        : screenidx === LOCATIONSCREEN ? "" : mTPL.richText(nobr(item.description)) ,
               complete    : item.complete           ,
               needrouting : needrouting(screenidx)  ,
               distance    : item.distance           ,

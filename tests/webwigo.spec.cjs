@@ -662,3 +662,34 @@ test("mobile cartridge categories stay available between lists and task details"
   await expect(message(page)).toContainText("Used the tool on the token")
   await expect(categories).toBeHidden()
 })
+
+test("Locations separates the category label and shows zone descriptions only in details", async ({ page }) => {
+  const name = "Observation station by the northern trail entrance"
+  const desc = "Look beside the old gate."
+  const lua = fixture("gameplay.lua").toString().replace(/function cart:OnStart\(\)[\s\S]*?return cart/,
+    "function cart:OnStart() end\nreturn cart")
+  await load(page, "locations.lua", Buffer.from(lua))
+  await page.locator("#id-splashscreen-play").click()
+  const category = page.locator("#id-mainscreen-items-1")
+  await expect(category).toBeVisible()
+  await page.evaluate(([name, description]) => new Promise(resolve => {
+    require(["lib/m_wig"], wig => {
+      wig.trigger("evt-wig-refresh-objects", {
+        zones: [{ idx: 1, name, description, distance: 25, bearing: 0, commands: [] }],
+        items: [], inven: [], tasks: [],
+      })
+      resolve()
+    })
+  }), [name, desc])
+  await expect(category).toContainText(name)
+  const cells = category.locator(".wig-cell")
+  const first = await cells.first().boundingBox()
+  const second = await cells.last().boundingBox()
+  expect(first.x + first.width).toBeLessThanOrEqual(second.x + 1)
+  await category.click()
+  const row = page.locator("#id-listscreen-items button").first()
+  await expect(row).toContainText(name)
+  await expect(row).not.toContainText(desc)
+  await row.click()
+  await expect(page.locator("#id-detailscreen-desc")).toContainText(desc)
+})

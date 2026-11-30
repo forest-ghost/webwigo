@@ -121,7 +121,7 @@ define([
         $("#id-load-rem-nam").text(_params.cart_name)
         $("#id-load-rem-typ").text(_params.cart_type)
       } else {
-        $("#id-load-msg").html("Load cartridge from your computer")
+        $("#id-load-msg").html("Choose a Wherigo cartridge")
         $("#id-load-rem").hide()
         $("#id-load-loc").show()
       }

@@ -5,16 +5,8 @@
         Simulated GPS <% if (running) print("on"); else print("off") %>
     </button><% } %>
     <% if (status) { %><span role="status"><%- status %></span><% } %>
-    <br>
-    <span>
-        <i class="fa fa-location-arrow"></i>
-        &nbsp;
-        <span id="id-latitude"><%= latitude %></span> <span id="id-longitude"><%= longitude %></span>
-        &nbsp;&nbsp;&nbsp;
-        <span class="gps-accuracy" title="GPS accuracy in meters">
-          <i class="fa fa-wifi" aria-hidden="true"></i>
-          &nbsp;
-          <span id="id-accuracy"><%= accuracy %></span>
-        </span>
-    </span>
+    <div><span id="id-latitude"><%= latitude %></span> <span id="id-longitude"><%= longitude %></span></div>
+    <% if (device && !status && accuracy !== undefined) { %>
+      <div>Accuracy: <span id="id-accuracy"><%= accuracy %> m</span></div>
+    <% } %>
 </div>

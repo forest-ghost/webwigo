@@ -40,21 +40,45 @@ define([
     var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
     var toolsMenu = $("#id-builder-tools + ul")
     var moreMenu = $("#id-webwigo-more-menu + ul")
-    var moreEntries = moreMenu.children()
+    var groups = [moreMenu, toolsMenu].map(function(menu) {
+      var heading = menu.children(".compact-menu-heading")
+      var details = $("<details>", { name: "mobile-toolbar-section" })
+      $("<summary>").text(heading.text()).appendTo(details)
+      var list = $("<ul>").appendTo(details)
+      var wrapper = $('<li class="mobile-menu-section">').append(details)
+      heading.remove()
+      return { menu: menu, entries: menu.children(), details: details, list: list, wrapper: wrapper }
+    })
     function arrangeMenus() {
       $("#header .toolbar-dropdown.open > button").trigger("click")
-      if (compact.matches) {
-        moreEntries.appendTo(toolsMenu)
-        $("#id-webwigo-audio-toggle").parent().insertAfter($("#device-gps").parent())
-      } else {
-        moreEntries.appendTo(moreMenu)
-      }
+      groups.forEach(function(group) {
+        group.details.prop("open", false)
+        if (compact.matches) {
+          group.entries.appendTo(group.list)
+          group.wrapper.appendTo(toolsMenu)
+        } else {
+          group.entries.appendTo(group.menu)
+          group.wrapper.detach()
+        }
+      })
       var menuLabel = compact.matches ? "Menu" : "Tools"
       $("#tools-label").text(menuLabel)
       $("#id-builder-tools").attr("aria-label", menuLabel)
-      $("#load-label").text(compact.matches ? "Load file" : "Load")
+      $("#load-label").text("Load")
       $("#id-tab-btn-load").attr("aria-label", compact.matches ? "Load file" : "Load cartridge")
     }
+    toolsMenu.on("click", "summary", function(event) {
+      event.stopPropagation()
+      if (!this.parentElement.open)
+        toolsMenu.find("details").prop("open", false)
+    })
+    toolsMenu.parent().on("show.bs.dropdown", function() {
+      if (!compact.matches) return
+      groups.forEach(function(group) {
+        group.details.prop("open", group.menu === moreMenu)
+      })
+      toolsMenu.scrollTop(0)
+    })
     arrangeMenus()
     compact.addEventListener("change", arrangeMenus)
     $("#id-webwigo-about").on("hidden.bs.modal", function() {

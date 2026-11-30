@@ -83,7 +83,7 @@
   line-height   : 32px;
   vertical-align: inherit;
   */
-  font-size     : 2em;
+  font-size     : 16px;
 }
 
 .wig-bearing {
@@ -371,27 +371,29 @@
   text-align: center;
 }
 
-/* Cartridge popups fill the visible browser viewport at every screen size. */
+/* On compact layouts, cartridge popups use the visible phone viewport. */
 .emulator-dialog:has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])) {
-  & .ui-dialog-titlebar-buttonpane, & .ui-dialog-titlebar-close, & .ui-resizable-handle { display: none !important; }
+  & .ui-dialog-titlebar-buttonpane, & .ui-dialog-titlebar-close { display: none !important; }
   & .ui-dialog-titlebar { display: flex; align-items: center; justify-content: space-between; flex: none; }
   & .ui-dialog-title { width: auto; }
   & .mobile-view-map, & .mobile-player-toggle { min-height: 44px; padding: 0 12px; }
 
   &:not(.mobile-player-hidden) {
-    position: fixed !important;
-    top: auto !important;
-    left: 0 !important;
-    bottom: var(--webwigo-bottom-inset, 0px);
-    margin: 0;
-    z-index: 1100 !important;
-    width: 100% !important;
-    max-width: none;
-    height: var(--webwigo-visible-height, 100dvh) !important;
-    box-sizing: border-box;
-    border: 0;
-    border-radius: 0;
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+      position: fixed !important;
+      top: auto !important;
+      left: 0 !important;
+      bottom: var(--webwigo-bottom-inset, 0px);
+      margin: 0;
+      z-index: 1100 !important;
+      width: 100% !important;
+      max-width: none;
+      height: var(--webwigo-visible-height, 100dvh) !important;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 0;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
     background: white;
     display: flex;
     flex-direction: column;
@@ -416,4 +418,26 @@
   }
 }
 
-.emulator-dialog .wig-text { font-size: 18px; line-height: 1.5; }
+.emulator-dialog #id-emul,
+.emulator-dialog #id-emul :is(h1, h2, h3, h4, h5, h6, small, button, input, select, textarea) { font-size: 16px; }
+.emulator-dialog .wig-text { font-size: 16px; line-height: 1.5; }
+
+@media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
+  .emulator-dialog:not(.mobile-player-hidden) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  .emulator-dialog[style*="height: auto"]:not(.mobile-player-hidden) {
+    height: min(640px, calc(100dvh - 60px)) !important;
+  }
+  .emulator-dialog > .ui-dialog-titlebar { flex: none; }
+  .emulator-dialog:not(.mobile-player-hidden) > #id-emul {
+    flex: 1;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  #id-splashscreen:not([hidden]) { height: 100%; max-height: 100%; }
+  #id-splashscreen-description { flex: 1; }
+}

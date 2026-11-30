@@ -33,7 +33,7 @@ define([
 
   function formatCoordinate(value, positive, negative, degreeWidth) {
     if (!Number.isFinite(value))
-      return "..."
+      return ""
 
     var thousandthsOfMinute = Math.round(Math.abs(value) * 60000)
     var degrees = Math.floor(thousandthsOfMinute / 60000)
@@ -41,12 +41,6 @@ define([
     return (value < 0 ? negative : positive) +
       String(degrees).padStart(degreeWidth, "0") + "° " +
       minutes.toFixed(3).padStart(6, "0")
-  }
-
-  function _acc(acc) {
-    if (acc && (acc < 1000))
-      return acc + "m"
-    return "..."
   }
 
   var ViewGpsr = Backbone.View.extend({
@@ -63,6 +57,7 @@ define([
       this.listenTo(mEMU, "evt-emu-started evt-emu-stopped", function() { $("#device-gps").prop("disabled", true) })
       this.listenTo(mGPS, "evt-device-status", function(active, message) {
         $("#device-gps").attr("aria-pressed", active).text(active ? "Stop device GPS" : "Use device GPS")
+        if (!active || message) _gpsdata.acc = undefined
         _gpsdata.device = active
         _gpsdata.status = message
         this.render()
@@ -94,8 +89,9 @@ define([
       })
 
       this.listenTo(mGPS, "evt-gps-accuracy-change", function(acc) {
-        _gpsdata.acc = acc
-        $("#id-accuracy").html(_acc(_gpsdata.acc))
+        if (!_gpsdata.device) return
+        _gpsdata.acc = Number.isFinite(acc) && acc >= 0 ? Math.round(acc) : undefined
+        this.render()
       })
 
       this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
@@ -116,7 +112,7 @@ define([
         running  :      _gpsdata.run ,
         latitude : formatCoordinate(_gpsdata.lat, "N", "S", 2),
         longitude: formatCoordinate(_gpsdata.lng, "E", "W", 3),
-        accuracy : _acc(_gpsdata.acc)
+        accuracy : _gpsdata.acc
       }))
       if (focused === "id-gpsr-toggle-onoff")
         $("#id-gpsr-toggle-onoff").focus()

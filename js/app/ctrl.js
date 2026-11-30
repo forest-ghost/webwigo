@@ -28,7 +28,7 @@ define([
   var ViewCtrl = Backbone.View.extend({
     el        : $("#menu-left"),
     events    : {
-      "click #id-tab-btn-load": function() {
+      "click #id-tab-btn-load, #id-load-another": function() {
         viewLoad.toggle()
         viewInfo.hide  ()
       },

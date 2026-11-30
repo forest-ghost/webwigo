@@ -113,7 +113,7 @@ for (const extension of ["gwc", "gwz"]) {
     const speaker = page.locator("#id-webwigo-audio-toggle")
     if (await speaker.getAttribute("title") === "Enable cartridge sound") {
       await page.getByRole("button", { name: "View map" }).click()
-      await page.getByRole("button", { name: "More", exact: true }).click()
+      await page.getByRole("button", { name: "Settings", exact: true }).click()
       await speaker.click()
     }
     await page.waitForFunction(() => window.testTone?.ended)

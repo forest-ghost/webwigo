@@ -82,7 +82,7 @@ if (!vercel)
     "",
   ].join("\n"))
 async function packageClassic() {
-  const revision = "37f05f2feb6e20de7be58da0d1a4b38aeffbca49"
+  const revision = "c2bc7eb39d38e0b164a11dcc748b8081db327770"
   const archive = await fetch("https://codeload.github.com/forest-ghost/webwigo/tar.gz/" + revision, {
     signal: AbortSignal.timeout(30000),
   })

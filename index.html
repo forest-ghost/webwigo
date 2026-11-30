@@ -107,14 +107,16 @@
 
   <body>
     <div id="header">
+      <div class="toolbar-brand"><img src="img/webwigo.svg" width="30" height="30" alt="">WebWigo</div>
       <ul id="menu-left" class="menu">
         <li data-menuanchor="map" class="return-to-map">
           <a href="#map">Back to map</a>
         </li>
-        <li>
-          <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play" aria-hidden="true" title="Play/Stop"></i></button>
+        <li class="desktop-play-action">
+          <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play-circle" aria-hidden="true" title="Play/Stop"></i></button>
         </li>
-        <li>
+        <li class="compact-player-action"><button type="button" id="id-view-player" class="menu-action" aria-controls="id-emul">View player</button></li>
+        <li class="load-action">
           <button type="button" id="id-tab-btn-load" class="menu-action" aria-label="Load cartridge" autocomplete="off" disabled>
             <i class="fa fa-folder-open-o" aria-hidden="true"></i> <span id="load-label">Load</span>
           </button>
@@ -122,24 +124,29 @@
         <li class="dropdown toolbar-dropdown">
           <button type="button" id="id-builder-tools" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fa fa-bars mobile-menu-icon" aria-hidden="true"></i><span id="tools-label">Tools</span> <span class="caret" aria-hidden="true"></span></button>
           <ul class="dropdown-menu" aria-labelledby="id-builder-tools">
-            <li><button type="button" id="device-gps" class="menu-action" disabled aria-pressed="false">Use device GPS</button></li>
-            <li><button type="button" id="id-center-device" class="menu-action">Center on my location</button></li>
-            <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
-            <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li class="compact-menu-heading">Tools</li>
+            <li class="compact-run-action"><button type="button" id="id-load-another" class="menu-action">Load another cartridge</button></li>
             <li><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>
             <li><button type="button" id="id-tab-btn-info" class="menu-action" disabled>Cartridge info</button></li>
             <li data-menuanchor="code"><button type="button" id="id-tab-btn-code" class="menu-action disabled" disabled>Code</button></li>
             <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Data</button></li>
+            <li class="compact-run-action"><button type="button" id="id-stop-cartridge" class="menu-action">Stop cartridge</button></li>
             <li><button type="button" id="id-tab-btn-debug" class="menu-action">Debug console</button></li>
           </ul>
         </li>
       </ul>
       <ul id="menu-right" class="menu">
         <li class="dropdown toolbar-dropdown">
-          <button type="button" id="id-webwigo-more-menu" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false">More <span class="caret" aria-hidden="true"></span></button>
+          <button type="button" id="id-webwigo-more-menu" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Settings <span class="caret" aria-hidden="true"></span></button>
           <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="id-webwigo-more-menu">
-            <li><a id="id-webwigo-about-link" href="#id-webwigo-about" data-toggle="modal" aria-haspopup="dialog" aria-controls="id-webwigo-about">About</a></li>
+            <li class="compact-menu-heading">Settings</li>
             <li><button type="button" class="menu-action" id="id-webwigo-audio-toggle" aria-label="Cartridge sound" aria-pressed="true" title="Turn sound off"><span><i class="fa fa-volume-up" aria-hidden="true"></i> Sound</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="device-gps" class="menu-action" disabled aria-pressed="false">Use device GPS</button></li>
+            <li><button type="button" id="id-center-device" class="menu-action">Center on my location</button></li>
+            <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li class="divider" role="separator"></li>
+            <li><a id="id-webwigo-about-link" href="#id-webwigo-about" data-toggle="modal" aria-haspopup="dialog" aria-controls="id-webwigo-about">About</a></li>
             <li><a href="classic/index.html" target="_blank" rel="noopener">Classic WebWigo</a></li>
           </ul>
         </li>
@@ -209,6 +216,7 @@
             <h2 class="modal-title" id="id-webwigo-about-title">About WebWigo</h2>
           </div>
           <div class="modal-body">
+            <p>A browser-based Wherigo emulator</p>
             <p>Originally created by kikinoot.</p>
             <p>This version is maintained by Forest-Ghost.</p>
             <p>You may redistribute WebWigo under the GNU GPL version 3 or later.

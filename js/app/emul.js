@@ -33,6 +33,7 @@ define([
     var wide = !window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)").matches
     $("#id-emul").dialog("option", {
       width: Math.min(400, Math.max(0, window.innerWidth - 24)),
+      height: wide ? Math.min(640, window.innerHeight - 60) : "auto",
       maxHeight: Math.max(120, window.innerHeight - 60),
       draggable: wide,
       resizable: wide,
@@ -42,19 +43,26 @@ define([
 
   // toggle play/stop button
   function _toggle_playstop(fl) {
+    $("#menu-left").toggleClass("cartridge-running", !fl)
     $("#id-tab-btn-playstop").removeClass("disabled").prop("disabled", false)
       .attr("aria-label", fl ? "Play cartridge" : "Stop cartridge")
 
     $("#id-tab-btn-playstop i")
       .attr("title", fl ? "Play cartridge from the beginning" : "Stop and reset the current run")
       .toggleClass("fa-stop" , ! fl)
-      .toggleClass("fa-play" ,   fl)
+      .toggleClass("fa-play-circle" ,   fl)
   }
 
   var ViewEmul = Backbone.View.extend({
     el        : $("#menu-left"),
     events    : {
-      "click #id-tab-btn-playstop": function() {
+      "click #id-view-player": function() {
+        $.fn.fullpage.moveTo(SECTION_HOME)
+        _emulvdlg.removeClass("mobile-player-hidden").addClass("mobile-player-expanded")
+        _emulvdlg.find(".mobile-player-toggle").attr("aria-expanded", true).text("Hide player")
+        $("#id-emul").attr("tabindex", -1).trigger("focus")
+      },
+      "click #id-tab-btn-playstop, #id-stop-cartridge": function() {
         $.fn.fullpage.moveTo(SECTION_HOME)
         if (_is_running) {
           mEMU.Stop()

@@ -581,21 +581,24 @@
   #header .toolbar-dropdown .dropdown-menu a[href^="classic"]::before { content: "\f08e"; content: "\f08e" / ""; }
 }
 
-/* A newly loaded cartridge opens on its poster, filling the screen under the
-   menu like a Wherigo app. The handle still drags it down to show the map. */
+/* The tallest sheet size fills the screen right up to the menu bar. A newly
+   loaded cartridge opens on its poster at that size, like a Wherigo app, and
+   the handle still drags it down to show the map. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
-  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded:has(#id-splashscreen:not([hidden])) {
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded {
     height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
     display: flex !important;
     flex-direction: column;
     border-radius: 0;
     overflow: hidden;
   }
-  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded:has(#id-splashscreen:not([hidden])) > #id-emul {
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded > #id-emul {
     flex: 1 1 0;
     min-height: 0 !important;
     max-height: none !important;
     height: auto !important;
+  }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel.mobile-player-expanded > #id-emul:has(> #id-splashscreen:not([hidden])) {
     display: flex;
     flex-direction: column;
   }

@@ -30,6 +30,7 @@ define([], function() {
     var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
     var onSplash = false
     var openedForSplash = false
+    var listCategory = ""
 
     // Vertical layout: the map is a fifth category under the other four and
     // the simulated position stays along the bottom of the screen.
@@ -76,6 +77,15 @@ define([], function() {
           if (size() === "expanded")
             return resize("normal")
         }
+      }
+
+      // A list with nothing in it has no use for the tallest size, so moving
+      // from a full category to an empty one lets the sheet drop back.
+      var showing = list.length && !detail.length && !popup.length ? list.attr("data-category") || "" : ""
+      if (showing !== listCategory) {
+        listCategory = showing
+        if (showing && !vertical() && size() === "expanded" && !list.find(".wig-list-item").length)
+          return resize("normal")
       }
 
       var name = "Emulator"

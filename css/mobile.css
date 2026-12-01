@@ -6,7 +6,11 @@
 .mobile-title, .mobile-back, .mobile-tab-count, .mobile-vertical-foot, #id-mobile-position { display: none; }
 
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel#emulator-panel#emulator-panel,
+  #emulator-panel#emulator-panel > #id-emul { background: var(--phone-ground); }
   #emulator-panel {
+    --phone-ground: #f1f4f8;
+    --phone-card-shadow: 0 1px 2px #10204014, 0 3px 10px #1020400f;
     border-top: 0;
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -4px 18px #16324c26;
@@ -15,7 +19,7 @@
 
   /* The panel's colour continues below it, so no sliver of map can show
      under a message or the tabs while the browser bars settle. */
-  :root:not([data-mobile-layout="vertical"]) #emulator-panel { box-shadow: 0 -4px 18px #16324c26, 0 120px 0 0 white; }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel { box-shadow: 0 -4px 18px #16324c26, 0 120px 0 0 #f1f4f8; }
   :root:not([data-mobile-layout="vertical"]) #emulator-panel:has(#id-emul > :is(#id-mainscreen,#id-listscreen,#id-detailscreen):not([hidden])) {
     box-shadow: 0 -4px 18px #16324c26, 0 120px 0 0 var(--webwigo-blue);
   }
@@ -27,9 +31,9 @@
     gap: 0 6px;
     min-height: 44px;
     padding: 0 10px;
-    border-bottom: 1px solid #dbe4ed;
+    border-bottom: 0;
     border-radius: 18px 18px 0 0;
-    background: #f4f8fd;
+    background: var(--phone-ground);
   }
   #emulator-panel .ui-dialog-title {
     position: absolute;
@@ -140,12 +144,31 @@
     font: 700 11px/18px Arial, sans-serif;
   }
 
+  /* Buttons: every row is its own rounded button on a light ground. */
+  #emulator-panel .wig-list-item,
+  #emulator-panel .wig-list-item:is(:hover, :focus) {
+    margin: 0 0 9px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 16px;
+    background: white;
+    box-shadow: var(--phone-card-shadow);
+  }
+  #emulator-panel .wig-list-item:is(:focus-visible, :active) { background: #e7f0fd; }
+  #emulator-panel :is(#id-detailscreen-items, #id-getinput) .wig-btn,
+  #emulator-panel #id-messagebox button + button {
+    border: 0;
+    background: white;
+    color: var(--webwigo-blue);
+    box-shadow: var(--phone-card-shadow);
+  }
+
   /* Rounded controls. */
   #emulator-panel .wig-btn,
   #emulator-panel :is(#id-messagebox, #id-getinput) .wig-btn,
   #emulator-panel #id-splashscreen-play { border-radius: 14px; }
   #emulator-panel .wig-image { border-radius: 12px; }
-  #emulator-panel .mobile-row-icon.fa { border-radius: 12px; background: #e7f0fd; color: var(--webwigo-blue); }
+  #emulator-panel .mobile-row-icon.fa { border-radius: 50%; background: var(--webwigo-blue); color: white; }
   #emulator-panel #id-splashscreen .wig-header { color: #17385f; }
   #emulator-panel #id-splashscreen h5.wig-header { color: #5a6b80; font-size: 14px; }
 
@@ -157,7 +180,8 @@
     padding: 4px 10px;
     border: 0;
     border-radius: 14px;
-    background: #eef4fc;
+    background: white;
+    box-shadow: var(--phone-card-shadow);
     color: #17385f;
     cursor: default;
   }
@@ -182,7 +206,7 @@
 */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
   [data-mobile-layout="vertical"] {
-    --vertical-foot: calc(34px + env(safe-area-inset-bottom, 0px));
+    --vertical-foot: calc(40px + env(safe-area-inset-bottom, 0px));
   }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel:not([data-view="map"]) {
     position: fixed !important;
@@ -198,7 +222,6 @@
     padding: 0;
     border-top: 0;
     border-radius: 0;
-    background: white;
     box-shadow: none;
   }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel > #id-emul {
@@ -213,8 +236,9 @@
   /* The map: only the title bar stays, with Back leading to the categories. */
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel.mobile-player-hidden {
     height: auto !important;
-    border-bottom: 1px solid #c9d5e2;
+    box-shadow: 0 2px 8px #16324c26;
   }
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel > .ui-dialog-titlebar { border-radius: 0; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel.mobile-player-hidden > .mobile-vertical-foot { display: none; }
   [data-mobile-layout="vertical"]:has(#emulator-panel.mobile-player-hidden) :is(#id-tab-gpsr-toaster, #id-start-steps) { display: none !important; }
   [data-mobile-layout="vertical"]:has(#emulator-panel.mobile-player-hidden) .leaflet-top { top: 46px; }
@@ -222,23 +246,29 @@
 
   /* Home: four cartridge categories, then the map. */
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden])) #id-mainscreen { display: block; }
-  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel #id-mainscreen-items { padding: 0; }
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel #id-mainscreen-items {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 4px 12px 0;
+  }
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel > .mobile-vertical-foot { padding: 9px 12px 6px; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-btn-large, .mobile-map-row) {
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 76px;
+    box-sizing: border-box;
+    min-height: 74px;
     margin: 0;
     padding: 8px 14px;
     border: 0;
-    border-bottom: 1px solid #d5dde7;
-    border-radius: 0;
+    border-radius: 16px;
     background: white !important;
+    box-shadow: var(--phone-card-shadow);
     color: #17385f;
     text-align: left;
     text-decoration: none !important;
   }
-  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-btn-large:nth-child(odd) { background: #f6f9fd !important; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-btn-large, .mobile-map-row):is(:hover, :focus-visible, :active) { background: #e3edfa !important; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-btn-large > .wig-table { display: block; width: 100%; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-btn-large .wig-row {
@@ -255,7 +285,7 @@
     flex: none;
     width: 44px;
     height: 44px;
-    border-radius: 14px;
+    border-radius: 50%;
     background: var(--webwigo-blue);
     color: white;
     font: 22px/44px FontAwesome;
@@ -299,8 +329,8 @@
     margin: 0;
     padding: 0 8px;
     border-radius: 13px;
-    background: var(--webwigo-blue);
-    color: white;
+    background: #e7f0fd;
+    color: var(--webwigo-blue);
     font: 700 14px/26px Arial, sans-serif;
     text-align: center;
   }
@@ -327,14 +357,24 @@
     height: var(--vertical-foot);
     padding: 0 0 env(safe-area-inset-bottom, 0px);
     border: 0;
-    border-top: 1px solid #c9d5e2;
-    background: #eef3f9;
-    box-shadow: 0 120px 0 0 #eef3f9;
-    color: #27486e;
-    font: 700 14px/1 ui-monospace, Menlo, Consolas, monospace;
-    white-space: pre;
+    background: #f1f4f8;
+    box-shadow: 0 120px 0 0 #f1f4f8;
   }
-  #id-mobile-position::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2e9e3f; }
-  #id-mobile-position[data-state="off"]::before { background: #b3261e; }
+  [data-mobile-layout="vertical"]:has(#emulator-panel.mobile-player-hidden) #id-mobile-position { background: transparent; box-shadow: none; pointer-events: none; }
+  #id-mobile-position span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 20px;
+    background: white;
+    box-shadow: 0 1px 2px #10204014, 0 3px 10px #1020400f;
+    color: #3b526f;
+    font: 600 12px/1 ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre;
+    pointer-events: auto;
+  }
+  #id-mobile-position span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2e9e3f; }
+  #id-mobile-position[data-state="off"] span::before { background: #b3261e; }
   [data-mobile-layout="vertical"]:has(#emulator-panel:not([style*="display: none"])) #id-tab-gpsr-toaster { display: none !important; }
 }

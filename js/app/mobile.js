@@ -29,7 +29,7 @@ define([], function() {
     // Vertical layout: the map is a fifth category under the other four and
     // the simulated position stays along the bottom of the screen.
     var foot = $('<div class="mobile-vertical-foot"><button type="button" class="mobile-map-row"><i class="fa fa-map-o" aria-hidden="true"></i><span><b>Map</b><small></small></span><i class="fa fa-angle-right" aria-hidden="true"></i></button></div>').appendTo(panel)
-    var position = $('<button type="button" id="id-mobile-position" title="Turn the simulated GPS on or off"></button>').appendTo(document.body)
+    var position = $('<button type="button" id="id-mobile-position" title="Turn the simulated GPS on or off"><span></span></button>').appendTo(document.body)
     foot.on("click", "button", function() { resize("hidden") })
     position.on("click", function() { $("#id-gpsr-toggle-onoff").trigger("click") })
 
@@ -86,7 +86,8 @@ define([], function() {
 
       var here = $("#id-latitude").text() + "  " + $("#id-longitude").text()
       var running = $("#id-gpsr-toggle-onoff").attr("aria-pressed") !== "false"
-      position.text(running ? here.trim() || "Waiting for a position" : "GPS off").attr("data-state", running ? "on" : "off")
+      position.children("span").text(running ? here.trim() || "Waiting for a position" : "GPS off")
+      position.attr("data-state", running ? "on" : "off")
         .attr("aria-label", "Simulated GPS " + (running ? "on, " + here.trim() : "off"))
       // Mark empty categories so the vertical layout can leave their badge out.
       $("#id-mainscreen .wig-category-count").each(function() {

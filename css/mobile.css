@@ -348,9 +348,9 @@
     font: 22px/44px FontAwesome;
     text-align: center;
   }
-  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel #id-mainscreen-items-2 .wig-row::before { content: "\f06e"; }
-  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel #id-mainscreen-items-3 .wig-row::before { content: "\f0b1"; }
-  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel #id-mainscreen-items-4 .wig-row::before { content: "\f0ae"; }
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel #id-mainscreen-items-2 .wig-row::before { content: "\f06e"; content: "\f06e" / ""; }
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel #id-mainscreen-items-3 .wig-row::before { content: "\f0b1"; content: "\f0b1" / ""; }
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel #id-mainscreen-items-4 .wig-row::before { content: "\f0ae"; content: "\f0ae" / ""; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-btn-large .wig-cell { display: block; width: auto; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-btn-large .wig-cell:first-child { display: contents; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-btn-large .wig-cell:first-child > p:first-child,
@@ -471,4 +471,83 @@
 @media (max-width: 370px) {
   #header .toolbar-brand { font-size: 0; }
   #header #menu-left > li > button.menu-action { width: 50px; }
+}
+
+/* Phone menu: a rounded drop-down whose Tools and Settings rows fold out. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #header .toolbar-dropdown.open::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -12px;
+    z-index: 1001;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 3px;
+    background: white;
+    transform: rotate(45deg);
+  }
+  #header #id-builder-tools ~ .dropdown-menu {
+    top: calc(100% + 5px);
+    right: 6px;
+    width: min(310px, calc(100vw - 12px));
+    padding: 6px;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px #10204040;
+    color: #14315a;
+    font: 500 16px/1.25 Inter, Arial, sans-serif;
+  }
+  #header .mobile-menu-section + .mobile-menu-section { border-top: 0; }
+  #header .mobile-menu-section summary {
+    justify-content: flex-start;
+    min-height: 50px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  #header .mobile-menu-section summary::after { margin-left: auto; margin-right: 4px; border-color: #8fa0b5; }
+  #header .mobile-menu-section details[open] > summary { background: #e7f0fd; }
+  #header .mobile-menu-section ul { padding: 2px 0 4px 10px; }
+  #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a) {
+    justify-content: flex-start;
+    gap: 0;
+    min-height: 46px;
+    border-radius: 12px;
+    font: inherit;
+    text-decoration: none;
+  }
+  #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
+  #header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-size: 14px; font-weight: 700; }
+  #header .toolbar-dropdown .dropdown-menu .divider { margin: 4px 10px; }
+
+  /* One icon per row, all the same width so the labels line up. */
+  #header .mobile-menu-section summary::before,
+  #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before {
+    content: "\f0ad";
+    flex: none;
+    width: 24px;
+    margin-right: 12px;
+    color: var(--webwigo-blue);
+    font: 18px/1 FontAwesome;
+    text-align: center;
+  }
+  #header .mobile-menu-section + .mobile-menu-section summary::before { content: "\f013"; content: "\f013" / ""; }
+  #header #id-webwigo-audio-toggle .fa { display: none; }
+  #header #id-load-another::before { content: "\f115"; content: "\f115" / ""; }
+  #header #id-tab-btn-reload::before { content: "\f021"; content: "\f021" / ""; }
+  #header #id-tab-btn-info::before { content: "\f05a"; content: "\f05a" / ""; }
+  #header #id-tab-btn-code::before { content: "\f121"; content: "\f121" / ""; }
+  #header #id-tab-btn-data::before { content: "\f03e"; content: "\f03e" / ""; }
+  #header #id-stop-cartridge::before { content: "\f04d"; content: "\f04d" / ""; }
+  #header #id-tab-btn-debug::before { content: "\f120"; content: "\f120" / ""; }
+  #header #id-webwigo-audio-toggle::before { content: "\f028"; content: "\f028" / ""; }
+  #header #id-tab-btn-basemap::before { content: "\f0ac"; content: "\f0ac" / ""; }
+  #header #id-tab-btn-hidden-zones::before { content: "\f06e"; content: "\f06e" / ""; }
+  #header #id-emulator-look::before { content: "\f108"; content: "\f108" / ""; }
+  #header #id-mobile-layout::before { content: "\f10b"; content: "\f10b" / ""; font-size: 22px; }
+  #header #id-fullscreen-btn::before { content: "\f065"; content: "\f065" / ""; }
+  #header #id-webwigo-about-link::before { content: "\f129"; content: "\f129" / ""; }
+  #header .toolbar-dropdown .dropdown-menu a[href^="classic"]::before { content: "\f08e"; content: "\f08e" / ""; }
 }

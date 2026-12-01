@@ -913,7 +913,7 @@ test("mobile cartridge categories stay available between lists and task details"
   await categories.getByRole("button", { name: "You see" }).click()
   await expect(page.locator("#id-listscreen-items")).toContainText("Nothing of interest")
   await expect(categories).toHaveCSS("background-color", "rgb(15, 89, 193)")
-  await expect(categories.getByRole("button", { name: "You see" })).toHaveCSS("background-color", "rgb(255, 255, 255)")
+  await expect(categories.getByRole("button", { name: "You see" }).locator("i")).toHaveCSS("background-color", "rgb(13, 79, 170)")
   await expect(page.locator("#emulator-panel .mobile-title")).toHaveText("You see")
   await expect(page.locator("#id-listscreen-back")).toBeHidden()
   expect((await categories.boundingBox()).y + (await categories.boundingBox()).height).toBeCloseTo(760, 0)
@@ -1208,7 +1208,7 @@ test("the vertical phone layout lists five categories and returns from the map",
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
 
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
-  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("border-radius", "3px")
+  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("border-radius", "14px")
   await page.locator("#id-splashscreen-play").click()
   await message(page).getByRole("button", { name: "Gameplay" }).click()
   await message(page).getByRole("button", { name: "Ok" }).click()

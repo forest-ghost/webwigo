@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "install-browsers": "playwright install chromium firefox",
+    "preflight": "node ../tools/package-site.cjs && npm test",
     "test": "playwright test"
   },
   "devDependencies": {

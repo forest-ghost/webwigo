@@ -81,6 +81,7 @@ define([
             minWidth: 0,
             width: Math.min(800, Math.max(0, window.innerWidth - 24)),
             maxHeight: Math.max(120, window.innerHeight - 60),
+            closeText: "Back to Map",
             title: "Lua console"
           })
           button.prop("disabled", false)

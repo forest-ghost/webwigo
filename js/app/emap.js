@@ -20,8 +20,9 @@ define([
   "awesomemarkers",
   "custombutton",
   "lib/m_map",
+  "lib/m_rdr",
   "app/app0"
-], function(L, AwesomeMarkers, custombutton, mMAP, App) {
+], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App) {
 
   var map    = undefined
   var player = undefined
@@ -73,7 +74,17 @@ define([
         // The setting still applies to this tab.
       }
     })
-    $("#id-tab-btn-hidden-zones").on("click", function(event) {
+    var hiddenZones = $("#id-tab-btn-hidden-zones")
+    mRDR.on("evt-gwx-loaded", function(reader) {
+      var supported = reader.canSeeHiddenZones()
+      hiddenZones.prop("disabled", !supported)
+        .attr("title", supported ? null : "Hidden zones are unavailable for compiled GWC cartridges")
+      if (!supported) {
+        hiddenZones.attr("aria-pressed", "false")
+        mMAP.showHiddenZones(false)
+      }
+    })
+    hiddenZones.on("click", function(event) {
       event.stopPropagation()
       var enabled = this.getAttribute("aria-pressed") !== "true"
       this.setAttribute("aria-pressed", enabled)

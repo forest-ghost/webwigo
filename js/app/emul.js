@@ -27,7 +27,7 @@ define([
   // emulator window (dialog)
   var _emulvdlg   = undefined
 
-  var desktopSize = { width: 400, height: 640 }
+  var desktopSize = { width: 400, height: 480 }
   var lastViewport
 
   function fitEmulator() {

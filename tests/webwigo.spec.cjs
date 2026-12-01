@@ -151,7 +151,7 @@ test("first Play loads Lua, shows Loading, and retries a failed VM download", as
   await expect(page.locator("#id-emul")).toContainText("Could not load lua.vm.js")
   await page.locator("#id-lua-notice-ok").click()
   await expect(splashButton).toHaveAccessibleName("Play")
-  await expect(splashButton.locator(".fa-play-circle")).toBeVisible()
+  await expect(splashButton.locator(".fa-play")).toBeVisible()
   await splashButton.click()
   await expect(message(page)).toContainText("Choose a test")
   expect(requests).toHaveLength(2)
@@ -356,7 +356,7 @@ test("the Stop button recovers from a cartridge stuck during startup", async ({ 
 
 test("hidden zones disappear and can be shown explicitly by a builder", async ({ page }) => {
   const source = fixture("gameplay.lua").toString().replace(
-    'function cart:OnStart()\n', 'function cart:OnStart()\n  zone.Visible = false\n')
+    /function cart:OnStart\(\)\r?\n/, 'function cart:OnStart()\n  zone.Visible = false\n')
   await load(page, "zones.lua", Buffer.from(source))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
@@ -562,15 +562,15 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
 
 test("toolbar menus and the player sheet fit at responsive boundaries", async ({ page }) => {
   test.setTimeout(150000)
-  const longName = "LongCartridgeName".repeat(7) + ".lua"
-  await load(page, longName, fixture("gameplay.lua"))
+  const longName = "LongCartridgeName".repeat(7) + ".gwz"
+  await load(page, longName, await archive({ "cartridge.lua": fixture("gameplay.lua"), "marker.png": fixture("../../img/webwigo-192.png") }))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
   const tools = page.locator("#id-builder-tools")
   const more = page.locator("#id-webwigo-more-menu")
   const sheet = page.locator(".emulator-dialog")
   // Suppress animation delays so each check measures the settled layout.
-  await page.evaluate(() => { jQuery.fx.off = true })
+  await page.evaluate(() => { jQuery.fx.off = true; jQuery.fn.fullpage.setScrollingSpeed(0) })
   async function reachable(element) {
     await element.scrollIntoViewIfNeeded()
     await expect(element).toBeInViewport({ ratio: 0.99 })
@@ -636,9 +636,20 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       await tools.click()
       if (compactMenu) await page.locator("summary").filter({ hasText: "Tools" }).click()
       await page.locator("#id-tab-btn-debug").click()
-      const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: "Close"})
+      const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: "Back to Map"})
       await reachable(consoleClose)
       await consoleClose.click()
+      await expect(page.locator("#section-emap")).toHaveClass(/active/)
+      for (const section of ["code", "data"]) {
+        await tools.click()
+        if (compactMenu) await page.locator("summary").filter({ hasText: "Tools" }).click()
+        await page.locator("#id-tab-btn-" + section).click()
+        await expect(page.locator("#section-" + section)).toHaveClass(/active/)
+        const back = page.getByRole("link", { name: "Back to Map", exact: true })
+        await reachable(back)
+        await back.click()
+        await expect(page.locator("#section-emap")).toHaveClass(/active/)
+      }
       await sheet.getByRole("button", { name: "Show player" }).click()
       await reachable(message(page).getByRole("button", { name: "Gameplay" }))
     })
@@ -661,6 +672,29 @@ test("mobile cartridge categories stay available between lists and task details"
   await page.locator("#id-detailscreen-items").getByRole("button", { name: "Test token" }).click()
   await expect(message(page)).toContainText("Used the tool on the token")
   await expect(categories).toBeHidden()
+})
+test("desktop emulator keeps the height chosen with its bottom edge", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator(".emulator-dialog")
+  expect(await panel.boundingBox()).toMatchObject({ width: 400, height: 480 })
+  async function shrink() {
+    const before = await panel.boundingBox()
+    const handle = await panel.locator(".ui-resizable-s").boundingBox()
+    const x = handle.x + handle.width / 2
+    const y = handle.y + handle.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y - 110, { steps: 10 })
+    await page.mouse.up()
+    const after = await panel.boundingBox()
+    expect(Math.abs(before.height - after.height - 110)).toBeLessThan(12)
+    return after.height
+  }
+  const height = await shrink()
+  await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toContainText("Choose a test")
+  expect((await panel.boundingBox()).height).toBeCloseTo(height, 0)
+  await shrink()
 })
 
 test("Locations separates the category label and shows zone descriptions only in details", async ({ page }) => {
@@ -692,4 +726,20 @@ test("Locations separates the category label and shows zone descriptions only in
   await expect(row).not.toContainText(desc)
   await row.click()
   await expect(page.locator("#id-detailscreen-desc")).toContainText(desc)
+})
+
+test("hidden zone control follows the loaded cartridge format", async ({ page }) => {
+  const toggle = page.locator("#id-tab-btn-hidden-zones")
+  await load(page, "source.lua", fixture("gameplay.lua"))
+  await page.locator("#id-webwigo-more-menu").click()
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  await page.locator("#id-webwigo-more-menu").click()
+  await load(page, "compiled.gwc", compiled())
+  await expect(toggle).toBeDisabled()
+  await expect(toggle).toHaveAttribute("aria-pressed", "false")
+  await load(page, "archive.gwz", await archive())
+  await expect(toggle).toBeEnabled()
+  await load(page, "source.lua", fixture("gameplay.lua"))
+  await expect(toggle).toBeEnabled()
 })

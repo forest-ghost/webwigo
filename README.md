@@ -66,10 +66,10 @@ Run these commands from the checkout with Node.js 20 or later, npm, and Python 3
 ```sh
 npm --prefix tests ci
 npm --prefix tests run install-browsers
-npm --prefix tests test
+npm --prefix tests run preflight
 ```
 
-Playwright runs the checks in Chromium and Firefox against a local server.
+Before pushing a release, run preflight on the exact commit to be pushed. It packages the site, then Playwright runs the checks in Chromium and Firefox against a local server.
 The fixtures use fictional data. The tests generate the cartridge archives
 and audio in memory and block external requests, including map tiles.
 To rebuild the compiled fixtures, use both a 32-bit and a 64-bit Lua 5.1 compiler:

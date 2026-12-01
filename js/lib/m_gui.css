@@ -438,8 +438,10 @@
     box-sizing: border-box;
   }
   .emulator-dialog[style*="height: auto"]:not(.mobile-player-hidden) {
-    height: min(var(--desktop-player-height, 640px), calc(100dvh - 60px)) !important;
+    height: min(var(--desktop-player-height, 480px), calc(100dvh - 60px)) !important;
   }
+  .emulator-dialog > .ui-resizable-s { bottom: 0; }
+  .emulator-dialog > .ui-resizable-n { top: 0; }
   .emulator-dialog > .ui-dialog-titlebar { flex: none; }
   .emulator-dialog:not(.mobile-player-hidden) > #id-emul {
     flex: 1;

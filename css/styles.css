@@ -79,7 +79,7 @@ body {
 
 #header {
     box-sizing: border-box;
-    padding-inline: clamp(12px, 1.5vw, 28px);
+    padding-inline-end: clamp(12px, 1.5vw, 28px);
     background    : #0f59c1;
     top           : 0px;
     display       : flex;
@@ -203,7 +203,8 @@ li > a {
     display: flex;
     align-items: center;
     gap: 2px;
-    margin: 0 8px;
+    /* Center the 30px pin above the map zoom control at x = 34px. */
+    margin: 0 8px 0 19px;
     color: white;
     font-size: 18px;
     white-space: nowrap;
@@ -535,8 +536,25 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
     border-radius: 0;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.console-dialog .ui-dialog-titlebar { flex: none; min-height: 36px; }
-.console-dialog .ui-dialog-titlebar-close { width: 40px; height: 40px; margin-top: -20px; }
+.console-dialog .ui-dialog-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    padding: 0 4px 0 12px;
+}
+.console-dialog .ui-dialog-title { width: auto; }
+.console-dialog .ui-dialog-titlebar-close {
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 16px;
+    text-indent: 0;
+}
+.console-dialog .ui-dialog-titlebar-close .ui-icon { display: none; }
 .console-dialog #id-term { flex: 1; min-height: 0 !important; max-height: none !important; overflow: auto; }
 
 .data-file {
@@ -562,11 +580,21 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 .leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
 
 #id-tab-btn-playstop .fa-play-circle { font-size: 24px; vertical-align: middle; }
+#id-load-loc .btn-file {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 12px;
+}
+@media (pointer: coarse) {
+    #id-load-loc .btn-file { min-height: 44px; }
+}
+
 #id-splashscreen-play {
     display: grid;
     place-items: center;
-    min-height: 60px;
-    padding: 8px;
+    min-height: 44px;
+    padding: 4px;
     border: 0;
     border-radius: 8px;
     background: #0f59c1;
@@ -576,13 +604,13 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-splashscreen-play .fa-play {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    padding-left: 3px;
+    width: 32px;
+    height: 32px;
+    padding-left: 2px;
     border-radius: 50%;
     background: white;
     color: #0f59c1;
-    font-size: 21px;
+    font-size: 17px;
 }
 
 @media (min-width: 701px) {

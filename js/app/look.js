@@ -14,7 +14,34 @@
 */
 
 // Settings > Emulator look. The looks themselves are in css/looks.css.
-define([], function() {
+define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr) {
+
+  // The GPS look carries a readout of the simulated position under its screen.
+  function setupReadout() {
+    var readout = $('<div id="id-emulator-gps" role="status" aria-label="Simulated GPS position"></div>')
+    var state = { run: mGPS.IsEnabled() }
+
+    function render() {
+      var panel = $("#emulator-panel")
+      if (panel.length && !readout.parent().is(panel))
+        panel.append(readout)
+      var format = getViewGpsr.formatCoordinate
+      var position = format(state.lat, "N", "S", 2) + "  " + format(state.lng, "E", "W", 3)
+      readout.attr("data-state", state.run ? "on" : "off")
+        .text(!state.run ? "GPS off" : position.trim() || "Waiting for a position")
+    }
+
+    mMAP.on("evt-map-set-player-location", function(location) {
+      state.lat = location.lat
+      state.lng = location.lng
+      render()
+    })
+    mGPS.on("evt-gps-on-off-status", function(status) {
+      state.run = status
+      render()
+    })
+    return render
+  }
 
   var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Atlas"]]
   var KEY = "webwigo-emulator-look"
@@ -22,6 +49,7 @@ define([], function() {
   return function setupEmulatorLook() {
     var button = $("#id-emulator-look")
     var index = 0
+    var renderReadout = setupReadout()
     try {
       var saved = localStorage.getItem(KEY)
       LOOKS.forEach(function(look, i) { if (look[0] === saved) index = i })
@@ -31,6 +59,7 @@ define([], function() {
       document.documentElement.setAttribute("data-emulator-look", LOOKS[index][0])
       button.find(".toggle-state").text(LOOKS[index][1])
       button.attr("aria-label", "Emulator look: " + LOOKS[index][1] + ". Activate to change.")
+      renderReadout()
     }
 
     button.on("click", function(event) {

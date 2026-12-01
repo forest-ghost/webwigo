@@ -99,7 +99,9 @@ define([
 
   // singleton
   var _instance;
-  return function getViewGpsr() {
+  function getViewGpsr() {
     return (_instance = (_instance || new ViewGpsr()))
   }
+  getViewGpsr.formatCoordinate = formatCoordinate
+  return getViewGpsr
 });

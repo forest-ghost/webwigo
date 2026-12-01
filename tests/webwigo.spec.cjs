@@ -1167,6 +1167,9 @@ test("Settings switches the emulator look and remembers it", async ({ page }) =>
   // The menu stays open so the looks can be compared.
   await look.click()
   await expect(look).toContainText("GPS")
+  // The GPS look shows the simulated position under its screen.
+  await expect(page.locator("#id-emulator-gps")).toBeVisible()
+  await expect(page.locator("#id-emulator-gps")).toHaveText(/^[NS]\d{2}° \d{2}\.\d{3}\s+[EW]\d{3}° \d{2}\.\d{3}$/)
   await look.click()
   await expect(look).toContainText("Atlas")
   await expect(page.locator("#emulator-panel")).toHaveCSS("color", "rgb(244, 239, 228)")

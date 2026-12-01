@@ -236,6 +236,30 @@
     border-radius: 28px;
     box-shadow: inset 0 0 0 2px #11140e, 0 0 0 1px #4b5340, 0 18px 40px rgba(10, 20, 10, .4);
   }
+  [data-emulator-look="gps"] #emulator-panel > #id-emulator-gps {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-top: 2px solid #11140e;
+    background: #1b2114;
+    color: #c9f27a;
+    font: 700 14px/1.2 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: .04em;
+    white-space: pre;
+  }
+  [data-emulator-look="gps"] #id-emulator-gps::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6fdc4b;
+    box-shadow: 0 0 6px #6fdc4b;
+  }
+  [data-emulator-look="gps"] #id-emulator-gps[data-state="off"] { color: #8f9a80; }
+  [data-emulator-look="gps"] #id-emulator-gps[data-state="off"]::before { background: #6b7360; box-shadow: none; }
   [data-emulator-look="gps"] #emulator-panel .wig-btn-large .wig-row::before { font-size: 26px; }
   [data-emulator-look="gps"] #emulator-panel .wig-btn-large .wig-cell:first-child > p:first-child { font-family: var(--emu-display); font-weight: 700; }
 
@@ -250,3 +274,5 @@
   [data-emulator-look="atlas"] #emulator-panel .wig-message-more { color: #f4efe4; border-color: rgba(255, 255, 255, .2); }
   [data-emulator-look="atlas"] #emulator-panel .wig-message-body { scrollbar-color: #e9b872 transparent; }
 }
+
+#id-emulator-gps { display: none; }

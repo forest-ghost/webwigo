@@ -676,25 +676,25 @@ test("mobile cartridge categories stay available between lists and task details"
 test("desktop emulator keeps the height chosen with its bottom edge", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const panel = page.locator(".emulator-dialog")
-  expect(await panel.boundingBox()).toMatchObject({ width: 400, height: 480 })
-  async function shrink() {
+  expect(await panel.boundingBox()).toMatchObject({ width: 400 })
+  async function resizeBy(delta) {
     const before = await panel.boundingBox()
     const handle = await panel.locator(".ui-resizable-s").boundingBox()
     const x = handle.x + handle.width / 2
     const y = handle.y + handle.height / 2
     await page.mouse.move(x, y)
     await page.mouse.down()
-    await page.mouse.move(x, y - 110, { steps: 10 })
+    await page.mouse.move(x, y + delta, { steps: 10 })
     await page.mouse.up()
     const after = await panel.boundingBox()
-    expect(Math.abs(before.height - after.height - 110)).toBeLessThan(12)
+    expect(Math.abs(after.height - before.height - delta)).toBeLessThan(12)
     return after.height
   }
-  const height = await shrink()
+  const height = await resizeBy(110)
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
   expect((await panel.boundingBox()).height).toBeCloseTo(height, 0)
-  await shrink()
+  await resizeBy(-110)
 })
 
 test("Locations separates the category label and shows zone descriptions only in details", async ({ page }) => {

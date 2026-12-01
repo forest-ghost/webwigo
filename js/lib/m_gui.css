@@ -67,11 +67,13 @@
 
 .wig-btn-large .wig-row {
   display: grid;
-  grid-template-columns: 5.25em minmax(0, 1fr);
-  align-items: baseline;
-  column-gap: 8px;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
   text-align: left;
 }
+
+.wig-btn-large .wig-cell:first-child { text-align: center; }
+.wig-category-count { margin: 0; font-size: 1.9em; }
 
 .wig-table {
   display: table;
@@ -175,12 +177,22 @@
 }
 
 .emulator-dialog .btn-info {
-  background: #275ca8;
-  border-color: #235687;
+  background: var(--webwigo-player-blue);
+  border-color: #46b8da;
 }
 
 .emulator-dialog .btn-info:hover, .emulator-dialog .btn-info:focus {
-  background: #1c4b79;
+  background: #31b0d5;
+}
+
+.emulator-dialog .wig-btn-large.btn-info,
+.emulator-dialog .wig-btn-large.btn-info:is(:hover, :focus, :active) {
+  background: var(--webwigo-player-blue);
+  border-color: #46b8da;
+}
+.emulator-dialog .wig-btn-large.btn-info:is(:hover, :focus, :active) {
+  outline: 2px solid white;
+  outline-offset: -4px;
 }
 
 .mobile-view-map, .mobile-player-toggle { display: none; }
@@ -299,7 +311,7 @@
   .emulator-dialog:has(#id-emul > :is(#id-mainscreen,#id-listscreen,#id-detailscreen):not([hidden])) .mobile-category-bar {
     display: grid;
     grid-template-columns: repeat(4,minmax(0,1fr));
-    background: #275ca8;
+    background: var(--webwigo-player-blue);
   }
   .mobile-category-bar button {
     min-height: 58px;
@@ -313,7 +325,7 @@
   .emulator-dialog:has([data-category="1"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="1"] i,
   .emulator-dialog:has([data-category="2"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="2"] i,
   .emulator-dialog:has([data-category="3"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="3"] i,
-  .emulator-dialog:has([data-category="4"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="4"] i { background: #ffc533; color: #0a2a5c; }
+  .emulator-dialog:has([data-category="4"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="4"] i { background: white; color: var(--webwigo-player-blue); }
   .emulator-dialog:has(#id-mainscreen:not([hidden])) :is(#id-mainscreen,.ui-dialog-titlebar) { display: none; }
   .emulator-dialog:has(#id-mainscreen:not([hidden])) #id-emul {
     height: auto !important;
@@ -440,8 +452,22 @@
     box-sizing: border-box;
   }
   .emulator-dialog[style*="height: auto"]:not(.mobile-player-hidden) {
-    height: min(var(--desktop-player-height, 480px), calc(100dvh - 60px)) !important;
+    height: var(--desktop-player-height, auto) !important;
+    max-height: calc(100dvh - 60px);
   }
+  .emulator-dialog #id-emul, .emulator-dialog #id-emul .wig-text { font-size: 15.4px; }
+  .emulator-dialog #id-emul :is(button, input, textarea, select, h5) { font-size: 14px; }
+  /* Classic uses content-box buttons with 8px padding and a 1px border. */
+  .emulator-dialog .wig-btn-large { min-height: 114px; }
+  .emulator-dialog .wig-list-item { min-height: 82px; }
+  .emulator-dialog .wig-btn-small { height: 66px; }
+  .emulator-dialog .wig-list-routing { flex-basis: 64px; }
+  .emulator-dialog #id-emul h4 { font-size: 18px; }
+  .emulator-dialog #id-emul h3 { font-size: 24px; }
+  .emulator-dialog #id-emul small { font-size: 85%; }
+  .emulator-dialog .wig-text { line-height: 1.42857143; }
+  .emulator-dialog .wig-distance { font-size: 2em; }
+  .emulator-dialog .wig-image { max-width: min(256px, 100%); }
   .emulator-dialog > .ui-resizable-s { bottom: 0; }
   .emulator-dialog > .ui-resizable-n { top: 0; }
   .emulator-dialog > .ui-dialog-titlebar { flex: none; }
@@ -450,6 +476,9 @@
     min-height: 0 !important;
     height: auto !important;
     max-height: none !important;
+  }
+  .emulator-dialog[style*="height: auto"]:not(.mobile-player-hidden):has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])) {
+    height: min(var(--desktop-player-height, 480px), calc(100dvh - 60px)) !important;
   }
   #id-splashscreen:not([hidden]) { height: 100%; max-height: 100%; }
   #id-splashscreen-description { flex: 1; }

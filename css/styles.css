@@ -66,21 +66,25 @@ body {
 }
 
 /* Header and footer */
-:root { --webwigo-toolbar-height: 48px; }
+:root {
+    --webwigo-toolbar-height: 48px;
+    --webwigo-blue: #0f59c1;
+    --webwigo-player-blue: #5bc0de;
+}
 
 #header, #footer {
     min-width : 1024px;
     position  : fixed;
     display   : block;
     width     : 100%;
-    background: #28649c;
+    background: var(--webwigo-blue);
     z-index   : 9;
 }
 
 #header {
     box-sizing: border-box;
     padding-inline-end: clamp(12px, 1.5vw, 28px);
-    background    : #0f59c1;
+    background    : var(--webwigo-blue);
     top           : 0px;
     display       : flex;
     align-items   : center;
@@ -187,7 +191,7 @@ li > a {
     color                : #444;
     font-size            : 16px;
     line-height          : initial;
-    background-color     : #28649c;
+    background-color     : var(--webwigo-blue);
     -webkit-border-radius: 0 0 16px 16px;
     border-radius        : 0 0 16px 16px;
     display              : none;
@@ -214,6 +218,11 @@ li > a {
     width                : 320px;
     padding              : 16px 16px 0 16px;
     z-index              : 5000;
+}
+
+#id-tab-load-toaster .panel-heading {
+    background-color: var(--webwigo-blue);
+    color: white;
 }
 
 #menu-left > .load-action:has(> #id-tab-load-toaster) {
@@ -597,7 +606,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     padding: 4px;
     border: 0;
     border-radius: 8px;
-    background: #0f59c1;
+    background: var(--webwigo-blue);
     color: white;
 }
 #id-splashscreen-play:hover { background: #104da2; }
@@ -609,8 +618,14 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     padding-left: 2px;
     border-radius: 50%;
     background: white;
-    color: #0f59c1;
+    color: var(--webwigo-blue);
     font-size: 17px;
+}
+
+@media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
+    #header { font-size: 20px; }
+    #header .tab-toaster, #header .dropdown-menu, .info-label, .info-value { font-size: 14px; }
+    #header #id-tab-gpsr-toaster { font-size: 16px; }
 }
 
 @media (min-width: 701px) {

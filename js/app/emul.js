@@ -27,7 +27,7 @@ define([
   // emulator window (dialog)
   var _emulvdlg   = undefined
 
-  var desktopSize = { width: 400, height: 480 }
+  var desktopSize = { width: 400, height: null }
   var lastViewport
 
   function fitEmulator() {
@@ -38,8 +38,8 @@ define([
     if (viewport === lastViewport)
       return
     lastViewport = viewport
-    var height = Math.min(desktopSize.height, window.innerHeight - 60)
-    _emulvdlg.css("--desktop-player-height", height + "px")
+    var height = desktopSize.height ? Math.min(desktopSize.height, window.innerHeight - 60) : "auto"
+    _emulvdlg.css("--desktop-player-height", height === "auto" ? "" : height + "px")
     $("#id-emul").dialog("option", {
       width: Math.min(desktopSize.width, Math.max(0, window.innerWidth - 24)),
       height: wide ? height : "auto",

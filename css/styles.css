@@ -211,17 +211,10 @@ li > a {
 }
 
 #id-tab-load-toaster {
-    width                : 512px;
-    padding              : 4px;
-    border-radius        : 0 0 8px 8px;
+    width                : 320px;
+    padding              : 16px 16px 0 16px;
     z-index              : 5000;
 }
-
-#id-tab-load-toaster > .panel,
-#id-load-loc,
-#id-load-file-types { margin-bottom: 0; }
-
-#id-tab-load-toaster .panel-body { padding-bottom: 8px; }
 
 #menu-left > .load-action:has(> #id-tab-load-toaster) {
     position: relative;

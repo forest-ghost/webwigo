@@ -35,7 +35,7 @@ define([
       for (var i = LOCATIONSCREEN; i <= TASKSCREEN; i++) {
         var tab = $('<button type="button"></button>').attr("data-category", i).appendTo(bar)
         $("<i aria-hidden='true'>").addClass("fa fa-" + categoryIcons[i]).appendTo(tab)
-        $("<span>").appendTo(tab)
+        $("<span>").text(_screens[i].name).appendTo(tab)
       }
       bar.on("click", "button", function() {
         var category = Number(this.dataset.category)
@@ -46,10 +46,6 @@ define([
         else ListScreen(category)
       })
     }
-    bar.children().each(function() {
-      var screen = _screens[Number(this.dataset.category)]
-      $(this).find("span").text(screen.name + " " + screen.items.length)
-    })
   }
 
   //

@@ -67,8 +67,10 @@
 
 .wig-btn-large .wig-row {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 5.25em minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 8px;
+  text-align: left;
 }
 
 .wig-table {
@@ -173,7 +175,7 @@
 }
 
 .emulator-dialog .btn-info {
-  background: #28649c;
+  background: #275ca8;
   border-color: #235687;
 }
 
@@ -297,7 +299,7 @@
   .emulator-dialog:has(#id-emul > :is(#id-mainscreen,#id-listscreen,#id-detailscreen):not([hidden])) .mobile-category-bar {
     display: grid;
     grid-template-columns: repeat(4,minmax(0,1fr));
-    background: #1565d8;
+    background: #275ca8;
   }
   .mobile-category-bar button {
     min-height: 58px;

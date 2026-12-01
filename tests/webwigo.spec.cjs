@@ -195,8 +195,8 @@ for (const [extension, makeCartridge] of [["gwz", archive], ["gwc", compiled]]) 
       const info = page.locator("#id-tab-info-toaster")
       await expect(info).toContainText("3 (1 Lua, 0 images, 1 sounds, 1 others)")
       await page.locator("#id-builder-tools").click()
-      await page.locator("#id-tab-btn-info").click()
       await expect(info).toBeHidden()
+      await page.locator("#id-builder-tools").click()
     }
     await page.getByRole("button", { name: "Play", exact: true }).click()
     await expect(message(page)).toContainText("Audio requested")
@@ -375,11 +375,11 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
 
 test("ordinary query parameters leave the player ready and a private basemap stays off", async ({ page }) => {
   await page.goto("/?utm_source=fixture")
-  await expect(page.getByRole("button", { name: "Load cartridge" })).toBeEnabled()
+  await expect(page.getByRole("button", { name: "Load cartridge", exact: true })).toBeEnabled()
   await expect(page.locator("#id-tab-load-toaster")).toBeHidden()
   const supportedFiles = page.getByText("Supported files: .gwc, .gwz, and .lua.")
   await expect(supportedFiles).toBeHidden()
-  const loadButton = page.getByRole("button", { name: "Load cartridge" })
+  const loadButton = page.getByRole("button", { name: "Load cartridge", exact: true })
   await loadButton.click()
   await expect(supportedFiles).toBeVisible()
   await loadButton.click()
@@ -416,7 +416,7 @@ test("failed startup tells the player to reload and keeps Load unavailable", asy
   const status = page.locator("#id-player-status")
   await expect(status).toContainText("WebWigo could not start")
   await expect(page.getByRole("button", { name: "Reload page" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Load cartridge" })).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Load cartridge", exact: true })).toBeDisabled()
 })
 
 

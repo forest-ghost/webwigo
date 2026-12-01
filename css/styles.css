@@ -66,6 +66,13 @@ body {
 }
 
 /* Header and footer */
+@font-face {
+    font-family: Inter;
+    src: url("../lib/fonts/InterVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 :root {
     --webwigo-toolbar-height: 48px;
     --webwigo-blue: #0f59c1;
@@ -203,7 +210,17 @@ li > a {
     z-index              : 5000;
 }
 
+#header .menu > li > .menu-action, #header .menu > li > a,
+#id-tab-gpsr-toaster {
+    font-family: Inter, Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+}
+#id-tab-gpsr-toaster { font-variant-numeric: tabular-nums; }
+
 .toolbar-brand {
+    font-family: Inter, Arial, sans-serif;
+    font-weight: 500;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -623,7 +640,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 }
 
 @media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
-    #header .menu > li > .menu-action, #header .menu > li > a { font: 400 16px Arial, sans-serif; }
+
     #header .tab-toaster, #header .dropdown-menu, .info-label, .info-value { font-size: 14px; }
     #header #id-tab-gpsr-toaster { font-size: 16px; }
 }

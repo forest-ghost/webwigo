@@ -228,6 +228,10 @@ define([
             gwx.getMediaData(files[i].Filename, cb_onSuccess)
             return
           }
+        } else if (typeof id === "string") {
+          // Before the cartridge runs, the poster is known by its file name.
+          gwx.getMediaData(id, cb_onSuccess)
+          return
         }
         break
       case gwx.TYPE_GWC:

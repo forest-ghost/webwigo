@@ -1174,3 +1174,18 @@ test("Settings switches the emulator look and remembers it", async ({ page }) =>
   await page.reload({ waitUntil: "networkidle" })
   await expect(root).toHaveAttribute("data-emulator-look", "atlas")
 })
+
+test("an archive cartridge shows its poster before Play", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" })
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64")
+  const source = String(fixture("media.lua")).replace(/return cart\s*$/, `
+poster = Wherigo.ZMedia(cart)
+poster.Resources = { { Type = "png", Filename = "poster.png", Directives = {} } }
+cart.Media = poster
+return cart
+`)
+  await load(page, "poster.gwz", await archive({ "cartridge.lua": source, "poster.png": png }))
+  const poster = page.locator("#id-splashscreen-img")
+  await expect(poster).toHaveAttribute("src", /^blob:/)
+  await expect.poll(() => poster.evaluate(image => image.naturalWidth)).toBe(1)
+})

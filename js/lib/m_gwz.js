@@ -167,6 +167,16 @@ define([
       }))
     },
 
+    // Source metadata is read before the cartridge runs, so the poster is
+    // known by its file name rather than by a media id.
+    getCartMetaData: function() {
+      var metadata = this._metadata
+      var poster = metadata.poster
+      if (poster && (this._zip.file(this._directory + poster) || this._zip.file(poster)))
+        return Object.assign({}, metadata, { media: poster })
+      return metadata
+    },
+
     getMediaData: function(filename, cb_onSuccess) {
       var entry = this._zip.file(this._directory + filename) || this._zip.file(filename)
       if (!entry) {

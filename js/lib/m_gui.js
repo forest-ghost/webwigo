@@ -49,6 +49,26 @@ define([
     }
   }
 
+  // Shows "Scroll for more" under a scrolling body until its end is reached.
+  function watchScrollCue(screen, body) {
+    var cue = screen.find(".wig-message-more")[0]
+    function updateCue() {
+      if (!body.isConnected) {
+        observer.disconnect()
+        return
+      }
+      // Include the cue's space when deciding whether everything fits.
+      var fits = body.scrollHeight <= body.clientHeight + cue.offsetHeight + 1
+      var atEnd = body.scrollHeight - body.scrollTop - body.clientHeight <= 1
+      cue.hidden = fits || atEnd
+    }
+    var observer = new ResizeObserver(updateCue)
+    observer.observe(body)
+    body.addEventListener("scroll", updateCue, { passive: true })
+    body.addEventListener("load", updateCue, true)
+    screen.one("remove", function() { observer.disconnect() })
+  }
+
   //
   // utility routine to replace <br> by spaces in a string (for ellipsis)
   //
@@ -93,6 +113,7 @@ define([
       level : mSCR.LEVEL_INI,
       update: null,
       onshow: function() {
+        watchScrollCue(gobj.object, gobj.object.find("#id-splashscreen-description")[0])
 
         mTPL.setimage(data)
 
@@ -225,23 +246,7 @@ define([
       level : mSCR.LEVEL_TOP,
       update: null,
       onshow: function() {
-        var body = gobj.object.find(".wig-message-body")[0]
-        var cue = gobj.object.find(".wig-message-more")[0]
-        function updateCue() {
-          if (!body.isConnected) {
-            observer.disconnect()
-            return
-          }
-          // Include the cue's space when deciding whether the entire message fits.
-          var fits = body.scrollHeight <= body.clientHeight + cue.offsetHeight + 1
-          var atEnd = body.scrollHeight - body.scrollTop - body.clientHeight <= 1
-          cue.hidden = fits || atEnd
-        }
-        var observer = new ResizeObserver(updateCue)
-        observer.observe(body)
-        body.addEventListener("scroll", updateCue, { passive: true })
-        body.addEventListener("load", updateCue, true)
-        gobj.object.one("remove", function() { observer.disconnect() })
+        watchScrollCue(gobj.object, gobj.object.find(".wig-message-body")[0])
         mTPL.setimage(data)
 
         var buttons = [ btn1, btn2 ]

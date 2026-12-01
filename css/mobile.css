@@ -604,7 +604,14 @@
   }
   #emulator-panel.mobile-player-expanded #id-splashscreen:not([hidden]) { flex: 1 1 auto; min-height: 0; max-height: none; }
   #emulator-panel.mobile-player-expanded #id-splashscreen-description { flex: 1 1 auto; }
-  #emulator-panel.mobile-player-expanded #id-splashscreen .wig-image { max-height: 46dvh; height: auto; }
+  /* The poster fills the width at its own shape; the text scrolls below it. */
+  #emulator-panel.mobile-player-expanded #id-splashscreen .wig-image,
+  [data-mobile-layout="vertical"] #emulator-panel #id-splashscreen .wig-image {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    height: auto;
+  }
 }
 
 /* Category list: its count beside the name and a close button on the right. */

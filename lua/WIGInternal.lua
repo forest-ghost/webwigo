@@ -75,6 +75,17 @@ end
 -----------------------------------------------------------------------------
 local popups = {}
 local respondingToPopup = false
+local popupZoneName
+
+local function withPopupZone(zoneName, callback, ...)
+  local previousZoneName = popupZoneName
+  popupZoneName = zoneName
+  local succeeded, message = pcall(callback, ...)
+  popupZoneName = previousZoneName
+  if not succeeded then
+    error(message, 0)
+  end
+end
 
 local function showPopup()
   local popup = popups[1]
@@ -84,6 +95,7 @@ local function showPopup()
 end
 
 local function queuePopup(method, data, callback)
+  data.zoneName = popupZoneName
   popups[#popups+1] = { method = method, data = data, callback = callback }
   if #popups == 1 and not respondingToPopup then
     showPopup()
@@ -98,7 +110,7 @@ local function respondToPopup(method, value)
   table.remove(popups, 1)
   respondingToPopup = true
   if popup.callback then
-    popup.callback(value)
+    withPopupZone(popup.data.zoneName, popup.callback, value)
   end
   respondingToPopup = false
   showPopup()
@@ -386,6 +398,14 @@ end
 -- W I G I N T E R N A L
 -------------------------------------------------------------------------------
 WIGInternal = {}
+
+function WIGInternal.InitZonePopupTitles(zoneClass)
+  local enterZone = zoneClass.Enter
+  function zoneClass:Enter()
+    -- Capture the name before the callback can hide or deactivate the zone.
+    withPopupZone(self.Visible and self.Name or nil, enterZone, self)
+  end
+end
 
 WIGInternal.LogMessage = function(level, message)
   if level > Wherigo.LOGDEBUG then

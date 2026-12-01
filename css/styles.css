@@ -400,6 +400,11 @@ li > a {
     z-index: 1001;
 }
 
+/* Keep toolbar buttons reachable while the touch backdrop covers the map. */
+#header .toolbar-dropdown > .dropdown-backdrop {
+    top: var(--webwigo-toolbar-height);
+}
+
 #header .toolbar-dropdown .dropdown-menu {
     min-width: 224px;
     color: #27384a;
@@ -540,14 +545,10 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
     overflow-y: auto;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
     #id-emap .leaflet-bottom.leaflet-right {
-        top: 68px;
-        bottom: auto;
-    }
-
-    #id-emap .leaflet-control-attribution {
-        margin-top: 0;
+        bottom: calc(var(--webwigo-bottom-inset, 0px) +
+            max(var(--webwigo-player-sheet-height, 0px), env(safe-area-inset-bottom, 0px)));
     }
 }
 

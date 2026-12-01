@@ -266,12 +266,12 @@ define([
 
   _this.GetInput = function(obj) {
     var m = parseJSON(obj)
-    _this.trigger("evt-wig-getinput", m.txt, m.media, m.type, m.choices)
+    _this.trigger("evt-wig-getinput", m.txt, m.media, m.type, m.choices, m.zoneName)
   }
 
   _this.MessageBox = function(obj) {
     var m = parseJSON(obj)
-    _this.trigger("evt-wig-messagebox", m.txt, m.media, m.btn1, m.btn2)
+    _this.trigger("evt-wig-messagebox", m.txt, m.media, m.btn1, m.btn2, m.zoneName)
   }
 
   _this.StatusText = function(obj) {

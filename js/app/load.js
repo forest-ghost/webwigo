@@ -76,6 +76,15 @@ define([
     },
     render: function() {
       this.$el.html(this.template())
+      // iPad Safari can identify itself as a Mac in desktop browsing mode.
+      var isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+      if (isAppleMobile) {
+        // Give iOS a recognized non-media type for its Files picker even
+        // when it cannot resolve the cartridge extensions.
+        var input = this.$("#id-load-loc-inp")[0]
+        input.accept += ",application/octet-stream"
+      }
       return this
     },
     load: function(uri) {

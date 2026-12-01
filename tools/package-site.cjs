@@ -82,25 +82,13 @@ if (!vercel || process.env.CF_PAGES === "1")
     "  Cache-Control: no-cache",
     "",
   ].join("\n"))
-async function packageClassic() {
-  const revision = "c2bc7eb39d38e0b164a11dcc748b8081db327770"
-  const archive = await fetch("https://codeload.github.com/forest-ghost/webwigo/tar.gz/" + revision, {
-    signal: AbortSignal.timeout(30000),
-  })
-  if (!archive.ok)
-    throw new Error("Could not fetch Classic WebWigo from GitHub (HTTP " + archive.status + ")")
-  const classic = path.join(output, "classic")
-  fs.mkdirSync(classic)
-  const playerFiles = ["index.html", "import.css", "manifest.cache", "LICENSE", "css", "img", "js", "lib", "lua"]
-  execFileSync("tar", [
-    "-xzf", "-", "--strip-components", "1", "-C", classic,
-    ...playerFiles.map(file => "webwigo-" + revision + "/" + file),
-  ], { input: Buffer.from(await archive.arrayBuffer()) })
-}
-
-packageClassic().then(function() {
-  console.log(output)
-}).catch(function(error) {
-  console.error(error.message)
-  process.exitCode = 1
-})
+const revision = "c2bc7eb39d38e0b164a11dcc748b8081db327770"
+const archive = path.join(__dirname, "classic", revision + ".tar.gz")
+const classic = path.join(output, "classic")
+fs.mkdirSync(classic)
+const playerFiles = ["index.html", "import.css", "manifest.cache", "LICENSE", "css", "img", "js", "lib", "lua"]
+execFileSync("tar", [
+  "-xzf", archive, "--strip-components", "1", "-C", classic,
+  ...playerFiles.map(file => "webwigo-" + revision + "/" + file),
+])
+console.log(output)

@@ -43,7 +43,8 @@ Vercel builds the static player from this repository. Push a feature branch
 for a preview. Updates to the production branch deploy automatically. The
 build publishes the player assets and licenses from the dist directory.
 The **Classic WebWigo** link opens a separate page built from pinned commit
-5188cf7, the last release before the mobile redesign.
+c2bc7eb. The matching GitHub source archive is cached in tools/classic/ so
+clean builds can package Classic without downloading it again.
 
 ## Cloudflare preview
 

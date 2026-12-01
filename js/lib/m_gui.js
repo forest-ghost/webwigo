@@ -147,11 +147,12 @@ define([
     * @param    {number} media   - media identifier to display
     * @param    {string} type    - InputBox type (MultipleChoice or Text)
     * @param    {array } choices - list of choices
+    * @param    {string} [zoneName] - name of the zone that prompted the input
     */
-  function GetInput(txt, media, type, choices) {
+  function GetInput(txt, media, type, choices, zoneName) {
     var data = {
       id      : "id-getinput",
-      cartridgeName: cartridgeName,
+      heading : zoneName || cartridgeName,
       media   : media        ,
       txt     : mTPL.richText(txt),
       type    : type         ,
@@ -205,11 +206,12 @@ define([
     * @param    {number} media - media identifier to display
     * @param    {string} btn1  - button1 text
     * @param    {string} btn2  - button2 text
+    * @param    {string} [zoneName] - name of the zone that showed the message
     */
-  function MessageBox(text, media, btn1, btn2) {
+  function MessageBox(text, media, btn1, btn2, zoneName) {
     var data = {
       id    : "id-messagebox",
-      cartridgeName: cartridgeName,
+      heading : zoneName || cartridgeName,
       media : media          ,
       text  : mTPL.richText(text),
       btn1  : btn1           ,
@@ -576,13 +578,8 @@ define([
       mSCR.Update()
     })
 
-    _this.listenTo(mWIG, "evt-wig-getinput", function(txt, media, type, choice1, choice2, choice3, choice4) {
-      GetInput(txt, media, type, choice1, choice2, choice3, choice4)
-    })
-
-    _this.listenTo(mWIG, "evt-wig-messagebox", function(txt, media, btn1, btn2) {
-      MessageBox(txt, media, btn1, btn2)
-    })
+    _this.listenTo(mWIG, "evt-wig-getinput", GetInput)
+    _this.listenTo(mWIG, "evt-wig-messagebox", MessageBox)
 
     _this.listenTo(mWIG, "evt-wig-status-text", function(text) {
       $("#id-emul-status").html(mTPL.richText(text)).prop("hidden", !text)

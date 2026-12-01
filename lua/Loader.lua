@@ -102,6 +102,7 @@
 -- C A R T R I D G E  L O A D E R
 -------------------------------------------------------------------------------
 local Wherigo = require("Wherigo")
+WIGInternal.InitZonePopupTitles(Wherigo.Zone)
 Player = Wherigo.Player
 package.path = package.path .. ";/cartridge-modules/?.lua;/cartridge-modules/?/init.lua"
 cart = dofile("cartridge.lua")

@@ -6,6 +6,10 @@ on:
 
 jobs:
   browser-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +20,7 @@ jobs:
           cache-dependency-path: tests/package-lock.json
       - run: npm ci
         working-directory: tests
-      - run: npx playwright install --with-deps chromium firefox
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: tests
-      - run: npm test
+      - run: npm test -- --project=${{ matrix.browser }}
         working-directory: tests

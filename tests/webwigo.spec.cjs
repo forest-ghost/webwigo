@@ -263,6 +263,27 @@ test("speaker toggles cartridge audio and keeps the setting after Stop and Reloa
 test.describe("touch navigation", () => {
   test.use({ hasTouch: true })
 
+  test("one tap switches from the mobile menu to Load file", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    const menu = page.getByRole("button", { name: "Menu", exact: true })
+    const loadButton = page.getByRole("button", { name: "Load file", exact: true })
+    const loadPanel = page.locator("#id-tab-load-toaster")
+    await menu.tap()
+    await expect(menu).toHaveAttribute("aria-expanded", "true")
+
+    const target = await loadButton.boundingBox()
+    await page.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2)
+    await expect(menu).toHaveAttribute("aria-expanded", "false")
+    await expect(loadPanel).toBeVisible()
+
+    await loadButton.tap()
+    await expect(loadPanel).toBeHidden()
+    await menu.tap()
+    await page.touchscreen.tap(12, 240)
+    await expect(menu).toHaveAttribute("aria-expanded", "false")
+    await expect(loadPanel).toBeHidden()
+  })
+
   test("the mobile toolbar keeps Reload available while a local cartridge is playing", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 })
     await load(page, "gameplay.lua", fixture("gameplay.lua"))
@@ -674,11 +695,33 @@ for (const attribute of ["Active", "Visible"]) {
 
 test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
-  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const attribution = page.locator("#id-emap .leaflet-control-attribution")
+  const attributionOffset = selector => attribution.evaluate((element, target) => {
+    const credit = element.getBoundingClientRect()
+    const edge = document.querySelector(target).getBoundingClientRect()
+    return Math.abs(credit.bottom - (target === "#id-emap" ? edge.bottom : edge.top))
+  }, selector)
+  await expect.poll(() => attributionOffset("#id-emap")).toBeLessThan(2)
+  const source = fixture("gameplay.lua").toString().replace(
+    '  Wherigo.MessageBox{Text = "Entered the test zone"}',
+    [
+      '  self.Visible = false',
+      '  Wherigo.MessageBox{Text = "Entered the test zone", Callback = function()',
+      '    local answer = Wherigo.ZInput(cart)',
+      '    answer.Text = "What did you find?"',
+      '    answer.InputType = "Text"',
+      '    Wherigo.GetInput(answer)',
+      '  end}',
+    ].join("\n")
+  )
+  await load(page, "gameplay.lua", Buffer.from(source))
+  await expect.poll(() => attributionOffset(".emulator-dialog")).toBeLessThan(2)
   await page.getByRole("button", { name: "Play", exact: true }).click()
   await expect(message(page)).toContainText("Choose a test")
+  await expect(message(page).locator(".mobile-game-heading")).toHaveText("Synthetic gameplay fixture")
   await page.getByRole("button", { name: "View map" }).click()
   await expect(message(page)).toBeHidden()
+  await expect.poll(() => attributionOffset(".emulator-dialog")).toBeLessThan(2)
   await page.getByRole("button", { name: "Show player" }).click()
   await message(page).getByRole("button", { name: "Gameplay" }).click()
   await message(page).getByRole("button", { name: "Ok" }).click()
@@ -690,9 +733,31 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
     })
   }))
   await expect(message(page)).toContainText("Entered the test zone")
+  await expect(message(page).locator(".mobile-game-heading")).toHaveText("Test zone")
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  const input = page.locator("#id-getinput")
+  await expect(input).toContainText("What did you find?")
+  await expect(input.locator(".mobile-game-heading")).toHaveText("Test zone")
   await page.getByRole("button", { name: "View map" }).click()
   await page.getByRole("button", { name: "Menu", exact: true }).click()
   await page.locator("#id-stop-cartridge").click()
+})
+
+test("a popup triggered by a hidden zone keeps the cartridge heading", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const zoneScript = fixture("gameplay.lua").toString().split("local task =")[0]
+    .replace("zone.Visible = true", "zone.Visible = false")
+  await load(page, "hidden-zone.lua", Buffer.from(zoneScript + "return cart"))
+  await page.getByRole("button", { name: "Play", exact: true }).click()
+  await expect(page.getByRole("navigation", { name: "Cartridge categories" })).toBeVisible()
+  await page.evaluate(() => new Promise(resolve => {
+    require(["lib/m_map"], map => {
+      map.setPlayerLocation({ lat: 0.05, lng: 0.05 })
+      resolve()
+    })
+  }))
+  await expect(message(page)).toContainText("Entered the test zone")
+  await expect(message(page).locator(".mobile-game-heading")).toHaveText("Synthetic gameplay fixture")
 })
 
 test("toolbar menus and the player sheet fit at responsive boundaries", async ({ page }) => {

@@ -118,6 +118,11 @@ define([
           })
           _emulvdlg = $("#id-emul").dialog("widget")
 
+          var panel = _emulvdlg[0]
+          new ResizeObserver(function() {
+            document.documentElement.style.setProperty("--webwigo-player-sheet-height", panel.getBoundingClientRect().height + "px")
+          }).observe(panel, { box: "border-box" })
+
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')
           _emulvdlg.find(".ui-dialog-titlebar").append(panelButton)
           var mapButton = $('<button type="button" class="mobile-view-map" aria-controls="id-emul"><i class="fa fa-map-o" aria-hidden="true"></i> View map</button>')

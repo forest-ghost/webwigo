@@ -39,8 +39,9 @@ define([
       }
       bar.on("click", "button", function() {
         var category = Number(this.dataset.category)
-        var listOpen = $("#id-listscreen:not([hidden])").attr("data-category") == category
-        if (panel.hasClass("mobile-player-hidden")) panel.find(".mobile-player-toggle").click()
+        var playerHidden = panel.hasClass("mobile-player-hidden")
+        var listOpen = !playerHidden && $("#id-listscreen:not([hidden])").attr("data-category") == category
+        if (playerHidden) panel.find(".mobile-player-toggle").click()
         mSCR.Hide(mSCR.LEVEL_3RD)
         if (listOpen) mSCR.Hide(mSCR.LEVEL_2ND)
         else ListScreen(category)

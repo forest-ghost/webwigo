@@ -76,7 +76,7 @@ body {
 :root {
     --webwigo-toolbar-height: 48px;
     --webwigo-blue: #0f59c1;
-    --webwigo-player-blue: #5bc0de;
+    --webwigo-category-active: #0d4faa;
 }
 
 #header, #footer {
@@ -374,7 +374,8 @@ li > a {
 
 #header .toolbar-dropdown .dropdown-menu {
     min-width: 224px;
-    color: #27384a;
+    background: var(--webwigo-blue);
+    color: #fff;
 }
 
 #id-builder-tools ~ .dropdown-menu {
@@ -411,8 +412,14 @@ li > a {
 
 #header .toolbar-dropdown .dropdown-menu .menu-action:hover:not(:disabled),
 #header .toolbar-dropdown .dropdown-menu a:hover {
-    color: #163c63;
-    background: #e8f1fa;
+    color: #fff;
+    background: var(--webwigo-blue);
+    text-decoration: underline;
+}
+
+#header .toolbar-dropdown .dropdown-menu :is(button, a, summary):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -3px;
 }
 
 #id-player-status {
@@ -434,7 +441,7 @@ li > a {
 
 #header .toolbar-dropdown .dropdown-menu .compact-menu-heading { display: none; }
 #header .menu > .desktop-play-action:has(button:disabled),
-#header .menu > .compact-player-action, #header .toolbar-dropdown .dropdown-menu .compact-run-action { display: none; }
+#header .toolbar-dropdown .dropdown-menu .compact-run-action { display: none; }
 .mobile-menu-icon.fa, #header .menu > .return-to-map { display: none; }
 body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map { display: flex; }
 
@@ -443,9 +450,8 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
     #header:has(.toolbar-dropdown.open) #id-tab-gpsr-toaster { visibility: hidden; }
     #header #menu-left > .desktop-play-action,
     #header .cartridge-running > :is(.reload-action,.load-action) { display: none; }
-    #header .cartridge-running > .compact-player-action,
     #header .cartridge-running .toolbar-dropdown .dropdown-menu .compact-run-action { display: block; }
-    body:has(:is(#section-code,#section-data).active) #header #menu-left > :is(.reload-action,.load-action,.compact-player-action) { display: none; }
+    body:has(:is(#section-code,#section-data).active) #header #menu-left > :is(.reload-action,.load-action) { display: none; }
 
     #menu-left {
         display: flex;

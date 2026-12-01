@@ -65,12 +65,6 @@ define([
   var ViewEmul = Backbone.View.extend({
     el        : $("#menu-left"),
     events    : {
-      "click #id-view-player": function() {
-        $.fn.fullpage.moveTo(SECTION_HOME)
-        _emulvdlg.removeClass("mobile-player-hidden").addClass("mobile-player-expanded")
-        _emulvdlg.find(".mobile-player-toggle").attr("aria-expanded", true).text("Hide player")
-        $("#id-emul").attr("tabindex", -1).trigger("focus")
-      },
       "click #id-tab-btn-playstop, #id-stop-cartridge": function() {
         $.fn.fullpage.moveTo(SECTION_HOME)
         if (_is_running) {
@@ -126,7 +120,7 @@ define([
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')
           _emulvdlg.find(".ui-dialog-titlebar").append(panelButton)
-          $('<button type="button" class="mobile-view-map" aria-controls="id-emul">View map</button>')
+          var mapButton = $('<button type="button" class="mobile-view-map" aria-controls="id-emul"><i class="fa fa-map-o" aria-hidden="true"></i> View map</button>')
             .appendTo(_emulvdlg.find(".ui-dialog-titlebar"))
             .on("click", function() {
               _emulvdlg.removeClass("mobile-player-expanded").addClass("mobile-player-hidden")
@@ -139,6 +133,8 @@ define([
               .toggleClass("mobile-player-hidden", wasExpanded)
             panelButton.attr("aria-expanded", !wasExpanded)
               .text(wasExpanded ? "Show player" : wasHidden ? "Expand" : "Hide player")
+            if (wasHidden && mapButton.is(":visible"))
+              mapButton.trigger("focus")
           })
           fitEmulator()
           mEMU.Create("#id-emul")

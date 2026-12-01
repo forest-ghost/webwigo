@@ -116,7 +116,10 @@ define([
         if (started && pendingPlay === request)
           return mLUA.Exec(runtime.loader, true)
       }).then(function(loaded) {
-        if (loaded && pendingPlay === request) {
+        if (loaded && pendingPlay === request)
+          return request.startup
+      }).then(function(started) {
+        if (started && pendingPlay === request) {
           playing = true
           mGPS.SetPlaying(true)
           mGUI.HideSplashScreen()
@@ -177,6 +180,9 @@ define([
       mGUI.ShowCompletion()
     })
     _this.listenTo(mWIG, "evt-wig-cartridge-loaded", function(lat, lng) {
+      if (!pendingPlay || pendingPlay.startup)
+        return
+
       var gwx = mRDR.getReader()
       var loc = mGPS.getPlayerLocation()
 
@@ -191,7 +197,7 @@ define([
       if (gwx.getCartType() == gwx.TYPE_GWC)
         mLUA.Call("JS2LUA_SetPlayerName", gwx.getPlayerName())
 
-      mLUA.Call("JS2LUA_StartCartridge")
+      pendingPlay.startup = mLUA.Call("JS2LUA_StartCartridge")
     })
 
     //

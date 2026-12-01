@@ -95,6 +95,45 @@ test("task details, inventory target, literal inputs and zone entry reach Lua", 
   await expect(message(page)).toContainText("Entered the test zone")
 })
 
+test("startup and input keep their screens visible until Lua responds", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const source = fixture("gameplay.lua").toString().split("function cart:OnStart()")[0]
+  await load(page, "gameplay.lua", Buffer.from(source +
+    "function cart:OnStart() Wherigo.GetInput(input) end\nreturn cart"))
+  await page.evaluate(() => {
+    const post = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function(message) {
+      if (message.type === "exec" && /^JS2LUA_(StartCartridge|GetInput)\(/.test(message.data)) {
+        window.resumeCartridge = () => {
+          window.resumeCartridge = undefined
+          post.call(this, message)
+        }
+        return
+      }
+      post.call(this, message)
+    }
+  })
+  const waiting = () => page.waitForFunction(() => typeof window.resumeCartridge === "function")
+  const resume = () => page.evaluate(() => window.resumeCartridge())
+  const categories = page.getByRole("navigation", { name: "Cartridge categories" })
+  await page.getByRole("button", { name: "Play", exact: true }).click()
+  await waiting()
+  await expect(page.getByRole("button", { name: "Loading" })).toBeVisible()
+  await expect(categories).toBeHidden()
+  await resume()
+  const input = page.locator("#id-getinput-value")
+  await expect(input).toBeFocused()
+  await expect(categories).toBeHidden()
+  await input.fill('I said "hello"')
+  await page.locator("#id-getinput-submit").click()
+  await waiting()
+  await expect(input).toBeVisible()
+  await expect(categories).toBeHidden()
+  await resume()
+  await expect(page.getByRole("button", { name: "Fish & chips" })).toBeFocused()
+  await expect(categories).toBeHidden()
+})
+
 test("a restarted countdown waits for its new deadline", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await page.getByRole("button", { name: "Play", exact: true }).click()
@@ -156,7 +195,6 @@ test("first Play loads Lua, shows Loading, and retries a failed VM download", as
   await expect(message(page)).toContainText("Choose a test")
   expect(requests).toHaveLength(2)
 
-  await page.getByRole("button", { name: "View map" }).click()
   await page.getByRole("button", { name: "Stop cartridge" }).click()
   await splashButton.click()
   await expect(message(page)).toContainText("Choose a test")
@@ -205,7 +243,6 @@ for (const [extension, makeCartridge] of [["gwz", archive], ["gwc", compiled]]) 
       const speaker = page.locator("#id-webwigo-audio-toggle")
       await expect(speaker).toHaveAttribute("title", "Enable cartridge sound")
       await expect(speaker).toHaveAttribute("aria-pressed", "false")
-      await page.getByRole("button", { name: "View map" }).click()
       await page.getByRole("button", { name: "Settings", exact: true }).click()
       await speaker.click()
       await expect(speaker).toHaveAttribute("aria-pressed", "true")
@@ -241,7 +278,6 @@ test("speaker toggles cartridge audio and keeps the setting after Stop and Reloa
   await play.click()
   await expect(message(page)).toContainText("Audio requested")
   await page.waitForFunction(() => window.fixtureAudio?.muted === true)
-  await page.getByRole("button", { name: "View map" }).click()
   await more.click()
   await speaker.click()
   await expect(speaker.locator("i")).toHaveClass(/fa-volume-up/)
@@ -436,7 +472,6 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
   await load(page, "zones.lua", Buffer.from(source))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
-  await page.getByRole("button", { name: "View map" }).click()
   await expect(page.locator("#id-emap path[stroke='green']")).toHaveCount(0)
   await page.getByRole("button", { name: "Settings" }).click()
   const hiddenZones = page.getByRole("button", { name: "Show Hidden Zones" })
@@ -789,9 +824,11 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
     await test.step(width + " x " + height, async () => {
       await page.setViewportSize({ width, height })
       const viewMap = sheet.getByRole("button", { name: "View map" })
-      await reachable(viewMap)
+      const desktop = await more.isVisible()
+      if (desktop) await expect(viewMap).toBeHidden()
+      else await reachable(viewMap)
       const bounds = await sheet.boundingBox()
-      if (await more.isVisible()) {
+      if (desktop) {
         expect(bounds.y).toBeGreaterThanOrEqual(48)
         expect(bounds.width).toBeLessThanOrEqual(400)
         expect(bounds.y + bounds.height).toBeLessThanOrEqual(height)
@@ -807,8 +844,10 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         await expect(message(page)).toBeVisible()
         expect(bounds.width).toBeCloseTo(width, 0)
       }
-      await viewMap.click()
-      await expect(message(page)).toBeHidden()
+      if (!desktop) {
+        await viewMap.click()
+        await expect(message(page)).toBeHidden()
+      }
       const compactMenu = !(await more.isVisible())
       const menus = await more.isVisible() ? [tools, more] : [tools]
       for (const dropdown of menus) {
@@ -848,7 +887,7 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         await back.click()
         await expect(page.locator("#section-emap")).toHaveClass(/active/)
       }
-      await sheet.getByRole("button", { name: "Show player" }).click()
+      if (!desktop) await sheet.getByRole("button", { name: "Show player" }).click()
       await reachable(message(page).getByRole("button", { name: "Gameplay" }))
     })
   }
@@ -903,7 +942,82 @@ test("desktop emulator keeps the height chosen with its bottom edge", async ({ p
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
   expect((await panel.boundingBox()).height).toBeCloseTo(height, 0)
-  await resizeBy(-110)
+  await resizeBy(-50)
+})
+
+test("View menu switches height and restores the emulator from map only", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  const panel = page.locator("#emulator-panel")
+  const view = panel.getByRole("combobox", { name: "Emulator view" })
+  const restore = page.getByRole("button", { name: "Show emulator" })
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 700 })
+    await expect(view).toBeVisible()
+    await view.selectOption("full")
+    await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBe(48)
+    await expect.poll(async () => Math.round((await panel.boundingBox()).height)).toBe(652)
+    await view.selectOption("map")
+    await expect(panel).toBeHidden()
+    await expect(restore).toBeFocused()
+    const bounds = await restore.boundingBox()
+    if (width === 320) {
+      expect(bounds).toMatchObject({ width: 44, height: 44 })
+      expect(bounds.y).toBeGreaterThanOrEqual(48)
+      await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeInViewport()
+    } else {
+      expect(bounds.y).toBeLessThan(48)
+    }
+    await restore.click()
+    await expect(view).toBeFocused()
+    await expect(view).toHaveValue("full")
+    await expect(message(page)).toContainText("Choose a test")
+    await view.selectOption("grow")
+    await expect(view).toHaveValue("grow")
+    await view.selectOption("map")
+    await restore.click()
+    await expect(view).toHaveValue("grow")
+  }
+})
+
+test("desktop messages grow around their image and keep actions visible on short windows", async ({ page }) => {
+  const imageFile = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement("canvas")
+    canvas.width = 240
+    canvas.height = 540
+    return canvas.toDataURL().split(",")[1]
+  }), "base64")
+  const source = [
+    'local Wherigo = require "Wherigo"',
+    'local cart = Wherigo.ZCartridge()',
+    'cart.Name = "Tall message fixture"',
+    'local picture = Wherigo.ZMedia(cart)',
+    'picture.Resources = {{Type = "png", Filename = "tall.png"}}',
+    'function cart:OnStart()',
+    '  Wherigo.MessageBox{Text = "Image and actions", Media = picture,',
+    '    Buttons = {"Continue", "Skip"}}',
+    'end',
+    'return cart',
+  ].join("\n")
+  await load(page, "tall-message.gwz", await archive({ "cartridge.lua": source, "tall.png": imageFile }))
+  const panel = page.locator(".emulator-dialog")
+  const splashHeight = (await panel.boundingBox()).height
+  await page.locator("#id-splashscreen-play").click()
+  const image = message(page).locator("img")
+  const body = message(page).getByRole("region", { name: "Cartridge message" })
+  const skip = message(page).getByRole("button", { name: "Skip" })
+  await expect.poll(() => image.evaluate(element => element.naturalHeight)).toBe(540)
+  await expect.poll(async () => (await panel.boundingBox()).height).toBeGreaterThan(splashHeight)
+  expect(await body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+  await expect(skip).toBeInViewport({ ratio: 1 })
+
+  await page.setViewportSize({ width: 1280, height: 420 })
+  await expect.poll(() => body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
+  await expect(skip).toBeInViewport({ ratio: 1 })
+  await body.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await skip.click()
+  await expect(message(page)).toBeHidden()
 })
 
 test("Locations separates the category label and shows zone descriptions only in details", async ({ page }) => {

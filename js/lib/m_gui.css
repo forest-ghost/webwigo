@@ -331,8 +331,7 @@
   .emulator-dialog:not(.mobile-player-hidden):has(:is(#id-listscreen,#id-detailscreen)[data-category="4"]:not([hidden])) button[data-category="4"] i {
     background: var(--webwigo-category-active);
   }
-  .emulator-dialog:has(#id-mainscreen:not([hidden])) #id-mainscreen,
-  .emulator-dialog:not(.mobile-player-hidden):has(#id-mainscreen:not([hidden])) .ui-dialog-titlebar { display: none; }
+  .emulator-dialog:has(#id-mainscreen:not([hidden])) #id-mainscreen { display: none; }
   .emulator-dialog:not(.mobile-player-hidden):has(#id-listscreen:not([hidden])) .mobile-player-toggle { display: none; }
   .emulator-dialog:not(.mobile-player-hidden):has(#id-listscreen:not([hidden])) .mobile-view-map { display: inline-flex; }
   .emulator-dialog:has(#id-mainscreen:not([hidden])) #id-emul {
@@ -411,19 +410,21 @@
 
   &:not(.mobile-player-hidden) {
     @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
-      position: fixed !important;
-      top: auto !important;
-      left: 0 !important;
-      bottom: var(--webwigo-bottom-inset, 0px);
-      margin: 0;
-      z-index: 999 !important;
-      width: 100% !important;
-      max-width: none;
-      height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
-      box-sizing: border-box;
-      border: 0;
-      border-radius: 0;
-      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      &:not([data-view="full"]) {
+        position: fixed !important;
+        top: auto !important;
+        left: 0 !important;
+        bottom: var(--webwigo-bottom-inset, 0px);
+        margin: 0;
+        z-index: 999 !important;
+        width: 100% !important;
+        max-width: none;
+        height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
+        box-sizing: border-box;
+        border: 0;
+        border-radius: 0;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      }
     }
     background: white;
     display: flex;
@@ -431,7 +432,6 @@
     overflow: hidden;
     & > #id-emul { flex: 1 1 0; min-height: 0 !important; max-height: none !important; height: auto !important; }
     & .mobile-player-toggle { display: none; }
-    & .mobile-view-map { display: block; }
     & #id-messagebox:not([hidden]), & .wig-message-body { flex: 1; }
     & .wig-image { max-height: none; height: auto; }
     & .wig-text { text-align: left; }
@@ -481,9 +481,11 @@
     flex-direction: column;
     box-sizing: border-box;
   }
-  .emulator-dialog[style*="height: auto"]:not(.mobile-player-hidden) {
-    height: var(--desktop-player-height, auto) !important;
-    max-height: calc(100dvh - 60px);
+  .emulator-dialog:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
+    --desktop-player-limit: calc(100dvh - 60px);
+    height: auto !important;
+    min-height: min(var(--desktop-player-height, 0px), var(--desktop-player-limit));
+    max-height: var(--desktop-player-limit);
   }
   .emulator-dialog #id-emul, .emulator-dialog #id-emul .wig-text { font-size: 15.4px; }
   .emulator-dialog #id-emul :is(button, input, textarea, select, h5) { font-size: 14px; }
@@ -502,14 +504,82 @@
   .emulator-dialog > .ui-resizable-n { top: 0; }
   .emulator-dialog > .ui-dialog-titlebar { flex: none; }
   .emulator-dialog:not(.mobile-player-hidden) > #id-emul {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0 !important;
     height: auto !important;
     max-height: none !important;
   }
-  .emulator-dialog[style*="height: auto"]:not(.mobile-player-hidden):has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])) {
-    height: min(var(--desktop-player-height, 480px), calc(100dvh - 60px)) !important;
+  .emulator-dialog:has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])):not(.mobile-player-hidden) > #id-emul {
+    flex-basis: auto;
   }
-  #id-splashscreen:not([hidden]) { height: 100%; max-height: 100%; }
-  #id-splashscreen-description { flex: 1; }
+  #id-emul:has(> #id-splashscreen:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+  }
+  #id-splashscreen:not([hidden]),
+  .emulator-dialog #id-messagebox:not([hidden]),
+  .emulator-dialog .wig-message-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .emulator-dialog :is(#id-messagebox,#id-getinput,#id-detailscreen) .wig-btn {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+#emulator-panel .ui-dialog-titlebar { display: flex; align-items: center; gap: 6px; }
+#emulator-panel .ui-dialog-title { width: auto; min-width: 0; }
+.emulator-view-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid #bed0e3;
+  border-radius: 6px;
+  background: white;
+  color: #17385f;
+  font: 14px Inter, Arial, sans-serif;
+}
+.emulator-view-control:focus-within { outline: 2px solid #1565d8; }
+.emulator-view-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#emulator-panel[data-view="map"] { display: none !important; }
+#emulator-panel[data-view="full"]:has(> #id-emul) {
+  position: fixed !important;
+  top: var(--webwigo-toolbar-height) !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: auto !important;
+  height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0;
+  box-sizing: border-box;
+  flex-direction: column;
+}
+#emulator-panel[data-view="full"]:not([style*="display: none"]) { display: flex; }
+#emulator-panel[data-view="full"] > #id-emul {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+#emulator-panel[data-view="full"] :is(.mobile-view-map, .mobile-player-toggle) { display: none !important; }
+#header #emulator-restore[hidden], body:not(:has(#section-emap.active)) #header #emulator-restore { display: none; }
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  .emulator-view-control { min-height: 44px; }
+  #header #emulator-restore {
+    position: fixed;
+    top: calc(var(--webwigo-toolbar-height) + 8px);
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: var(--webwigo-blue);
+  }
+  #header #emulator-restore button { height: 44px; }
+  #emulator-restore span { display: none; }
 }

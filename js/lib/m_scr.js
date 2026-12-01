@@ -101,6 +101,7 @@ define([
 
   function refresh() {
     var fl_show = false
+    var revealed
     for(var i = 0 ; i < NLEVELS ; i++) {
       var obj = get(i)
       if (obj != null) {
@@ -109,12 +110,16 @@ define([
           fl_show = true
           if (obj.update != null)
             obj.update()
+          if (gobj(obj).prop("hidden"))
+            revealed = obj
           show(obj)
         } else {
           hide(obj)
         }
       }
     }
+    if (revealed && revealed.onvisible && gobj(revealed).is(":visible"))
+      revealed.onvisible()
   }
 
   function qshow(obj) {
@@ -132,8 +137,6 @@ define([
       if (obj.onshow != null)
         obj.onshow()
       refresh()
-      if (obj.onvisible && gobj(obj).is(":visible"))
-        obj.onvisible()
       dump("S<<<")
     }
   }
@@ -141,14 +144,13 @@ define([
   function qhide(obj) {
     if (typeof obj == "number")
       obj = get(obj)
-    if (obj) {
+    if (obj && get(level(obj)) === obj) {
       dump("H>>>", "hide ("+gobj(obj).attr("id")+")")
       var ownedFocus = gobj(obj)[0].contains(document.activeElement)
       gobj(obj).remove()
-      if (get(level(obj)) === obj)
-        set(level(obj), null)
+      set(level(obj), null)
       refresh()
-      if (ownedFocus)
+      if (ownedFocus && document.activeElement === document.body)
         $(_scrdiv).find("button:visible:enabled").first().trigger("focus")
       dump("H<<<")
     }

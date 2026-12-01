@@ -28,13 +28,26 @@ define([
   var _emulvdlg   = undefined
 
   var desktopSize = { width: 400, height: null }
+  var viewMode = "grow"
+  var lastVisibleMode = "grow"
   var lastViewport
 
+  function setViewMode(mode) {
+    viewMode = mode
+    if (mode !== "map")
+      lastVisibleMode = mode
+    _emulvdlg.attr("data-view", mode).removeClass("mobile-player-hidden mobile-player-expanded")
+    _emulvdlg.find(".mobile-player-toggle").attr("aria-expanded", true).text("Expand")
+    _emulvdlg.find(".emulator-view-select").val(mode)
+    $("#emulator-restore").prop("hidden", mode !== "map")
+    fitEmulator()
+  }
+
   function fitEmulator() {
-    if (!_emulvdlg)
+    if (!_emulvdlg || viewMode === "map")
       return
     var wide = !window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)").matches
-    var viewport = [window.innerWidth, window.innerHeight, wide].join("/")
+    var viewport = [window.innerWidth, window.innerHeight, wide, viewMode === "full"].join("/")
     if (viewport === lastViewport)
       return
     lastViewport = viewport
@@ -44,10 +57,18 @@ define([
       width: Math.min(desktopSize.width, Math.max(0, window.innerWidth - 24)),
       height: wide ? height : "auto",
       maxHeight: Math.max(120, window.innerHeight - 60),
-      draggable: wide,
-      resizable: wide,
+      draggable: wide && viewMode !== "full",
+      resizable: wide && viewMode !== "full",
       position: { my: "right top", at: "right top+48", of: window, collision: "fit" }
     })
+  }
+
+  function keepDesktopDialogInView(bounds) {
+    if (!_emulvdlg.is(".ui-draggable:not(.ui-draggable-dragging, .ui-resizable-resizing)") ||
+        !$("#id-emul").is(":visible") || bounds.bottom <= window.innerHeight - 12)
+      return
+    var top = Math.max($("#header").outerHeight(), window.innerHeight - bounds.height - 12)
+    _emulvdlg.offset({ top: window.scrollY + top })
   }
 
   // toggle play/stop button
@@ -65,6 +86,10 @@ define([
   var ViewEmul = Backbone.View.extend({
     el        : $("#menu-left"),
     events    : {
+      "click #emulator-restore button": function() {
+        setViewMode(lastVisibleMode)
+        _emulvdlg.find(".emulator-view-select").trigger("focus")
+      },
       "click #id-tab-btn-playstop, #id-stop-cartridge": function() {
         $.fn.fullpage.moveTo(SECTION_HOME)
         if (_is_running) {
@@ -105,22 +130,27 @@ define([
             minWidth   : 0,
             width      : Math.min(400, Math.max(0, window.innerWidth - 24)),
             maxHeight  : Math.max(120, window.innerHeight - 60),
-            resizeStop: function() {
-              var bounds = _emulvdlg[0].getBoundingClientRect()
-              desktopSize = { width: bounds.width, height: bounds.height }
-              _emulvdlg.css("--desktop-player-height", bounds.height + "px")
+            dragStop: function() {
+              requestAnimationFrame(function() { keepDesktopDialogInView(_emulvdlg[0].getBoundingClientRect()) })
+            },
+            resizeStop: function(event, ui) {
+              var height = ui.size.height + (_emulvdlg.outerHeight() - _emulvdlg.height())
+              desktopSize = { width: _emulvdlg.outerWidth(), height: height }
+              _emulvdlg.css("--desktop-player-height", height + "px")
             },
             title      : "Emulator"
           }).dialogExtend({
             titlebar   : "transparent",
             closable   : false,
-            minimizable: true
+            minimizable: false
           })
-          _emulvdlg = $("#id-emul").dialog("widget")
+          _emulvdlg = $("#id-emul").dialog("widget").attr("id", "emulator-panel")
 
           var panel = _emulvdlg[0]
           new ResizeObserver(function() {
-            document.documentElement.style.setProperty("--webwigo-player-sheet-height", panel.getBoundingClientRect().height + "px")
+            var bounds = panel.getBoundingClientRect()
+            document.documentElement.style.setProperty("--webwigo-player-sheet-height", bounds.height + "px")
+            keepDesktopDialogInView(bounds)
           }).observe(panel, { box: "border-box" })
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')
@@ -141,11 +171,17 @@ define([
             if (wasHidden && mapButton.is(":visible"))
               mapButton.trigger("focus")
           })
+          $('<label class="emulator-view-control">View <span class="caret" aria-hidden="true"></span></label>')
+            .appendTo(_emulvdlg.find(".ui-dialog-titlebar"))
+            .append($('<select class="emulator-view-select" aria-label="Emulator view"><option value="grow">Grow</option><option value="full">Full height</option><option value="map">Map only</option></select>')
+              .on("change", function() {
+                setViewMode(this.value)
+                if (viewMode === "map") $("#emulator-restore button").trigger("focus")
+              }))
           fitEmulator()
           mEMU.Create("#id-emul")
         }
-        _emulvdlg.removeClass("mobile-player-hidden mobile-player-expanded").find(".mobile-player-toggle")
-          .attr("aria-expanded", true).text("Expand")
+        setViewMode(lastVisibleMode)
         mEMU.Start()
         $.fn.fullpage.moveTo(SECTION_HOME)
       })

@@ -129,12 +129,15 @@ define([
     $("#id-splashscreen-play span").prop("hidden", !starting)
   }
 
-  function respondToPopup(popup, callback, value) {
-    if (popup.answered)
+  function closeAfterAction(screen, action) {
+    if (screen.actionPending)
       return
-    popup.answered = true
-    mSCR.Hide(popup)
-    mLUA.Call(callback, value)
+    screen.actionPending = true
+    action().then(function() { mSCR.Hide(screen) })
+  }
+
+  function respondToPopup(popup, callback, value) {
+    closeAfterAction(popup, function() { return mLUA.Call(callback, value) })
   }
 
   /**
@@ -516,14 +519,12 @@ define([
         if (cmd.cmdwith) {
           if (hasTargets) {
             $("#"+data.id).on("click", { cmdidx: cmd.idx }, function(event) {
-              mSCR.Hide(obj)
               DetailScreen(screenidx, objidx, true, event.data.cmdidx)
             })
           }
         } else {
           $("#"+data.id).on("click", { objidx: objidx, cmdidx: cmd.idx }, function(event) {
-            mSCR.Hide(obj)
-            ExecuteCommand(event.data.objidx, event.data.cmdidx, false)
+            ExecuteCommand(obj, event.data.objidx, event.data.cmdidx, false)
           })
         }
       }
@@ -542,14 +543,15 @@ define([
       }
       $("#id-detailscreen-items").append(_.template(mTPL.dtl__i)(data))
       $("#"+data.id).on("click", function() {
-        mSCR.Hide(obj)
-        ExecuteCommand(objidx, cmdidx, target.idx)
+        ExecuteCommand(obj, objidx, cmdidx, target.idx)
       })
     })
   }
 
-  function ExecuteCommand(objidx, cmdidx, tgtidx) {
-    mLUA.Call("JS2LUA_ExecuteCommand", objidx, cmdidx, tgtidx)
+  function ExecuteCommand(screen, objidx, cmdidx, tgtidx) {
+    closeAfterAction(screen, function() {
+      return mLUA.Call("JS2LUA_ExecuteCommand", objidx, cmdidx, tgtidx)
+    })
   }
 
   _this.Reset = function() {

@@ -63,7 +63,6 @@ test("uses the GWZ entry point and loads a bundled Lua module", async ({ page })
   await play(page).click()
   await expect(popup(page)).toContainText("Bundled module loaded")
 
-  await page.getByRole("button", { name: "View map" }).click()
   await open(page, "another.lua", cartridge)
   await play(page).click()
   await expect(page.locator("#id-emul")).toContainText("module 'lib.helper' not found")
@@ -112,7 +111,6 @@ for (const extension of ["gwc", "gwz"]) {
     await page.waitForFunction(() => Number.isFinite(window.testTone?.duration))
     const speaker = page.locator("#id-webwigo-audio-toggle")
     if (await speaker.getAttribute("title") === "Enable cartridge sound") {
-      await page.getByRole("button", { name: "View map" }).click()
       await page.getByRole("button", { name: "Settings", exact: true }).click()
       await speaker.click()
     }

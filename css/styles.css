@@ -662,6 +662,15 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 
 @media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
 
+    #header :is(#menu-left, #menu-right) { gap: 0; }
+    #menu-right { margin-inline-start: 0; }
+    #menu-left > .load-action:has(> #id-tab-load-toaster) { margin-inline: 0; }
+    #header .menu > li { padding-inline: 0; }
+    #header .menu > li > :is(button, a) {
+        min-width: 0;
+        padding-inline: 14px;
+    }
+
     #header .tab-toaster, #header .dropdown-menu, .info-label, .info-value { font-size: 14px; }
     #header #id-tab-gpsr-toaster { font-size: 16px; }
 }

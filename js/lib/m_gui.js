@@ -176,7 +176,7 @@ define([
   function GetInput(txt, media, type, choices, zoneName) {
     var data = {
       id      : "id-getinput",
-      heading : zoneName || cartridgeName,
+      heading : zoneName || "",
       media   : media        ,
       txt     : mTPL.richText(txt),
       type    : type         ,
@@ -235,7 +235,7 @@ define([
   function MessageBox(text, media, btn1, btn2, zoneName) {
     var data = {
       id    : "id-messagebox",
-      heading : zoneName || cartridgeName,
+      heading : zoneName || "",
       media : media          ,
       text  : mTPL.richText(text),
       btn1  : btn1           ,

@@ -758,3 +758,26 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     #id-start-card { left: 10px; right: 10px; bottom: 84px; width: auto; }
     #id-start-drop { font-size: 20px; }
 }
+
+/* "Scroll for more" over the bottom of a list, detail or input that is cut off. */
+.wig-scroll-cue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    padding: 18px 0 8px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, .92) 55%);
+    text-align: center;
+    pointer-events: none;
+}
+.wig-scroll-cue[hidden] { display: none; }
+.wig-scroll-cue span {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 32, 64, .12), 0 3px 10px rgba(16, 32, 64, .14);
+    color: #44566e;
+    font: 600 13px/20px Inter, Arial, sans-serif;
+}
+.wig-scroll-cue .fa { margin-right: 4px; font-size: 11px; }

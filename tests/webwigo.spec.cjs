@@ -762,7 +762,7 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await expect.poll(() => attributionOffset(".emulator-dialog")).toBeLessThan(2)
   await page.getByRole("button", { name: "Play", exact: true }).click()
   await expect(message(page)).toContainText("Choose a test")
-  await expect(message(page).locator(".mobile-game-heading")).toHaveText("Synthetic gameplay fixture")
+  await expect(message(page).locator(".mobile-game-heading")).toHaveText("")
   await page.getByRole("button", { name: "View map" }).click()
   await expect(message(page)).toBeHidden()
   await expect.poll(() => attributionOffset(".emulator-dialog")).toBeLessThan(2)
@@ -791,7 +791,7 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Play cartridge" })).toBeVisible()
 })
 
-test("a popup triggered by a hidden zone keeps the cartridge heading", async ({ page }) => {
+test("a popup triggered by a hidden zone shows no heading", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
   const zoneScript = fixture("gameplay.lua").toString().split("local task =")[0]
     .replace("zone.Visible = true", "zone.Visible = false")
@@ -805,7 +805,8 @@ test("a popup triggered by a hidden zone keeps the cartridge heading", async ({ 
     })
   }))
   await expect(message(page)).toContainText("Entered the test zone")
-  await expect(message(page).locator(".mobile-game-heading")).toHaveText("Synthetic gameplay fixture")
+  await expect(message(page).locator(".mobile-game-heading")).toHaveText("")
+  await expect(page.locator("#emulator-panel .mobile-title")).toHaveText("")
 })
 
 test("toolbar menus and the player sheet fit at responsive boundaries", async ({ page }) => {

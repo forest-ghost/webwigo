@@ -102,7 +102,7 @@ define([], function() {
       var name = "Emulator"
       var category = ""
       if (popup.length)
-        name = popup.find(".mobile-game-heading").first().text() || cartridge || name
+        name = popup.find(".mobile-game-heading").first().text()
       else if (detail.length) {
         name = $("#id-detailscreen-name").text() || name
         category = detail.attr("data-category")

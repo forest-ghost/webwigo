@@ -717,3 +717,11 @@
   #header #id-tab-gpsr-toaster:has(:focus-visible) { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
   #header #id-gpsr-toggle-onoff[aria-pressed="false"] + div { color: #6a7a8f; }
 }
+
+/* Sheet layout at rest: with no list, detail or message open there is only
+   the map and the tabs. Closing a list returns here. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel:has(#id-emul > #id-mainscreen:not([hidden])) > .ui-dialog-titlebar { display: none; }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel:has(#id-emul > #id-mainscreen:not([hidden])) { border-radius: 0; box-shadow: none; }
+  #emulator-panel .wig-scroll-cue { background: linear-gradient(to bottom, #f1f4f800, #f1f4f8eb 55%); }
+}

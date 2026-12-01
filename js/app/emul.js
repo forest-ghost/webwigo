@@ -19,8 +19,9 @@ define([
   "lib/m_emu",
   "lib/m_rdr",
   "app/app0",
-  "app/mobile"
-], function(mEMU, mRDR, App, setupMobileSheet) {
+  "app/mobile",
+  "app/cue"
+], function(mEMU, mRDR, App, setupMobileSheet, setupScrollCue) {
 
   // emulator state (running = true / stopped = false)
   var _is_running = false
@@ -192,6 +193,7 @@ define([
                 if (viewMode === "map") $("#emulator-restore button").trigger("focus")
               }))
           setupMobileSheet(_emulvdlg, panelButton)
+          setupScrollCue(_emulvdlg)
           fitEmulator()
           mEMU.Create("#id-emul")
         }

@@ -196,6 +196,50 @@
   #id-start-steps:has(li[data-step="play"][data-state="done"]) { display: none; }
 }
 
+/* Finish: one typeface, roomier spacing and quiet focus marks. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel :is(.ui-dialog-titlebar, #id-emul, .mobile-category-bar, .mobile-vertical-foot) :not(.fa, .glyphicon),
+  #emulator-panel #id-emul {
+    font-family: Inter, Arial, sans-serif !important;
+  }
+  #emulator-panel > .ui-dialog-titlebar { padding: 0 16px; }
+  #emulator-panel .mobile-title { padding: 12px 0 10px; font: 700 18px/24px Inter, Arial, sans-serif; letter-spacing: -.01em; }
+  #emulator-panel .mobile-back:not([hidden]) { font: 500 15px/22px Inter, Arial, sans-serif; }
+  #emulator-panel > #id-emul { padding: 4px 16px 12px; color: #1b2a3d; }
+  #emulator-panel:has(#id-mainscreen:not([hidden])) > #id-emul { padding: 0; }
+  #emulator-panel .wig-text { color: #1b2a3d; font-size: 16px; line-height: 1.55; }
+  #emulator-panel .wig-image-container { margin-bottom: 12px; }
+  #emulator-panel #id-messagebox .wig-image { max-height: 46dvh; width: auto; }
+  #emulator-panel .wig-message-more { border-top: 0; padding: 6px 0 2px; color: #6a7a8f; font-size: 13px; }
+  #emulator-panel .wig-message-actions { padding-top: 10px; }
+
+  /* Primary and secondary buttons. */
+  #emulator-panel .wig-btn:not(.wig-btn-large, .wig-list-item, .wig-btn-small) {
+    min-height: 50px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none !important;
+  }
+  #emulator-panel .wig-btn:focus { outline: 0; text-decoration: none !important; }
+  #emulator-panel .wig-btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px #0f59c140; }
+  #emulator-panel :is(.wig-list-item, .wig-btn-large):focus-visible { box-shadow: var(--phone-card-shadow), 0 0 0 3px #0f59c140; }
+  #emulator-panel .wig-btn + .wig-btn { margin-top: 9px; }
+
+  /* Rows: a bold name, a soft second line and a distance chip. */
+  #emulator-panel .wig-list-item { min-height: 62px; gap: 12px; text-decoration: none !important; }
+  #emulator-panel .wig-list-name { color: #14315a; font-size: 16px; font-weight: 600; }
+  #emulator-panel .wig-list-description { color: #6a7a8f; font-size: 13.5px; }
+  #emulator-panel .wig-list-routing { flex: none; padding: 3px 9px; border-radius: 12px; background: #e7f0fd; color: var(--webwigo-blue); font-size: 12px; font-weight: 700; }
+  #emulator-panel .wig-list-routing img { display: none; }
+  #emulator-panel .wig-list-routing p { font-size: 12px !important; }
+  #emulator-panel .wig-list-routing:has(.wig-arrived) { background: #e6f5eb; color: #1b7a3d; }
+  #emulator-panel .wig-list-routing .wig-arrived { display: none; }
+  #emulator-panel .mobile-task-state { padding: 4px 11px; background: #e6f5eb; color: #1b7a3d; font-size: 13px; font-weight: 700; }
+  /* An empty list is a quiet line, not a row. */
+  #emulator-panel #id-listscreen-items:not(:has(*)) { padding: 28px 12px; color: #6a7a8f; font-size: 15px; text-align: center; }
+  #emulator-panel #id-detailscreen-routing .wig-btn-small { padding: 8px 14px; text-decoration: none !important; }
+}
+
 /*
   Vertical phone layout (Settings > Phone layout). One home screen lists five
   categories with the map last, every other screen goes back from its title

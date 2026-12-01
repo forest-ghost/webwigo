@@ -315,10 +315,10 @@ define([
 
   var _screens = [
     { name: undefined  , if0name: undefined              , items: undefined },
-    { name: "Locations", if0name: "(Nowhere to go)"      , items: []        },
-    { name: "You see"  , if0name: "(Nothing of interest)", items: []        },
-    { name: "Inventory", if0name: "(No items)"           , items: []        },
-    { name: "Tasks"    , if0name: "(No new tasks)"       , items: []        },
+    { name: "Locations", if0name: "Nowhere to go"        , items: []        },
+    { name: "You see"  , if0name: "Nothing of interest"  , items: []        },
+    { name: "Inventory", if0name: "No items"             , items: []        },
+    { name: "Tasks"    , if0name: "No new tasks"         , items: []        },
     { name: undefined  , if0name: undefined              , items: undefined }
   ]
 

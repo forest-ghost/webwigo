@@ -99,6 +99,11 @@
   font-size     : 16px;
 }
 
+.wig-arrived {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
 .wig-bearing {
   /*
   margin-right: 8px;

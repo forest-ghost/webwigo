@@ -18,8 +18,9 @@
 define([
   "lib/m_emu",
   "lib/m_rdr",
-  "app/app0"
-], function(mEMU, mRDR, App) {
+  "app/app0",
+  "app/mobile"
+], function(mEMU, mRDR, App, setupMobileSheet) {
 
   // emulator state (running = true / stopped = false)
   var _is_running = false
@@ -155,7 +156,7 @@ define([
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')
           _emulvdlg.find(".ui-dialog-titlebar").append(panelButton)
-          var mapButton = $('<button type="button" class="mobile-view-map" aria-controls="id-emul"><i class="fa fa-map-o" aria-hidden="true"></i> View map</button>')
+          var mapButton = $('<button type="button" class="mobile-view-map" aria-controls="id-emul" aria-label="View map"><i class="fa fa-map-o" aria-hidden="true"></i> Map</button>')
             .appendTo(_emulvdlg.find(".ui-dialog-titlebar"))
             .on("click", function() {
               _emulvdlg.removeClass("mobile-player-expanded").addClass("mobile-player-hidden")
@@ -178,6 +179,7 @@ define([
                 setViewMode(this.value)
                 if (viewMode === "map") $("#emulator-restore button").trigger("focus")
               }))
+          setupMobileSheet(_emulvdlg, panelButton)
           fitEmulator()
           mEMU.Create("#id-emul")
         }

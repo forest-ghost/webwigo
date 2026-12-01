@@ -342,7 +342,7 @@ test.describe("touch navigation", () => {
     expect(target.width).toBeGreaterThanOrEqual(44)
     expect(target.height).toBeGreaterThanOrEqual(44)
 
-    const tip = page.getByRole("tooltip")
+    const tip = page.locator('[role="tooltip"]:not(.player-tip)')
     await page.mouse.move(4, 160)
     await expect(tip).toBeHidden()
     await reload.hover()
@@ -1122,26 +1122,12 @@ test("opening a toolbar menu dismisses the previous panel", async ({ page }) => 
   await expect(gps).toBeVisible()
 })
 
-test("start screen directions follow loading, playing and the chosen layout", async ({ page }) => {
+test("the start card gives way to the cartridge and one tip teaches moving", async ({ page }) => {
   const card = page.locator("#id-start-card")
-  const steps = page.locator("#id-start-steps")
-  const current = steps.locator('[aria-current="step"]')
+  const tip = page.locator(".player-tip")
   await expect(card).toBeVisible()
-  await expect(current).toContainText("Load a cartridge")
-
-  await page.getByRole("button", { name: "Layout" }).click()
-  await page.getByRole("menuitemradio", { name: "Steps only" }).click()
-  await expect(card).toBeHidden()
-  await expect(steps.getByRole("button", { name: "Choose file" })).toBeVisible()
-  await page.getByRole("button", { name: "Layout" }).click()
-  await page.getByRole("menuitemradio", { name: "Drop on drag only" }).click()
-  await expect(steps).toBeHidden()
-  await page.reload({ waitUntil: "networkidle" })
-  await expect(page.getByRole("button", { name: "Layout" })).toBeVisible()
-  await expect(card).toBeHidden()
-  await page.getByRole("button", { name: "Layout" }).click()
-  await page.getByRole("menuitemradio", { name: "Card and steps" }).click()
-  await expect(card).toBeVisible()
+  await expect(page.locator("#id-start-steps, #id-start-layout")).toHaveCount(0)
+  await expect(tip).toHaveCount(0)
 
   // A dragged file shows the drop target, and a dropped cartridge loads.
   const transfer = await page.evaluateHandle(source => {
@@ -1155,12 +1141,19 @@ test("start screen directions follow loading, playing and the chosen layout", as
   await expect(page.locator("#id-start-drop")).toBeHidden()
   await expect(page.locator("#id-splashscreen-play")).toBeVisible()
   await expect(card).toBeHidden()
-  await expect(current).toContainText("Press Play")
+  await expect(tip).toHaveCount(0)
 
   await page.locator("#id-splashscreen-play").click()
-  await expect(current).toContainText("Drag the player into a zone")
-  await page.locator("#id-start-steps-close").click()
-  await expect(steps).toBeHidden()
+  await expect(tip).toHaveText("Drag me to walk around")
+  await page.waitForTimeout(1100)
+  const player = page.locator('.awesome-marker[aria-label="Player"]')
+  const box = await player.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 80, box.y + 60, { steps: 5 })
+  await page.mouse.up()
+  await expect(tip).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem("webwigo-move-tip"))).toBe("seen")
 })
 
 test("Settings switches the emulator look and remembers it", async ({ page }) => {

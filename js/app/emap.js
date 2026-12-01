@@ -145,6 +145,18 @@ define([
     player.on("dragend", _mapOnPlayerMoveEnd)
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
     player.addTo(map)
+
+    // Leaflet drops the title while a tooltip is bound, so name the marker itself.
+    player.getElement().setAttribute("aria-label", "Player")
+
+    // First-visit tip, switched by app/start.
+    $(document).on("webwigo-player-tip", function(event, on) {
+      if (!on)
+        player.unbindTooltip()
+      else if (!player.getTooltip())
+        player.bindTooltip("Drag me to walk around", { permanent: true, direction: "top", offset: [0, -40], className: "player-tip" })
+    })
+    player.on("dragstart", function() { player.unbindTooltip() })
   }
 
   var ViewEMap = Backbone.View.extend({

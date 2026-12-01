@@ -25,6 +25,11 @@ define([], function() {
     var title = $('<span class="mobile-title" aria-hidden="true"></span>').insertAfter(back)
     var screen = document.getElementById("id-emul")
     var cartridge = ""
+    var sizes = ["hidden", "normal", "expanded"]
+    var labels = { hidden: "Show player", normal: "Expand", expanded: "Hide player" }
+    var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+    var onSplash = false
+    var openedForSplash = false
 
     // Vertical layout: the map is a fifth category under the other four and
     // the simulated position stays along the bottom of the screen.
@@ -58,6 +63,20 @@ define([], function() {
       var popup = shown("#id-messagebox, #id-getinput")
       if (splash.length)
         cartridge = splash.find("h4.wig-header").first().text()
+      // Like the Wherigo apps, a newly loaded cartridge opens on its poster
+      // filling the screen under the menu. Pressing Play brings the map back.
+      if (!!splash.length !== onSplash) {
+        onSplash = !!splash.length
+        if (onSplash && compact.matches && !vertical() && size() !== "expanded") {
+          openedForSplash = true
+          return resize("expanded")
+        }
+        if (!onSplash && openedForSplash) {
+          openedForSplash = false
+          if (size() === "expanded")
+            return resize("normal")
+        }
+      }
 
       var name = "Emulator"
       var category = ""
@@ -120,8 +139,6 @@ define([], function() {
     refresh()
 
     // Dragging the handle up or down moves the sheet one size at a time.
-    var sizes = ["hidden", "normal", "expanded"]
-    var labels = { hidden: "Show player", normal: "Expand", expanded: "Hide player" }
     var dragStart = null
     var dragged = false
 

@@ -193,7 +193,6 @@
   #emulator-panel .wig-arrived { color: #1b7a3d; }
 
   /* Once the cartridge plays, the map gets its room back. */
-  #id-start-steps:has(li[data-step="play"][data-state="done"]) { display: none; }
 }
 
 /* Finish: one typeface, roomier spacing and quiet focus marks. */
@@ -297,7 +296,7 @@
   }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel > .ui-dialog-titlebar { border-radius: 0; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel.mobile-player-hidden > .mobile-vertical-foot { display: none; }
-  [data-mobile-layout="vertical"]:has(#emulator-panel.mobile-player-hidden) :is(#id-tab-gpsr-toaster, #id-start-steps) { display: none !important; }
+  [data-mobile-layout="vertical"]:has(#emulator-panel.mobile-player-hidden) #id-tab-gpsr-toaster { display: none !important; }
   [data-mobile-layout="vertical"]:has(#emulator-panel.mobile-player-hidden) .leaflet-top { top: 46px; }
   [data-mobile-layout="vertical"]:has(#emulator-panel) .leaflet-bottom { bottom: var(--vertical-foot); }
 
@@ -398,7 +397,6 @@
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .mobile-map-row > .fa-angle-right { color: #8fa5bd; font-size: 24px; }
 
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-category-count[data-empty] { visibility: hidden; }
-  [data-mobile-layout="vertical"]:has(#emulator-panel) #id-start-layout { bottom: calc(var(--vertical-foot) + 26px); }
 
   /* The simulated position, along the bottom of every screen. */
   [data-mobile-layout="vertical"]:has(#emulator-panel:not([style*="display: none"])) #id-mobile-position {
@@ -550,4 +548,27 @@
   #header #id-fullscreen-btn::before { content: "\f065"; content: "\f065" / ""; }
   #header #id-webwigo-about-link::before { content: "\f129"; content: "\f129" / ""; }
   #header .toolbar-dropdown .dropdown-menu a[href^="classic"]::before { content: "\f08e"; content: "\f08e" / ""; }
+}
+
+/* A newly loaded cartridge opens on its poster, filling the screen under the
+   menu like a Wherigo app. The handle still drags it down to show the map. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded:has(#id-splashscreen:not([hidden])) {
+    height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
+    display: flex !important;
+    flex-direction: column;
+    border-radius: 0;
+    overflow: hidden;
+  }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded:has(#id-splashscreen:not([hidden])) > #id-emul {
+    flex: 1 1 0;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+  }
+  #emulator-panel.mobile-player-expanded #id-splashscreen:not([hidden]) { flex: 1 1 auto; min-height: 0; max-height: none; }
+  #emulator-panel.mobile-player-expanded #id-splashscreen-description { flex: 1 1 auto; }
+  #emulator-panel.mobile-player-expanded #id-splashscreen .wig-image { max-height: 46dvh; height: auto; }
 }

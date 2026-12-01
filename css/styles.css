@@ -682,11 +682,11 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-start button { font: inherit; cursor: pointer; }
 #id-start :focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
 
-#id-start-card, #id-start-steps, #id-start-layout {
+#id-start-card {
     position: fixed;
     z-index: 8;
 }
-#id-start-card, #id-start-steps, #id-start-layout-menu, #id-start-layout-btn {
+#id-start-card {
     background: #fff;
     box-shadow: 0 1px 2px rgba(16, 32, 64, .12), 0 8px 24px rgba(16, 32, 64, .16);
 }
@@ -721,60 +721,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     font-size: 12px;
 }
 
-#id-start-steps {
-    top: calc(var(--webwigo-toolbar-height) + 64px);
-    left: 58px;
-    max-width: calc(100vw - 70px);
-    margin: 0;
-    padding: 6px 6px 6px 14px;
-    border-radius: 22px;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 18px;
-    color: #485b74;
-    font-size: 14px;
-}
-#id-start-steps[hidden], #id-start-card[hidden] { display: none; }
-#id-start-steps li { display: flex; align-items: center; gap: 8px; min-height: 32px; counter-increment: start-step; }
-.start-step-mark {
-    width: 24px;
-    height: 24px;
-    flex: none;
-    border-radius: 50%;
-    background: #eef2f8;
-    font-size: 12px;
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-}
-.start-step-mark::before { content: counter(start-step); }
-#id-start-steps [data-state="current"] { color: #16243a; font-weight: 600; }
-#id-start-steps [data-state="current"] .start-step-mark { background: var(--webwigo-blue); color: #fff; }
-#id-start-steps [data-state="done"] .start-step-mark { background: #e3f3e8; color: #0f4f26; }
-#id-start-steps [data-state="done"] .start-step-mark::before { content: "\2713"; }
-.start-step-action {
-    padding: 0 4px;
-    border: 0;
-    background: none;
-    color: #0d3f8f;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    min-height: 32px;
-}
-#id-start-steps .start-steps-close { counter-increment: none; margin-left: auto; }
-#id-start-steps-close {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: #485b74;
-}
-#id-start-steps-close:hover { background: #eef2f8; }
+#id-start-card[hidden] { display: none; }
 
 #id-start-drop {
     position: fixed;
@@ -794,35 +741,20 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-start-drop[hidden] { display: none; }
 #id-start-drop .fa { display: block; font-size: 40px; margin-bottom: 10px; }
 
-#id-start-layout { right: 12px; bottom: 30px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-#id-start-layout-btn {
-    min-height: 44px;
-    padding: 0 16px;
+/* The one tip: it sits on the player after Play until the first move. */
+.leaflet-tooltip.player-tip {
+    padding: 7px 12px;
     border: 0;
-    border-radius: 22px;
-    color: #16243a;
-    font-weight: 600;
+    border-radius: 10px;
+    background: #16243a;
+    color: #fff;
+    font: 600 13px/1.3 Inter, system-ui, sans-serif;
+    box-shadow: 0 4px 12px rgba(16, 32, 64, .28);
+    pointer-events: none;
 }
-#id-start-layout-btn:hover { background: #eef2f8; }
-#id-start-layout-menu { margin: 0; padding: 6px; border-radius: 12px; list-style: none; min-width: 200px; }
-#id-start-layout-menu[hidden] { display: none; }
-#id-start-layout-menu button {
-    width: 100%;
-    min-height: 40px;
-    padding: 0 12px 0 34px;
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    color: #16243a;
-    text-align: left;
-    position: relative;
-}
-#id-start-layout-menu button:hover { background: #eef2f8; }
-#id-start-layout-menu button[aria-checked="true"] { font-weight: 600; color: #0d3f8f; }
-#id-start-layout-menu button[aria-checked="true"]::before { content: "\2713"; position: absolute; left: 12px; }
+.leaflet-tooltip-top.player-tip::before { border-top-color: #16243a; }
 
 @media (max-width: 700px) {
     #id-start-card { left: 10px; right: 10px; bottom: 84px; width: auto; }
-    #id-start-steps { border-radius: 16px; gap: 0 12px; font-size: 13px; }
     #id-start-drop { font-size: 20px; }
 }

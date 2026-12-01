@@ -23,6 +23,9 @@ define([], function() {
     var bar = panel.find(".ui-dialog-titlebar")
     var back = $('<button type="button" class="mobile-back" hidden><i class="fa fa-chevron-left" aria-hidden="true"></i><span></span></button>').prependTo(bar)
     var title = $('<span class="mobile-title" aria-hidden="true"></span>').insertAfter(back)
+    // A category list closes with this button, a swipe down, or its own tab.
+    var close = $('<button type="button" class="mobile-close" aria-label="Close list" hidden><i class="fa fa-times" aria-hidden="true"></i></button>').insertAfter(title)
+    close.on("click", closeList)
     var screen = document.getElementById("id-emul")
     var cartridge = ""
     var sizes = ["hidden", "normal", "expanded"]
@@ -51,6 +54,14 @@ define([], function() {
       else
         $("#id-listscreen-back").trigger("click")
     })
+
+    function closeList() {
+      $("#id-listscreen-back").trigger("click")
+    }
+
+    function listOpen() {
+      return !vertical() && shown("#id-listscreen").length && !shown("#id-detailscreen, #id-messagebox, #id-getinput").length
+    }
 
     function shown(selector) {
       return $(screen).children(selector).not("[hidden]")
@@ -111,6 +122,11 @@ define([], function() {
           parent = ""
       }
       title.text(name)
+      var browsing = listOpen() && !panel.hasClass("mobile-player-hidden")
+      var count = browsing ? list.find(".wig-list-item").length : 0
+      if (count) title.attr("data-count", count)
+      else title.removeAttr("data-count")
+      close.prop("hidden", !browsing)
       back.prop("hidden", !parent).attr("aria-label", parent === "Back" ? "Back" : "Back to " + parent).children("span").text(parent)
 
       var here = $("#id-latitude").text() + "  " + $("#id-longitude").text()
@@ -162,11 +178,13 @@ define([], function() {
       refresh()
     }
 
-    handle.on("pointerdown", function(event) {
+    // The whole title bar drags, so the swipe need not start on the handle.
+    bar.on("pointerdown", function(event) {
       dragStart = event.clientY
       dragged = false
     })
-    handle.on("pointerup pointercancel", function(event) {
+    // A mouse may let go below the bar, so the release is heard on the document.
+    $(document).on("pointerup pointercancel", function(event) {
       if (dragStart === null)
         return
       var moved = event.clientY - dragStart
@@ -174,11 +192,14 @@ define([], function() {
       if (event.type !== "pointerup" || Math.abs(moved) < 24)
         return
       dragged = true
+      // Swiping an open list down closes it; the next swipe hides the player.
+      if (moved > 0 && size() === "normal" && listOpen())
+        return closeList()
       var next = sizes[sizes.indexOf(size()) + (moved < 0 ? 1 : -1)]
       if (next)
         resize(next)
     })
-    handle[0].addEventListener("click", function(event) {
+    bar[0].addEventListener("click", function(event) {
       if (dragged) {
         dragged = false
         event.stopImmediatePropagation()

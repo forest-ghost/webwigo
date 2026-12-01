@@ -606,3 +606,38 @@
   #emulator-panel.mobile-player-expanded #id-splashscreen-description { flex: 1 1 auto; }
   #emulator-panel.mobile-player-expanded #id-splashscreen .wig-image { max-height: 46dvh; height: auto; }
 }
+
+/* Category list: its count beside the name and a close button on the right. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel > .ui-dialog-titlebar { touch-action: none; }
+  #emulator-panel .mobile-title[data-count]::after {
+    content: attr(data-count);
+    margin-left: 8px;
+    color: #62748c;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  #emulator-panel .mobile-close {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: 0 -8px 0 auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #44566e;
+    font-size: 15px;
+  }
+  #emulator-panel .mobile-close .fa {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    line-height: 30px;
+  }
+  #emulator-panel .mobile-close:active .fa { background: #d3dbe6; }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel:not(.mobile-player-expanded) #id-listscreen-items:not(:has(*)) { padding: 2px 12px 14px; }
+  #emulator-panel.mobile-player-hidden .mobile-close,
+  [data-mobile-layout="vertical"] #emulator-panel .mobile-close { display: none; }
+}

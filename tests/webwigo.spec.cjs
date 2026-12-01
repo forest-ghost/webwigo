@@ -943,6 +943,41 @@ test("mobile cartridge categories stay available between lists and task details"
   await expect(message(page)).toContainText("Used the tool on the token")
   await expect(categories).toBeHidden()
 })
+test("a category list closes with its button or a swipe down, and empty lists do not stay tall", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  const categories = page.getByRole("navigation", { name: "Cartridge categories" })
+  const panel = page.locator("#emulator-panel")
+  const close = page.getByRole("button", { name: "Close list" })
+  await expect(close).toBeHidden()
+
+  await categories.getByRole("button", { name: "Inventory" }).click()
+  await expect(page.locator("#emulator-panel .mobile-title")).toHaveAttribute("data-count", "2")
+  await close.click()
+  await expect(page.locator("#id-listscreen")).toHaveCount(0)
+  await expect(page.locator("#id-mainscreen:not([hidden])")).toHaveCount(1)
+
+  // The tallest size reaches the menu bar, and an empty category drops back.
+  await categories.getByRole("button", { name: "Inventory" }).click()
+  await page.getByRole("button", { name: "Expand" }).click()
+  const toolbar = await page.locator("#header").boundingBox()
+  expect((await panel.boundingBox()).y).toBeCloseTo(toolbar.y + toolbar.height, 0)
+  await categories.getByRole("button", { name: "You see" }).click()
+  await expect(panel).not.toHaveClass(/mobile-player-expanded/)
+
+  // A swipe down on the title bar closes the list but keeps the player.
+  const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+  await page.mouse.move(bar.x + 120, bar.y + 30)
+  await page.mouse.down()
+  await page.mouse.move(bar.x + 120, bar.y + 110, { steps: 4 })
+  await page.mouse.up()
+  await expect(page.locator("#id-listscreen")).toHaveCount(0)
+  await expect(page.locator("#id-mainscreen:not([hidden])")).toHaveCount(1)
+  await expect(panel).not.toHaveClass(/mobile-player-hidden/)
+})
 test("desktop emulator keeps the height chosen with its bottom edge", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const panel = page.locator(".emulator-dialog")

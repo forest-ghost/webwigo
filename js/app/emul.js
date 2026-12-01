@@ -106,11 +106,23 @@ define([
         var viewport = window.visualViewport
         var updateVisibleArea = function() {
           var inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+          // Only an on-screen keyboard insets the page. Smaller differences are
+          // browser bars settling and would leave a gap under the panel.
+          var height = viewport.height
+          if (inset < 60) {
+            inset = 0
+            height = window.innerHeight
+          }
           document.documentElement.style.setProperty("--webwigo-bottom-inset", inset + "px")
-          document.documentElement.style.setProperty("--webwigo-visible-height", viewport.height + "px")
+          document.documentElement.style.setProperty("--webwigo-visible-height", height + "px")
         }
         viewport.addEventListener("resize", updateVisibleArea)
         viewport.addEventListener("scroll", updateVisibleArea)
+        // iOS does not always report the keyboard closing, so measure again.
+        document.addEventListener("focusout", function() {
+          setTimeout(updateVisibleArea, 100)
+          setTimeout(updateVisibleArea, 500)
+        })
         updateVisibleArea()
       }
       // fullpage plugin event: section leaved = hide/show emulator dialog

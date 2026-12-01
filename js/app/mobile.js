@@ -68,9 +68,7 @@ define([], function() {
         category = detail.attr("data-category")
       } else if (list.length) {
         name = list.children(".mobile-game-heading").text() || name
-      } else if (splash.length)
-        name = "New cartridge"
-      else
+      } else
         name = cartridge || name
       var parent = tabs.filter('[data-category="' + category + '"]').children("span").text()
       if (vertical()) {

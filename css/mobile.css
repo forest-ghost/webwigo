@@ -12,6 +12,13 @@
     box-shadow: 0 -2px 10px #16324c26;
   }
 
+  /* The panel's colour continues below it, so no sliver of map can show
+     under a message or the tabs while the browser bars settle. */
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel { box-shadow: 0 -2px 10px #16324c26, 0 120px 0 0 white; }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel:has(#id-emul > :is(#id-mainscreen,#id-listscreen,#id-detailscreen):not([hidden])) {
+    box-shadow: 0 -2px 10px #16324c26, 0 120px 0 0 var(--webwigo-blue);
+  }
+
   /* Title bar: handle on its own row, then Back, the screen name and Map. */
   #emulator-panel > .ui-dialog-titlebar {
     flex-wrap: wrap;
@@ -107,6 +114,7 @@
   #emulator-panel #id-detailscreen > .wig-spacer:has(> #id-detailscreen-ok),
   #emulator-panel #id-detailscreen-name,
   #emulator-panel :is(#id-messagebox, #id-getinput) .mobile-game-heading { display: none; }
+  #emulator-panel #id-splashscreen h4.wig-header { display: none; }
   #emulator-panel #id-listscreen-items { padding-top: 0; }
 
   /* Tabs */
@@ -146,9 +154,7 @@
   #emulator-panel :is(#id-messagebox, #id-getinput) .wig-btn,
   #emulator-panel #id-splashscreen-play { border-radius: 3px; }
   #emulator-panel .mobile-row-icon.fa { border-radius: 3px; background: #e3edfa; color: var(--webwigo-blue); }
-  #emulator-panel .wig-image { border: 1px solid #c9d5e2; }
   #emulator-panel #id-splashscreen .wig-header { color: #17385f; }
-  #emulator-panel #id-splashscreen h4.wig-header { font-size: 18px; font-weight: 700; }
   #emulator-panel #id-splashscreen h5.wig-header { color: #5a6b80; font-size: 14px; }
 
   /* A slim distance line instead of a solid block. */
@@ -329,6 +335,7 @@
     border: 0;
     border-top: 1px solid #c9d5e2;
     background: #eef3f9;
+    box-shadow: 0 120px 0 0 #eef3f9;
     color: #27486e;
     font: 700 14px/1 ui-monospace, Menlo, Consolas, monospace;
     white-space: pre;

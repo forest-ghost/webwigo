@@ -55,8 +55,10 @@ define([], function() {
         $("#id-listscreen-back").trigger("click")
     })
 
+    // Closes whatever is being browsed, a list or one of its details, so only
+    // the map and the tabs remain.
     function closeList() {
-      $("#id-listscreen-back").trigger("click")
+      $(document).trigger("webwigo-close-browsing")
     }
 
     function listOpen() {
@@ -126,7 +128,9 @@ define([], function() {
       var count = browsing ? list.find(".wig-list-item").length : 0
       if (count) title.attr("data-count", count)
       else title.removeAttr("data-count")
-      close.prop("hidden", !browsing)
+      var reading = !vertical() && detail.length && !popup.length && !panel.hasClass("mobile-player-hidden")
+      close.prop("hidden", !browsing && !reading).attr("aria-label", reading ? "Close" : "Close list")
+      panel.toggleClass("mobile-closable", !!(browsing || reading))
       back.prop("hidden", !parent).attr("aria-label", parent === "Back" ? "Back" : "Back to " + parent).children("span").text(parent)
 
       var here = $("#id-latitude").text() + "  " + $("#id-longitude").text()

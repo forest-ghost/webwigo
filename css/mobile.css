@@ -772,3 +772,34 @@
   #header #id-load-loc .help-block { margin: 10px 0 0; color: #62748c; font-size: 13px; }
   #header #id-tab-load-toaster .alert { margin-top: 10px !important; padding: 8px 10px !important; border-radius: 10px; }
 }
+
+/* One round button in the top right of every phone screen: an X where the
+   screen can be closed, a map icon on messages and inputs, which cannot. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel.mobile-closable .mobile-view-map { display: none !important; }
+  #emulator-panel#emulator-panel .mobile-view-map {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0 -8px 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: #44566e;
+    font-size: 0;
+    justify-content: center;
+  }
+  #emulator-panel#emulator-panel .mobile-view-map .fa {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    font-size: 14px;
+    line-height: 30px;
+    text-align: center;
+  }
+  #emulator-panel .mobile-view-map:active .fa { background: #d3dbe6; }
+}

@@ -27,6 +27,12 @@ define([
   var cartridgeName = ""
   var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
 
+  // The phone sheet's X closes a list, or a detail with its list, in one go.
+  $(document).on("webwigo-close-browsing", function() {
+    mSCR.Hide(mSCR.LEVEL_3RD)
+    mSCR.Hide(mSCR.LEVEL_2ND)
+  })
+
   function updateCategoryBar() {
     var panel = $("#id-emul").parent()
     var bar = panel.children(".mobile-category-bar")

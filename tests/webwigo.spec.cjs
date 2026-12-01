@@ -1110,3 +1110,44 @@ test("opening a toolbar menu dismisses the previous panel", async ({ page }) => 
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await expect(gps).toBeVisible()
 })
+
+test("start screen directions follow loading, playing and the chosen layout", async ({ page }) => {
+  const card = page.locator("#id-start-card")
+  const steps = page.locator("#id-start-steps")
+  const current = steps.locator('[aria-current="step"]')
+  await expect(card).toBeVisible()
+  await expect(current).toContainText("Load a cartridge")
+
+  await page.getByRole("button", { name: "Layout" }).click()
+  await page.getByRole("menuitemradio", { name: "Steps only" }).click()
+  await expect(card).toBeHidden()
+  await expect(steps.getByRole("button", { name: "Choose file" })).toBeVisible()
+  await page.getByRole("button", { name: "Layout" }).click()
+  await page.getByRole("menuitemradio", { name: "Drop on drag only" }).click()
+  await expect(steps).toBeHidden()
+  await page.reload({ waitUntil: "networkidle" })
+  await expect(page.getByRole("button", { name: "Layout" })).toBeVisible()
+  await expect(card).toBeHidden()
+  await page.getByRole("button", { name: "Layout" }).click()
+  await page.getByRole("menuitemradio", { name: "Card and steps" }).click()
+  await expect(card).toBeVisible()
+
+  // A dragged file shows the drop target, and a dropped cartridge loads.
+  const transfer = await page.evaluateHandle(source => {
+    const data = new DataTransfer()
+    data.items.add(new File([source], "gameplay.lua"))
+    return data
+  }, fixture("gameplay.lua").toString())
+  await page.dispatchEvent("body", "dragenter", { dataTransfer: transfer })
+  await expect(page.locator("#id-start-drop")).toBeVisible()
+  await page.dispatchEvent("body", "drop", { dataTransfer: transfer })
+  await expect(page.locator("#id-start-drop")).toBeHidden()
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  await expect(card).toBeHidden()
+  await expect(current).toContainText("Press Play")
+
+  await page.locator("#id-splashscreen-play").click()
+  await expect(current).toContainText("Drag the player into a zone")
+  await page.locator("#id-start-steps-close").click()
+  await expect(steps).toBeHidden()
+})

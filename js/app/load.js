@@ -103,6 +103,15 @@ define([
         }
       }
     },
+    // Open the browser's file chooser without showing the load panel.
+    choose: function() {
+      $("#id-load-loc-inp").trigger("click")
+    },
+    loadFile: function(file) {
+      $("#id-load-err").hide()
+      _handle = file
+      this._read()
+    },
     reload: function() {
       $("#id-load-err").hide()
       this._read()
@@ -170,6 +179,9 @@ define([
             //  $("#id-load-loc"    ).show()
             }
             _handle = mRDR.getHandle()
+            // A file chosen from the start card or dropped on the map has no open panel.
+            if (!that.$el.is(":visible"))
+              that.show(false)
             var code = String(msg).split("(")[0]
             $("#id-load-err-msg").text(loadErrors[code] || msg)
             $("#id-load-err"    ).show()

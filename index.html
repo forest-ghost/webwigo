@@ -206,6 +206,31 @@
       </div>
     </div>
 
+    <div id="id-start" hidden>
+      <ol id="id-start-steps" aria-label="Getting started">
+        <li data-step="load"><span class="start-step-mark" aria-hidden="true"></span>Load a cartridge <button type="button" class="start-step-action">Choose file</button></li>
+        <li data-step="play"><span class="start-step-mark" aria-hidden="true"></span>Press Play</li>
+        <li data-step="move"><span class="start-step-mark" aria-hidden="true"></span>Drag the player into a zone</li>
+        <li class="start-steps-close"><button type="button" id="id-start-steps-close" aria-label="Hide these steps"><i class="fa fa-times" aria-hidden="true"></i></button></li>
+      </ol>
+      <section id="id-start-card" aria-labelledby="id-start-title">
+        <h2 id="id-start-title">Test a Wherigo cartridge</h2>
+        <p>It runs in your browser and is not uploaded anywhere.</p>
+        <button type="button" id="id-start-choose"><i class="fa fa-folder-open-o" aria-hidden="true"></i> Choose file</button>
+        <p class="start-types"><span>.gwz</span><span>.gwc</span><span>.lua</span> or drop a file anywhere</p>
+      </section>
+      <div id="id-start-drop" hidden><div><i class="fa fa-upload" aria-hidden="true"></i>Drop to load the cartridge</div></div>
+      <div id="id-start-layout">
+        <ul id="id-start-layout-menu" role="menu" aria-label="Start screen layout" hidden>
+          <li role="none"><button type="button" role="menuitemradio" value="all">Card and steps</button></li>
+          <li role="none"><button type="button" role="menuitemradio" value="card">Card only</button></li>
+          <li role="none"><button type="button" role="menuitemradio" value="steps">Steps only</button></li>
+          <li role="none"><button type="button" role="menuitemradio" value="drop">Drop on drag only</button></li>
+        </ul>
+        <button type="button" id="id-start-layout-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="id-start-layout-menu"><i class="fa fa-th-large" aria-hidden="true"></i> Layout</button>
+      </div>
+    </div>
+
     <div id="id-emul"></div>
     <div id="id-term"></div>
 

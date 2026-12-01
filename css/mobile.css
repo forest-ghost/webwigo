@@ -498,16 +498,50 @@
     font: 500 16px/1.25 Inter, Arial, sans-serif;
   }
   #header .mobile-menu-section + .mobile-menu-section { border-top: 0; }
+  /* Tools and Settings are quiet section labels, and the rows of an open
+     section sit together in a grey tray so they read as one group. */
   #header .mobile-menu-section summary {
     justify-content: flex-start;
-    min-height: 50px;
-    padding: 0 12px;
+    min-height: 42px;
+    padding: 4px 12px 0;
     border-radius: 12px;
-    font-weight: 600;
+    color: #62748c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
   }
   #header .mobile-menu-section summary::after { margin-left: auto; margin-right: 4px; border-color: #8fa0b5; }
-  #header .mobile-menu-section details[open] > summary { background: #e7f0fd; }
-  #header .mobile-menu-section ul { padding: 2px 0 4px 10px; }
+  #header .mobile-menu-section ul {
+    margin: 0 0 4px;
+    padding: 0;
+    border-radius: 14px;
+    background: #f1f4f8;
+    overflow: hidden;
+  }
+  /* About and Classic WebWigo are links, not settings: the tray ends above them. */
+  #header .toolbar-dropdown .mobile-menu-section ul > .divider {
+    height: auto;
+    margin: 0;
+    padding-bottom: 4px;
+    background: white;
+    overflow: visible;
+  }
+  #header .mobile-menu-section ul > .divider::before {
+    content: "";
+    display: block;
+    height: 12px;
+    border-radius: 0 0 14px 14px;
+    background: #f1f4f8;
+  }
+  #header .mobile-menu-section ul > .divider::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin: 10px 12px 0;
+    background: #dde4ee;
+  }
+  #header .mobile-menu-section ul > .divider ~ li { background: white; }
   #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a) {
     justify-content: flex-start;
     gap: 0;
@@ -518,10 +552,8 @@
   }
   #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
   #header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-size: 14px; font-weight: 700; }
-  #header .toolbar-dropdown .dropdown-menu .divider { margin: 4px 10px; }
 
   /* One icon per row, all the same width so the labels line up. */
-  #header .mobile-menu-section summary::before,
   #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before {
     content: "\f0ad";
     flex: none;
@@ -531,7 +563,6 @@
     font: 18px/1 FontAwesome;
     text-align: center;
   }
-  #header .mobile-menu-section + .mobile-menu-section summary::before { content: "\f013"; content: "\f013" / ""; }
   #header #id-webwigo-audio-toggle .fa { display: none; }
   #header #id-load-another::before { content: "\f115"; content: "\f115" / ""; }
   #header #id-tab-btn-reload::before { content: "\f021"; content: "\f021" / ""; }

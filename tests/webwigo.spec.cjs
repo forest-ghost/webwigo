@@ -324,7 +324,7 @@ test.describe("touch navigation", () => {
     await loadButton.tap()
     await expect(loadPanel).toBeHidden()
     await menu.tap()
-    await page.touchscreen.tap(12, 240)
+    await page.touchscreen.tap(12, 530)
     await expect(menu).toHaveAttribute("aria-expanded", "false")
     await expect(loadPanel).toBeHidden()
   })

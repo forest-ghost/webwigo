@@ -432,7 +432,8 @@ li > a {
     text-align: left;
 }
 
-#header .toolbar-dropdown .dropdown-menu button[aria-pressed] {
+#header .toolbar-dropdown .dropdown-menu button[aria-pressed],
+#header .toolbar-dropdown .dropdown-menu #id-emulator-look {
     justify-content: space-between;
     gap: 16px;
 }

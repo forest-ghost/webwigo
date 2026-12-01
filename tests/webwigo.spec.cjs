@@ -1151,3 +1151,24 @@ test("start screen directions follow loading, playing and the chosen layout", as
   await page.locator("#id-start-steps-close").click()
   await expect(steps).toBeHidden()
 })
+
+test("Settings switches the emulator look and remembers it", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const look = page.locator("#id-emulator-look")
+  const root = page.locator("html")
+  await expect(root).toHaveAttribute("data-emulator-look", "default")
+  await page.locator("#id-webwigo-more-menu").click()
+  await expect(look).toContainText("Default")
+  await look.click()
+  await expect(look).toContainText("Phone")
+  await expect(root).toHaveAttribute("data-emulator-look", "phone")
+  // The menu stays open so the looks can be compared.
+  await look.click()
+  await expect(look).toContainText("GPS")
+  await look.click()
+  await expect(look).toContainText("Atlas")
+  await expect(page.locator("#emulator-panel")).toHaveCSS("color", "rgb(244, 239, 228)")
+
+  await page.reload({ waitUntil: "networkidle" })
+  await expect(root).toHaveAttribute("data-emulator-look", "atlas")
+})

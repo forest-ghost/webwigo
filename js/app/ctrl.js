@@ -29,25 +29,32 @@ define([
     el        : $("#menu-left"),
     events    : {
       "click #id-tab-btn-load, #id-load-another": function() {
+        $("#header .toolbar-dropdown.open > .dropdown-toggle").dropdown("toggle")
+        viewInfo.hide()
         viewLoad.toggle()
-        viewInfo.hide  ()
       },
-      "click #id-tab-btn-reload": function() {
+      "click #id-tab-btn-reload, #id-toolbar-reload": function() {
         if (!mEMU.isPlaying() || window.confirm("Reload this cartridge file and discard the current progress?"))
           viewLoad.reload()
       },
       "click #id-tab-btn-info": function() {
-        viewLoad.hide  ()
+        $("#header .toolbar-dropdown.open > .dropdown-toggle").dropdown("toggle")
+        viewLoad.hide()
         viewInfo.toggle()
       }
     },
     initialize: function() {
+      $("#header").on("show.bs.dropdown", function() {
+        viewLoad.hide()
+        viewInfo.hide()
+      })
+
       this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
         // enable info button
         $("#id-tab-btn-info").removeClass("disabled").prop("disabled", false)
 
         // enable reload button depending on cartridge source (local/remote)
-        $("#id-tab-btn-reload").toggleClass("disabled", mRDR.isRemote()).prop("disabled", mRDR.isRemote())
+        $("#id-tab-btn-reload, #id-toolbar-reload").toggleClass("disabled", mRDR.isRemote()).prop("disabled", mRDR.isRemote())
       })
 
       window.addEventListener("beforeunload", function(event) {

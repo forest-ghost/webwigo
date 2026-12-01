@@ -207,8 +207,8 @@ li > a {
     display: flex;
     align-items: center;
     gap: 2px;
-    /* Center the 30px pin above the map zoom control at x = 34px. */
-    margin: 0 8px 0 19px;
+    /* Center the 30px pin above the map zoom control at x = 28.5px. */
+    margin: 0 8px 0 13.5px;
     color: white;
     font-size: 18px;
     white-space: nowrap;
@@ -441,10 +441,10 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
     #header { padding-inline: 0; }
     #header #menu-left > .desktop-play-action,
-    #header .cartridge-running > .load-action { display: none; }
+    #header .cartridge-running > :is(.reload-action,.load-action) { display: none; }
     #header .cartridge-running > .compact-player-action,
     #header .cartridge-running .toolbar-dropdown .dropdown-menu .compact-run-action { display: block; }
-    body:has(:is(#section-code,#section-data).active) #header #menu-left > :is(.load-action,.compact-player-action) { display: none; }
+    body:has(:is(#section-code,#section-data).active) #header #menu-left > :is(.reload-action,.load-action,.compact-player-action) { display: none; }
 
     #menu-left {
         display: flex;
@@ -586,7 +586,7 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
 
 body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px; }
 .btn, .form-control { box-sizing: border-box; min-height: 44px; }
-.leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+.leaflet-container .leaflet-bar a { width: 33px; height: 33px; line-height: 33px; }
 
 #id-tab-btn-playstop .fa-play-circle { font-size: 24px; vertical-align: middle; }
 #id-load-loc .btn-file {
@@ -623,7 +623,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 }
 
 @media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
-    #header { font-size: 20px; }
+    #header .menu > li > .menu-action, #header .menu > li > a { font: 400 16px Arial, sans-serif; }
     #header .tab-toaster, #header .dropdown-menu, .info-label, .info-value { font-size: 14px; }
     #header #id-tab-gpsr-toaster { font-size: 16px; }
 }

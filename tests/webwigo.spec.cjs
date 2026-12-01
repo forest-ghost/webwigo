@@ -743,3 +743,31 @@ test("hidden zone control follows the loaded cartridge format", async ({ page })
   await load(page, "source.lua", fixture("gameplay.lua"))
   await expect(toggle).toBeEnabled()
 })
+
+test("opening a toolbar menu dismisses the previous panel", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const loadButton = page.locator("#id-tab-btn-load")
+  const loadPanel = page.locator("#id-tab-load-toaster")
+  const tools = page.locator("#id-builder-tools")
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    for (const menu of width === 390 ? [tools] : [tools, page.locator("#id-webwigo-more-menu")]) {
+      await loadButton.click()
+      await menu.click()
+      await expect(loadPanel).toBeHidden()
+      await expect(menu).toHaveAttribute("aria-expanded", "true")
+      await loadButton.click()
+      await expect(loadPanel).toBeVisible()
+      await expect(menu).toHaveAttribute("aria-expanded", "false")
+      await loadButton.click()
+    }
+    await tools.click()
+    if (width === 390) await page.locator("summary").filter({ hasText: "Tools" }).click()
+    await page.locator("#id-tab-btn-info").click()
+    await expect(page.locator("#id-tab-info-toaster")).toBeVisible()
+    await expect(tools).toHaveAttribute("aria-expanded", "false")
+    await tools.click()
+    await expect(page.locator("#id-tab-info-toaster")).toBeHidden()
+    await tools.click()
+  }
+})

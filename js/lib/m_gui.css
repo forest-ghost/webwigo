@@ -185,12 +185,11 @@
   background: #31b0d5;
 }
 
-.emulator-dialog .wig-btn-large.btn-info,
 .emulator-dialog .wig-btn-large.btn-info:is(:hover, :focus, :active) {
-  background: var(--webwigo-player-blue);
-  border-color: #46b8da;
+  background: #31b0d5;
+  border-color: #269abc;
 }
-.emulator-dialog .wig-btn-large.btn-info:is(:hover, :focus, :active) {
+.emulator-dialog .wig-btn-large.btn-info:focus-visible {
   outline: 2px solid white;
   outline-offset: -4px;
 }
@@ -325,7 +324,7 @@
   .emulator-dialog:has([data-category="1"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="1"] i,
   .emulator-dialog:has([data-category="2"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="2"] i,
   .emulator-dialog:has([data-category="3"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="3"] i,
-  .emulator-dialog:has([data-category="4"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="4"] i { background: white; color: var(--webwigo-player-blue); }
+  .emulator-dialog:has([data-category="4"]:is(#id-listscreen,#id-detailscreen):not([hidden])) button[data-category="4"] i { background: #31b0d5; color: white; }
   .emulator-dialog:has(#id-mainscreen:not([hidden])) :is(#id-mainscreen,.ui-dialog-titlebar) { display: none; }
   .emulator-dialog:has(#id-mainscreen:not([hidden])) #id-emul {
     height: auto !important;

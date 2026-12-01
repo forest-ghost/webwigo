@@ -125,10 +125,10 @@ define([
         $("#id-load-rem").hide()
         $("#id-load-loc").show()
       }
-      this.$el.show("slide", { direction: "up" }, 500)
+      this.$el.show()
     },
     hide: function() {
-      this.$el.hide("slide", { direction: "up" }, 500)
+      this.$el.hide()
     },
     _read: function() {
       if (_handle != undefined) {

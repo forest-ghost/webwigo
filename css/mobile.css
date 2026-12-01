@@ -205,6 +205,19 @@
   #emulator-panel > .ui-dialog-titlebar { padding: 0 16px; }
   #emulator-panel .mobile-title { padding: 12px 0 10px; font: 700 18px/24px Inter, Arial, sans-serif; letter-spacing: -.01em; }
   #emulator-panel .mobile-back:not([hidden]) { font: 500 15px/22px Inter, Arial, sans-serif; }
+  /* With a Back button, the screen name moves to its own line below it. */
+  #emulator-panel:not(.mobile-player-hidden) .mobile-back:not([hidden]) ~ .mobile-title {
+    order: 5;
+    flex: 0 0 100%;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    padding: 0 0 10px;
+    font-size: 20px;
+    line-height: 25px;
+    white-space: normal;
+  }
+  #emulator-panel:not(.mobile-player-hidden) .mobile-back:not([hidden]) { max-width: 70%; }
   #emulator-panel > #id-emul { padding: 4px 16px 12px; color: #1b2a3d; }
   #emulator-panel:has(#id-mainscreen:not([hidden])) > #id-emul { padding: 0; }
   #emulator-panel .wig-text { color: #1b2a3d; font-size: 16px; line-height: 1.55; }

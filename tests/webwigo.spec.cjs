@@ -416,7 +416,7 @@ test.describe("touch navigation", () => {
     await expect(classic).toHaveAttribute("target", "_blank")
     const about = page.getByRole("link", { name: "About", exact: true })
     await expect(about).toHaveCSS("font-size", "16px")
-    await expect(page.locator("#id-gpsr-toggle-onoff")).toHaveCSS("font-size", "16px")
+    await expect(page.locator("#id-latitude")).toHaveCSS("font-size", "13px")
     await about.tap()
     const aboutDialog = page.getByRole("dialog", { name: "About WebWigo" })
     await expect(aboutDialog).toBeVisible()

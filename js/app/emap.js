@@ -93,7 +93,7 @@ define([
 
     L.control.custombutton({
       title: "Center on player",
-      icon: "fa fa-circle-o fa-lg",
+      icon: "fa fa-crosshairs fa-lg",
       callback: function() {
         map.closePopup().setView(player.getLatLng(), 16, { animate: false })
       }
@@ -101,7 +101,7 @@ define([
 
     L.control.custombutton({
       title: "Fit zones on map",
-      icon: "fa fa-square-o fa-lg",
+      icon: "fa fa-arrows-alt fa-lg",
       callback: function() {
         var bounds = L.latLngBounds([])
         zones.forEach(function(zone) {

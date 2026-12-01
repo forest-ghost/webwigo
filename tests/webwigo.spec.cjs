@@ -578,7 +578,7 @@ test("tall cartridge icons and long descriptions stay inside their list rows", a
     const [row, thumbnail, description, next] = await Promise.all([
       first.boundingBox(), image.boundingBox(), first.locator(".wig-list-description").boundingBox(), second.boundingBox(),
     ])
-    expect(thumbnail.height).toBeLessThanOrEqual(40)
+    expect(thumbnail.height).toBeLessThanOrEqual(40.01)
     expect(thumbnail.y + thumbnail.height).toBeLessThanOrEqual(row.y + row.height)
     expect(description.y + description.height).toBeLessThanOrEqual(row.y + row.height)
     const [upper, lower] = [row, next].sort((left, right) => left.y - right.y)

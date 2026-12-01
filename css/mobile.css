@@ -652,7 +652,8 @@
 /* Map controls on phones: round white buttons down the right edge, sized for
    a thumb, and the simulated GPS readout as a white pill in the top left. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
-  #id-emap .leaflet-top.leaflet-left { left: auto; right: 0; }
+  /* The map starts 10px above the bottom of the taller phone menu bar. */
+  #id-emap .leaflet-top.leaflet-left { left: auto; right: 0; padding-top: 10px; }
   #id-emap .leaflet-top.leaflet-left .leaflet-control {
     float: right;
     clear: both;

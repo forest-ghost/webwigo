@@ -435,3 +435,40 @@
   #id-mobile-position[data-state="off"] span::before { background: #b3261e; }
   [data-mobile-layout="vertical"]:has(#emulator-panel:not([style*="display: none"])) #id-tab-gpsr-toaster { display: none !important; }
 }
+
+/* Phone toolbar: taller, with a labelled button for each action. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  :root { --webwigo-toolbar-height: 58px; }
+  #header { line-height: 1.2; }
+  #header .toolbar-brand { font-size: 18px; font-weight: 700; }
+  #header #menu-left { gap: 2px; padding: 0 6px 0 0; }
+  #header #menu-left > .desktop-play-action:not(:has(button:disabled)) { display: block; }
+  #header #menu-left > li > button.menu-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 54px;
+    height: 50px;
+    padding: 0;
+    border-radius: 12px;
+    color: white;
+    font: 600 11px/1 Inter, Arial, sans-serif;
+  }
+  #header #menu-left > li > button.menu-action:is(:active, [aria-expanded="true"]) { background: #ffffff29; }
+  #header #menu-left > li > button.menu-action:disabled { opacity: .45; }
+  #header #menu-left > li > button.menu-action > .fa { font-size: 20px; line-height: 22px; }
+  #header #id-tab-btn-playstop .fa-play-circle { font-size: 22px; }
+  #header #load-label { font-size: 11px; }
+  #header #id-toolbar-reload::after { content: "Reload"; }
+  #header #id-builder-tools::after { content: "Menu"; }
+  #header #id-tab-btn-playstop::after { content: "Play"; }
+  #header .cartridge-running #id-tab-btn-playstop::after { content: "Stop"; }
+  #header .cartridge-running .toolbar-dropdown .dropdown-menu .compact-run-action:has(#id-stop-cartridge) { display: none; }
+  #header .toolbar-dropdown .dropdown-menu { max-height: calc(100dvh - var(--webwigo-toolbar-height)); }
+}
+@media (max-width: 370px) {
+  #header .toolbar-brand { font-size: 0; }
+  #header #menu-left > li > button.menu-action { width: 50px; }
+}

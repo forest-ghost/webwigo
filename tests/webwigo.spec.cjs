@@ -783,8 +783,12 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await expect(input).toContainText("What did you find?")
   await expect(input.locator(".mobile-game-heading")).toHaveText("Test zone")
   await page.getByRole("button", { name: "View map" }).click()
+  // Stop has its own labelled button in the phone toolbar.
   await page.getByRole("button", { name: "Menu", exact: true }).click()
-  await page.locator("#id-stop-cartridge").click()
+  await expect(page.locator("#id-stop-cartridge")).toBeHidden()
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Stop cartridge" }).click()
+  await expect(page.getByRole("button", { name: "Play cartridge" })).toBeVisible()
 })
 
 test("a popup triggered by a hidden zone keeps the cartridge heading", async ({ page }) => {

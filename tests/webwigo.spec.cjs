@@ -134,6 +134,15 @@ test("startup and input keep their screens visible until Lua responds", async ({
   await expect(categories).toBeHidden()
 })
 
+test("Env is available while the cartridge's top-level code runs", async ({ page }) => {
+  await load(page, "gameplay.lua", Buffer.from(
+    'local device = "device:" .. Env.DeviceID .. Env.Platform .. Env.PathSep\n' + fixture("gameplay.lua")))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(page.locator("#id-tab-btn-playstop")).toHaveAttribute("aria-label", "Stop cartridge")
+  await expect(page.locator("#id-emul .alert-danger")).toHaveCount(0)
+  await expect(page.locator("#id-splashscreen")).toHaveCount(0)
+})
+
 test("a restarted countdown waits for its new deadline", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await page.getByRole("button", { name: "Play", exact: true }).click()

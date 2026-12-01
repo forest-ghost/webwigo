@@ -26,8 +26,24 @@ define([], function() {
     var screen = document.getElementById("id-emul")
     var cartridge = ""
 
+    // Vertical layout: the map is a fifth category under the other four and
+    // the simulated position stays along the bottom of the screen.
+    var foot = $('<div class="mobile-vertical-foot"><button type="button" class="mobile-map-row"><i class="fa fa-map-o" aria-hidden="true"></i><span><b>Map</b><small></small></span><i class="fa fa-angle-right" aria-hidden="true"></i></button></div>').appendTo(panel)
+    var position = $('<button type="button" id="id-mobile-position" title="Turn the simulated GPS on or off"></button>').appendTo(document.body)
+    foot.on("click", "button", function() { resize("hidden") })
+    position.on("click", function() { $("#id-gpsr-toggle-onoff").trigger("click") })
+
+    function vertical() {
+      return document.documentElement.getAttribute("data-mobile-layout") === "vertical"
+    }
+
     back.on("click", function() {
-      $("#id-detailscreen-ok").trigger("click")
+      if (vertical() && panel.hasClass("mobile-player-hidden"))
+        resize("normal")
+      else if (shown("#id-detailscreen").length)
+        $("#id-detailscreen-ok").trigger("click")
+      else
+        $("#id-listscreen-back").trigger("click")
     })
 
     function shown(selector) {
@@ -56,10 +72,31 @@ define([], function() {
         name = "New cartridge"
       else
         name = cartridge || name
-      title.text(name)
-
       var parent = tabs.filter('[data-category="' + category + '"]').children("span").text()
-      back.prop("hidden", !parent).attr("aria-label", "Back to " + parent).children("span").text(parent)
+      if (vertical()) {
+        // Every screen leads back to the categories, the map included.
+        if (panel.hasClass("mobile-player-hidden")) {
+          parent = popup.length || detail.length || list.length ? "Back" : "Menu"
+          name = "Map"
+        } else if (!popup.length && !detail.length && list.length)
+          parent = "Menu"
+        else if (popup.length)
+          parent = ""
+      }
+      title.text(name)
+      back.prop("hidden", !parent).attr("aria-label", parent === "Back" ? "Back" : "Back to " + parent).children("span").text(parent)
+
+      var here = $("#id-latitude").text() + "  " + $("#id-longitude").text()
+      var running = $("#id-gpsr-toggle-onoff").attr("aria-pressed") !== "false"
+      position.text(running ? here.trim() || "Waiting for a position" : "GPS off").attr("data-state", running ? "on" : "off")
+        .attr("aria-label", "Simulated GPS " + (running ? "on, " + here.trim() : "off"))
+      // Mark empty categories so the vertical layout can leave their badge out.
+      $("#id-mainscreen .wig-category-count").each(function() {
+        var empty = this.textContent.trim() === "0"
+        if (this.hasAttribute("data-empty") !== empty)
+          this.toggleAttribute("data-empty", empty)
+      })
+      foot.find("small").text($("#id-mainscreen-items-1 .wig-text-item").first().text())
 
       var open = (detail.length ? detail : list).attr("data-category")
       tabs.each(function() {
@@ -76,6 +113,11 @@ define([], function() {
     new MutationObserver(refresh).observe(screen, {
       childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "data-category"]
     })
+    new MutationObserver(refresh).observe(panel[0], { attributes: true, attributeFilter: ["class"] })
+    var toaster = document.getElementById("id-tab-gpsr-toaster")
+    if (toaster)
+      new MutationObserver(refresh).observe(toaster, { childList: true, subtree: true, characterData: true })
+    $(document).on("webwigo-mobile-layout", refresh)
     refresh()
 
     // Dragging the handle up or down moves the sheet one size at a time.
@@ -91,6 +133,7 @@ define([], function() {
     function resize(next) {
       panel.toggleClass("mobile-player-hidden", next === "hidden").toggleClass("mobile-player-expanded", next === "expanded")
       handle.attr("aria-expanded", next !== "hidden").text(labels[next])
+      refresh()
     }
 
     handle.on("pointerdown", function(event) {

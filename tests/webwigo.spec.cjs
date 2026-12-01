@@ -1197,3 +1197,48 @@ return cart
   await expect(poster).toHaveAttribute("src", /^blob:/)
   await expect.poll(() => poster.evaluate(image => image.naturalWidth)).toBe(1)
 })
+
+test("the vertical phone layout lists five categories and returns from the map", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  // Settings > Phone layout switches between the sheet and this layout.
+  const layout = page.locator("#id-mobile-layout")
+  await expect(layout).toContainText("Sheet")
+  await layout.evaluate(button => button.click())
+  await expect(layout).toContainText("Vertical")
+  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
+
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("border-radius", "3px")
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  const back = page.locator("#emulator-panel .mobile-back")
+  const title = page.locator("#emulator-panel .mobile-title")
+  await back.click()
+  await back.click()
+
+  // Home: four cartridge categories, then the map, with the position below.
+  const panel = page.locator("#emulator-panel")
+  await expect(page.locator("#id-mainscreen .wig-btn-large")).toHaveCount(4)
+  await expect(page.locator("#id-mainscreen-items-4")).toBeVisible()
+  await expect(page.getByRole("navigation", { name: "Cartridge categories" })).toBeHidden()
+  const mapRow = panel.getByRole("button", { name: "Map" })
+  const tasks = await page.locator("#id-mainscreen-items-4").boundingBox()
+  expect((await mapRow.boundingBox()).y).toBeGreaterThanOrEqual(tasks.y + tasks.height - 1)
+  const position = page.locator("#id-mobile-position")
+  await expect(position).toHaveText(/^[NS]\d{2}° \d{2}\.\d{3}\s+[EW]\d{3}° \d{2}\.\d{3}$/)
+  expect((await position.boundingBox()).y + (await position.boundingBox()).height).toBeCloseTo(760, 0)
+
+  await mapRow.click()
+  await expect(title).toHaveText("Map")
+  await expect(page.locator("#id-emul")).toBeHidden()
+  await expect(back).toHaveText("Menu")
+  await back.click()
+  await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
+
+  await page.locator("#id-mainscreen-items-3").click()
+  await expect(title).toHaveText("Inventory")
+  await expect(back).toHaveText("Menu")
+  await back.click()
+  await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
+})

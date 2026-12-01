@@ -46,7 +46,35 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
   var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Atlas"]]
   var KEY = "webwigo-emulator-look"
 
+  // Settings > Phone layout: the game as a sheet under the map, or the
+  // vertical layout with the map as a fifth category. See css/mobile.css.
+  function setupPhoneLayout() {
+    var LAYOUTS = [["sheet", "Sheet"], ["vertical", "Vertical"]]
+    var KEY = "webwigo-mobile-layout"
+    var button = $("#id-mobile-layout")
+    var index = 0
+    try {
+      if (localStorage.getItem(KEY) === "vertical") index = 1
+    } catch (error) {}
+
+    function apply() {
+      document.documentElement.setAttribute("data-mobile-layout", LAYOUTS[index][0])
+      button.find(".toggle-state").text(LAYOUTS[index][1])
+      button.attr("aria-label", "Phone layout: " + LAYOUTS[index][1] + ". Activate to change.")
+      $(document).trigger("webwigo-mobile-layout")
+    }
+
+    button.on("click", function(event) {
+      event.stopPropagation()
+      index = (index + 1) % LAYOUTS.length
+      try { localStorage.setItem(KEY, LAYOUTS[index][0]) } catch (error) {}
+      apply()
+    })
+    apply()
+  }
+
   return function setupEmulatorLook() {
+    setupPhoneLayout()
     var button = $("#id-emulator-look")
     var index = 0
     var renderReadout = setupReadout()

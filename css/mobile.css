@@ -725,3 +725,20 @@
   :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel:has(#id-emul > #id-mainscreen:not([hidden])) { border-radius: 0; box-shadow: none; }
   #emulator-panel .wig-scroll-cue { background: linear-gradient(to bottom, #f1f4f800, #f1f4f8eb 55%); }
 }
+
+/* The category sheet slides up from the tabs and back down behind them. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  @keyframes mobile-sheet-in {
+    from { clip-path: inset(calc(100% - var(--sheet-tabs, 62px)) 0 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes mobile-sheet-out {
+    from { clip-path: inset(0 0 0 0); }
+    to { clip-path: inset(calc(100% - var(--sheet-tabs, 62px)) 0 0 0); }
+  }
+  #emulator-panel.mobile-sheet-opening { animation: mobile-sheet-in .22s cubic-bezier(.2, .8, .3, 1); }
+  #emulator-panel.mobile-sheet-closing { animation: mobile-sheet-out .19s cubic-bezier(.5, 0, .8, .4) forwards; }
+  @media (prefers-reduced-motion: reduce) {
+    #emulator-panel:is(.mobile-sheet-opening, .mobile-sheet-closing) { animation: none; }
+  }
+}

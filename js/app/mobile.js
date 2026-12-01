@@ -55,9 +55,33 @@ define([], function() {
         $("#id-listscreen-back").trigger("click")
     })
 
+    // The sheet slides down behind the tabs before the list really closes.
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)")
+    var closing = false
     function closeList() {
-      $("#id-listscreen-back").trigger("click")
+      function done() {
+        $("#id-listscreen-back").trigger("click")
+        panel.removeClass("mobile-sheet-closing")
+        closing = false
+      }
+      if (closing)
+        return
+      if (still.matches || !compact.matches || vertical() || panel.hasClass("mobile-player-hidden"))
+        return done()
+      closing = true
+      panel[0].style.setProperty("--sheet-tabs", (panel.children(".mobile-category-bar").outerHeight() || 0) + "px")
+      panel.removeClass("mobile-sheet-opening").addClass("mobile-sheet-closing")
+      setTimeout(done, 190)
     }
+    // Tapping the open tab closes its list the same way.
+    panel[0].addEventListener("click", function(event) {
+      var tab = event.target.closest && event.target.closest(".mobile-category-bar button[data-open]")
+      if (tab && listOpen() && !panel.hasClass("mobile-player-hidden")) {
+        event.stopImmediatePropagation()
+        event.preventDefault()
+        closeList()
+      }
+    }, true)
 
     function listOpen() {
       return !vertical() && shown("#id-listscreen").length && !shown("#id-detailscreen, #id-messagebox, #id-getinput").length
@@ -94,6 +118,11 @@ define([], function() {
       // from a full category to an empty one lets the sheet drop back.
       var showing = list.length && !detail.length && !popup.length ? list.attr("data-category") || "" : ""
       if (showing !== listCategory) {
+        if (showing && !listCategory && !vertical()) {
+          // A list opening from the resting map slides up from the tabs.
+          panel[0].style.setProperty("--sheet-tabs", (panel.children(".mobile-category-bar").outerHeight() || 0) + "px")
+          panel.addClass("mobile-sheet-opening").one("animationend", function() { panel.removeClass("mobile-sheet-opening") })
+        }
         listCategory = showing
         if (showing && !vertical() && size() === "expanded" && !list.find(".wig-list-item").length)
           return resize("normal")

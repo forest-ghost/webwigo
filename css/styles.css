@@ -80,9 +80,7 @@ body {
 }
 
 #header, #footer {
-    min-width : 1024px;
     position  : fixed;
-    display   : block;
     width     : 100%;
     background: var(--webwigo-blue);
     z-index   : 9;
@@ -91,7 +89,6 @@ body {
 #header {
     box-sizing: border-box;
     padding-inline-end: clamp(12px, 1.5vw, 28px);
-    background    : var(--webwigo-blue);
     top           : 0px;
     display       : flex;
     align-items   : center;
@@ -104,6 +101,8 @@ body {
 }
 
 #footer {
+    min-width: 1024px;
+    display: block;
     bottom        : 0px;
     font-size     : 12px;
     text-align    : center;
@@ -121,7 +120,8 @@ body {
 #menu-left {
     position  : relative;
     padding   : 0 0 0 8px;
-    margin    : 0;
+    margin    : 0 0 0 auto;
+    gap: 8px;
     z-index   : 5001;
     text-align: left;
 }
@@ -133,7 +133,7 @@ body {
 #menu-right {
     position  : relative;
     padding   : 0 8px 0 0;
-    margin    : 0;
+    margin    : 0 0 0 8px;
     z-index   : 5001;
     text-align: right;
 }
@@ -195,7 +195,7 @@ li > a {
     position             : fixed;
     top                  : 48px;
     left                 : 138px;
-    color                : #444;
+    color                : #fff;
     font-size            : 16px;
     line-height          : initial;
     background-color     : var(--webwigo-blue);
@@ -205,7 +205,8 @@ li > a {
 }
 
 #id-tab-gpsr-toaster {
-    width                : 320px;
+    width: auto;
+    pointer-events: none;
     padding              : 8px 16px 8px 16px;
     z-index              : 5000;
 }
@@ -320,12 +321,11 @@ li > a {
 }
 
 .map-page {
+    box-sizing: border-box;
+    padding: 0;
     text-align: left;
     width     : 100%;
     height    : 100%;
-}
-
-.std-page {
 }
 
 .std-page h1 {
@@ -334,7 +334,7 @@ li > a {
     text-align: center;
 }
 
-#header, .tab-toaster, #header .menu > li > a {
+#header, #header .menu > li > a {
     color: #fff;
 }
 
@@ -367,17 +367,13 @@ li > a {
     z-index: 1000;
 }
 
-#header:has(.toolbar-dropdown.open) #id-tab-gpsr-toaster {
-    visibility: hidden;
-}
-
 #header .toolbar-dropdown > .dropdown-toggle {
     position: relative;
     z-index: 1001;
 }
 
 #header .toolbar-dropdown .dropdown-menu {
-    min-width: 178px;
+    min-width: 224px;
     color: #27384a;
 }
 
@@ -432,23 +428,10 @@ li > a {
     padding: 8px 12px;
 }
 
-.map-page {
-    box-sizing: border-box;
-    padding: 0;
-}
-
-#id-tab-gpsr-toaster {
-    pointer-events: none;
-    width: auto;
-}
-
 #id-tab-gpsr-toaster button {
     pointer-events: auto;
 }
 
-#menu-left { margin-left: auto; gap: 8px; }
-#menu-right { margin-left: 8px; }
-#header .toolbar-dropdown .dropdown-menu { min-width: 224px; }
 #header .toolbar-dropdown .dropdown-menu .compact-menu-heading { display: none; }
 #header .menu > .desktop-play-action:has(button:disabled),
 #header .menu > .compact-player-action, #header .toolbar-dropdown .dropdown-menu .compact-run-action { display: none; }
@@ -457,6 +440,7 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
 
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
     #header { padding-inline: 0; }
+    #header:has(.toolbar-dropdown.open) #id-tab-gpsr-toaster { visibility: hidden; }
     #header #menu-left > .desktop-play-action,
     #header .cartridge-running > :is(.reload-action,.load-action) { display: none; }
     #header .cartridge-running > .compact-player-action,

@@ -38,7 +38,7 @@ define([
 
   function gpsTimerUpdate() {
     accuracy = Math.max(accuracy_min, Math.floor(accuracy / 2))
-    _this.trigger("evt-gps-accuracy-change", accuracy)
+    _this.trigger("evt-gps-refresh-location", accuracy)
     if (accuracy === accuracy_min)
       clearInterval(gpstimer_tid)
   }
@@ -58,28 +58,29 @@ define([
     // notify listeners
     isrunning = true
     _this.trigger("evt-gps-on-off-status", isrunning)
-    // start timer and update location/accuracy
+    // Resume using the current pin, which can be moved while GPS is off.
     _this.SetPlaying(playing)
-    _this.setPlayerLocation(currloc)
+    if (!playing)
+      _this.setPlayerLocation(currloc)
   }
 
   _this.Stop = function() {
     // notify listeners
     isrunning = false
     _this.trigger("evt-gps-on-off-status", isrunning)
-    // stop timer and update accuracy
+    // Stop location updates and reset the simulated accuracy.
     clearInterval(gpstimer_tid)
     accuracy  = accuracy_max
-    _this.trigger("evt-gps-accuracy-change", undefined)
   }
 
   _this.SetPlaying = function(enabled) {
     playing = enabled
     clearInterval(gpstimer_tid)
     accuracy = accuracy_max
-    _this.trigger("evt-gps-accuracy-change", enabled && isrunning ? accuracy : undefined)
-    if (enabled && isrunning)
+    if (enabled && isrunning) {
+      _this.setPlayerLocation(currloc)
       gpstimer_tid = setInterval(gpsTimerUpdate, gpstimer_dly)
+    }
   }
 
   _this.IsEnabled = function() {

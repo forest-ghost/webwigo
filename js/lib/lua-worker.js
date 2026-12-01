@@ -21,6 +21,7 @@ var initialized = false
 var mounted = false
 var madeModuleDirectory = false
 var vmLoaded = false
+var zoneRefreshPending = false
 var moduleRoot = "/cartridge-modules"
 var Module = {
   print: function(text) { report("print", { text: text }) },
@@ -33,7 +34,9 @@ function report(type, details) {
   self.postMessage(Object.assign({ type: type, session: currentSession }, details))
 }
 
-var mWIG = {}
+var mWIG = {
+  RequestZoneRefresh: function() { zoneRefreshPending = true }
+}
 ;[
   "CartridgeLoaded", "CartridgeEvent", "GetInput", "MessageBox", "PlayAudio",
   "RefreshMedia", "RefreshObjects", "RefreshZone", "ShowScreen",
@@ -48,6 +51,7 @@ var mLUA = {
 }
 
 function reset() {
+  zoneRefreshPending = false
   if (initialized) {
     Lua.stop()
     initialized = false
@@ -96,6 +100,16 @@ function start(data) {
   initialized = true
 }
 
+function exec(source) {
+  var error = Pointer_stringify(Lua.exec(source)) || undefined
+  // Recalculate after cartridge callbacks finish changing their zones.
+  while (!error && zoneRefreshPending) {
+    zoneRefreshPending = false
+    error = Pointer_stringify(Lua.exec("JS2LUA_RefreshLocation()")) || undefined
+  }
+  return error
+}
+
 self.onmessage = function(event) {
   var message = event.data
   if (message.type === "stop") {
@@ -108,7 +122,7 @@ self.onmessage = function(event) {
     if (message.type === "start") {
       start(message.data)
     } else if (message.type === "exec" && initialized) {
-      error = Pointer_stringify(Lua.exec(message.data)) || undefined
+      error = exec(message.data)
     }
   } catch (cause) {
     error = cause instanceof Error ? cause.message : String(cause)

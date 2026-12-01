@@ -116,8 +116,11 @@ function JS2LUA_SetPlayerName(name)
   Player.Name = name
 end
 
+local gpsAccuracy
+
 function JS2LUA_SetPlayerLocation(lat, lng, accuracy)
   local alt = 0
+  gpsAccuracy = accuracy
   Player:ProcessLocation(lat, lng, alt, accuracy)
 end
 
@@ -126,7 +129,8 @@ function JS2LUA_SetStartingLocation(lat, lng)
 end
 
 function JS2LUA_RefreshLocation(accuracy)
-  Player:RefreshLocation(false, accuracy)
+  gpsAccuracy = accuracy or gpsAccuracy
+  Player:RefreshLocation(false, gpsAccuracy)
 end
 
 _commands = {}
@@ -472,7 +476,12 @@ end
 WIGInternal.AttributeChangedEvent = function(obj, attr)
   print("INFO", "AttributeChangedEvent", obj.ClassName, obj.Name, attr)
   if (obj.ClassName == "Zone") then
-      LUA2JS_RefreshZone(obj)
+    LUA2JS_RefreshZone(obj)
+    if gpsAccuracy and (attr == "Active" or attr == "Points") then
+      js.run("mWIG.RequestZoneRefresh()")
+    elseif attr == "Active" or attr == "Visible" then
+      __refresh_objects()
+    end
   else
     if obj.ClassName ~= "ZInput" and obj.ClassName ~= "ZMedia" then
       if Player and Player.Cartridge then

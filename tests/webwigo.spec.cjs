@@ -263,6 +263,55 @@ test("speaker toggles cartridge audio and keeps the setting after Stop and Reloa
 test.describe("touch navigation", () => {
   test.use({ hasTouch: true })
 
+  test("the mobile toolbar keeps Reload available while a local cartridge is playing", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await load(page, "gameplay.lua", fixture("gameplay.lua"))
+    const reload = page.getByRole("button", { name: "Reload cartridge", exact: true })
+    const play = page.locator("#id-splashscreen-play")
+    await expect(reload).toBeEnabled()
+    await play.tap()
+    await expect(message(page)).toContainText("Choose a test")
+    await expect(reload).toBeInViewport({ ratio: 1 })
+    const target = await reload.boundingBox()
+    expect(target.width).toBeGreaterThanOrEqual(44)
+    expect(target.height).toBeGreaterThanOrEqual(44)
+
+    const tip = page.getByRole("tooltip")
+    await page.mouse.move(4, 160)
+    await expect(tip).toBeHidden()
+    await reload.hover()
+    await expect(tip).toHaveText("Reloads the cartridge file and resets your progress.")
+    await expect(tip).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press("Escape")
+    await expect(tip).toBeHidden()
+    await expect(message(page)).toBeVisible()
+
+    const touch = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 }
+    let dialogs = 0
+    const countDialog = async dialog => { dialogs++; await dialog.dismiss() }
+    page.on("dialog", countDialog)
+    await reload.dispatchEvent("pointerdown", touch)
+    await expect(tip).toBeVisible()
+    await reload.dispatchEvent("pointerup", touch)
+    await reload.dispatchEvent("click", { detail: 1 })
+    await expect(tip).toBeVisible()
+    await expect(message(page)).toContainText("Choose a test")
+    expect(dialogs).toBe(0)
+    page.off("dialog", countDialog)
+
+    const cancel = page.waitForEvent("dialog").then(async dialog => {
+      expect(dialog.message()).toContain("discard the current progress")
+      await dialog.dismiss()
+    })
+    await Promise.all([cancel, reload.tap()])
+    await expect(message(page)).toContainText("Choose a test")
+
+    const accept = page.waitForEvent("dialog").then(dialog => dialog.accept())
+    await Promise.all([accept, reload.tap()])
+    await expect(play).toBeVisible()
+    await expect(reload).toBeInViewport({ ratio: 1 })
+  })
+
   test("a narrow screen keeps Play and a keyboard prompt usable", async ({ page }) => {
     const source = Buffer.from([
       'local Wherigo = require "Wherigo"',
@@ -289,6 +338,12 @@ test.describe("touch navigation", () => {
     const more = page.getByRole("button", { name: "Menu", exact: true })
     await expect(more).toBeInViewport({ ratio: 0.99 })
     await more.tap()
+    const groups = more.locator("~ ul summary")
+    await expect(groups).toHaveText(["Tools", "Settings"])
+    await expect(page.getByRole("button", { name: "Cartridge info" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Reload file" })).toBeHidden()
+    await expect(page.getByRole("button", { name: "Reload cartridge", exact: true })).toBeVisible()
+    await groups.filter({ hasText: "Settings" }).tap()
     await expect(page.getByRole("button", { name: "Cartridge sound" })).toBeInViewport({ ratio: 1 })
     const classic = page.getByRole("link", { name: "Classic WebWigo" })
     await expect(classic).toHaveAttribute("href", "classic/index.html")
@@ -305,15 +360,15 @@ test.describe("touch navigation", () => {
     const tools = more
     await tools.tap()
     await expect(page.locator("#id-tab-gpsr-toaster")).toBeHidden()
+    const info = page.getByRole("button", { name: "Cartridge info" })
+    await expect(info).toBeInViewport({ ratio: 1 })
+    const toolsWidth = (await info.boundingBox()).width
+    await groups.filter({ hasText: "Settings" }).tap()
     const zones = page.getByRole("button", { name: "Show Hidden Zones" })
     await expect(zones).toBeInViewport({ ratio: 1 })
-    const settingsWidth = (await zones.boundingBox()).width
-    await page.locator("summary").filter({ hasText: "Tools" }).tap()
-    await expect(zones).toBeHidden()
-    const reload = page.getByRole("button", { name: "Reload file" })
-    await expect(reload).toBeInViewport({ ratio: 1 })
-    expect((await reload.boundingBox()).width).toEqual(settingsWidth)
-    expect(await reload.evaluate(button => {
+    expect((await zones.boundingBox()).width).toEqual(toolsWidth)
+    await expect(info).toBeHidden()
+    expect(await zones.evaluate(button => {
       const bounds = button.getBoundingClientRect()
       return button.contains(document.elementFromPoint(bounds.left + 20, bounds.top + bounds.height / 2))
     })).toBe(true)
@@ -536,6 +591,87 @@ test("the map starts at world zoom and the location and cartridge controls work"
   expect(await page.evaluate(() => window.locationRequests)).toBe(0)
 })
 
+for (const attribute of ["Active", "Visible"]) {
+  test(`Locations follows a zone ${attribute} change while the GPS pin is stationary`, async ({ page }) => {
+    let zoneEvaluations = 0
+    page.on("console", entry => {
+      if (entry.text() === "Evaluating zone geometry") zoneEvaluations++
+    })
+    await page.setViewportSize({ width: 390, height: 760 })
+    const firstZone = fixture("gameplay.lua").toString().split("local task =")[0]
+    const source = Buffer.from(firstZone + [
+      'zone.DistanceRange = Wherigo.Distance(-1, "m")',
+      'local nextZone = Wherigo.Zone(cart)',
+      'nextZone.Name = "Next zone"',
+      `nextZone.Active = ${attribute === "Visible"}`,
+      `nextZone.Visible = ${attribute === "Active"}`,
+      'nextZone.OriginalPoint = zone.OriginalPoint',
+      'nextZone.Points = zone.Points',
+      'nextZone.DistanceRange = Wherigo.Distance(-1, "m")',
+      'local nearbyZone = Wherigo.Zone(cart)',
+      'nearbyZone.Name = "Nearby only"',
+      'nearbyZone.Active = true',
+      'nearbyZone.Visible = true',
+      'nearbyZone.OriginalPoint = zone.OriginalPoint',
+      'nearbyZone.Points = zone.Points',
+      'nearbyZone.DistanceRange = Wherigo.Distance(25, "m")',
+      'local refreshLocation = Player.RefreshLocation',
+      'function Player:RefreshLocation(...)',
+      '  print("Evaluating zone geometry")',
+      '  return refreshLocation(self, ...)',
+      'end',
+      'local timer = Wherigo.ZTimer(cart)',
+      'timer.Type = "Countdown"',
+      'timer.Duration = 6',
+      'function timer:OnTick()',
+      '  Wherigo.MessageBox{Text = "Continue route", Callback = function()',
+      `    zone.${attribute} = false`,
+      `    nextZone.${attribute} = true`,
+      '  end}',
+      'end',
+      'function cart:OnStart() timer:Start() end',
+      'return cart',
+    ].join("\n"))
+    await load(page, "stationary-gps.lua", source)
+    await page.evaluate(() => {
+      const postMessage = Worker.prototype.postMessage
+      window.simulatedGpsRefreshes = 0
+      Worker.prototype.postMessage = function(message, ...args) {
+        if (message.type === "exec" && message.data.startsWith("JS2LUA_RefreshLocation("))
+          window.simulatedGpsRefreshes++
+        return postMessage.call(this, message, ...args)
+      }
+    })
+    await page.getByRole("button", { name: "Play", exact: true }).click()
+    const playerLocation = () => page.evaluate(() => new Promise(resolve => {
+      require(["lib/m_gps"], gps => resolve(gps.getPlayerLocation()))
+    }))
+    const start = await playerLocation()
+    const locations = page.getByRole("navigation", { name: "Cartridge categories" })
+      .getByRole("button", { name: "Locations" })
+    const list = page.locator("#id-listscreen-items")
+    await locations.click()
+    await expect(list).toContainText("Test zone")
+    await expect(list).not.toContainText("Next zone")
+    await expect(list).not.toContainText("Nearby only")
+
+    // Change the next zone after the simulated GPS accuracy has settled.
+    await expect(message(page)).toContainText("Continue route", { timeout: 9000 })
+    const beforeTransition = zoneEvaluations
+    await message(page).getByRole("button", { name: "Ok" }).click()
+    await expect(list).toContainText("Next zone")
+    await expect(list).not.toContainText("Test zone")
+    await expect(list).not.toContainText("Nearby only")
+    expect(await playerLocation()).toEqual(start)
+    await page.evaluate(() => new Promise((resolve, reject) => {
+      require(["lib/m_lua"], lua => lua.Exec("return").then(resolve, reject))
+    }))
+    if (attribute === "Visible") expect(zoneEvaluations).toBe(beforeTransition)
+    else expect(zoneEvaluations).toBeGreaterThan(beforeTransition)
+    expect(await page.evaluate(() => window.simulatedGpsRefreshes)).toBe(4)
+  })
+}
+
 test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
@@ -556,7 +692,6 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await expect(message(page)).toContainText("Entered the test zone")
   await page.getByRole("button", { name: "View map" }).click()
   await page.getByRole("button", { name: "Menu", exact: true }).click()
-  await page.locator("summary").filter({ hasText: "Tools" }).click()
   await page.locator("#id-stop-cartridge").click()
 })
 
@@ -601,6 +736,7 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         expect(bounds.y + bounds.height).toBeCloseTo(height, 0)
         await reachable(tools)
         await tools.click()
+        await page.locator("summary").filter({ hasText: "Settings" }).click()
         await reachable(page.locator("#id-webwigo-audio-toggle"))
         await tools.click()
         await expect(message(page)).toBeVisible()
@@ -612,29 +748,27 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       const menus = await more.isVisible() ? [tools, more] : [tools]
       for (const dropdown of menus) {
         await dropdown.click()
-        for (const group of compactMenu ? ["Settings", "Tools"] : [null]) {
-          if (group === "Tools") await page.locator("summary").filter({ hasText: group }).click()
+        for (const group of compactMenu ? ["Tools", "Settings"] : [null]) {
+          if (group === "Settings") await page.locator("summary").filter({ hasText: group }).click()
           const entries = dropdown.locator("~ ul li > :is(button,a):visible")
           for (const entry of await entries.all()) await reachable(entry)
         }
         await dropdown.click()
       }
       await tools.click()
-      if (compactMenu) await page.locator("summary").filter({ hasText: "Tools" }).click()
       await page.locator("#id-tab-btn-info").click()
       const info = page.locator("#id-tab-info-toaster")
       await expect(info).toBeVisible()
       expect(await info.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
       await tools.click()
-      if (compactMenu) await page.locator("summary").filter({ hasText: "Tools" }).click()
       await page.locator("#id-tab-btn-info").click()
       await menus[menus.length - 1].click()
+      if (compactMenu) await page.locator("summary").filter({ hasText: "Settings" }).click()
       await page.locator("#id-webwigo-about-link").click()
       const close = page.getByRole("button", { name: "Close", exact: true })
       await reachable(close)
       await close.click()
       await tools.click()
-      if (compactMenu) await page.locator("summary").filter({ hasText: "Tools" }).click()
       await page.locator("#id-tab-btn-debug").click()
       const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: "Back to Map"})
       await reachable(consoleClose)
@@ -642,7 +776,6 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       await expect(page.locator("#section-emap")).toHaveClass(/active/)
       for (const section of ["code", "data"]) {
         await tools.click()
-        if (compactMenu) await page.locator("summary").filter({ hasText: "Tools" }).click()
         await page.locator("#id-tab-btn-" + section).click()
         await expect(page.locator("#section-" + section)).toHaveClass(/active/)
         const back = page.getByRole("link", { name: "Back to Map", exact: true })
@@ -759,11 +892,15 @@ test("opening a toolbar menu dismisses the previous panel", async ({ page }) => 
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const loadButton = page.locator("#id-tab-btn-load")
   const loadPanel = page.locator("#id-tab-load-toaster")
+  const gps = page.locator("#id-tab-gpsr-toaster")
   const tools = page.locator("#id-builder-tools")
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 })
     for (const menu of width === 390 ? [tools] : [tools, page.locator("#id-webwigo-more-menu")]) {
       await loadButton.click()
+      await expect(loadPanel).toBeVisible()
+      if (width === 390) await expect(gps).toBeHidden()
+      else await expect(gps).toBeVisible()
       await menu.click()
       await expect(loadPanel).toBeHidden()
       await expect(menu).toHaveAttribute("aria-expanded", "true")
@@ -771,9 +908,10 @@ test("opening a toolbar menu dismisses the previous panel", async ({ page }) => 
       await expect(loadPanel).toBeVisible()
       await expect(menu).toHaveAttribute("aria-expanded", "false")
       await loadButton.click()
+      await expect(loadPanel).toBeHidden()
+      await expect(gps).toBeVisible()
     }
     await tools.click()
-    if (width === 390) await page.locator("summary").filter({ hasText: "Tools" }).click()
     await page.locator("#id-tab-btn-info").click()
     await expect(page.locator("#id-tab-info-toaster")).toBeVisible()
     await expect(tools).toHaveAttribute("aria-expanded", "false")
@@ -781,4 +919,6 @@ test("opening a toolbar menu dismisses the previous panel", async ({ page }) => 
     await expect(page.locator("#id-tab-info-toaster")).toBeHidden()
     await tools.click()
   }
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await expect(gps).toBeVisible()
 })

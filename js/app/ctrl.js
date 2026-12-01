@@ -25,6 +25,84 @@ define([
   var viewLoad = new ViewLoad()
   var viewInfo = new ViewInfo()
 
+  function setupReloadTooltip() {
+    var button = document.getElementById("id-toolbar-reload")
+    var tooltip = document.getElementById("id-reload-tip")
+    var action = button.parentElement
+    var timer
+    var holding = false
+    var showedOnHold = false
+
+    function hide() {
+      clearTimeout(timer)
+      tooltip.hidden = true
+    }
+
+    function showAfterDelay() {
+      clearTimeout(timer)
+      if (button.disabled || !tooltip.hidden)
+        return
+      timer = setTimeout(function() {
+        if (button.disabled)
+          return
+        tooltip.hidden = false
+        showedOnHold = holding
+      }, 1000)
+    }
+
+    action.addEventListener("pointerenter", function(event) {
+      if (event.pointerType === "mouse") showAfterDelay()
+    })
+    action.addEventListener("pointerleave", function(event) {
+      if (event.pointerType === "mouse" && !button.matches(":focus-visible")) hide()
+    })
+    button.addEventListener("focus", function() {
+      if (button.matches(":focus-visible")) showAfterDelay()
+    })
+    button.addEventListener("blur", hide)
+
+    button.addEventListener("pointerdown", function(event) {
+      if (!event.isPrimary || event.button !== 0)
+        return
+      hide()
+      showedOnHold = false
+      holding = event.pointerType === "touch" || event.pointerType === "pen"
+      if (holding) showAfterDelay()
+    })
+    button.addEventListener("pointerup", function() {
+      clearTimeout(timer)
+      holding = false
+    })
+    button.addEventListener("pointercancel", function() {
+      holding = false
+      hide()
+    })
+    button.addEventListener("contextmenu", function(event) {
+      if (holding) event.preventDefault()
+    })
+    button.addEventListener("click", function(event) {
+      if (showedOnHold && (event.detail || event.pointerType === "touch" || event.pointerType === "pen")) {
+        showedOnHold = false
+        event.stopImmediatePropagation()
+        event.preventDefault()
+        return
+      }
+      hide()
+    })
+    document.addEventListener("pointerdown", function(event) {
+      if (!action.contains(event.target)) hide()
+    })
+    document.addEventListener("keydown", function(event) {
+      if (event.key !== "Escape")
+        return
+      if (!tooltip.hidden) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      hide()
+    }, true)
+  }
+
   var ViewCtrl = Backbone.View.extend({
     el        : $("#menu-left"),
     events    : {
@@ -44,6 +122,7 @@ define([
       }
     },
     initialize: function() {
+      setupReloadTooltip()
       $("#header").on("show.bs.dropdown", function() {
         viewLoad.hide()
         viewInfo.hide()

@@ -115,7 +115,13 @@
         <li class="desktop-play-action">
           <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play-circle" aria-hidden="true" title="Play/Stop"></i></button>
         </li>
-        <li class="reload-action"><button type="button" id="id-toolbar-reload" class="menu-action" aria-label="Reload cartridge" title="Reload the local file and reset progress" disabled><i class="fa fa-refresh" aria-hidden="true"></i></button></li>
+        <li class="reload-action">
+          <button type="button" id="id-toolbar-reload" class="menu-action" aria-label="Reload cartridge" aria-describedby="id-reload-tip" disabled><i class="fa fa-refresh" aria-hidden="true"></i></button>
+          <span id="id-reload-tip" role="tooltip" hidden>
+            <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+            <span>Reloads the cartridge file and resets your progress.</span>
+          </span>
+        </li>
         <li class="load-action">
           <button type="button" id="id-tab-btn-load" class="menu-action" aria-label="Load cartridge" autocomplete="off" disabled>
             <i class="fa fa-folder-open-o" aria-hidden="true"></i> <span id="load-label">Load</span>
@@ -126,7 +132,7 @@
           <ul class="dropdown-menu" aria-labelledby="id-builder-tools">
             <li class="compact-menu-heading">Tools</li>
             <li class="compact-run-action"><button type="button" id="id-load-another" class="menu-action">Load another cartridge</button></li>
-            <li><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>
+            <li class="desktop-reload-action"><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>
             <li><button type="button" id="id-tab-btn-info" class="menu-action" disabled>Cartridge info</button></li>
             <li data-menuanchor="code"><button type="button" id="id-tab-btn-code" class="menu-action disabled" disabled>Code</button></li>
             <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Data</button></li>

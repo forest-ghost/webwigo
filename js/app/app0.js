@@ -40,7 +40,7 @@ define([
     var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
     var toolsMenu = $("#id-builder-tools + ul")
     var moreMenu = $("#id-webwigo-more-menu + ul")
-    var groups = [moreMenu, toolsMenu].map(function(menu) {
+    var groups = [toolsMenu, moreMenu].map(function(menu) {
       var heading = menu.children(".compact-menu-heading")
       var details = $("<details>", { name: "mobile-toolbar-section" })
       $("<summary>").text(heading.text()).appendTo(details)
@@ -76,7 +76,7 @@ define([
     toolsMenu.parent().on("show.bs.dropdown", function() {
       if (!compact.matches) return
       groups.forEach(function(group) {
-        group.details.prop("open", group.menu === moreMenu)
+        group.details.prop("open", group.menu === toolsMenu)
       })
       toolsMenu.scrollTop(0)
     })

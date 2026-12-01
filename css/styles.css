@@ -363,9 +363,37 @@ li > a {
     line-height: 20px;
 }
 
-#header:has(.toolbar-dropdown.open) {
+#header:has(.toolbar-dropdown.open, #id-reload-tip:not([hidden])) {
     z-index: 1000;
 }
+
+#header .reload-action { position: relative; }
+
+#id-toolbar-reload {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
+#id-reload-tip:not([hidden]) {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1002;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(242px, calc(100vw - 24px));
+    padding: 9px 11px;
+    border-radius: 6px;
+    background: #17385f;
+    color: white;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+#id-reload-tip i { margin-top: 2px; color: #ffd37b; }
 
 #header .toolbar-dropdown > .dropdown-toggle {
     position: relative;
@@ -374,8 +402,7 @@ li > a {
 
 #header .toolbar-dropdown .dropdown-menu {
     min-width: 224px;
-    background: var(--webwigo-blue);
-    color: #fff;
+    color: #27384a;
 }
 
 #id-builder-tools ~ .dropdown-menu {
@@ -412,13 +439,12 @@ li > a {
 
 #header .toolbar-dropdown .dropdown-menu .menu-action:hover:not(:disabled),
 #header .toolbar-dropdown .dropdown-menu a:hover {
-    color: #fff;
-    background: var(--webwigo-blue);
-    text-decoration: underline;
+    color: #163c63;
+    background: #e8f1fa;
 }
 
 #header .toolbar-dropdown .dropdown-menu :is(button, a, summary):focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid currentColor;
     outline-offset: -3px;
 }
 
@@ -447,11 +473,15 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
 
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
     #header { padding-inline: 0; }
-    #header:has(.toolbar-dropdown.open) #id-tab-gpsr-toaster { visibility: hidden; }
+    #header:has(.toolbar-dropdown.open, #id-tab-load-toaster:not([style*="display: none"]):not(:empty)) #id-tab-gpsr-toaster {
+        visibility: hidden;
+    }
     #header #menu-left > .desktop-play-action,
-    #header .cartridge-running > :is(.reload-action,.load-action) { display: none; }
+    #header .cartridge-running > .load-action { display: none; }
     #header .cartridge-running .toolbar-dropdown .dropdown-menu .compact-run-action { display: block; }
+    #header .toolbar-dropdown .dropdown-menu .desktop-reload-action { display: none; }
     body:has(:is(#section-code,#section-data).active) #header #menu-left > :is(.reload-action,.load-action) { display: none; }
+    #header .reload-action { position: static; }
 
     #menu-left {
         display: flex;

@@ -62,9 +62,8 @@ define([
       mLUA.Call("JS2LUA_SetPlayerLocation", loc.lat , loc.lng, accuracy)
     })
 
-    _this.listenTo(mGPS, "evt-gps-accuracy-change", function(accuracy) {
-      if (Number.isFinite(accuracy))
-        mLUA.Call("JS2LUA_RefreshLocation", accuracy)
+    _this.listenTo(mGPS, "evt-gps-refresh-location", function(accuracy) {
+      mLUA.Call("JS2LUA_RefreshLocation", accuracy)
     })
   }
 

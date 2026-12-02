@@ -243,7 +243,7 @@
   [data-emulator-look="phone"] #emulator-panel:not([data-view="full"]) {
     border: 9px solid #0b0d12;
     border-radius: 42px;
-    box-shadow: 0 0 0 3px #cfd4db, 0 0 0 4px #9aa1ab, 0 18px 40px rgba(10, 20, 40, .35);
+    box-shadow: 0 0 0 3px #cfd4db, 0 0 0 4px #9aa1ab, 0 26px 44px rgba(11, 20, 34, .38), 0 6px 12px rgba(11, 20, 34, .24);
   }
   [data-emulator-look="phone"] #emulator-panel > #id-emulator-status {
     position: relative;
@@ -395,13 +395,15 @@
   [data-emulator-look="gps"] #emulator-panel .mobile-title { font: inherit; white-space: nowrap; }
   [data-emulator-look="gps"] #emulator-panel > #id-emul { width: auto !important; border-inline: 4px solid #000; background: #f3f5f7; }
   [data-emulator-look="phone"] #emulator-panel > #id-emul { width: auto !important; }
-  /* The handheld stands as tall as the page allows unless it has been dragged shorter. */
-  html[data-emulator-look="gps"]:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
-    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - 48px - var(--gps-gap))) !important;
+  /* Phone and GPS float over the map as tall as the page allows, unless
+     dragged shorter, with the same gap above, below and to the right.
+     emul.js places them by the same numbers; the GPS antenna stands in
+     part of the gap above its casing. */
+  html[data-emulator-look="phone"] { --skin-top: 70px; }
+  html[data-emulator-look="gps"] { --skin-top: 58px; }
+  html:is([data-emulator-look="gps"], [data-emulator-look="phone"]):not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
+    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - var(--skin-top) - 22px)) !important;
   }
-  /* It floats over the map: the same gap below as the antenna leaves above
-     the casing. emul.js keeps the same gap to the right. */
-  html[data-emulator-look="gps"]:not([data-desktop-layout="sheet"]) #emulator-panel:not([data-view="full"]) { --gps-gap: 22px; }
   [data-emulator-look="gps"] #emulator-panel > #id-emul:has(> #id-mainscreen:not([hidden])) { padding: 0; }
   [data-emulator-look="gps"] #emulator-panel :is(#id-mainscreen, #id-mainscreen-items) { margin: 0; padding: 0; }
   [data-emulator-look="gps"] #emulator-panel > #id-emulator-gps {

@@ -65,8 +65,11 @@ define([
       }
       // Include the cue's space when deciding whether everything fits.
       var fits = body.scrollHeight <= body.clientHeight + cue.offsetHeight + 1
-      var atEnd = body.scrollHeight - body.scrollTop - body.clientHeight <= 1
-      cue.hidden = fits || atEnd
+      var atEnd = body.scrollHeight - body.scrollTop - body.clientHeight <= 2
+      cue.hidden = fits
+      // At the end the cue only fades out. Taking its space away as well
+      // would resize the body under the reader and make the screen shake.
+      cue.style.visibility = atEnd ? "hidden" : ""
     }
     var observer = new ResizeObserver(updateCue)
     observer.observe(body)

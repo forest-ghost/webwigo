@@ -53,6 +53,7 @@ define([
     var wide = !window.webwigoSheetLayout()
     var skin = document.documentElement.getAttribute("data-emulator-look")
     var viewport = [window.innerWidth, window.innerHeight, wide, viewMode === "full", skin].join("/")
+    var floats = wide && { phone: 70, gps: 58 }[skin]
     if (viewport === lastViewport)
       return
     lastViewport = viewport
@@ -64,8 +65,8 @@ define([
       maxHeight: Math.max(120, window.innerHeight - 60),
       draggable: wide && viewMode !== "full",
       resizable: wide && viewMode !== "full",
-      // The GPS skin floats clear of the edge; css/looks.css has the same gap below it.
-      position: { my: "right top", at: (wide && skin === "gps" ? "right-22" : "right") + " top+48", of: window, collision: "fit" }
+      // The Phone and GPS skins float clear of the menu and the edge; css/looks.css has the same gap below them.
+      position: { my: "right top", at: floats ? "right-22 top+" + floats : "right top+48", of: window, collision: "fit" }
     })
   }
 

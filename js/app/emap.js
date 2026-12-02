@@ -224,7 +224,27 @@ define([
       // fullpage plugin event: redraw map when window is resized
       this.listenTo(App, "evt-app-on-window-resize", function() {
         map.invalidateSize()
+        liftPinAboveStartCard()
       })
+
+      // On a phone the welcome card covers the middle of the map, so the map
+      // is nudged until the green pin stands just above the card.
+      function liftPinAboveStartCard() {
+        var card = document.getElementById("id-start-card")
+        if (!card || card.hidden || !compactScreen.matches || !card.offsetHeight)
+          return
+        var mapBox = map.getContainer().getBoundingClientRect()
+        var cardBox = card.getBoundingClientRect()
+        var pin = map.latLngToContainerPoint(player.getLatLng())
+        var wantedY = Math.max(64, cardBox.top - mapBox.top - 14)
+        var wantedX = mapBox.width / 2
+        if (Math.abs(pin.y - wantedY) > 1 || Math.abs(pin.x - wantedX) > 1)
+          map.panBy([pin.x - wantedX, pin.y - wantedY], { animate: false })
+      }
+      setTimeout(liftPinAboveStartCard, 0)
+      $(window).on("load", liftPinAboveStartCard)
+      if (window.visualViewport)
+        window.visualViewport.addEventListener("resize", liftPinAboveStartCard)
 
       this.listenTo(mMAP, "evt-map-set-player-location", function(loc) {
         player.setLatLng(loc)

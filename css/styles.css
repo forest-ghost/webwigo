@@ -256,6 +256,28 @@ li > a {
     text-align: left;
 }
 
+/* Settings > Classic toolbar: the first WebWigo's row of icons, on a desktop. */
+#menu-classic {
+    position: relative;
+    display: flex;
+    margin: 0;
+    padding: 0 0 0 6px;
+    z-index: 5001;
+}
+#menu-classic[hidden] { display: none; }
+#header #menu-classic > li { padding: 0; }
+#header #menu-classic > li > button { min-width: 40px; }
+#header #menu-classic > li > button > .fa { font-size: 20px; }
+#header #menu-classic > .classic-sep { padding: 0 4px; opacity: .45; font-size: 20px; }
+[data-classic-toolbar="on"] #header #menu-left > :is(.desktop-play-action, .reload-action, .load-action, .toolbar-dropdown) { display: none; }
+#menu-classic > .classic-load { position: relative; }
+.classic-load > #id-tab-load-toaster {
+    position: absolute;
+    inset: 100% auto auto 0;
+    max-width: calc(100vw - 260px);
+    text-align: left;
+}
+
 #id-tab-info-toaster {
     width                : 512px;
     padding              : 16px 16px 16px 16px;

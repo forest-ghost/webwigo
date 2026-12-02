@@ -247,8 +247,61 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     apply()
   }
 
+  // Settings > Classic toolbar. The first WebWigo had a row of icons at the
+  // left of the toolbar. On a desktop the row can stand in for the Play, Reload,
+  // Load and Tools buttons. Each icon presses the button it stands in for.
+  function setupClassicToolbar() {
+    var KEY = "webwigo-classic-toolbar"
+    var toggle = $("#id-classic-toolbar-toggle")
+    var bar = $("#menu-classic")
+    var on = false
+    try { on = localStorage.getItem(KEY) === "on" } catch (error) {}
+
+    function sync() {
+      bar.find("[data-classic^='#']").each(function() {
+        var source = $($(this).attr("data-classic"))
+        this.disabled = !source.length || source.prop("disabled")
+      })
+      var running = $("#menu-left").hasClass("cartridge-running")
+      bar.find("[data-classic='#id-tab-btn-playstop']")
+        .attr("aria-label", running ? "Stop cartridge" : "Play cartridge")
+        .find("i").toggleClass("fa-stop", running).toggleClass("fa-play", !running)
+    }
+
+    function apply() {
+      var shown = on && !compact.matches
+      document.documentElement.setAttribute("data-classic-toolbar", shown ? "on" : "off")
+      bar.prop("hidden", !shown)
+      toggle.attr("aria-pressed", String(on))
+      if (!compact.matches)
+        $("#id-tab-load-toaster").appendTo(shown ? "#menu-classic > .classic-load" : "#menu-left > .load-action")
+      sync()
+    }
+
+    bar.on("click", "[data-classic]", function() {
+      var target = $(this).attr("data-classic")
+      if (target === "map")
+        $.fn.fullpage.moveTo("map")
+      else
+        $(target).trigger("click")
+    })
+    toggle.on("click", function(event) {
+      // Keep the Settings menu open so the change can be seen.
+      event.stopPropagation()
+      on = !on
+      try { localStorage.setItem(KEY, on ? "on" : "off") } catch (error) {}
+      apply()
+    })
+    new MutationObserver(sync).observe(document.getElementById("menu-left"),
+      { attributes: true, subtree: true, attributeFilter: ["disabled", "class"] })
+    if (compact.addEventListener)
+      compact.addEventListener("change", apply)
+    apply()
+  }
+
   return function setupEmulatorLook() {
     setupScreenLayout()
+    setupClassicToolbar()
     var button = $("#id-emulator-look")
     var index = 0
     var renderReadout = setupReadout()

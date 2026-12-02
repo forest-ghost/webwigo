@@ -365,14 +365,18 @@
   [data-emulator-look="phone"] #emulator-panel #id-splashscreen .wig-image {
     display: block;
     width: 150px;
-    height: 150px;
+    /* The poster keeps its own shape, so a tall or a wide one is not cropped. */
+    height: auto;
+    min-height: 96px;
+    max-height: 210px;
     border-radius: 34px;
     object-fit: cover;
   }
   [data-emulator-look="phone"] #emulator-panel #id-splashscreen > .wig-spacer { z-index: 1; }
   [data-emulator-look="phone"] #emulator-panel #id-splashscreen-play {
     width: 150px;
-    height: 150px;
+    height: 100%;
+    min-height: 150px;
     margin: 0;
     border: 3px solid #fff;
     border-radius: 34px;
@@ -381,7 +385,7 @@
     color: #fff;
     text-shadow: 0 2px 10px rgba(0, 0, 0, .7);
   }
-  [data-emulator-look="phone"] #emulator-panel #id-splashscreen:has(.wig-image) #id-splashscreen-play { background: rgba(0, 0, 0, .08); }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen:has(.wig-image) #id-splashscreen-play { min-height: 0; background: rgba(0, 0, 0, .08); }
   [data-emulator-look="phone"] #emulator-panel #id-splashscreen:has(.wig-image) #id-splashscreen-play:is(:hover, :focus-visible) { background: rgba(0, 0, 0, .3); }
   [data-emulator-look="phone"] #emulator-panel #id-splashscreen-play .fa-play { font-size: 46px; }
   [data-emulator-look="phone"] #emulator-panel #id-splashscreen-play .fa-play::after { content: none; }
@@ -400,11 +404,27 @@
   [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="map"] .fa { background: #fff; color: #1259c3; }
   [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="settings"] .fa { background: #7c8794; }
   [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="code"] .fa { background: #1c1f24; }
-  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="sound"] .fa { background: #e08a12; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="sound"] .fa { position: relative; background: #e08a12; }
+  /* Sound off: a grey, faded icon with a line through it. */
+  [data-emulator-look="phone"]:has(#id-webwigo-audio-toggle[aria-pressed="false"]) #emulator-panel .wig-splash-apps [data-app="sound"] .fa { background: #6f7a88; color: rgba(255, 255, 255, .6); }
+  [data-emulator-look="phone"]:has(#id-webwigo-audio-toggle[aria-pressed="false"]) #emulator-panel .wig-splash-apps [data-app="sound"] .fa::before { content: "\f026"; }
+  [data-emulator-look="phone"]:has(#id-webwigo-audio-toggle[aria-pressed="false"]) #emulator-panel .wig-splash-apps [data-app="sound"] .fa::after {
+    content: "";
+    position: absolute;
+    inset: 26px 9px auto;
+    height: 4px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 2px #6f7a88;
+    transform: rotate(-45deg);
+  }
+  [data-emulator-look="phone"]:has(#id-webwigo-audio-toggle[aria-pressed="false"]) #emulator-panel .wig-splash-apps [data-app="sound"] span { opacity: .75; }
+  [data-emulator-look="phone"]:has(#id-webwigo-audio-toggle[aria-pressed="false"]) #emulator-panel .wig-splash-apps [data-app="sound"] span::after { content: " off"; }
   [data-emulator-look="phone"] #emulator-panel .wig-splash-about {
     grid-area: about;
     align-self: start;
-    max-height: 100%;
+    box-sizing: border-box;
+    max-height: calc(100% - 10px);
     margin-top: 10px;
     padding: 12px 14px;
     border-radius: 20px;

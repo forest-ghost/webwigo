@@ -1329,8 +1329,27 @@ test("Phone skin has a status bar and tabs, and the GPS skin's keys work", async
   await expect(sound).toHaveAttribute("aria-pressed", "true")
   await panel.locator('.wig-splash-apps [data-app="sound"]').click()
   await expect(sound).toHaveAttribute("aria-pressed", "false")
+  // Off shows on the shortcut itself, and a long description stays clear of the dock.
+  const shortcut = panel.locator('.wig-splash-apps [data-app="sound"]')
+  await expect(shortcut).toHaveAttribute("aria-pressed", "false")
+  expect(await shortcut.locator("span").evaluate(node => getComputedStyle(node, "::after").content)).toContain("off")
+  await shortcut.click()
+  await expect(shortcut).toHaveAttribute("aria-pressed", "true")
+  await shortcut.click()
+  expect(await panel.locator(".wig-splash-about").evaluate(about => {
+    about.appendChild(document.createElement("p")).textContent = Array(60).fill("A long description of the creek.").join(" ")
+    const dock = parseFloat(getComputedStyle(about.closest("#id-splashscreen"), "::after").height)
+    return about.closest("#id-splashscreen").getBoundingClientRect().bottom - about.getBoundingClientRect().bottom >= dock
+  })).toBe(true)
   await panel.locator('.wig-splash-apps [data-app="settings"]').click()
   await expect(page.locator("#id-emulator-look")).toBeVisible()
+  await page.keyboard.press("Escape")
+  // A phone has no Emulator window, so the skin setting is greyed out there.
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(page.locator("#id-emulator-look")).toBeDisabled()
+  await expect(page.locator("#id-emulator-look")).toContainText("Desktop only")
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.locator("#id-emulator-look")).toBeEnabled()
   await page.keyboard.press("Escape")
   await page.locator("#id-splashscreen-play").click()
   await message(page).getByRole("button", { name: "Gameplay" }).click()

@@ -160,6 +160,13 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     // Wait for this click to finish, or it would close the menu it opens.
     setTimeout(function() { $(target).each(function() { this.click() }) })
   })
+  // The Sound shortcut is an on/off button, like the Settings toggle it presses.
+  function syncSoundShortcut() {
+    var on = $("#id-webwigo-audio-toggle").attr("aria-pressed") !== "false"
+    $('.wig-splash-apps [data-app="sound"]').attr({ "aria-pressed": String(on), title: on ? "Turn sound off" : "Turn sound on" })
+  }
+  new MutationObserver(syncSoundShortcut).observe(document.getElementById("id-webwigo-audio-toggle"), { attributes: true, attributeFilter: ["aria-pressed"] })
+  $(document).on("mouseenter focusin", '.wig-splash-apps [data-app="sound"]', syncSoundShortcut)
 
   var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Atlas"]]
   var KEY = "webwigo-emulator-look"
@@ -325,8 +332,10 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       // The looks dress the Emulator window, so the sheet column goes without.
       var column = document.documentElement.getAttribute("data-desktop-layout") === "sheet"
       document.documentElement.setAttribute("data-emulator-look", column ? "default" : LOOKS[index][0])
-      button.prop("disabled", column).find(".toggle-state").text(column ? "Window only" : LOOKS[index][1])
-      button.attr("aria-label", "Emulator skin: " + LOOKS[index][1] + ". Activate to change.")
+      // A phone has no Emulator window either, so the setting is greyed out there.
+      var phone = compact.matches
+      button.prop("disabled", column || phone).find(".toggle-state").text(phone ? "Desktop only" : column ? "Window only" : LOOKS[index][1])
+      button.attr("aria-label", phone ? "Emulator skin: desktop only" : "Emulator skin: " + LOOKS[index][1] + ". Activate to change.")
       dress()
       renderReadout()
       keys.refresh()

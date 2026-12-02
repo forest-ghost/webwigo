@@ -84,8 +84,8 @@ html[data-theme="dark"] #id-start { color: var(--dk-ink); }
 html[data-theme="dark"] #id-start-card { background: var(--dk-surface); box-shadow: 0 0 0 1px var(--dk-line), 0 16px 40px rgba(0, 0, 0, .7); }
 html[data-theme="dark"] #id-start-card p { color: var(--dk-muted); }
 html[data-theme="dark"] #id-start-card .start-types :is(code, span, kbd) { background: var(--dk-raise); color: var(--dk-ink); border-color: var(--dk-line); }
-html[data-theme="dark"] #id-start-choose { background: var(--dk-warm); box-shadow: none; color: var(--dk-warm-ink); }
-html[data-theme="dark"] #id-start-choose:hover { background: #ff9456; }
+html[data-theme="dark"] #id-start-choose { background: #fff; box-shadow: none; color: #0a2f6b; }
+html[data-theme="dark"] #id-start-choose:hover { background: #dbe8ff; }
 html[data-theme="dark"] #id-start-drop { background: rgba(10, 18, 34, .9); border-color: var(--dk-outline); color: var(--dk-accent); }
 html[data-theme="dark"] #id-player-status { background: var(--dk-surface); color: var(--dk-ink); }
 

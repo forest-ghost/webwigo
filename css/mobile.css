@@ -217,6 +217,14 @@
     white-space: normal;
   }
   #emulator-panel:not(.mobile-player-hidden) .mobile-back:not([hidden]) { max-width: 70%; }
+  /* Vertical layout, map screen: "Map" sits in the middle of the bar, clear of Back. */
+  [data-mobile-layout="vertical"] #emulator-panel.mobile-player-hidden .mobile-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    pointer-events: none;
+  }
   #emulator-panel > #id-emul { padding: 4px 16px 12px; color: #1b2a3d; }
   #emulator-panel:has(#id-mainscreen:not([hidden])) > #id-emul { padding: 0; }
   #emulator-panel .wig-text { color: #1b2a3d; font-size: 16px; line-height: 1.55; }

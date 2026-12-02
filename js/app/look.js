@@ -264,7 +264,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     apply()
   }
 
-  // Settings > Icon toolbar. The first WebWigo had a row of icons at the
+  // Settings > Shortcut bar. The first WebWigo had a row of icons at the
   // left of the toolbar. On a desktop the row can stand in for the Play, Reload,
   // Load and Tools buttons. Each icon presses the button it stands in for.
   function setupClassicToolbar() {

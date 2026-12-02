@@ -1447,12 +1447,12 @@ test("the vertical phone layout lists five categories and returns from the map",
   await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
 })
 
-test("the Icon toolbar setting brings back the icon row on desktop only", async ({ page }) => {
+test("the Shortcut bar setting brings back the icon row on desktop only", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   const bar = page.locator("#menu-classic")
   await expect(bar).toBeHidden()
   await page.locator("#id-webwigo-more-menu").click()
-  const toggle = page.getByRole("button", { name: "Icon toolbar" })
+  const toggle = page.getByRole("button", { name: "Shortcut bar" })
   await toggle.click()
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
   await page.keyboard.press("Escape")

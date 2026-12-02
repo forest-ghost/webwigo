@@ -168,7 +168,17 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
   new MutationObserver(syncSoundShortcut).observe(document.getElementById("id-webwigo-audio-toggle"), { attributes: true, attributeFilter: ["aria-pressed"] })
   $(document).on("mouseenter focusin", '.wig-splash-apps [data-app="sound"]', syncSoundShortcut)
 
-  var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Atlas"]]
+  // The Cartographer skin turns the button in the OK position into a wax
+  // seal. A short label is stamped into the wax; a longer one is written under it.
+  function markSeals() {
+    $("#id-messagebox .wig-message-actions button:first-child, .wig-input-actions [type=submit], #id-detailscreen-ok").each(function() {
+      var kind = $.trim($(this).text()).length <= 3 ? "word" : "mark"
+      if (this.getAttribute("data-seal") !== kind)
+        this.setAttribute("data-seal", kind)
+    })
+  }
+
+  var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Cartographer"]]
   var KEY = "webwigo-emulator-look"
 
   var COMPACT = "(max-width: 700px), (max-height: 480px) and (pointer: coarse)"
@@ -321,6 +331,8 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
         return
       panel.prepend(status).append(keys)
       keys.watch(document.getElementById("id-emul"))
+      new MutationObserver(markSeals).observe(document.getElementById("id-emul"), { childList: true, subtree: true })
+      markSeals()
     }
     $(document).on("dialogopen", function() { setTimeout(apply) })
     try {

@@ -1124,7 +1124,7 @@ test("View menu switches height and restores the emulator from map only", async 
   await restore.click()
   await expect(view).toHaveValue("grow")
 
-  // The Phone, GPS and Atlas skins have no View menu and go back to the steady height.
+  // The Phone, GPS and Cartographer skins have no View menu and go back to the steady height.
   await page.getByRole("button", { name: "Settings" }).click()
   await page.locator("#id-emulator-look").click()
   await expect(view).toBeHidden()
@@ -1413,8 +1413,9 @@ test("Settings switches the emulator skin and remembers it", async ({ page }) =>
   await expect(page.locator("#id-emulator-gps")).toBeVisible()
   await expect(page.locator("#id-emulator-gps")).toHaveText(/^[NS]\d{2}° \d{2}\.\d{3}\s+[EW]\d{3}° \d{2}\.\d{3}$/)
   await look.click()
-  await expect(look).toContainText("Atlas")
-  await expect(page.locator("#emulator-panel")).toHaveCSS("color", "rgb(244, 239, 228)")
+  await expect(look).toContainText("Cartographer")
+  await expect(page.locator("#emulator-panel")).toHaveCSS("color", "rgb(59, 42, 20)")
+  await expect(page.locator("#emulator-panel")).toHaveCSS("background-image", /chart\.svg/)
 
   await page.reload({ waitUntil: "networkidle" })
   await expect(root).toHaveAttribute("data-emulator-look", "atlas")
@@ -1517,4 +1518,28 @@ test("the classic toolbar setting brings back the icon row on desktop only", asy
   await toggle.click()
   await expect(bar).toBeHidden()
   await expect(page.locator("#id-builder-tools")).toBeVisible()
+})
+
+test("Cartographer skin makes OK a wax seal on messages", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.evaluate(() => localStorage.setItem("webwigo-emulator-look", "atlas"))
+  await page.reload({ waitUntil: "networkidle" })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  // A long label is written under a star seal, and the second button stays a label.
+  const first = message(page).getByRole("button", { name: "Gameplay" })
+  await expect(first).toHaveAttribute("data-seal", "mark")
+  await expect(first).toHaveCSS("background-image", /wax-seal-star\.svg/)
+  await expect(message(page).getByRole("button", { name: "Timer" })).not.toHaveAttribute("data-seal")
+  await first.click()
+  const ok = message(page).getByRole("button", { name: "Ok" })
+  await expect(ok).toHaveAttribute("data-seal", "word")
+  await expect(ok).toHaveCSS("background-image", /wax-seal\.svg/)
+  await expect(ok).toHaveCSS("text-transform", "uppercase")
+  const box = await ok.boundingBox()
+  expect(Math.round(box.width)).toBe(88)
+  expect(Math.round(box.height)).toBe(88)
+  await ok.click()
+  await expect(ok).toBeHidden()
+  await page.evaluate(() => localStorage.removeItem("webwigo-emulator-look"))
 })

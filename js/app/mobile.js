@@ -81,7 +81,7 @@ define([], function() {
       // filling the screen under the menu. Pressing Play brings the map back.
       if (!!splash.length !== onSplash) {
         onSplash = !!splash.length
-        if (onSplash && compact.matches && !vertical() && size() !== "expanded") {
+        if (onSplash && window.webwigoSheetLayout() && !vertical() && size() !== "expanded") {
           openedForSplash = true
           return resize("expanded")
         }
@@ -165,7 +165,12 @@ define([], function() {
     var toaster = document.getElementById("id-tab-gpsr-toaster")
     if (toaster)
       new MutationObserver(refresh).observe(toaster, { childList: true, subtree: true, characterData: true })
-    $(document).on("webwigo-mobile-layout", refresh)
+    $(document).on("webwigo-mobile-layout", function() {
+      // A poster already on screen opens tall in the layout just chosen.
+      onSplash = false
+      openedForSplash = false
+      refresh()
+    })
     refresh()
 
     // Dragging the handle up or down moves the sheet one size at a time.

@@ -48,7 +48,8 @@ define([
   function fitEmulator() {
     if (!_emulvdlg || viewMode === "map")
       return
-    var wide = !window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)").matches
+    // The sheet layout, on a phone or as the desktop column, is not a window.
+    var wide = !window.webwigoSheetLayout()
     var viewport = [window.innerWidth, window.innerHeight, wide, viewMode === "full"].join("/")
     if (viewport === lastViewport)
       return
@@ -103,6 +104,14 @@ define([
     },
     initialize: function() {
       this.listenTo(App, "evt-app-on-window-resize", fitEmulator)
+      $(document).on("webwigo-mobile-layout", function() {
+        if (!_emulvdlg)
+          return
+        lastViewport = null
+        // Leave the sheet's sizes behind when going back to a window.
+        _emulvdlg.removeClass("mobile-player-hidden mobile-player-expanded")
+        fitEmulator()
+      })
       if (window.visualViewport) {
         var viewport = window.visualViewport
         var updateVisibleArea = function() {

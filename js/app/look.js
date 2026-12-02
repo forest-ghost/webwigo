@@ -46,35 +46,91 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
   var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Atlas"]]
   var KEY = "webwigo-emulator-look"
 
-  // Settings > Phone layout: the game as a sheet under the map, or the
-  // vertical layout with the map as a fifth category. See css/mobile.css.
-  function setupPhoneLayout() {
-    var LAYOUTS = [["sheet", "Sheet"], ["vertical", "Vertical"]]
-    var KEY = "webwigo-mobile-layout"
+  var COMPACT = "(max-width: 700px), (max-height: 480px) and (pointer: coarse)"
+  var compact = window.matchMedia(COMPACT)
+
+  // The sheet layout is written for phones in css/mobile.css. Desktop can use
+  // it too, as a game column on the right, so the same rules are copied into
+  // a second style sheet that is switched on only for that choice. The menus,
+  // map controls and other page furniture keep their desktop styles.
+  var PAGE_FURNITURE = /#header|#menu-|leaflet|#id-start|#id-debug|#id-tab-|^:root$|#id-webwigo-about|#id-mobile-position/
+  var GAME_PANEL = /emulator-panel|emulator-dialog|#id-emul|mobile-|wig-/
+  var desktopSheet
+  function desktopSheetStyles() {
+    if (desktopSheet)
+      return desktopSheet
+    var css = ""
+    Array.prototype.forEach.call(document.styleSheets, function(sheet) {
+      var rules
+      try {
+        rules = /\/(css\/(mobile|styles|looks)|js\/lib\/m_gui)\.css/.test(sheet.href || "") ? sheet.cssRules : []
+      } catch (error) {
+        rules = []
+      }
+      Array.prototype.forEach.call(rules, function(rule) {
+        if (!rule.media || rule.media.mediaText.replace(/\s/g, "") !== COMPACT.replace(/\s/g, ""))
+          return
+        Array.prototype.forEach.call(rule.cssRules, function(inner) {
+          if (inner.selectorText && GAME_PANEL.test(inner.selectorText) && !PAGE_FURNITURE.test(inner.selectorText))
+            css += inner.cssText + "\n"
+        })
+      })
+    })
+    desktopSheet = $("<style>", { id: "id-desktop-sheet-styles", media: "not all" }).text(css).appendTo("head")[0]
+    return desktopSheet
+  }
+
+  // True when the game is shown as tabs and a sheet rather than a window.
+  window.webwigoSheetLayout = function() {
+    return compact.matches || document.documentElement.getAttribute("data-desktop-layout") === "sheet"
+  }
+
+  // Settings > Screen layout. A phone chooses between the game as a sheet
+  // under the map and the vertical layout with the map as a fifth category.
+  // A desktop chooses between the Emulator window and the sheet as a column
+  // on the right. Each kind of screen remembers its own choice.
+  function setupScreenLayout() {
+    var PHONE = [["sheet", "Sheet"], ["vertical", "Vertical"]]
+    var DESKTOP = [["window", "Window"], ["sheet", "Sheet"]]
     var button = $("#id-mobile-layout")
-    var index = 0
+    var chosen = { phone: 0, desktop: 0 }
     try {
-      if (localStorage.getItem(KEY) === "vertical") index = 1
+      if (localStorage.getItem("webwigo-mobile-layout") === "vertical") chosen.phone = 1
+      if (localStorage.getItem("webwigo-desktop-layout") === "sheet") chosen.desktop = 1
     } catch (error) {}
 
     function apply() {
-      document.documentElement.setAttribute("data-mobile-layout", LAYOUTS[index][0])
-      button.find(".toggle-state").text(LAYOUTS[index][1])
-      button.attr("aria-label", "Phone layout: " + LAYOUTS[index][1] + ". Activate to change.")
+      var phone = compact.matches
+      var choices = phone ? PHONE : DESKTOP
+      var choice = choices[phone ? chosen.phone : chosen.desktop]
+      var root = document.documentElement
+      var column = !phone && choice[0] === "sheet"
+      // The copied phone rules read data-mobile-layout, so the column uses "sheet".
+      root.setAttribute("data-mobile-layout", phone ? choice[0] : "sheet")
+      root.setAttribute("data-desktop-layout", phone ? "window" : choice[0])
+      if (column || desktopSheet)
+        desktopSheetStyles().media = column ? "all" : "not all"
+      button.find(".toggle-state").text(choice[1])
+      button.attr("aria-label", "Screen layout: " + choice[1] + ". Activate to change.")
       $(document).trigger("webwigo-mobile-layout")
     }
 
     button.on("click", function(event) {
       event.stopPropagation()
-      index = (index + 1) % LAYOUTS.length
-      try { localStorage.setItem(KEY, LAYOUTS[index][0]) } catch (error) {}
+      var phone = compact.matches
+      var choices = phone ? PHONE : DESKTOP
+      var kind = phone ? "phone" : "desktop"
+      chosen[kind] = (chosen[kind] + 1) % choices.length
+      try { localStorage.setItem(phone ? "webwigo-mobile-layout" : "webwigo-desktop-layout", choices[chosen[kind]][0]) } catch (error) {}
       apply()
     })
+    if (compact.addEventListener)
+      compact.addEventListener("change", apply)
     apply()
   }
 
   return function setupEmulatorLook() {
-    setupPhoneLayout()
+    setupScreenLayout()
     var button = $("#id-emulator-look")
     var index = 0
     var renderReadout = setupReadout()
@@ -84,8 +140,10 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     } catch (error) {}
 
     function apply() {
-      document.documentElement.setAttribute("data-emulator-look", LOOKS[index][0])
-      button.find(".toggle-state").text(LOOKS[index][1])
+      // The looks dress the Emulator window, so the sheet column goes without.
+      var column = document.documentElement.getAttribute("data-desktop-layout") === "sheet"
+      document.documentElement.setAttribute("data-emulator-look", column ? "default" : LOOKS[index][0])
+      button.prop("disabled", column).find(".toggle-state").text(column ? "Window only" : LOOKS[index][1])
       button.attr("aria-label", "Emulator look: " + LOOKS[index][1] + ". Activate to change.")
       renderReadout()
     }
@@ -97,6 +155,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       try { localStorage.setItem(KEY, LOOKS[index][0]) } catch (error) {}
       apply()
     })
+    $(document).on("webwigo-mobile-layout", apply)
     apply()
   }
 })

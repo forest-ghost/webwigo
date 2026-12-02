@@ -645,6 +645,41 @@ test("the desktop debug panel follows the code that runs and stays off phones", 
   await expect(panel).toBeHidden()
 })
 
+test("desktop can show the game as a sheet column on the right", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const sheet = page.locator(".emulator-dialog")
+  const layout = page.locator("#id-mobile-layout")
+  await page.locator("#id-webwigo-more-menu").click()
+  await expect(layout).toContainText("Screen layout")
+  await expect(layout).toContainText("Window")
+  await layout.click()
+  await expect(layout).toContainText("Sheet")
+  await page.keyboard.press("Escape")
+
+  // The poster fills the column from the menu bar to the bottom of the page.
+  await expect.poll(async () => (await sheet.boundingBox()).x).toBe(880)
+  await expect.poll(async () => { const box = await sheet.boundingBox(); return [Math.round(box.y), Math.round(box.height)] }).toEqual([48, 752])
+  await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toContainText("Choose a test")
+  expect((await sheet.boundingBox()).width).toBe(400)
+  expect(await sheet.evaluate(panel => panel.classList.contains("ui-draggable-disabled") || !panel.classList.contains("ui-draggable"))).toBe(true)
+
+  // The menus stay as they are on desktop.
+  await expect(page.locator("#id-webwigo-more-menu")).toBeVisible()
+  await expect(page.locator("#id-builder-tools")).toContainText("Tools")
+
+  // Back to the window, and a phone still gets its own choice.
+  await page.locator("#id-webwigo-more-menu").click()
+  await layout.click()
+  await expect(layout).toContainText("Window")
+  await page.keyboard.press("Escape")
+  await expect(sheet.locator(".emulator-view-control")).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
+  await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "window")
+})
+
 test("the map starts at world zoom and the location and cartridge controls work", async ({ page }) => {
   await page.addInitScript(() => {
     window.locationRequests = 0
@@ -1288,7 +1323,7 @@ return cart
 
 test("the vertical phone layout lists five categories and returns from the map", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
-  // Settings > Phone layout switches between the sheet and this layout.
+  // Settings > Screen layout switches between the sheet and this layout.
   const layout = page.locator("#id-mobile-layout")
   await expect(layout).toContainText("Sheet")
   await layout.evaluate(button => button.click())

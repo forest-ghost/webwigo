@@ -889,3 +889,18 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   #id-start-card .start-types { margin-top: 16px; }
   .webwigo-debug-open #id-start-card { top: calc(50% + 24px - var(--webwigo-debug-height, 220px) / 2); }
 }
+
+/* Screen layout > Sheet on desktop: the phone's tabs and sheet as a game
+   column on the right. js/app/look.js copies the phone rules; these keep the
+   copy to a 400px column instead of the full width of the page. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  html[data-desktop-layout="sheet"] { --webwigo-toolbar-height: 48px; --webwigo-game-column: 400px; }
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel,
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel .mobile-category-bar {
+    left: auto !important; right: 0 !important; width: var(--webwigo-game-column) !important;
+  }
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel { border-radius: 18px 0 0 0; }
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded { max-height: none !important; border-radius: 0; }
+  html[data-desktop-layout="sheet"] #id-debug-panel { right: var(--webwigo-game-column); border-top-right-radius: 0; }
+  html[data-desktop-layout="sheet"] #id-debug-panel header { border-top-right-radius: 0; }
+}

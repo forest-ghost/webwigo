@@ -135,6 +135,40 @@ define([
       }
     }).addTo(map)
 
+    // Desktop keeps the buttons in the bottom right corner of the map. When the
+    // emulator window covers that corner they sit just left of it instead.
+    var placing = false
+    var watchedPanel
+    function placeControls() {
+      placing = false
+      var corner = map.getContainer().querySelector(".leaflet-top.leaflet-left")
+      var panel = document.querySelector(".emulator-dialog")
+      var shift = 0
+      if (panel && panel !== watchedPanel && window.MutationObserver) {
+        watchedPanel = panel
+        new MutationObserver(queuePlaceControls).observe(panel, { attributes: true, attributeFilter: ["style", "class"] })
+      }
+      if (corner && panel && panel.offsetWidth && !compactScreen.matches) {
+        var frame = map.getContainer().getBoundingClientRect()
+        var rect = panel.getBoundingClientRect()
+        var covers = rect.right > frame.right - 64 && rect.left < frame.right &&
+          rect.bottom > frame.bottom - corner.offsetHeight - 40 && rect.top < frame.bottom
+        if (covers && rect.left - frame.left > 120)
+          shift = Math.round(frame.right - rect.left)
+      }
+      map.getContainer().style.setProperty("--webwigo-map-controls-right", shift + "px")
+      document.documentElement.classList.toggle("webwigo-controls-shifted", shift > 0)
+    }
+    function queuePlaceControls() {
+      if (placing)
+        return
+      placing = true
+      requestAnimationFrame(placeControls)
+    }
+    $(window).on("resize", queuePlaceControls)
+    $(document).on("dialogopen dialogclose dialogdrag dialogresize dialogdragstop dialogresizestop", queuePlaceControls)
+    queuePlaceControls()
+
     L.control.scale({
       position: "bottomleft",
       maxWidth: 200

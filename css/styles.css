@@ -835,3 +835,44 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-debug-panel :is(.debug-code, .debug-log, .debug-run input):focus-visible { outline: 2px solid #7fb0ff; outline-offset: -2px; }
 .webwigo-debug-open #id-emap .leaflet-bottom.leaflet-left { bottom: var(--webwigo-debug-height, 220px); }
 .webwigo-debug-open #id-start-card { bottom: calc(var(--webwigo-debug-height, 220px) + 44px); }
+
+/* Map controls on desktop: the same round white buttons as on phones, in the
+   bottom right corner of the map, and the simulated GPS readout as a white
+   pill in the top left. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  #id-emap .leaflet-top.leaflet-left {
+    top: auto; left: auto; bottom: 22px; right: var(--webwigo-map-controls-right, 0px);
+  }
+  .webwigo-debug-open.webwigo-controls-shifted #id-emap .leaflet-top.leaflet-left { bottom: calc(var(--webwigo-debug-height, 220px) + 6px); }
+  #id-emap .leaflet-top.leaflet-left .leaflet-control {
+    float: right; clear: both; margin: 10px 12px 0 0; border: 0; border-radius: 22px;
+    background: white; box-shadow: 0 1px 2px #10204024, 0 4px 12px #10204029;
+  }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a {
+    display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 22px;
+    background: white; color: #14315a; font: 400 24px/1 Inter, Arial, sans-serif;
+  }
+  #id-emap .leaflet-top.leaflet-left .leaflet-control-zoom a:first-child { border-radius: 22px 22px 0 0; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-control-zoom a + a { border-radius: 0 0 22px 22px; border-top: 1px solid #e3e8ef; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a:hover { background: #eef2f8; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { color: #a9b5c5; background: white; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a .fa { font-size: 19px; }
+  #id-emap .map-action-label { left: auto; right: calc(100% + 8px); border-radius: 8px; font-size: 14px; }
+
+  #header #id-tab-gpsr-toaster {
+    left: 12px; right: auto; top: 60px; max-width: calc(100% - 24px); padding: 0; border-radius: 18px;
+    background: white; box-shadow: 0 1px 2px #10204024, 0 4px 12px #10204029;
+    color: #14315a; font: 600 14px/1 Inter, Arial, sans-serif; pointer-events: auto;
+  }
+  #header #id-tab-gpsr-toaster > div {
+    position: relative; display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px 0 12px; white-space: nowrap;
+  }
+  /* The whole pill is the on/off switch; its words stay for screen readers. */
+  #header #id-gpsr-toggle-onoff { min-height: 0; padding: 0; border: 0; background: none; font-size: 0; line-height: 0; }
+  #header #id-gpsr-toggle-onoff::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
+  #header #id-gpsr-toggle-onoff .fa { font-size: 10px; }
+  #header #id-gpsr-toggle-onoff:focus-visible { outline: 0; }
+  #header #id-tab-gpsr-toaster:has(:focus-visible) { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+  #header #id-gpsr-toggle-onoff[aria-pressed="false"] + div { color: #6a7a8f; }
+}

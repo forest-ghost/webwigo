@@ -48,6 +48,11 @@
     <link rel="stylesheet" href="js/lib/m_gui.css">
     <link rel="stylesheet" href="css/looks.css">
     <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/dark.css">
+    <script>
+      // Settings > Dark mode. Set before the page paints so it never flashes light.
+      try { if (localStorage.getItem("webwigo-dark-mode") === "on") document.documentElement.setAttribute("data-theme", "dark") } catch (error) {}
+    </script>
 
     <!-- project libraries used by (nearly) all modules -->
     <script src="lib/jquery-3.7.1.min.js"></script>
@@ -173,6 +178,7 @@
             <li><button type="button" class="menu-action" id="id-webwigo-audio-toggle" aria-label="Cartridge sound" aria-pressed="true" title="Turn sound off"><span><i class="fa fa-volume-up" aria-hidden="true"></i> Sound</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="id-dark-mode-toggle" class="menu-action" aria-pressed="false"><span>Dark mode</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li class="desktop-only-setting"><button type="button" id="id-debug-panel-toggle" class="menu-action" aria-pressed="false"><span>Debug panel</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li class="desktop-only-setting"><button type="button" id="id-classic-toolbar-toggle" class="menu-action" aria-pressed="false"><span>Classic toolbar</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-emulator-look" class="menu-action"><span>Emulator skin</span><span class="toggle-state" aria-hidden="true">Default</span></button></li>

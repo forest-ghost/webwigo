@@ -316,7 +316,26 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     apply()
   }
 
+  // Settings > Dark mode: a black theme for the whole site.
+  function setupDarkMode() {
+    var toggle = $("#id-dark-mode-toggle")
+    function apply(on) {
+      if (on) document.documentElement.setAttribute("data-theme", "dark")
+      else document.documentElement.removeAttribute("data-theme")
+      toggle.attr("aria-pressed", String(on))
+    }
+    toggle.on("click", function(event) {
+      // Keep the Settings menu open so the change can be seen.
+      event.stopPropagation()
+      var on = document.documentElement.getAttribute("data-theme") !== "dark"
+      try { localStorage.setItem("webwigo-dark-mode", on ? "on" : "off") } catch (error) {}
+      apply(on)
+    })
+    apply(document.documentElement.getAttribute("data-theme") === "dark")
+  }
+
   return function setupEmulatorLook() {
+    setupDarkMode()
     setupScreenLayout()
     setupClassicToolbar()
     var button = $("#id-emulator-look")

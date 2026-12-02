@@ -437,18 +437,20 @@
   [data-emulator-look="phone"] #emulator-panel .wig-splash-about h5.wig-header { margin: 0 0 6px; color: #5b6a82; font: 500 12px/1.3 Inter, Arial, sans-serif; text-align: left; }
   [data-emulator-look="phone"] #emulator-panel .wig-splash-about .wig-text { margin: 0 0 6px; color: #16233a; font-size: 14px; line-height: 1.45; text-align: left; }
   /* The dock: the four categories, waiting for Play. */
-  [data-emulator-look="phone"] #emulator-panel #id-splashscreen::after {
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-dock {
     grid-area: dock;
-    content: "\f041\f06e\f0b1\f0ae";
+    display: flex;
+    justify-content: space-evenly;
     margin: 8px 0 4px;
-    padding: 10px 0 10px 1.6em;
-    border-radius: 22px;
+    padding: 9px 8px;
+    border-radius: 24px;
     background: rgba(255, 255, 255, .2);
-    color: rgba(255, 255, 255, .85);
-    font: 24px/1 FontAwesome;
-    letter-spacing: 1.6em;
-    text-align: center;
   }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-dock .fa { width: 44px; height: 44px; border-radius: 13px; color: #fff; font-size: 23px; line-height: 44px; text-align: center; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-dock .fa:nth-child(1) { background: #34c759; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-dock .fa:nth-child(2) { background: #ff9f0a; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-dock .fa:nth-child(3) { background: #af52de; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-dock .fa:nth-child(4) { background: #ff375f; }
 
   /* GPS: a button handheld. The casing is drawn behind the screen so the
      antenna can stand above it, and the keys under the screen work. */

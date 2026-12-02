@@ -1338,8 +1338,8 @@ test("Phone skin has a status bar and tabs, and the GPS skin's keys work", async
   await shortcut.click()
   expect(await panel.locator(".wig-splash-about").evaluate(about => {
     about.appendChild(document.createElement("p")).textContent = Array(60).fill("A long description of the creek.").join(" ")
-    const dock = parseFloat(getComputedStyle(about.closest("#id-splashscreen"), "::after").height)
-    return about.closest("#id-splashscreen").getBoundingClientRect().bottom - about.getBoundingClientRect().bottom >= dock
+    const dock = about.closest("#id-splashscreen").querySelector(".wig-splash-dock").getBoundingClientRect()
+    return dock.height > 40 && about.getBoundingClientRect().bottom <= dock.top
   })).toBe(true)
   await panel.locator('.wig-splash-apps [data-app="settings"]').click()
   await expect(page.locator("#id-emulator-look")).toBeVisible()

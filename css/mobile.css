@@ -561,32 +561,6 @@
   #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
   #header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-size: 14px; font-weight: 700; }
 
-  /* One icon per row, all the same width so the labels line up. */
-  #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before {
-    content: "\f0ad";
-    flex: none;
-    width: 24px;
-    margin-right: 12px;
-    color: var(--webwigo-blue);
-    font: 18px/1 FontAwesome;
-    text-align: center;
-  }
-  #header #id-webwigo-audio-toggle .fa { display: none; }
-  #header #id-load-another::before { content: "\f115"; content: "\f115" / ""; }
-  #header #id-tab-btn-reload::before { content: "\f021"; content: "\f021" / ""; }
-  #header #id-tab-btn-info::before { content: "\f05a"; content: "\f05a" / ""; }
-  #header #id-tab-btn-code::before { content: "\f121"; content: "\f121" / ""; }
-  #header #id-tab-btn-data::before { content: "\f03e"; content: "\f03e" / ""; }
-  #header #id-stop-cartridge::before { content: "\f04d"; content: "\f04d" / ""; }
-  #header #id-tab-btn-debug::before { content: "\f120"; content: "\f120" / ""; }
-  #header #id-webwigo-audio-toggle::before { content: "\f028"; content: "\f028" / ""; }
-  #header #id-tab-btn-basemap::before { content: "\f0ac"; content: "\f0ac" / ""; }
-  #header #id-tab-btn-hidden-zones::before { content: "\f06e"; content: "\f06e" / ""; }
-  #header #id-emulator-look::before { content: "\f108"; content: "\f108" / ""; }
-  #header #id-mobile-layout::before { content: "\f0db"; content: "\f0db" / ""; }
-  #header #id-fullscreen-btn::before { content: "\f065"; content: "\f065" / ""; }
-  #header #id-webwigo-about-link::before { content: "\f129"; content: "\f129" / ""; }
-  #header .toolbar-dropdown .dropdown-menu a[href^="classic"]::before { content: "\f08e"; content: "\f08e" / ""; }
 }
 
 /* The tallest sheet size fills the screen right up to the menu bar. A newly
@@ -816,7 +790,7 @@
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
   #id-debug-panel,
   #header .desktop-only-setting,
-  #header li:has(> #id-tab-btn-debug) { display: none !important; }
+  #header .menu-group-label { display: none !important; }
 }
 
 /* A message or an input must be answered first, so it offers no way to the map. */

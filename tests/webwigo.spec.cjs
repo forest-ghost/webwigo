@@ -507,7 +507,8 @@ test("ordinary query parameters leave the player ready and a private basemap sta
   const basemap = page.getByRole("button", { name: "Basemap" })
   const basemapOn = basemap.getByText("On", { exact: true })
   await expect(basemapOn).toBeVisible()
-  await expect(basemapOn).toHaveCSS("font-weight", "400")
+  // The state is bold and blue, as in the phone menu.
+  await expect(basemapOn).toHaveCSS("font-weight", "700")
   expect(await basemapOn.evaluate(state => getComputedStyle(state).fontSize))
     .toBe(await basemap.evaluate(label => getComputedStyle(label).fontSize))
   await basemap.click()

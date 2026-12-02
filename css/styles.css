@@ -575,8 +575,7 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
     }
 }
 
-#id-webwigo-about,
-.console-dialog.ui-dialog {
+#id-webwigo-about {
     position: fixed !important;
     top: auto !important;
     left: 0 !important;
@@ -600,56 +599,6 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
     border-radius: 0;
 }
 #id-webwigo-about .modal-body { overflow-y: auto; }
-.console-dialog.ui-dialog {
-    display: flex;
-    flex-direction: column;
-    border-radius: 0;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-.console-dialog .ui-dialog-titlebar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex: none;
-    padding: 0 4px 0 12px;
-}
-.console-dialog .ui-dialog-title { width: auto; }
-.console-dialog .ui-dialog-titlebar-close {
-    position: static;
-    width: auto;
-    height: auto;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 14px;
-    font-size: 16px;
-    text-indent: 0;
-}
-.console-dialog .ui-dialog-titlebar-close .ui-icon { display: none; }
-.console-dialog #id-term { flex: 1; min-height: 0 !important; max-height: none !important; overflow: auto; }
-
-/* On a desktop the console docks under the map, beside the Emulator window,
-   so the toolbar stays in reach. */
-@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
-    .console-dialog.ui-dialog {
-        right: min(412px, 45vw);
-        width: auto !important;
-        height: min(320px, 45dvh) !important;
-        z-index: 1002 !important;
-        border: 0;
-        border-top-right-radius: 12px;
-        box-shadow: 0 -6px 20px #0b142240;
-        overflow: hidden;
-    }
-    html[data-desktop-layout="sheet"] .console-dialog.ui-dialog { right: var(--webwigo-game-column); }
-    /* With the Debug panel on, the console sits on top of it instead of
-       covering it, so closing the console never looks like a swap. */
-    html.webwigo-debug-open .console-dialog.ui-dialog {
-        bottom: var(--webwigo-debug-height, 220px);
-        height: min(260px, calc(100dvh - var(--webwigo-debug-height, 220px) - 110px)) !important;
-    }
-    .console-dialog .ui-dialog-titlebar { justify-content: flex-start; }
-    .console-dialog .ui-dialog-titlebar-close { min-height: 34px; margin-left: auto; }
-}
 
 .data-file {
     display: inline-block;
@@ -996,5 +945,74 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 .leaflet-marker-icon.player-pin svg { display: block; overflow: visible; }
 .leaflet-marker-icon.player-pin:focus-visible { outline: 2px solid var(--webwigo-blue, #0f59c1); outline-offset: 2px; border-radius: 8px; }
 
-/* The Debug panel has the log and the Lua prompt, so the Lua console is retired from the menu. */
-#header li:has(> #id-tab-btn-debug) { display: none !important; }
+
+/* Menus: one icon per row, quiet section labels and a rounded card, the same
+   on a desktop as in the phone menu. */
+/* One icon per row, all the same width so the labels line up. */
+#header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before {
+  content: "\f0ad";
+  flex: none;
+  width: 24px;
+  margin-right: 12px;
+  color: var(--webwigo-blue);
+  font: 18px/1 FontAwesome;
+  text-align: center;
+}
+#header #id-webwigo-audio-toggle .fa { display: none; }
+#header #id-load-another::before { content: "\f115"; content: "\f115" / ""; }
+#header #id-tab-btn-reload::before { content: "\f021"; content: "\f021" / ""; }
+#header #id-tab-btn-info::before { content: "\f05a"; content: "\f05a" / ""; }
+#header #id-tab-btn-code::before { content: "\f121"; content: "\f121" / ""; }
+#header #id-tab-btn-data::before { content: "\f03e"; content: "\f03e" / ""; }
+#header #id-stop-cartridge::before { content: "\f04d"; content: "\f04d" / ""; }
+#header #id-webwigo-audio-toggle::before { content: "\f028"; content: "\f028" / ""; }
+#header #id-tab-btn-basemap::before { content: "\f0ac"; content: "\f0ac" / ""; }
+#header #id-tab-btn-hidden-zones::before { content: "\f06e"; content: "\f06e" / ""; }
+#header #id-emulator-look::before { content: "\f108"; content: "\f108" / ""; }
+#header #id-mobile-layout::before { content: "\f0db"; content: "\f0db" / ""; }
+#header #id-fullscreen-btn::before { content: "\f065"; content: "\f065" / ""; }
+#header #id-webwigo-about-link::before { content: "\f129"; content: "\f129" / ""; }
+#header .toolbar-dropdown .dropdown-menu a[href^="classic"]::before { content: "\f08e"; content: "\f08e" / ""; }
+#header #id-debug-panel-toggle::before { content: "\f188"; content: "\f188" / ""; }
+#header #id-dark-mode-toggle::before { content: "\f186"; content: "\f186" / ""; }
+#header #id-classic-toolbar-toggle::before { content: "\f141"; content: "\f141" / ""; }
+#header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-weight: 700; }
+#header .toolbar-dropdown .dropdown-menu .menu-group-label {
+    padding: 12px 12px 4px;
+    color: #62748c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    line-height: 16px;
+    text-transform: uppercase;
+}
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+    #header .toolbar-dropdown .dropdown-menu,
+    #id-builder-tools ~ .dropdown-menu {
+        top: calc(100% + 5px);
+        width: 272px;
+        padding: 6px;
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px #10204040;
+        color: #14315a;
+        font: 500 14.5px/1.25 Inter, Arial, sans-serif;
+        max-height: calc(100dvh - var(--webwigo-toolbar-height, 48px) - 12px);
+    }
+    #header .toolbar-dropdown .dropdown-menu-right { right: 6px; }
+    #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a) {
+        justify-content: flex-start;
+        gap: 0;
+        min-height: 38px;
+        padding: 0 10px;
+        border-radius: 10px;
+        font: inherit;
+        text-decoration: none;
+    }
+    #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
+    #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before { width: 22px; margin-right: 10px; font-size: 16px; }
+    #header .toolbar-dropdown .dropdown-menu .menu-action:disabled { opacity: .45; }
+    #header .toolbar-dropdown .dropdown-menu .compact-menu-heading + .menu-group-label,
+    #header .toolbar-dropdown .dropdown-menu .compact-run-action + .menu-group-label { padding-top: 6px; }
+    #header .toolbar-dropdown .dropdown-menu .divider { height: 1px; margin: 6px 10px; background: #dde4ee; }
+}

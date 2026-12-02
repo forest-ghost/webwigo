@@ -161,14 +161,14 @@
           <ul class="dropdown-menu" aria-labelledby="id-builder-tools">
             <li class="compact-menu-heading">Tools</li>
             <li class="compact-run-action"><button type="button" id="id-load-another" class="menu-action">Load another cartridge</button></li>
+            <li class="menu-group-label" role="presentation">Cartridge</li>
             <li class="desktop-reload-action"><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>
             <li><button type="button" id="id-tab-btn-info" class="menu-action" disabled>Cartridge info</button></li>
-            <li data-menuanchor="code"><button type="button" id="id-tab-btn-code" class="menu-action disabled" disabled>Code</button></li>
             <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Cartridge files</button></li>
             <li class="compact-run-action"><button type="button" id="id-stop-cartridge" class="menu-action">Stop cartridge</button></li>
+            <li class="menu-group-label" role="presentation">Developer</li>
+            <li data-menuanchor="code"><button type="button" id="id-tab-btn-code" class="menu-action disabled" disabled>Code</button></li>
             <li class="desktop-only-setting"><button type="button" id="id-debug-panel-toggle" class="menu-action" aria-pressed="false"><span>Debug panel</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
-            <!-- The Debug panel has the log and the Lua prompt, so the separate console is retired from the menu. -->
-            <li hidden><button type="button" id="id-tab-btn-debug" class="menu-action" tabindex="-1">Lua console</button></li>
           </ul>
         </li>
       </ul>
@@ -177,13 +177,15 @@
           <button type="button" id="id-webwigo-more-menu" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Settings <span class="caret" aria-hidden="true"></span></button>
           <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="id-webwigo-more-menu">
             <li class="compact-menu-heading">Settings</li>
+            <li class="menu-group-label" role="presentation">Map and sound</li>
             <li><button type="button" class="menu-action" id="id-webwigo-audio-toggle" aria-label="Cartridge sound" aria-pressed="true" title="Turn sound off"><span><i class="fa fa-volume-up" aria-hidden="true"></i> Sound</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li class="menu-group-label" role="presentation">Appearance</li>
             <li><button type="button" id="id-dark-mode-toggle" class="menu-action" aria-pressed="false"><span>Dark mode</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
-            <li class="desktop-only-setting"><button type="button" id="id-classic-toolbar-toggle" class="menu-action" aria-pressed="false"><span>Shortcut bar</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-emulator-look" class="menu-action"><span>Emulator skin</span><span class="toggle-state" aria-hidden="true">Default</span></button></li>
             <li><button type="button" id="id-mobile-layout" class="menu-action"><span>Screen layout</span><span class="toggle-state" aria-hidden="true">Sheet</span></button></li>
+            <li class="desktop-only-setting"><button type="button" id="id-classic-toolbar-toggle" class="menu-action" aria-pressed="false"><span>Shortcut bar</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li style="display: none;"><button type="button" id="id-fullscreen-btn" class="menu-action">Enter fullscreen</button></li>
             <li class="divider" role="separator"></li>
             <li><a id="id-webwigo-about-link" href="#id-webwigo-about" data-toggle="modal" aria-haspopup="dialog" aria-controls="id-webwigo-about">About</a></li>
@@ -249,7 +251,6 @@
     </div>
 
     <div id="id-emul"></div>
-    <div id="id-term"></div>
 
     <div class="modal fade" id="id-webwigo-about" tabindex="-1" role="dialog"
          aria-labelledby="id-webwigo-about-title">

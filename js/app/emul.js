@@ -226,13 +226,6 @@ define([
             if (wasHidden && mapButton.is(":visible"))
               mapButton.trigger("focus")
           })
-          $('<label class="emulator-view-control">View <span class="caret" aria-hidden="true"></span></label>')
-            .appendTo(_emulvdlg.find(".ui-dialog-titlebar"))
-            .append($('<select class="emulator-view-select" aria-label="Emulator view"><option value="steady">Steady height</option><option value="grow">Grow</option><option value="full">Full height</option><option value="map">Map only</option></select>')
-              .on("change", function() {
-                setViewMode(this.value)
-                if (viewMode === "map") $("#emulator-restore button").trigger("focus")
-              }))
           setupMobileSheet(_emulvdlg, panelButton)
           setupScrollCue(_emulvdlg)
           fitEmulator()

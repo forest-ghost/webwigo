@@ -26,8 +26,6 @@ require.config({
 
     mousewheel    : "../lib/jquery.mousewheel-min",
 
-    tinyterm      : "../lib/tinyterm.min",
-
     prism         : "../lib/prism",
 
     leaflet       : "../lib/leaflet",

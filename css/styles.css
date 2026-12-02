@@ -834,7 +834,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-debug-panel .debug-run input::placeholder { color: #62748c; }
 #id-debug-panel :is(.debug-code, .debug-log, .debug-run input):focus-visible { outline: 2px solid #7fb0ff; outline-offset: -2px; }
 .webwigo-debug-open #id-emap .leaflet-bottom.leaflet-left { bottom: var(--webwigo-debug-height, 220px); }
-.webwigo-debug-open #id-start-card { bottom: calc(var(--webwigo-debug-height, 220px) + 44px); }
 
 /* Map controls on desktop: the same round white buttons as on phones, in the
    bottom right corner of the map, and the simulated GPS readout as a white
@@ -875,4 +874,18 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   #header #id-gpsr-toggle-onoff:focus-visible { outline: 0; }
   #header #id-tab-gpsr-toaster:has(:focus-visible) { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
   #header #id-gpsr-toggle-onoff[aria-pressed="false"] + div { color: #6a7a8f; }
+}
+
+/* Desktop: before a cartridge is loaded the start card is the one thing to do,
+   so it sits in the middle of the map, a little larger. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  #id-start-card {
+    left: 50%; bottom: auto; top: calc(50% + 24px); transform: translate(-50%, -50%);
+    width: min(420px, calc(100vw - 48px)); padding: 30px 28px 26px; border-radius: 20px; text-align: center;
+  }
+  #id-start-card h2 { font-size: 24px; }
+  #id-start-card p { font-size: 16px; }
+  #id-start-choose { min-height: 50px; padding: 0 30px; border-radius: 25px; font-size: 16px; }
+  #id-start-card .start-types { margin-top: 16px; }
+  .webwigo-debug-open #id-start-card { top: calc(50% + 24px - var(--webwigo-debug-height, 220px) / 2); }
 }

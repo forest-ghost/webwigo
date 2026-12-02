@@ -940,8 +940,9 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         expect(bounds.y + bounds.height).toBeLessThanOrEqual(height)
       } else {
         const header = await page.locator("#header").boundingBox()
-        expect(bounds.y).toBeCloseTo(header.y + header.height, 0)
-        expect(bounds.y + bounds.height).toBeCloseTo(height, 0)
+        // The sheet follows the visible height a frame or two after a resize.
+        await expect.poll(async () => Math.round((await sheet.boundingBox()).y)).toBe(Math.round(header.y + header.height))
+        await expect.poll(async () => Math.round((await sheet.boundingBox()).y + (await sheet.boundingBox()).height)).toBe(height)
         await reachable(tools)
         await tools.click()
         await page.locator("summary").filter({ hasText: "Settings" }).click()

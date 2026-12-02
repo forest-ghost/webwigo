@@ -1548,8 +1548,8 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await expect(root).toHaveAttribute("data-theme", "dark")
   await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(10, 47, 107)")
   await expect(page.locator("#emulator-panel")).toHaveCSS("background-color", "rgb(18, 31, 61)")
-  // The main action takes the Wherigo site's orange; toolbar buttons never do.
-  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 127, 53)")
+  // The main action is a white button; nothing in the toolbar is orange.
+  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 255, 255)")
   await expect(page.locator("#id-tab-btn-playstop")).not.toHaveCSS("background-color", "rgb(255, 127, 53)")
   await expect(page.locator("#id-emap .leaflet-tile-pane")).toHaveCSS("filter", /invert/)
 

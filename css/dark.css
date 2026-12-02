@@ -129,14 +129,14 @@ html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-l
   box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8) !important;
   color: #f5f9ff !important;
 }
-/* The one main action takes the site's orange. */
+/* The one main action is a white button. */
 html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel #id-splashscreen-play {
-  background: var(--dk-warm) !important;
+  background: #fff !important;
   border: 0 !important;
   box-shadow: none !important;
-  color: var(--dk-warm-ink) !important;
+  color: #0a2f6b !important;
 }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel #id-splashscreen-play:is(:hover, :focus-visible) { background: #ff9456 !important; }
+html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel #id-splashscreen-play:is(:hover, :focus-visible) { background: #dbe8ff !important; }
 html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel#emulator-panel .wig-btn-large .wig-category-count { color: var(--dk-count) !important; }
 html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.btn:not(#id-splashscreen-play), .wig-list-item, .wig-btn-large, .emulator-view-select):is(:hover, :focus-visible) { background: #164291 !important; }
 html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.btn-default:not(#id-splashscreen-play), #id-messagebox button + button, .mobile-back, .mobile-close, .emulator-view-select) { background: var(--dk-raise) !important; border-color: var(--dk-line) !important; color: var(--dk-ink) !important; }

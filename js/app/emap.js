@@ -21,8 +21,9 @@ define([
   "custombutton",
   "lib/m_map",
   "lib/m_rdr",
-  "app/app0"
-], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App) {
+  "app/app0",
+  "app/prefs"
+], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs) {
 
   var map    = undefined
   var player = undefined
@@ -42,7 +43,7 @@ define([
   }
 
   // Phones show far less ground, so they start and recentre at the sharpest street map level.
-  var compactScreen = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+  var compactScreen = window.webwigoCompactScreen
   function _closeZoom() {
     return compactScreen.matches ? 19 : 16
   }
@@ -63,12 +64,7 @@ define([
       maxZoom: 20,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
     })
-    var basemapEnabled = true
-    try {
-      basemapEnabled = localStorage.getItem("webwigo-basemap") !== "off"
-    } catch (error) {
-      // Storage can be disabled in a browser profile.
-    }
+    var basemapEnabled = prefs.get("webwigo-basemap") !== "off"
     if (basemapEnabled)
       basemap.addTo(map)
     $("#id-tab-btn-basemap").attr("aria-pressed", basemapEnabled).on("click", function(event) {
@@ -79,11 +75,7 @@ define([
         basemap.addTo(map)
       else
         map.removeLayer(basemap)
-      try {
-        localStorage.setItem("webwigo-basemap", basemapEnabled ? "on" : "off")
-      } catch (error) {
-        // The setting still applies to this tab.
-      }
+      prefs.set("webwigo-basemap", basemapEnabled ? "on" : "off")
     })
     var hiddenZones = $("#id-tab-btn-hidden-zones")
     mRDR.on("evt-gwx-loaded", function(reader) {

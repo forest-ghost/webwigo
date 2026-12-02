@@ -18,11 +18,12 @@
 define([
   "lib/m_rdr",
   "lib/m_emu",
-  "lib/m_lua"
-], function(mRDR, mEMU, mLUA) {
+  "lib/m_lua",
+  "app/prefs"
+], function(mRDR, mEMU, mLUA, prefs) {
   var LINE = 18
   var MAX_LOG = 300
-  var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+  var compact = window.webwigoCompactScreen
   var token = /(--\[\[[\s\S]*?\]\]|--[^\n]*)|("(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|\[\[[\s\S]*?\]\])|\b(and|break|do|else|elseif|end|false|for|function|if|in|local|nil|not|or|repeat|return|then|true|until|while)\b/g
 
   function escape(text) {
@@ -41,22 +42,6 @@ define([
       return match
     })
     return html + escape(code.slice(last))
-  }
-
-  function stored(key, fallback) {
-    try {
-      return localStorage.getItem(key) || fallback
-    } catch (error) {
-      return fallback
-    }
-  }
-
-  function store(key, value) {
-    try {
-      localStorage.setItem(key, value)
-    } catch (error) {
-      // Storage can be disabled in a browser profile.
-    }
   }
 
   return function setupDebugPanel() {
@@ -87,7 +72,7 @@ define([
     var where = panel.find(".debug-where")
     var log = panel.find(".debug-log")
     var follow = panel.find("#id-debug-follow")
-    var enabled = stored("webwigo-debug-panel", "off") === "on"
+    var enabled = prefs.get("webwigo-debug-panel", "off") === "on"
     var reader = null
     var rendered = false
     var lineCount = 0
@@ -198,7 +183,7 @@ define([
       document.documentElement.classList.toggle("webwigo-debug-open", show)
       mLUA.SetTrace(show)
       if (show) {
-        setHeight(Number(stored("webwigo-debug-height", 220)))
+        setHeight(Number(prefs.get("webwigo-debug-height", 220)))
         render()
       }
     }
@@ -206,17 +191,16 @@ define([
     toggle.on("click", function(event) {
       event.stopPropagation()
       enabled = !enabled
-      store("webwigo-debug-panel", enabled ? "on" : "off")
+      prefs.set("webwigo-debug-panel", enabled ? "on" : "off")
       apply()
     })
     panel.find(".debug-close").on("click", function() {
       enabled = false
-      store("webwigo-debug-panel", "off")
+      prefs.set("webwigo-debug-panel", "off")
       apply()
       toggle.closest(".dropdown").find(".dropdown-toggle").trigger("focus")
     })
-    if (compact.addEventListener)
-      compact.addEventListener("change", apply)
+    compact.addEventListener("change", apply)
 
     log.on("click", "button", function() {
       var line = $(this).data("line")
@@ -259,14 +243,14 @@ define([
       }
       function up() {
         $(document).off("pointermove", move).off("pointerup pointercancel", up)
-        store("webwigo-debug-height", height)
+        prefs.set("webwigo-debug-height", height)
       }
       $(document).on("pointermove", move).on("pointerup pointercancel", up)
     }).on("keydown", function(event) {
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown")
         return
       event.preventDefault()
-      store("webwigo-debug-height", setHeight(panel.outerHeight() + (event.key === "ArrowUp" ? 24 : -24)))
+      prefs.set("webwigo-debug-height", setHeight(panel.outerHeight() + (event.key === "ArrowUp" ? 24 : -24)))
     })
 
     mRDR.on("evt-gwx-loaded", function(gwx) {

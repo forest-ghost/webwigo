@@ -412,7 +412,7 @@ define([
             })
           }
         } else {
-          if (window.webwigoSheetLayout ? window.webwigoSheetLayout() : window.matchMedia("(max-width:700px), (max-height:480px) and (pointer:coarse)").matches)
+          if (window.webwigoSheetLayout())
             $("#id-listscreen-items").text(_screens[screenidx].if0name)
           else mSCR.Hide(gobj)
         }

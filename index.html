@@ -110,7 +110,7 @@
         $.fn.fullpage.setAllowScrolling(false)
         // Sections move by transform, so the page itself must never scroll. Focus
         // landing in a dialog could otherwise scroll the map out of sight.
-        var compactScreen = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+        var compactScreen = window.webwigoCompactScreen
         document.body.addEventListener("scroll", function() {
           if (!compactScreen.matches && document.body.scrollTop) document.body.scrollTop = 0
         })
@@ -121,25 +121,22 @@
   <body>
     <div id="header">
       <div class="toolbar-brand"><img src="img/webwigo.svg" width="30" height="30" alt="">WebWigo</div>
-      <ul id="menu-classic" class="menu" aria-label="Shortcut bar" hidden>
-        <li><button type="button" class="menu-action" data-classic="map" aria-label="Map" title="Map"><i class="fa fa-map-o" aria-hidden="true"></i></button></li>
-        <li><button type="button" class="menu-action" data-classic="#id-tab-btn-playstop" aria-label="Play cartridge" title="Play/Stop" disabled><i class="fa fa-play" aria-hidden="true"></i></button></li>
-        <li class="classic-sep" aria-hidden="true">|</li>
-        <li class="classic-load"><button type="button" class="menu-action" data-classic="#id-tab-btn-load" aria-label="Load cartridge" title="Load" disabled><i class="fa fa-folder-open-o" aria-hidden="true"></i></button></li>
-        <li><button type="button" class="menu-action" data-classic="#id-toolbar-reload" aria-label="Reload cartridge" title="Reload the cartridge file and reset progress" disabled><i class="fa fa-refresh" aria-hidden="true"></i></button></li>
-        <li><button type="button" class="menu-action" data-classic="#id-tab-btn-info" aria-label="Cartridge info" title="Cartridge information" disabled><i class="fa fa-info" aria-hidden="true"></i></button></li>
-        <li class="classic-sep" aria-hidden="true">|</li>
-        <li><button type="button" class="menu-action" data-classic="#id-tab-btn-code" aria-label="Code" title="Code" disabled><i class="fa fa-code" aria-hidden="true"></i></button></li>
-        <li><button type="button" class="menu-action" data-classic="#id-tab-btn-data" aria-label="Cartridge files" title="Cartridge files" disabled><i class="fa fa-image" aria-hidden="true"></i></button></li>
-        <li class="classic-sep" aria-hidden="true">|</li>
-        <li><button type="button" class="menu-action" data-classic="#id-debug-panel-toggle" aria-label="Debug panel" title="Debug panel"><i class="fa fa-terminal" aria-hidden="true"></i></button></li>
+      <ul id="menu-shortcuts" class="menu" aria-label="Shortcut bar" hidden>
+        <li><button type="button" class="menu-action" data-shortcut="map" aria-label="Map" title="Map"><i class="fa fa-map-o" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-tab-btn-playstop" aria-label="Play cartridge" title="Play/Stop" disabled><i class="fa fa-play" aria-hidden="true"></i></button></li>
+        <li class="shortcut-sep" aria-hidden="true">|</li>
+        <li class="shortcut-load"><button type="button" class="menu-action" data-shortcut="#id-tab-btn-load" aria-label="Load cartridge" title="Load" disabled><i class="fa fa-folder-open-o" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-toolbar-reload" aria-label="Reload cartridge" title="Reload the cartridge file and reset progress" disabled><i class="fa fa-refresh" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-tab-btn-info" aria-label="Cartridge info" title="Cartridge information" disabled><i class="fa fa-info" aria-hidden="true"></i></button></li>
+        <li class="shortcut-sep" aria-hidden="true">|</li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-tab-btn-code" aria-label="Code" title="Code" disabled><i class="fa fa-code" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-tab-btn-data" aria-label="Cartridge files" title="Cartridge files" disabled><i class="fa fa-image" aria-hidden="true"></i></button></li>
+        <li class="shortcut-sep" aria-hidden="true">|</li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-debug-panel-toggle" aria-label="Debug panel" title="Debug panel"><i class="fa fa-terminal" aria-hidden="true"></i></button></li>
       </ul>
       <ul id="menu-left" class="menu">
         <li data-menuanchor="map" class="return-to-map">
           <a href="#map"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back to Map</a>
-        </li>
-        <li id="emulator-restore" hidden>
-          <button type="button" class="menu-action" aria-label="Show emulator" aria-controls="id-emul" title="Show emulator"><i class="fa fa-desktop" aria-hidden="true"></i><span>Show emulator</span></button>
         </li>
         <li class="desktop-play-action">
           <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play-circle" aria-hidden="true" title="Play/Stop"></i></button>
@@ -185,21 +182,13 @@
             <li><button type="button" id="id-dark-mode-toggle" class="menu-action" aria-pressed="false"><span>Dark mode</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-emulator-look" class="menu-action"><span>Emulator skin</span><span class="toggle-state" aria-hidden="true">Default</span></button></li>
             <li><button type="button" id="id-mobile-layout" class="menu-action"><span>Screen layout</span><span class="toggle-state" aria-hidden="true">Sheet</span></button></li>
-            <li class="desktop-only-setting"><button type="button" id="id-classic-toolbar-toggle" class="menu-action" aria-pressed="false"><span>Shortcut bar</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li class="desktop-only-setting"><button type="button" id="id-shortcut-bar-toggle" class="menu-action" aria-pressed="false"><span>Shortcut bar</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li style="display: none;"><button type="button" id="id-fullscreen-btn" class="menu-action">Enter fullscreen</button></li>
             <li class="divider" role="separator"></li>
             <li><a id="id-webwigo-about-link" href="#id-webwigo-about" data-toggle="modal" aria-haspopup="dialog" aria-controls="id-webwigo-about">About</a></li>
             <li><a href="classic/index.html" target="_blank" rel="noopener">Classic WebWigo</a></li>
           </ul>
         </li>
-<!-- [20190128/nbertin] removed
-        <li>
-          <a href="http://twitter.com/__webwigo__" title="twitter"><i class="fa fa-twitter"></i></a>
-        </li>
-        <li>
-          <a href="https://github.com/nbertin/webwigo" title="github"><i class="fa fa-github"></i></a>
-        </li>
--->
       </ul>
 
       <div id="id-tab-gpsr-toaster" class="tab-toaster"></div>
@@ -224,19 +213,6 @@
         <div class="section" id="section-data">
           <div class="std-page container" id="id-data"></div>
         </div>
-
-<!-- [20190128/nbertin] removed
-        <div class="section" id="section-help">
-          <div class="std-page container" id="id-help">
-            <h1>Help</h1>
-          </div>
-        </div>
-        <div class="section" id="section-about">
-          <div class="std-page container" id="id-about">
-            <h1>About</h1>
-          </div>
-        </div>
--->
       </div>
     </div>
 
@@ -278,11 +254,6 @@
         </div>
       </div>
     </div>
-
-<!--
-    <div id="id-zone" style="display: none;"></div>
-    <div id="id-vars" style="display: none;"></div>
--->
 
     <script src="js/startup.js"></script>
     <script src="lib/require.js"></script>

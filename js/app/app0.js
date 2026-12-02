@@ -15,16 +15,12 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-var WEBWIGO_VERSION = "2.0.1"
-
 //
 // fullpage plugin sections
 //
 var SECTION_HOME = 1
 var SECTION_CODE = 2
 var SECTION_DATA = 3
-var SECTION_CONF = 4
-var SECTION_HELP = 5
 
 
 define([
@@ -37,7 +33,7 @@ define([
   // boot 1st stage (before fullpage rendering)
   //
   _this.init0 = function() {
-    var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+    var compact = window.webwigoCompactScreen
     var toolsMenu = $("#id-builder-tools + ul")
     var moreMenu = $("#id-webwigo-more-menu + ul")
     var groups = [toolsMenu, moreMenu].map(function(menu) {

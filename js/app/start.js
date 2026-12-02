@@ -20,18 +20,11 @@ define([
   "lib/m_emu",
   "lib/m_rdr",
   "lib/m_gps",
-  "app/load"
-], function(mEMU, mRDR, mGPS, ViewLoad) {
+  "app/load",
+  "app/prefs"
+], function(mEMU, mRDR, mGPS, ViewLoad, prefs) {
 
   var TIP_KEY = "webwigo-move-tip"
-
-  function stored(key) {
-    try { return localStorage.getItem(key) } catch (error) { return null }
-  }
-
-  function store(key, value) {
-    try { localStorage.setItem(key, value) } catch (error) {}
-  }
 
   var ViewStart = Backbone.View.extend({
     el: $("#id-start"),
@@ -43,7 +36,7 @@ define([
     initialize: function() {
       this.loaded = false
       this.playing = false
-      this.moved = stored(TIP_KEY) === "seen"
+      this.moved = prefs.get(TIP_KEY) === "seen"
       this.el.hidden = false
       this.update()
 
@@ -65,7 +58,7 @@ define([
         // The cartridge places the player when it starts. Later moves are the user's.
         if (this.playing && !this.moved && Date.now() - this.playingSince > 1000) {
           this.moved = true
-          store(TIP_KEY, "seen")
+          prefs.set(TIP_KEY, "seen")
           this.update()
         }
       })

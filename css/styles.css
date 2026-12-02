@@ -15,8 +15,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-@CHARSET "ISO-8859-1";
-
 /* Disable bootstrap style */
 * {
     -webkit-box-sizing: content-box;
@@ -65,7 +63,7 @@ body {
     }
 }
 
-/* Header and footer */
+/* Toolbar */
 @font-face {
     font-family: Inter;
     src: url("../lib/fonts/InterVariable.woff2") format("woff2");
@@ -79,14 +77,11 @@ body {
     --webwigo-category-active: #0d4faa;
 }
 
-#header, #footer {
+#header {
     position  : fixed;
     width     : 100%;
     background: var(--webwigo-blue);
     z-index   : 9;
-}
-
-#header {
     box-sizing: border-box;
     padding-inline-end: clamp(12px, 1.5vw, 28px);
     top           : 0px;
@@ -98,17 +93,6 @@ body {
     vertical-align: middle;
     height        : var(--webwigo-toolbar-height);
     line-height   : 48px;
-}
-
-#footer {
-    min-width: 1024px;
-    display: block;
-    bottom        : 0px;
-    font-size     : 12px;
-    text-align    : center;
-    vertical-align: middle;
-    height        : 20px;
-    line-height   : 20px;
 }
 
 /* Left (emulator) and right (social/fullscreen) menus */
@@ -256,22 +240,22 @@ li > a {
     text-align: left;
 }
 
-/* Settings > Classic toolbar: the first WebWigo's row of icons, on a desktop. */
-#menu-classic {
+/* Settings > Shortcut bar: the first WebWigo's row of icons, on a desktop. */
+#menu-shortcuts {
     position: relative;
     display: flex;
     margin: 0;
     padding: 0 0 0 6px;
     z-index: 5001;
 }
-#menu-classic[hidden] { display: none; }
-#header #menu-classic > li { padding: 0; }
-#header #menu-classic > li > button { min-width: 40px; }
-#header #menu-classic > li > button > .fa { font-size: 20px; }
-#header #menu-classic > .classic-sep { padding: 0 4px; opacity: .45; font-size: 20px; }
-[data-classic-toolbar="on"] #header #menu-left > :is(.desktop-play-action, .reload-action, .load-action, .toolbar-dropdown) { display: none; }
-#menu-classic > .classic-load { position: relative; }
-.classic-load > #id-tab-load-toaster {
+#menu-shortcuts[hidden] { display: none; }
+#header #menu-shortcuts > li { padding: 0; }
+#header #menu-shortcuts > li > button { min-width: 40px; }
+#header #menu-shortcuts > li > button > .fa { font-size: 20px; }
+#header #menu-shortcuts > .shortcut-sep { padding: 0 4px; opacity: .45; font-size: 20px; }
+[data-shortcut-bar="on"] #header #menu-left > :is(.desktop-play-action, .reload-action, .load-action, .toolbar-dropdown) { display: none; }
+#menu-shortcuts > .shortcut-load { position: relative; }
+.shortcut-load > #id-tab-load-toaster {
     position: absolute;
     inset: 100% auto auto 0;
     max-width: calc(100vw - 260px);
@@ -680,13 +664,8 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-start-card {
     position: fixed;
     z-index: 8;
-}
-#id-start-card {
     background: #fff;
     box-shadow: 0 1px 2px rgba(16, 32, 64, .12), 0 8px 24px rgba(16, 32, 64, .16);
-}
-
-#id-start-card {
     left: 12px;
     bottom: 44px;
     width: min(330px, calc(100vw - 24px));
@@ -944,8 +923,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   html[data-desktop-layout="sheet"] #id-debug-panel header { border-top-right-radius: 0; }
 }
 
-/* Emulator window, View > Steady height (the default): one height whatever is
-   on screen, about three quarters of the space under the menu, or the height
+/* Emulator window: one steady height whatever is on screen, about three quarters of the space under the menu, or the height
    it was last dragged to. Long content scrolls inside. */
 @media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
   html:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
@@ -1017,7 +995,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #header .toolbar-dropdown .dropdown-menu a[href^="classic"]::before { content: "\f08e"; content: "\f08e" / ""; }
 #header #id-debug-panel-toggle::before { content: "\f188"; content: "\f188" / ""; }
 #header #id-dark-mode-toggle::before { content: "\f186"; content: "\f186" / ""; }
-#header #id-classic-toolbar-toggle::before { content: "\f141"; content: "\f141" / ""; }
+#header #id-shortcut-bar-toggle::before { content: "\f141"; content: "\f141" / ""; }
 #header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-weight: 700; }
 #header .toolbar-dropdown .dropdown-menu .menu-group-label {
     padding: 12px 12px 4px;

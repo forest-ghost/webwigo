@@ -1,6 +1,4 @@
 /*
-    Copyright (C) 2019 Nicolas Bertin
-
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
@@ -15,25 +13,24 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-define([
-  "text!app/tpl/about.html"
-], function(T) {
-
-  var ViewAbout = Backbone.View.extend({
-    el        : $("#id-about"),
-    template  : _.template(T),
-    initialize: function() {
-      this.render()
+// Saved settings. A browser profile can turn storage off, so reading falls
+// back to the default and saving quietly does nothing.
+define([], function() {
+  return {
+    get: function(key, fallback) {
+      try {
+        var value = localStorage.getItem(key)
+        return value === null ? fallback : value
+      } catch (error) {
+        return fallback
+      }
     },
-    render    : function() {
-      this.$el.html(this.template())
-      return this
+    set: function(key, value) {
+      try {
+        localStorage.setItem(key, value)
+      } catch (error) {
+        // Storage is off in this browser profile.
+      }
     }
-  });
-
-  // singleton
-  var _instance;
-  return function getViewAbout() {
-    return (_instance = (_instance || new ViewAbout()))
   }
-});
+})

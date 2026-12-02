@@ -677,7 +677,6 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   await layout.click()
   await expect(layout).toContainText("Window")
   await page.keyboard.press("Escape")
-  await expect(sheet.locator(".emulator-view-control")).toBeHidden()
   await page.setViewportSize({ width: 390, height: 760 })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
   await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "window")
@@ -1090,13 +1089,11 @@ test("desktop emulator keeps the height chosen with its bottom edge", async ({ p
   await resizeBy(50)
 })
 
-test("no skin shows the View menu and the window keeps its steady height", async ({ page }) => {
+test("every skin keeps the window's steady height", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const panel = page.locator("#emulator-panel")
-  const view = panel.locator(".emulator-view-control")
   await expect(panel).toBeVisible()
   for (let skin = 0; skin < 4; skin++) {
-    await expect(view).toBeHidden()
     await expect(page.locator(".emulator-dialog")).toHaveAttribute("data-view", "steady")
     // Every skin sits level with the map controls.
     const zoomTop = (await page.locator("#id-emap .leaflet-control-zoom").boundingBox()).y
@@ -1380,7 +1377,7 @@ test("Settings switches the emulator skin and remembers it", async ({ page }) =>
   await expect(page.locator("#emulator-panel")).toHaveCSS("background-image", /chart\.svg/)
 
   await page.reload({ waitUntil: "networkidle" })
-  await expect(root).toHaveAttribute("data-emulator-look", "atlas")
+  await expect(root).toHaveAttribute("data-emulator-look", "cartographer")
 })
 
 test("an archive cartridge shows its poster before Play", async ({ page }) => {
@@ -1445,7 +1442,7 @@ test("the vertical phone layout lists five categories and returns from the map",
 
 test("the Shortcut bar setting brings back the icon row on desktop only", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  const bar = page.locator("#menu-classic")
+  const bar = page.locator("#menu-shortcuts")
   await expect(bar).toBeHidden()
   await page.locator("#id-webwigo-more-menu").click()
   const toggle = page.getByRole("button", { name: "Shortcut bar" })

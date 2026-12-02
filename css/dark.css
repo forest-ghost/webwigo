@@ -90,7 +90,7 @@ html[data-theme="dark"] #id-start-drop { background: rgba(10, 18, 34, .9); borde
 html[data-theme="dark"] #id-player-status { background: var(--dk-surface); color: var(--dk-ink); }
 
 /* The Emulator, Default skin: navy, with deep blue gradient category blocks. */
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel {
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel {
   --emu-bg: #121f3d;
   --emu-ink: #f2f6ff;
   --emu-head-bg: #1a2b52;
@@ -109,51 +109,50 @@ html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-l
   --emu-accent: #12357a;
   --emu-accent-ink: #f5f9ff;
 }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel:not([data-view="full"]) { box-shadow: 0 0 0 1px var(--dk-line), 0 14px 34px rgba(0, 0, 0, .8); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel {
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel { box-shadow: 0 0 0 1px var(--dk-line), 0 14px 34px rgba(0, 0, 0, .8); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel {
   background: var(--dk-surface) !important;
   color: var(--dk-ink);
 }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(#id-emul, .ui-dialog-titlebar, .ui-dialog-title, .mobile-title, .wig-text, .wig-header, h1, h2, h3, h4, h5, p, label, .mobile-game-heading, .mobile-task-state) { color: var(--dk-ink); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel > :is(#id-emul, .ui-dialog-titlebar) { background: var(--dk-surface) !important; border-color: var(--dk-line) !important; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel > .ui-dialog-titlebar { background: var(--dk-raise) !important; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.btn-info, .btn-success, .btn-default, .wig-btn, .emulator-view-select, .mobile-back, .mobile-close, .mobile-view-map):not(.gps-key) {
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(#id-emul, .ui-dialog-titlebar, .ui-dialog-title, .mobile-title, .wig-text, .wig-header, h1, h2, h3, h4, h5, p, label, .mobile-game-heading, .mobile-task-state) { color: var(--dk-ink); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > :is(#id-emul, .ui-dialog-titlebar) { background: var(--dk-surface) !important; border-color: var(--dk-line) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > .ui-dialog-titlebar { background: var(--dk-raise) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn-info, .btn-success, .btn-default, .wig-btn, .mobile-back, .mobile-close, .mobile-view-map):not(.gps-key) {
   background: var(--dk-panel) !important;
   border: 1px solid #1d4690 !important;
   box-shadow: none !important;
   color: #f5f9ff !important;
 }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.wig-list-item, .wig-btn-large) {
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-list-item, .wig-btn-large) {
   background: var(--dk-card) !important;
   border: 1px solid #1d4690 !important;
   box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8) !important;
   color: #f5f9ff !important;
 }
 /* The one main action is a white button. */
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel #id-splashscreen-play {
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splashscreen-play {
   background: #fff !important;
   border: 0 !important;
   box-shadow: none !important;
   color: #0a2f6b !important;
 }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel #id-splashscreen-play:is(:hover, :focus-visible) { background: #dbe8ff !important; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel#emulator-panel .wig-btn-large .wig-category-count { color: var(--dk-count) !important; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.btn:not(#id-splashscreen-play), .wig-list-item, .wig-btn-large, .emulator-view-select):is(:hover, :focus-visible) { background: #164291 !important; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.btn-default:not(#id-splashscreen-play), #id-messagebox button + button, .mobile-back, .mobile-close, .emulator-view-select) { background: var(--dk-raise) !important; border-color: var(--dk-line) !important; color: var(--dk-ink) !important; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.wig-btn-large, .wig-list-item) :is(p, span, .wig-cell, .wig-text-item) { color: inherit; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .wig-input { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-ink); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.wig-message-more, .wig-message-actions) { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-muted); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splashscreen-play:is(:hover, :focus-visible) { background: #dbe8ff !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large .wig-category-count { color: var(--dk-count) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn:not(#id-splashscreen-play), .wig-list-item, .wig-btn-large):is(:hover, :focus-visible) { background: #164291 !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn-default:not(#id-splashscreen-play), #id-messagebox button + button, .mobile-back, .mobile-close) { background: var(--dk-raise) !important; border-color: var(--dk-line) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-btn-large, .wig-list-item) :is(p, span, .wig-cell, .wig-text-item) { color: inherit; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .wig-input { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-ink); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-message-more, .wig-message-actions) { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-muted); }
 html[data-theme="dark"] #emulator-panel > .wig-scroll-cue { background: linear-gradient(to bottom, transparent, rgba(18, 31, 61, .94) 55%); }
 html[data-theme="dark"] #emulator-panel > .wig-scroll-cue span { background: var(--dk-raise); color: var(--dk-ink); box-shadow: 0 0 0 1px var(--dk-line); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-category-bar { background: var(--dk-surface); border-color: var(--dk-line); box-shadow: none; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-category-bar button { background: none; color: var(--dk-muted); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-category-bar button[data-open] { color: var(--dk-accent); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel :is(.mobile-row-icon.fa, .wig-list-routing) { background: rgba(134, 184, 255, .16); color: var(--dk-accent); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-player-toggle { background: var(--dk-surface); color: var(--dk-ink); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-category-bar { background: var(--dk-surface); border-color: var(--dk-line); box-shadow: none; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-category-bar button { background: none; color: var(--dk-muted); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-category-bar button[data-open] { color: var(--dk-accent); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.mobile-row-icon.fa, .wig-list-routing) { background: rgba(134, 184, 255, .16); color: var(--dk-accent); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-player-toggle { background: var(--dk-surface); color: var(--dk-ink); }
 html[data-theme="dark"] .emulator-dialog.ui-dialog { border-color: var(--dk-line); }
-html[data-theme="dark"] #emulator-restore .menu-action { color: var(--dk-ink); }
 
-/* Code and Data pages. */
+/* Code and Cartridge files pages. */
 html[data-theme="dark"] .std-page, html[data-theme="dark"] .std-page :is(h1, h2, h3, p, span, label) { color: var(--dk-ink); }
 html[data-theme="dark"] #id-code :is(pre, code) { background: var(--dk-bg) !important; border-color: var(--dk-line); color: #d7dde6; text-shadow: none !important; }
 html[data-theme="dark"] #id-code .token:is(.comment, .prolog, .doctype, .cdata) { color: #7d8794; }
@@ -177,8 +176,6 @@ html[data-theme="dark"] .ui-tooltip, html[data-theme="dark"] .tooltip-inner { ba
 
 /* Odds and ends that carry their own light colours. */
 html[data-theme="dark"] #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { background: var(--dk-surface); color: #5a626d; }
-html[data-theme="dark"] #emulator-panel .emulator-view-control :is(select, button, .dropdown-toggle),
-html[data-theme="dark"] #emulator-panel .emulator-view-select { background-color: var(--dk-surface) !important; border: 1px solid var(--dk-line) !important; color: var(--dk-ink) !important; }
 html[data-theme="dark"] #id-webwigo-about .modal-body { background: var(--dk-bg); }
 html[data-theme="dark"] #id-webwigo-about .close { background: var(--dk-raise); }
 html[data-theme="dark"] #id-data .thumbnail { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-ink); }
@@ -200,26 +197,25 @@ html[data-theme="dark"] #header :is(#id-tab-info-toaster, #id-tab-load-toaster, 
 html[data-theme="dark"] #header #id-load-loc .btn-file { background: var(--dk-panel); border: 1px solid #1d4690; color: #f5f9ff; }
 html[data-theme="dark"] #id-mobile-position span { background: var(--dk-surface); color: var(--dk-ink); }
 html[data-theme="dark"] #id-emap .leaflet-top.leaflet-left :is(.leaflet-control, .leaflet-bar a) { background: var(--dk-surface); color: var(--dk-ink); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) .emulator-dialog:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) .mobile-category-bar { background: var(--dk-surface); box-shadow: inset 0 1px 0 var(--dk-line); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-category-bar button[data-open] { color: var(--dk-accent); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-category-bar button[data-open] i { background: rgba(134, 184, 255, .16); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-tab-count:not(:empty) { background: var(--dk-count); color: var(--dk-warm-ink); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])):root #emulator-panel,
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])):root #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) { box-shadow: 0 0 0 1px var(--dk-line), 0 120px 0 0 var(--dk-surface); }
+html[data-theme="dark"][data-emulator-look="default"] .emulator-dialog:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) .mobile-category-bar { background: var(--dk-surface); box-shadow: inset 0 1px 0 var(--dk-line); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-category-bar button[data-open] { color: var(--dk-accent); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-category-bar button[data-open] i { background: rgba(134, 184, 255, .16); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-tab-count:not(:empty) { background: var(--dk-count); color: var(--dk-warm-ink); }
+html[data-theme="dark"][data-emulator-look="default"]:root #emulator-panel,
+html[data-theme="dark"][data-emulator-look="default"]:root #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) { box-shadow: 0 0 0 1px var(--dk-line), 0 120px 0 0 var(--dk-surface); }
 html[data-theme="dark"][data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-btn-large, .mobile-map-row) { background: var(--dk-card) !important; border: 1px solid #1d4690; color: #f5f9ff; }
 html[data-theme="dark"][data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-row::before, .mobile-map-row > .fa-map-o) { background: rgba(255, 255, 255, .12); box-shadow: none; color: #f5f9ff; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel #id-detailscreen-routing .wig-btn-small { background: var(--dk-surface); color: var(--dk-ink); border-color: var(--dk-line); }
-html[data-theme="dark"] #emulator-panel .emulator-view-control { background: var(--dk-surface) !important; border: 1px solid var(--dk-line) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-btn-small { background: var(--dk-surface); color: var(--dk-ink); border-color: var(--dk-line); }
 html[data-theme="dark"] #header #id-tab-info-toaster > div { background: var(--dk-bg); }
 html[data-theme="dark"] #header #id-tab-info-toaster > div > div + div { border-color: var(--dk-line); }
 html[data-theme="dark"] #header #id-tab-info-toaster .info-label { color: var(--dk-muted); }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-close { background: none !important; border: 0 !important; }
-html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-close .fa { background: var(--dk-raise); color: var(--dk-ink); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-close { background: none !important; border: 0 !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-close .fa { background: var(--dk-raise); color: var(--dk-ink); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before { color: var(--dk-accent); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu .menu-group-label { color: var(--dk-muted); }
 /* The extra block of colour under the phone sheet covers the gap behind the
    browser's bottom bar. A floating desktop window must not have it. */
 @media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
-  html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])):root:not([data-desktop-layout="sheet"]) #emulator-panel,
-  html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])):root:not([data-desktop-layout="sheet"]) #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) { box-shadow: 0 0 0 1px var(--dk-line), 0 14px 34px rgba(0, 0, 0, .8); }
+  html[data-theme="dark"][data-emulator-look="default"]:root:not([data-desktop-layout="sheet"]) #emulator-panel,
+  html[data-theme="dark"][data-emulator-look="default"]:root:not([data-desktop-layout="sheet"]) #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) { box-shadow: 0 0 0 1px var(--dk-line), 0 14px 34px rgba(0, 0, 0, .8); }
 }

@@ -43,7 +43,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  #emulator-panel .emulator-view-control { display: none; }
   #emulator-panel .mobile-title {
     display: block;
     flex: 1;
@@ -261,7 +260,7 @@
 }
 
 /*
-  Vertical phone layout (Settings > Phone layout). One home screen lists five
+  Vertical phone layout (Settings > Screen layout). One home screen lists five
   categories with the map last, every other screen goes back from its title
   bar, and the simulated position stays along the bottom.
 
@@ -272,7 +271,7 @@
   [data-mobile-layout="vertical"] {
     --vertical-foot: calc(40px + env(safe-area-inset-bottom, 0px));
   }
-  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel:not([data-view="map"]) {
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel {
     position: fixed !important;
     top: var(--webwigo-toolbar-height) !important;
     bottom: auto !important;
@@ -799,7 +798,7 @@
 }
 
 /* Phone Cartridge info: the same white rounded drop-down as the Menu and the
-   Load panel, and Back to Map on the Code and Data pages as a white pill. */
+   Load panel, and Back to Map on the Code and Cartridge files pages as a white pill. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
   #header #id-tab-info-toaster {
     left: auto;

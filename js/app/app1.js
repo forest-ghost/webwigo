@@ -24,10 +24,8 @@ define([
   "app/data",
   "app/start",
   "app/look",
-  "app/debug"/*,
-  "app/help",
-  "app/about"*/
-], function(ViewCtrl, ViewEMap, ViewGpsr, ViewEmul, ViewCode, ViewData, ViewStart, setupEmulatorLook, setupDebugPanel/*, ViewHelp, ViewAbout*/) {
+  "app/debug"
+], function(ViewCtrl, ViewEMap, ViewGpsr, ViewEmul, ViewCode, ViewData, ViewStart, setupEmulatorLook, setupDebugPanel) {
 
   var _this = {}
 
@@ -47,8 +45,6 @@ define([
     new ViewStart()
     setupEmulatorLook()
     setupDebugPanel()
-//    new ViewHelp()
-//    new ViewAbout()
   }
 
   return _this

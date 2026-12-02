@@ -30,29 +30,22 @@ define([
   var _emulvdlg   = undefined
 
   var desktopSize = { width: 400, height: null }
-  // "steady" keeps one height whatever is on screen; "grow" wraps the contents.
-  var viewMode = "steady"
-  var lastVisibleMode = "steady"
   var lastViewport
 
-  function setViewMode(mode) {
-    viewMode = mode
-    if (mode !== "map")
-      lastVisibleMode = mode
-    _emulvdlg.attr("data-view", mode).removeClass("mobile-player-hidden mobile-player-expanded")
+  // A newly loaded cartridge brings the sheet back to its middle size.
+  function resetPanel() {
+    _emulvdlg.removeClass("mobile-player-hidden mobile-player-expanded")
     _emulvdlg.find(".mobile-player-toggle").attr("aria-expanded", true).text("Expand")
-    _emulvdlg.find(".emulator-view-select").val(mode)
-    $("#emulator-restore").prop("hidden", mode !== "map")
     fitEmulator()
   }
 
   function fitEmulator() {
-    if (!_emulvdlg || viewMode === "map")
+    if (!_emulvdlg)
       return
     // The sheet layout, on a phone or as the desktop column, is not a window.
     var wide = !window.webwigoSheetLayout()
     var skin = document.documentElement.getAttribute("data-emulator-look")
-    var viewport = [window.innerWidth, window.innerHeight, wide, viewMode === "full", skin].join("/")
+    var viewport = [window.innerWidth, window.innerHeight, wide, skin].join("/")
     // 60px lines the window up with the map controls beside it.
     var floats = wide && 60
     if (viewport === lastViewport)
@@ -64,8 +57,8 @@ define([
       width: Math.min(desktopSize.width, Math.max(0, window.innerWidth - 24)),
       height: wide ? height : "auto",
       maxHeight: Math.max(120, window.innerHeight - 60),
-      draggable: wide && viewMode !== "full",
-      resizable: wide && viewMode !== "full",
+      draggable: wide,
+      resizable: wide,
       // Every skin floats clear of the menu and the edge; css/looks.css has the matching gap below.
       position: { my: "right top", at: floats ? "right-12 top+" + floats : "right top+48", of: window, collision: "fit" }
     })
@@ -94,10 +87,6 @@ define([
   var ViewEmul = Backbone.View.extend({
     el        : $("#menu-left"),
     events    : {
-      "click #emulator-restore button": function() {
-        setViewMode(lastVisibleMode)
-        _emulvdlg.find(".emulator-view-select").trigger("focus")
-      },
       "click #id-tab-btn-playstop, #id-stop-cartridge": function() {
         $.fn.fullpage.moveTo(SECTION_HOME)
         if (_is_running) {
@@ -109,25 +98,7 @@ define([
     },
     initialize: function() {
       this.listenTo(App, "evt-app-on-window-resize", fitEmulator)
-      // The Emulator window cannot be put away while a message, an input or
-      // the poster is waiting, and comes back if one arrives.
-      $(document).on("webwigo-game-locked", function(event, locked) {
-        if (!_emulvdlg)
-          return
-        _emulvdlg.find('.emulator-view-select option[value="map"]').prop("disabled", locked)
-        if (locked && viewMode === "map")
-          setViewMode(lastVisibleMode)
-      })
-      // Phone, GPS and Atlas have no View menu, so they keep the steady height.
-      $(document).on("webwigo-emulator-skin", function(event, skin) {
-        if (!_emulvdlg)
-          return
-        if (skin !== "default" && viewMode !== "steady") {
-          lastVisibleMode = "steady"
-          setViewMode("steady")
-        }
-        fitEmulator()
-      })
+      $(document).on("webwigo-emulator-skin", fitEmulator)
       $(document).on("webwigo-mobile-layout", function() {
         if (!_emulvdlg)
           return
@@ -191,7 +162,8 @@ define([
             closable   : false,
             minimizable: false
           })
-          _emulvdlg = $("#id-emul").dialog("widget").attr("id", "emulator-panel")
+          // Every skin keeps one steady height; css/styles.css sizes data-view="steady".
+          _emulvdlg = $("#id-emul").dialog("widget").attr({ id: "emulator-panel", "data-view": "steady" })
 
           var panel = _emulvdlg[0]
           new ResizeObserver(function() {
@@ -231,7 +203,7 @@ define([
           fitEmulator()
           mEMU.Create("#id-emul")
         }
-        setViewMode(lastVisibleMode)
+        resetPanel()
         mEMU.Start()
         $.fn.fullpage.moveTo(SECTION_HOME)
       })

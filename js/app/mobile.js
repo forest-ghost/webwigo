@@ -30,7 +30,6 @@ define([], function() {
     var cartridge = ""
     var sizes = ["hidden", "normal", "expanded"]
     var labels = { hidden: "Show player", normal: "Expand", expanded: "Hide player" }
-    var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
     var onSplash = false
     var openedForSplash = false
     var listCategory = ""
@@ -105,10 +104,8 @@ define([], function() {
       // and one that arrives while the map is showing brings the game up.
       // The poster is the same: the way on is Play.
       var locked = !!(popup.length || splash.length)
-      if (locked !== panel.hasClass("mobile-locked")) {
+      if (locked !== panel.hasClass("mobile-locked"))
         panel.toggleClass("mobile-locked", locked)
-        $(document).trigger("webwigo-game-locked", [locked])
-      }
       if (locked && size() === "hidden" && window.webwigoSheetLayout())
         return resize("normal")
 

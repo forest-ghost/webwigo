@@ -154,7 +154,6 @@ define([
   _this.Create = function(guidiv) {
 
     mWIG.Create()
-    mMAP.Create()
     mGUI.Create(guidiv)
     _this.listenTo(mLUA, "evt-lua-print", _this.Print)
     _this.listenTo(mLUA, "evt-lua-wig", function(method, args) {

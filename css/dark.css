@@ -45,7 +45,7 @@ html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu {
   border: 1px solid var(--dk-line);
   box-shadow: 0 12px 30px rgba(0, 0, 0, .7);
 }
-html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a, summary, .compact-menu-heading) { color: var(--dk-ink); }
+html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a, summary) { color: var(--dk-ink); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a):hover:not(:disabled) { background: var(--dk-raise); color: var(--dk-ink); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu .menu-action:disabled { color: var(--dk-muted); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu .toggle-state { color: var(--dk-accent); }
@@ -152,26 +152,24 @@ html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-pl
 html[data-theme="dark"] .emulator-dialog.ui-dialog { border-color: var(--dk-line); }
 
 /* Code and Cartridge files pages. */
-html[data-theme="dark"] .std-page, html[data-theme="dark"] .std-page :is(h1, h2, h3, p, span, label) { color: var(--dk-ink); }
+html[data-theme="dark"] .std-page, html[data-theme="dark"] .std-page :is(p, span) { color: var(--dk-ink); }
 html[data-theme="dark"] #id-code :is(pre, code) { background: var(--dk-bg) !important; border-color: var(--dk-line); color: #d7dde6; text-shadow: none !important; }
-html[data-theme="dark"] #id-code .token:is(.comment, .prolog, .doctype, .cdata) { color: #7d8794; }
-html[data-theme="dark"] #id-code .token:is(.keyword, .atrule, .attr-value) { color: #86b8ff; }
-html[data-theme="dark"] #id-code .token:is(.string, .char, .attr-name, .builtin, .inserted) { color: #9bd17a; }
-html[data-theme="dark"] #id-code .token:is(.number, .boolean, .constant, .symbol, .property, .tag) { color: #f2a56b; }
+html[data-theme="dark"] #id-code .token.comment { color: #7d8794; }
+html[data-theme="dark"] #id-code .token.keyword { color: #86b8ff; }
+html[data-theme="dark"] #id-code .token.string { color: #9bd17a; }
+html[data-theme="dark"] #id-code .token:is(.number, .boolean, .property) { color: #f2a56b; }
 html[data-theme="dark"] #id-code .token:is(.function, .class-name) { color: #f0d06a; }
-html[data-theme="dark"] #id-code .token:is(.operator, .punctuation, .entity, .url) { background: none; color: #aab3bf; }
+html[data-theme="dark"] #id-code .token:is(.operator, .punctuation) { background: none; color: #aab3bf; }
 html[data-theme="dark"] .data-file { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-ink); }
 html[data-theme="dark"] .data-file :is(a, p, span, div) { color: var(--dk-ink); }
 
 /* Dialogs: About and the debug panel. */
 html[data-theme="dark"] #id-webwigo-about .modal-content { background: var(--dk-surface); border: 1px solid var(--dk-line); color: var(--dk-ink); }
-html[data-theme="dark"] #id-webwigo-about :is(.modal-header, .modal-footer) { border-color: var(--dk-line); }
+html[data-theme="dark"] #id-webwigo-about .modal-header { border-color: var(--dk-line); }
 html[data-theme="dark"] #id-webwigo-about :is(h1, h2, h3, h4, p, .close) { color: var(--dk-ink); opacity: 1; text-shadow: none; }
 html[data-theme="dark"] #id-webwigo-about .modal-body a { color: var(--dk-accent); }
 html[data-theme="dark"] #id-debug-panel { background: var(--dk-bg); box-shadow: 0 0 0 1px var(--dk-line); }
 html[data-theme="dark"] #id-debug-panel header { background: var(--dk-surface); }
-html[data-theme="dark"] .ui-widget-overlay { background: #060c19; opacity: .75; }
-html[data-theme="dark"] .ui-tooltip, html[data-theme="dark"] .tooltip-inner { background: var(--dk-raise); color: var(--dk-ink); }
 
 /* Odds and ends that carry their own light colours. */
 html[data-theme="dark"] #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { background: var(--dk-surface); color: #5a626d; }

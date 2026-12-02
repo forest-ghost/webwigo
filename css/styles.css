@@ -22,12 +22,6 @@
 }
 
 /* Custom CSS */
-.leaflet-control-layers-toggle {
-    background-size: 20px 20px;
-    width          : 26px;
-    height         : 26px;
-}
-
 body {
     color: #444;
 }
@@ -335,12 +329,6 @@ li > a {
     height    : 100%;
 }
 
-.std-page h1 {
-    margin    : 0 auto;
-    font-size : 4em;
-    text-align: center;
-}
-
 #header, #header .menu > li > a {
     color: #fff;
 }
@@ -478,7 +466,6 @@ li > a {
     pointer-events: auto;
 }
 
-#header .toolbar-dropdown .dropdown-menu .compact-menu-heading { display: none; }
 #header .menu > .desktop-play-action:has(button:disabled),
 #header .toolbar-dropdown .dropdown-menu .compact-run-action { display: none; }
 .mobile-menu-icon.fa, #header .menu > .return-to-map { display: none; }
@@ -1017,7 +1004,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
     #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before { width: 22px; margin-right: 10px; font-size: 16px; }
     #header .toolbar-dropdown .dropdown-menu .menu-action:disabled { opacity: .45; }
-    #header .toolbar-dropdown .dropdown-menu .compact-menu-heading + .menu-group-label,
     #header .toolbar-dropdown .dropdown-menu .compact-run-action + .menu-group-label { padding-top: 6px; }
     #header .toolbar-dropdown .dropdown-menu .divider { height: 1px; margin: 6px 10px; background: #dde4ee; }
 }

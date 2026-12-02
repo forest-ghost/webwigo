@@ -62,12 +62,12 @@ define([
       })
 
       // fullpage plugin event: section leave
-      this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx, direction) {
+      this.listenTo(App, "evt-app-on-section-leave", function() {
         this.hide()
       })
 
       // cartridge reader event: loaded
-      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
+      this.listenTo(mRDR, "evt-gwx-loaded", function() {
         var that = this
         _.delay(function() {
           that.hide()
@@ -154,12 +154,8 @@ define([
         mRDR.read(
           _handle,
           // onProgress
-          function(val, max) {
+          function(val) {
             $("#id-load-inf-rcv").html(val)
-            //if (max >= val) {
-            //  $("#id-load-rem").show()
-            //  $("#id-load-rem-bar").css("width", ((val * 100)/max)+"%")
-            //}
           },
           // onStatus
           function(msg) {
@@ -175,8 +171,6 @@ define([
             if (isURI()) {
               $("#id-load-rem").hide()
               $("#id-load-inf").hide()
-            //  $("#id-load-loc-nam").html(_handle)
-            //  $("#id-load-loc"    ).show()
             }
             _handle = mRDR.getHandle()
             // A file chosen from the start card or dropped on the map has no open panel.

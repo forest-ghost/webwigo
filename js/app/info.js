@@ -42,7 +42,7 @@ define([
     template  : _.template(T),
     initialize: function() {
       // fullpage plugin event: section leave
-      this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx, direction) {
+      this.listenTo(App, "evt-app-on-section-leave", function() {
         this.hide()
       })
 

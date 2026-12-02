@@ -131,7 +131,7 @@ define([
         updateVisibleArea()
       }
       // fullpage plugin event: section leaved = hide/show emulator dialog
-      this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx, direction) {
+      this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx) {
         if (_emulvdlg) {
           if (srcidx == SECTION_HOME)
             _emulvdlg.hide()
@@ -140,7 +140,7 @@ define([
         }
       })
 
-      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
+      this.listenTo(mRDR, "evt-gwx-loaded", function() {
         if (_emulvdlg == undefined) {
           $("#id-emul").dialog({
             classes    : { "ui-dialog": "vdlg-margin-top emulator-dialog" },

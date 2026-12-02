@@ -1602,3 +1602,16 @@ test("before a cartridge is loaded the phone menu opens on Settings", async ({ p
   await expect(page.getByRole("button", { name: "Show hidden zones" })).toBeVisible()
   await expect(page.locator("#id-tab-btn-info")).toBeHidden()
 })
+
+test("the Emulator steps aside on the Code page and returns with the map", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#emulator-panel")
+  await expect(panel).toBeVisible()
+  await page.locator("#id-builder-tools").click()
+  await page.locator("#id-tab-btn-code").click()
+  await expect(page.locator(".fp-section.active")).toHaveId("section-code")
+  await expect(panel).toBeHidden()
+  await page.getByRole("link", { name: "Back to Map" }).click()
+  await expect(page.locator(".fp-section.active")).toHaveId("section-emap")
+  await expect(panel).toBeVisible()
+})

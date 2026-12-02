@@ -39,20 +39,6 @@ define([
 
   var NLEVELS = (_this.LEVEL_1ST+1)
 
-  var _debugon = true
-  function dump(op, msg) {
-    if (_debugon) {
-      var s = op + ":"
-      for(var i = 0 ; i < NLEVELS ; i++) {
-        var obj = get(i)
-        s = s + " " + ((obj == null) ? "null" : gobj(obj).attr("id")+"("+gobj(obj).css("display")+")")
-      }
-      console.debug(s)
-      if (msg)
-        console.debug(msg)
-    }
-  }
-
   function get(i) {
     return _stack[i]
   }
@@ -126,7 +112,6 @@ define([
     if (typeof obj == "number")
       obj = get(obj)
     if (obj) {
-      dump("S>>>", "show ("+gobj(obj).attr("id")+")")
       var lvl = level(obj)
       var old = get(lvl)
       if (old != null)
@@ -137,7 +122,6 @@ define([
       if (obj.onshow != null)
         obj.onshow()
       refresh()
-      dump("S<<<")
     }
   }
 
@@ -145,14 +129,12 @@ define([
     if (typeof obj == "number")
       obj = get(obj)
     if (obj && get(level(obj)) === obj) {
-      dump("H>>>", "hide ("+gobj(obj).attr("id")+")")
       var ownedFocus = gobj(obj)[0].contains(document.activeElement)
       gobj(obj).remove()
       set(level(obj), null)
       refresh()
       if (ownedFocus && document.activeElement === document.body)
         $(_scrdiv).find("button:visible:enabled").first().trigger("focus")
-      dump("H<<<")
     }
   }
 

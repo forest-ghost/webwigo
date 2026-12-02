@@ -37,12 +37,6 @@
   overflow-wrap: anywhere;
 }
 
-.wig-ellipsis {
-  white-space  : nowrap;
-  overflow     : hidden;
-  text-overflow: ellipsis;
-}
-
 .wig-warning {
   font-weight: bold;
   color      : orange;
@@ -497,7 +491,6 @@
   .emulator-dialog .wig-list-routing { flex-basis: 64px; }
   .emulator-dialog #id-emul h4 { font-size: 18px; }
   .emulator-dialog #id-emul h3 { font-size: 24px; }
-  .emulator-dialog #id-emul small { font-size: 85%; }
   .emulator-dialog .wig-text { line-height: 1.42857143; }
   .emulator-dialog .wig-distance { font-size: 2em; }
   .emulator-dialog .wig-image { max-width: min(256px, 100%); }

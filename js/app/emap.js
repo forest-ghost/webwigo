@@ -212,7 +212,6 @@ define([
 
       _mapCreate($("#id-emap")[0], origin)
 
-      mMAP.Create()
       mMAP.setPlayerLocation(origin)
 
       // fullpage plugin event: redraw map when section1 (= map) is loaded

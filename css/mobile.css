@@ -810,3 +810,8 @@
   #header .desktop-only-setting,
   #header li:has(> #id-tab-btn-debug) { display: none !important; }
 }
+
+/* A message or an input must be answered first, so it offers no way to the map. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel.mobile-locked .mobile-view-map { display: none !important; }
+}

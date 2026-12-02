@@ -847,10 +847,15 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await page.getByRole("button", { name: "Play", exact: true }).click()
   await expect(message(page)).toContainText("Choose a test")
   await expect(message(page).locator(".mobile-game-heading")).toHaveText("")
-  await page.getByRole("button", { name: "View map" }).click()
-  await expect(message(page)).toBeHidden()
-  await expect.poll(() => attributionOffset(".emulator-dialog")).toBeLessThan(2)
-  await page.getByRole("button", { name: "Show player" }).click()
+  // A message has to be answered: nothing on it leads to the map, and
+  // swiping the sheet down leaves it where it is.
+  await expect(page.getByRole("button", { name: "View map" })).toBeHidden()
+  const grip = await page.locator(".emulator-dialog .ui-dialog-titlebar").boundingBox()
+  await page.mouse.move(grip.x + 40, grip.y + 8)
+  await page.mouse.down()
+  await page.mouse.move(grip.x + 40, grip.y + 120, { steps: 4 })
+  await page.mouse.up()
+  await expect(message(page)).toBeVisible()
   await message(page).getByRole("button", { name: "Gameplay" }).click()
   await message(page).getByRole("button", { name: "Ok" }).click()
   await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
@@ -866,7 +871,7 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   const input = page.locator("#id-getinput")
   await expect(input).toContainText("What did you find?")
   await expect(input.locator(".mobile-game-heading")).toHaveText("Test zone")
-  await page.getByRole("button", { name: "View map" }).click()
+  await expect(page.getByRole("button", { name: "View map" })).toBeHidden()
   // Stop has its own labelled button in the phone toolbar.
   await page.getByRole("button", { name: "Menu", exact: true }).click()
   await expect(page.locator("#id-stop-cartridge")).toBeHidden()
@@ -923,8 +928,8 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       await page.setViewportSize({ width, height })
       const viewMap = sheet.getByRole("button", { name: "View map" })
       const desktop = await more.isVisible()
-      if (desktop) await expect(viewMap).toBeHidden()
-      else await reachable(viewMap)
+      // The message on screen must be answered, so no layout offers the map.
+      await expect(viewMap).toBeHidden()
       const bounds = await sheet.boundingBox()
       if (desktop) {
         expect(bounds.y).toBeGreaterThanOrEqual(48)
@@ -941,10 +946,6 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         await tools.click()
         await expect(message(page)).toBeVisible()
         expect(bounds.width).toBeCloseTo(width, 0)
-      }
-      if (!desktop) {
-        await viewMap.click()
-        await expect(message(page)).toBeHidden()
       }
       const compactMenu = !(await more.isVisible())
       const menus = await more.isVisible() ? [tools, more] : [tools]
@@ -991,7 +992,6 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         await back.click()
         await expect(page.locator("#section-emap")).toHaveClass(/active/)
       }
-      if (!desktop) await sheet.getByRole("button", { name: "Show player" }).click()
       await reachable(message(page).getByRole("button", { name: "Gameplay" }))
     })
   }

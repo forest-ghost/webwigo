@@ -182,12 +182,20 @@ define([
           var mapButton = $('<button type="button" class="mobile-view-map" aria-controls="id-emul" aria-label="View map"><i class="fa fa-map-o" aria-hidden="true"></i> Map</button>')
             .appendTo(_emulvdlg.find(".ui-dialog-titlebar"))
             .on("click", function() {
+              if (_emulvdlg.hasClass("mobile-locked"))
+                return
               _emulvdlg.removeClass("mobile-player-expanded").addClass("mobile-player-hidden")
               panelButton.attr("aria-expanded", false).text("Show player").trigger("focus")
             })
           panelButton.on("click", function() {
             var wasExpanded = _emulvdlg.hasClass("mobile-player-expanded")
             var wasHidden = _emulvdlg.hasClass("mobile-player-hidden")
+            // An open message or input cannot be put away: go back to the middle size.
+            if (wasExpanded && _emulvdlg.hasClass("mobile-locked")) {
+              _emulvdlg.removeClass("mobile-player-expanded")
+              panelButton.text("Expand")
+              return
+            }
             _emulvdlg.toggleClass("mobile-player-expanded", !wasExpanded && !wasHidden)
               .toggleClass("mobile-player-hidden", wasExpanded)
             panelButton.attr("aria-expanded", !wasExpanded)

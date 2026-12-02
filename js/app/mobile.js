@@ -101,6 +101,12 @@ define([], function() {
           return resize("normal")
       }
 
+      // A message or an input has to be answered before the map comes back,
+      // and one that arrives while the map is showing brings the game up.
+      panel.toggleClass("mobile-locked", !!popup.length)
+      if (popup.length && size() === "hidden" && window.webwigoSheetLayout())
+        return resize("normal")
+
       var name = "Emulator"
       var category = ""
       if (popup.length)
@@ -205,6 +211,8 @@ define([], function() {
       if (moved > 0 && size() === "normal" && listOpen())
         return closeList()
       var next = sizes[sizes.indexOf(size()) + (moved < 0 ? 1 : -1)]
+      if (next === "hidden" && panel.hasClass("mobile-locked"))
+        return
       if (next)
         resize(next)
     })

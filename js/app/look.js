@@ -131,7 +131,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
             $('#emulator-panel .mobile-category-bar button[data-category="1"]').trigger("click")
           break
         case "map":
-          $('[title="Center on player"]').each(function() { this.click() })
+          $('#id-emap [aria-label="Center on player"]').each(function() { this.click() })
           break
       }
     })

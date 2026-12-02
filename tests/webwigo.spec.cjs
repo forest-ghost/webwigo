@@ -1351,6 +1351,17 @@ test("Phone skin has a status bar and tabs, and the GPS skin's keys work", async
   await expect(page.locator("#id-listscreen")).toBeVisible()
   await key("BACK").click()
   await expect(page.locator("#id-mainscreen")).toBeVisible()
+  // MAP brings the map back to the player.
+  const centre = () => page.evaluate(() => document.querySelector(".leaflet-map-pane").style.transform)
+  const start = await centre()
+  await page.mouse.move(300, 400)
+  await page.mouse.down()
+  await page.mouse.move(500, 520, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(centre).not.toBe(start)
+  const moved = await centre()
+  await key("MAP").click()
+  await expect.poll(centre).not.toBe(moved)
   // Other skins leave no highlight or keys behind.
   await nextSkin()
   await expect(panel.locator("#id-emulator-keys")).toBeHidden()

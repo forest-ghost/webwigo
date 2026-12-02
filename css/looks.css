@@ -351,7 +351,7 @@
     overflow: visible !important;
   }
   [data-emulator-look="gps"] #emulator-panel:not([data-view="full"])::before {
-    content: "TRAILMATE 66";
+    content: "WEBWIGO";
     position: absolute;
     inset: 22px 0 0;
     z-index: -1;
@@ -394,8 +394,14 @@
     font: 700 14.5px/20px Inter, Arial, sans-serif;
   }
   [data-emulator-look="gps"] #emulator-panel .mobile-title { font: inherit; white-space: nowrap; }
-  [data-emulator-look="gps"] #emulator-panel > #id-emul { border-inline: 4px solid #000; background: #f3f5f7; }
+  [data-emulator-look="gps"] #emulator-panel > #id-emul { width: auto !important; border-inline: 4px solid #000; background: #f3f5f7; }
+  [data-emulator-look="phone"] #emulator-panel > #id-emul { width: auto !important; }
+  /* The handheld stands as tall as the page allows unless it has been dragged shorter. */
+  html[data-emulator-look="gps"]:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
+    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - 60px)) !important;
+  }
   [data-emulator-look="gps"] #emulator-panel > #id-emul:has(> #id-mainscreen:not([hidden])) { padding: 0; }
+  [data-emulator-look="gps"] #emulator-panel :is(#id-mainscreen, #id-mainscreen-items) { margin: 0; padding: 0; }
   [data-emulator-look="gps"] #emulator-panel > #id-emulator-gps {
     display: flex;
     flex: none;

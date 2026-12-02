@@ -641,6 +641,12 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
         overflow: hidden;
     }
     html[data-desktop-layout="sheet"] .console-dialog.ui-dialog { right: var(--webwigo-game-column); }
+    /* With the Debug panel on, the console sits on top of it instead of
+       covering it, so closing the console never looks like a swap. */
+    html.webwigo-debug-open .console-dialog.ui-dialog {
+        bottom: var(--webwigo-debug-height, 220px);
+        height: min(260px, calc(100dvh - var(--webwigo-debug-height, 220px) - 110px)) !important;
+    }
     .console-dialog .ui-dialog-titlebar { justify-content: flex-start; }
     .console-dialog .ui-dialog-titlebar-close { min-height: 34px; margin-left: auto; }
 }

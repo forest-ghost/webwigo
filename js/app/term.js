@@ -91,7 +91,7 @@ define([
           })
           button.prop("disabled", false)
         }, function() {
-          button.prop("disabled", false).text("Retry debug console")
+          button.prop("disabled", false).text("Retry Lua console")
         })
       })
 

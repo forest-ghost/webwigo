@@ -637,7 +637,7 @@ test("the desktop debug panel follows the code that runs and stays off phones", 
   await expect(panel).toBeHidden()
   await page.locator("#id-builder-tools").click()
   await expect(page.getByRole("button", { name: "Debug panel" })).toBeHidden()
-  await expect(page.getByRole("button", { name: "Debug console" })).toBeHidden()
+  await expect(page.getByRole("button", { name: "Lua console" })).toBeHidden()
   await page.keyboard.press("Escape")
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(panel).toBeVisible()
@@ -1552,7 +1552,7 @@ test("the desktop console docks under the map and every page stays reachable", a
     await page.locator("#id-builder-tools").click()
     await page.getByRole("button", { name, exact: true }).click()
   }
-  await tools("Debug console")
+  await tools("Lua console")
   const consoleDialog = page.getByRole("dialog", { name: "Lua console" })
   await expect(consoleDialog).toBeVisible()
   // The map and the toolbar stay where they are.
@@ -1566,13 +1566,29 @@ test("the desktop console docks under the map and every page stays reachable", a
   await tools("Code")
   await expect(page.locator("#section-code")).toHaveClass(/active/)
   await expect(consoleDialog).toBeHidden()
-  await tools("Debug console")
+  await tools("Lua console")
   await expect(page.locator("#section-emap")).toHaveClass(/active/)
   await expect(consoleDialog).toBeVisible()
   await expect.poll(mapTop).toBe(48)
   await consoleDialog.getByRole("button", { name: "Close" }).click()
   await expect(consoleDialog).toBeHidden()
   expect(await mapTop()).toBe(48)
+
+  // With the Debug panel on, the console stacks on top of it, so opening and
+  // closing the console never hides or reveals the panel.
+  await page.evaluate(() => document.getElementById("id-debug-panel-toggle").click())
+  const debugPanel = page.locator("#id-debug-panel")
+  await expect(debugPanel).toBeVisible()
+  await tools("Lua console")
+  await expect(consoleDialog).toBeVisible()
+  const panelBox = await debugPanel.boundingBox()
+  const stacked = await consoleDialog.boundingBox()
+  expect(Math.round(stacked.y + stacked.height)).toBe(Math.round(panelBox.y))
+  expect(stacked.y).toBeGreaterThan(100)
+  await tools("Lua console")
+  await expect(consoleDialog).toBeHidden()
+  await expect(debugPanel).toBeVisible()
+  await page.evaluate(() => localStorage.removeItem("webwigo-debug-panel"))
 })
 
 test("Dark mode switches the whole site to black and is remembered", async ({ page }) => {

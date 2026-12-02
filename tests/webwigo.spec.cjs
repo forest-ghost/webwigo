@@ -610,7 +610,9 @@ test("the desktop debug panel follows the code that runs and stays off phones", 
   await page.setViewportSize({ width: 1280, height: 800 })
   const panel = page.locator("#id-debug-panel")
   await expect(panel).toBeHidden()
-  await page.locator("#id-webwigo-more-menu").click()
+  // The Debug panel is a tool, and it replaces the separate Lua console.
+  await page.locator("#id-builder-tools").click()
+  await expect(page.getByRole("button", { name: "Lua console" })).toBeHidden()
   await page.getByRole("button", { name: "Debug panel" }).click()
   await expect(panel).toBeVisible()
   await expect(panel).toContainText("Load a cartridge to see its code here.")
@@ -972,16 +974,9 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       await reachable(close)
       await close.click()
       await tools.click()
-      // Debug tools are desktop only.
-      if (compactMenu) {
-        await expect(page.locator("#id-tab-btn-debug")).toBeHidden()
-        await page.keyboard.press("Escape")
-      } else {
-        await page.locator("#id-tab-btn-debug").click()
-        const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: desktop ? "Close" : "Back to Map"})
-        await reachable(consoleClose)
-        await consoleClose.click()
-      }
+      // The Lua console is retired from the menu at every size.
+      await expect(page.locator("#id-tab-btn-debug")).toBeHidden()
+      await page.keyboard.press("Escape")
       await expect(page.locator("#section-emap")).toHaveClass(/active/)
       for (const section of ["code", "data"]) {
         await tools.click()
@@ -1510,7 +1505,7 @@ test("Cartographer skin makes OK a wax seal on messages", async ({ page }) => {
   await page.evaluate(() => localStorage.removeItem("webwigo-emulator-look"))
 })
 
-test("the desktop console docks under the map and every page stays reachable", async ({ page }) => {
+test("Debug panel opens from Tools and every page stays reachable", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const mapTop = () => page.locator("#id-emap").evaluate(node => Math.round(node.getBoundingClientRect().top))
@@ -1518,42 +1513,24 @@ test("the desktop console docks under the map and every page stays reachable", a
     await page.locator("#id-builder-tools").click()
     await page.getByRole("button", { name, exact: true }).click()
   }
-  await tools("Lua console")
-  const consoleDialog = page.getByRole("dialog", { name: "Lua console" })
-  await expect(consoleDialog).toBeVisible()
+  const debugPanel = page.locator("#id-debug-panel")
+  await tools("Debug panel")
+  await page.keyboard.press("Escape")
+  await expect(debugPanel).toBeVisible()
   // The map and the toolbar stay where they are.
   expect(await mapTop()).toBe(48)
   expect(await page.evaluate(() => document.body.scrollTop)).toBe(0)
-  const box = await consoleDialog.boundingBox()
-  expect(box.y).toBeGreaterThan(300)
+  const box = await debugPanel.boundingBox()
   expect(Math.round(box.y + box.height)).toBe(800)
-  await expect(page.locator("#id-builder-tools")).toBeVisible()
 
   await tools("Code")
   await expect(page.locator("#section-code")).toHaveClass(/active/)
-  await expect(consoleDialog).toBeHidden()
-  await tools("Lua console")
+  await page.getByRole("link", { name: "Back to Map", exact: true }).click()
   await expect(page.locator("#section-emap")).toHaveClass(/active/)
-  await expect(consoleDialog).toBeVisible()
   await expect.poll(mapTop).toBe(48)
-  await consoleDialog.getByRole("button", { name: "Close" }).click()
-  await expect(consoleDialog).toBeHidden()
-  expect(await mapTop()).toBe(48)
-
-  // With the Debug panel on, the console stacks on top of it, so opening and
-  // closing the console never hides or reveals the panel.
-  await page.evaluate(() => document.getElementById("id-debug-panel-toggle").click())
-  const debugPanel = page.locator("#id-debug-panel")
   await expect(debugPanel).toBeVisible()
-  await tools("Lua console")
-  await expect(consoleDialog).toBeVisible()
-  const panelBox = await debugPanel.boundingBox()
-  const stacked = await consoleDialog.boundingBox()
-  expect(Math.round(stacked.y + stacked.height)).toBe(Math.round(panelBox.y))
-  expect(stacked.y).toBeGreaterThan(100)
-  await tools("Lua console")
-  await expect(consoleDialog).toBeHidden()
-  await expect(debugPanel).toBeVisible()
+  await tools("Debug panel")
+  await expect(debugPanel).toBeHidden()
   await page.evaluate(() => localStorage.removeItem("webwigo-debug-panel"))
 })
 

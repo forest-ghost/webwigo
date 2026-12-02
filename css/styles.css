@@ -995,3 +995,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 .leaflet-marker-icon.player-pin { background: none; border: 0; cursor: grab; filter: drop-shadow(0 2px 3px #0b142255); }
 .leaflet-marker-icon.player-pin svg { display: block; overflow: visible; }
 .leaflet-marker-icon.player-pin:focus-visible { outline: 2px solid var(--webwigo-blue, #0f59c1); outline-offset: 2px; border-radius: 8px; }
+
+/* The Debug panel has the log and the Lua prompt, so the Lua console is retired from the menu. */
+#header li:has(> #id-tab-btn-debug) { display: none !important; }

@@ -130,9 +130,9 @@
         <li><button type="button" class="menu-action" data-classic="#id-tab-btn-info" aria-label="Cartridge info" title="Cartridge information" disabled><i class="fa fa-info" aria-hidden="true"></i></button></li>
         <li class="classic-sep" aria-hidden="true">|</li>
         <li><button type="button" class="menu-action" data-classic="#id-tab-btn-code" aria-label="Code" title="Code" disabled><i class="fa fa-code" aria-hidden="true"></i></button></li>
-        <li><button type="button" class="menu-action" data-classic="#id-tab-btn-data" aria-label="Data" title="Data" disabled><i class="fa fa-image" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-classic="#id-tab-btn-data" aria-label="Cartridge files" title="Cartridge files" disabled><i class="fa fa-image" aria-hidden="true"></i></button></li>
         <li class="classic-sep" aria-hidden="true">|</li>
-        <li><button type="button" class="menu-action" data-classic="#id-tab-btn-debug" aria-label="Lua console" title="Lua console" disabled><i class="fa fa-terminal" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-classic="#id-debug-panel-toggle" aria-label="Debug panel" title="Debug panel"><i class="fa fa-terminal" aria-hidden="true"></i></button></li>
       </ul>
       <ul id="menu-left" class="menu">
         <li data-menuanchor="map" class="return-to-map">
@@ -164,9 +164,11 @@
             <li class="desktop-reload-action"><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>
             <li><button type="button" id="id-tab-btn-info" class="menu-action" disabled>Cartridge info</button></li>
             <li data-menuanchor="code"><button type="button" id="id-tab-btn-code" class="menu-action disabled" disabled>Code</button></li>
-            <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Data</button></li>
+            <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Cartridge files</button></li>
             <li class="compact-run-action"><button type="button" id="id-stop-cartridge" class="menu-action">Stop cartridge</button></li>
-            <li><button type="button" id="id-tab-btn-debug" class="menu-action">Lua console</button></li>
+            <li class="desktop-only-setting"><button type="button" id="id-debug-panel-toggle" class="menu-action" aria-pressed="false"><span>Debug panel</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <!-- The Debug panel has the log and the Lua prompt, so the separate console is retired from the menu. -->
+            <li hidden><button type="button" id="id-tab-btn-debug" class="menu-action" tabindex="-1">Lua console</button></li>
           </ul>
         </li>
       </ul>
@@ -179,7 +181,6 @@
             <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-dark-mode-toggle" class="menu-action" aria-pressed="false"><span>Dark mode</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
-            <li class="desktop-only-setting"><button type="button" id="id-debug-panel-toggle" class="menu-action" aria-pressed="false"><span>Debug panel</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li class="desktop-only-setting"><button type="button" id="id-classic-toolbar-toggle" class="menu-action" aria-pressed="false"><span>Shortcut bar</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-emulator-look" class="menu-action"><span>Emulator skin</span><span class="toggle-state" aria-hidden="true">Default</span></button></li>
             <li><button type="button" id="id-mobile-layout" class="menu-action"><span>Screen layout</span><span class="toggle-state" aria-hidden="true">Sheet</span></button></li>

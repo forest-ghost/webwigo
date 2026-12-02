@@ -103,6 +103,12 @@
         })
         // The toolbar changes sections. The wheel and touch gestures belong to the current view.
         $.fn.fullpage.setAllowScrolling(false)
+        // Sections move by transform, so the page itself must never scroll. Focus
+        // landing in a dialog could otherwise scroll the map out of sight.
+        var compactScreen = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+        document.body.addEventListener("scroll", function() {
+          if (!compactScreen.matches && document.body.scrollTop) document.body.scrollTop = 0
+        })
       })
     </script>
   </head>

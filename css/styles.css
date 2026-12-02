@@ -627,6 +627,24 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
 .console-dialog .ui-dialog-titlebar-close .ui-icon { display: none; }
 .console-dialog #id-term { flex: 1; min-height: 0 !important; max-height: none !important; overflow: auto; }
 
+/* On a desktop the console docks under the map, beside the Emulator window,
+   so the toolbar stays in reach. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+    .console-dialog.ui-dialog {
+        right: min(412px, 45vw);
+        width: auto !important;
+        height: min(320px, 45dvh) !important;
+        z-index: 1002 !important;
+        border: 0;
+        border-top-right-radius: 12px;
+        box-shadow: 0 -6px 20px #0b142240;
+        overflow: hidden;
+    }
+    html[data-desktop-layout="sheet"] .console-dialog.ui-dialog { right: var(--webwigo-game-column); }
+    .console-dialog .ui-dialog-titlebar { justify-content: flex-start; }
+    .console-dialog .ui-dialog-titlebar-close { min-height: 34px; margin-left: auto; }
+}
+
 .data-file {
     display: inline-block;
     width: 12%;

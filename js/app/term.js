@@ -53,6 +53,11 @@ define([
     logs.forEach(function(line) { terminal.print(line) })
   }
 
+  // A phone shows the console as a page; a desktop docks it under the map.
+  function closeLabel() {
+    return window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)").matches ? "Back to Map" : "Close"
+  }
+
   var ViewTerm = Backbone.View.extend({
     initialize: function() {
       var button = $("#id-tab-btn-debug").prop("disabled", true)
@@ -62,7 +67,7 @@ define([
           if (consolePanel.dialog("isOpen"))
             consolePanel.dialog("close")
           else
-            consolePanel.dialog("open").dialog("moveToTop")
+            consolePanel.dialog("option", "closeText", closeLabel()).dialog("open").dialog("moveToTop")
           return
         }
         button.prop("disabled", true)
@@ -81,7 +86,7 @@ define([
             minWidth: 0,
             width: Math.min(800, Math.max(0, window.innerWidth - 24)),
             maxHeight: Math.max(120, window.innerHeight - 60),
-            closeText: "Back to Map",
+            closeText: closeLabel(),
             title: "Lua console"
           })
           button.prop("disabled", false)

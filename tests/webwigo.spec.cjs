@@ -978,7 +978,7 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         await page.keyboard.press("Escape")
       } else {
         await page.locator("#id-tab-btn-debug").click()
-        const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: "Back to Map"})
+        const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: desktop ? "Close" : "Back to Map"})
         await reachable(consoleClose)
         await consoleClose.click()
       }
@@ -1542,4 +1542,35 @@ test("Cartographer skin makes OK a wax seal on messages", async ({ page }) => {
   await ok.click()
   await expect(ok).toBeHidden()
   await page.evaluate(() => localStorage.removeItem("webwigo-emulator-look"))
+})
+
+test("the desktop console docks under the map and every page stays reachable", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const mapTop = () => page.locator("#id-emap").evaluate(node => Math.round(node.getBoundingClientRect().top))
+  const tools = async name => {
+    await page.locator("#id-builder-tools").click()
+    await page.getByRole("button", { name, exact: true }).click()
+  }
+  await tools("Debug console")
+  const consoleDialog = page.getByRole("dialog", { name: "Lua console" })
+  await expect(consoleDialog).toBeVisible()
+  // The map and the toolbar stay where they are.
+  expect(await mapTop()).toBe(48)
+  expect(await page.evaluate(() => document.body.scrollTop)).toBe(0)
+  const box = await consoleDialog.boundingBox()
+  expect(box.y).toBeGreaterThan(300)
+  expect(Math.round(box.y + box.height)).toBe(800)
+  await expect(page.locator("#id-builder-tools")).toBeVisible()
+
+  await tools("Code")
+  await expect(page.locator("#section-code")).toHaveClass(/active/)
+  await expect(consoleDialog).toBeHidden()
+  await tools("Debug console")
+  await expect(page.locator("#section-emap")).toHaveClass(/active/)
+  await expect(consoleDialog).toBeVisible()
+  await expect.poll(mapTop).toBe(48)
+  await consoleDialog.getByRole("button", { name: "Close" }).click()
+  await expect(consoleDialog).toBeHidden()
+  expect(await mapTop()).toBe(48)
 })

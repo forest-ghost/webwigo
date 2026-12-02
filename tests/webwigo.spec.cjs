@@ -1269,7 +1269,7 @@ test("the start card gives way to the cartridge and one tip teaches moving", asy
   await page.locator("#id-splashscreen-play").click()
   await expect(tip).toHaveText("Drag me to walk around")
   await page.waitForTimeout(1100)
-  const player = page.locator('.awesome-marker[aria-label="Player"]')
+  const player = page.locator('.player-pin[aria-label="Player"]')
   const box = await player.boundingBox()
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()

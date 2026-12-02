@@ -1552,6 +1552,8 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 255, 255)")
   await expect(page.locator("#id-tab-btn-playstop")).not.toHaveCSS("background-color", "rgb(255, 127, 53)")
   await expect(page.locator("#id-emap .leaflet-tile-pane")).toHaveCSS("filter", /invert/)
+  // The floating window has no block of colour hanging under it.
+  await expect(page.locator("#emulator-panel")).not.toHaveCSS("box-shadow", /120px/)
 
   await page.reload({ waitUntil: "networkidle" })
   await expect(root).toHaveAttribute("data-theme", "dark")

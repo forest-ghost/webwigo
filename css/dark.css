@@ -217,3 +217,9 @@ html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-l
 html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])) #emulator-panel .mobile-close .fa { background: var(--dk-raise); color: var(--dk-ink); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before { color: var(--dk-accent); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu .menu-group-label { color: var(--dk-muted); }
+/* The extra block of colour under the phone sheet covers the gap behind the
+   browser's bottom bar. A floating desktop window must not have it. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])):root:not([data-desktop-layout="sheet"]) #emulator-panel,
+  html[data-theme="dark"]:is([data-emulator-look="default"], :not([data-emulator-look])):root:not([data-desktop-layout="sheet"]) #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) { box-shadow: 0 0 0 1px var(--dk-line), 0 14px 34px rgba(0, 0, 0, .8); }
+}

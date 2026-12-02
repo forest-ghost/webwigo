@@ -242,7 +242,7 @@
   /* Phone: a handset running the cartridge as one of its own apps. */
   [data-emulator-look="phone"] #emulator-panel:not([data-view="full"]) {
     border: 9px solid #0b0d12;
-    border-radius: 42px;
+    border-radius: 34px;
     box-shadow: 0 0 0 3px #cfd4db, 0 0 0 4px #9aa1ab, 0 26px 44px rgba(11, 20, 34, .38), 0 6px 12px rgba(11, 20, 34, .24);
   }
   [data-emulator-look="phone"] #emulator-panel > #id-emulator-status {
@@ -253,12 +253,12 @@
   [data-emulator-look="phone"] #id-emulator-status::before {
     content: "";
     position: absolute;
-    top: 8px;
+    top: 11px;
     left: 50%;
-    width: 86px;
-    height: 23px;
-    margin-left: -43px;
-    border-radius: 12px;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
     background: #000;
   }
   [data-emulator-look="phone"] #id-emulator-status .status-time { margin-right: auto; }
@@ -339,6 +339,96 @@
     background: linear-gradient(#101319, #101319) center 8px / 118px 5px no-repeat;
   }
   [data-emulator-look="phone"] #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])):not([data-view="full"])::after { background-color: #fff; }
+
+  /* Phone, before Play: a home screen. The poster is the cartridge's app
+     icon and Play sits on it, shortcuts stand beside it, and a widget
+     underneath carries the description. */
+  [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])) {
+    --emu-bg: radial-gradient(120% 60% at 10% 0%, #3fb6a8, transparent 60%), radial-gradient(110% 60% at 100% 40%, #2f6fd0, transparent 60%), linear-gradient(#14506b, #0c2440);
+    --emu-ink: #fff;
+    --emu-head-bg: transparent;
+  }
+  [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])) > #id-emulator-status { color: #fff; }
+  [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar { min-height: 0; padding-block: 3px; }
+  [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])) .mobile-title { display: none; }
+  [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])):not([data-view="full"])::after { background-image: linear-gradient(#fff, #fff); }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen:not([hidden]) {
+    display: grid;
+    grid-template: "icon apps" auto "name apps" auto "about about" minmax(0, 1fr) "dock dock" auto / 150px minmax(0, 1fr);
+    gap: 6px 14px;
+    padding: 6px 6px 0;
+  }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen-description { display: contents; }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen .wig-message-more { display: none; }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen .wig-spacer { grid-area: icon; margin: 0; padding: 0; }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen .wig-image-container { margin: 0; }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen .wig-image {
+    display: block;
+    width: 150px;
+    height: 150px;
+    border-radius: 34px;
+    object-fit: cover;
+  }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen > .wig-spacer { z-index: 1; }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen-play {
+    width: 150px;
+    height: 150px;
+    margin: 0;
+    border: 3px solid #fff;
+    border-radius: 34px;
+    background: linear-gradient(135deg, #2fb6a8, #1259c3);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, .4);
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .7);
+  }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen:has(.wig-image) #id-splashscreen-play { background: rgba(0, 0, 0, .08); }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen:has(.wig-image) #id-splashscreen-play:is(:hover, :focus-visible) { background: rgba(0, 0, 0, .3); }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen-play .fa-play { font-size: 46px; }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen-play .fa-play::after { content: none; }
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen h4.wig-header {
+    grid-area: name;
+    margin: 0;
+    color: #fff;
+    font: 700 13.5px/1.25 Inter, Arial, sans-serif;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+  }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps { grid-area: apps; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 4px; align-content: start; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps button { padding: 0; border: 0; background: none; color: #fff; font: 500 11.5px/1.3 Inter, Arial, sans-serif; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps .fa { display: block; width: 56px; height: 56px; margin: 0 auto 4px; border-radius: 16px; font-size: 28px; line-height: 56px; text-shadow: none; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps button:is(:hover, :focus-visible) .fa { filter: brightness(1.12); }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="map"] .fa { background: #fff; color: #1259c3; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="settings"] .fa { background: #7c8794; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="code"] .fa { background: #1c1f24; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-apps [data-app="sound"] .fa { background: #e08a12; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-about {
+    grid-area: about;
+    align-self: start;
+    max-height: 100%;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .94);
+    color: #16233a;
+    overflow-y: auto;
+    text-align: left;
+  }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-about::before { content: "About this cartridge"; display: block; margin-bottom: 3px; font: 700 14px/1.3 Inter, Arial, sans-serif; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-about h5.wig-header { margin: 0 0 6px; color: #5b6a82; font: 500 12px/1.3 Inter, Arial, sans-serif; text-align: left; }
+  [data-emulator-look="phone"] #emulator-panel .wig-splash-about .wig-text { margin: 0 0 6px; color: #16233a; font-size: 14px; line-height: 1.45; text-align: left; }
+  /* The dock: the four categories, waiting for Play. */
+  [data-emulator-look="phone"] #emulator-panel #id-splashscreen::after {
+    grid-area: dock;
+    content: "\f041\f06e\f0b1\f0ae";
+    margin: 8px 0 4px;
+    padding: 10px 0 10px 1.6em;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, .2);
+    color: rgba(255, 255, 255, .85);
+    font: 24px/1 FontAwesome;
+    letter-spacing: 1.6em;
+    text-align: center;
+  }
 
   /* GPS: a button handheld. The casing is drawn behind the screen so the
      antenna can stand above it, and the keys under the screen work. */

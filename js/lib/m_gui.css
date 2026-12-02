@@ -313,6 +313,9 @@
   overflow: hidden;
 }
 
+/* Shortcuts on the Phone skin's home screen; css/looks.css shows them. */
+.wig-splash-apps { display: none; }
+
 .mobile-category-bar, .mobile-game-heading, .mobile-task-state, .mobile-row-icon.fa { display: none; }
 
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {

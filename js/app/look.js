@@ -148,6 +148,19 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     return keys
   }
 
+  // The Phone skin's home screen has shortcut icons beside the cartridge.
+  // Each one presses the control it stands for.
+  $(document).on("click", ".wig-splash-apps button", function() {
+    var target = {
+      map: '#id-emap [aria-label="Center on player"]',
+      settings: "#id-webwigo-more-menu",
+      code: "#id-tab-btn-code",
+      sound: "#id-webwigo-audio-toggle"
+    }[this.dataset.app]
+    // Wait for this click to finish, or it would close the menu it opens.
+    setTimeout(function() { $(target).each(function() { this.click() }) })
+  })
+
   var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Atlas"]]
   var KEY = "webwigo-emulator-look"
 

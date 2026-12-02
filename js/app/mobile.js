@@ -103,8 +103,13 @@ define([], function() {
 
       // A message or an input has to be answered before the map comes back,
       // and one that arrives while the map is showing brings the game up.
-      panel.toggleClass("mobile-locked", !!popup.length)
-      if (popup.length && size() === "hidden" && window.webwigoSheetLayout())
+      // The poster is the same: the way on is Play.
+      var locked = !!(popup.length || splash.length)
+      if (locked !== panel.hasClass("mobile-locked")) {
+        panel.toggleClass("mobile-locked", locked)
+        $(document).trigger("webwigo-game-locked", [locked])
+      }
+      if (locked && size() === "hidden" && window.webwigoSheetLayout())
         return resize("normal")
 
       var name = "Emulator"

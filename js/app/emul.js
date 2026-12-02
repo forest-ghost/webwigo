@@ -105,6 +105,15 @@ define([
     },
     initialize: function() {
       this.listenTo(App, "evt-app-on-window-resize", fitEmulator)
+      // The Emulator window cannot be put away while a message, an input or
+      // the poster is waiting, and comes back if one arrives.
+      $(document).on("webwigo-game-locked", function(event, locked) {
+        if (!_emulvdlg)
+          return
+        _emulvdlg.find('.emulator-view-select option[value="map"]').prop("disabled", locked)
+        if (locked && viewMode === "map")
+          setViewMode(lastVisibleMode)
+      })
       $(document).on("webwigo-mobile-layout", function() {
         if (!_emulvdlg)
           return

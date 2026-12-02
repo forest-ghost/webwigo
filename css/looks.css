@@ -65,7 +65,6 @@
   --gps-body: #f2c81e;
   --gps-body-edge: #b58f06;
   --gps-body-rim: #f9de6c;
-  --gps-grip: #23272d;
   --gps-label: #3d3003;
   --emu-bg: transparent;
   --emu-ink: #121820;
@@ -359,7 +358,7 @@
     padding: 13px 24px 0;
     border-radius: 30px 30px 46px 46px;
     background: linear-gradient(90deg, var(--gps-body-edge), var(--gps-body) 12%, var(--gps-body) 88%, var(--gps-body-edge));
-    box-shadow: inset 0 0 0 2px var(--gps-body-rim), inset 0 -90px 70px -40px var(--gps-grip), 0 18px 40px rgba(10, 20, 10, .4);
+    box-shadow: inset 0 0 0 2px var(--gps-body-rim), 0 26px 44px rgba(11, 20, 34, .38), 0 6px 12px rgba(11, 20, 34, .24);
     color: var(--gps-label);
     font: 700 9px/1 Inter, Arial, sans-serif;
     letter-spacing: .26em;
@@ -398,8 +397,11 @@
   [data-emulator-look="phone"] #emulator-panel > #id-emul { width: auto !important; }
   /* The handheld stands as tall as the page allows unless it has been dragged shorter. */
   html[data-emulator-look="gps"]:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
-    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - 60px)) !important;
+    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - 48px - var(--gps-gap))) !important;
   }
+  /* It floats over the map: the same gap below as the antenna leaves above
+     the casing. emul.js keeps the same gap to the right. */
+  html[data-emulator-look="gps"]:not([data-desktop-layout="sheet"]) #emulator-panel:not([data-view="full"]) { --gps-gap: 22px; }
   [data-emulator-look="gps"] #emulator-panel > #id-emul:has(> #id-mainscreen:not([hidden])) { padding: 0; }
   [data-emulator-look="gps"] #emulator-panel :is(#id-mainscreen, #id-mainscreen-items) { margin: 0; padding: 0; }
   [data-emulator-look="gps"] #emulator-panel > #id-emulator-gps {

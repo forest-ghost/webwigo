@@ -717,6 +717,48 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 }
 
 #id-start-card[hidden] { display: none; }
+#id-start-card .start-logo { display: none; }
+#id-start-card .start-drop-hint { font-style: normal; }
+
+/* A phone opens on a centred welcome card under the green pin: the logo, one
+   button and the file types. Files cannot be dropped there, so no drop hint. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+    #id-start-card#id-start-card {
+        left: 16px;
+        right: 16px;
+        top: calc(50% + var(--webwigo-toolbar-height, 58px) / 2 + 26px);
+        bottom: auto;
+        width: auto;
+        max-width: 400px;
+        max-height: calc(50dvh - var(--webwigo-toolbar-height, 58px) / 2 - 38px);
+        margin: 0 auto;
+        padding: 22px 20px 18px;
+        border-radius: 22px;
+        overflow: auto;
+        text-align: center;
+    }
+    #id-start-card .start-logo { display: block; margin: 0 auto 12px; border-radius: 14px; box-shadow: 0 6px 14px #0f59c140; }
+    #id-start-card h2 { font-size: 21px; }
+    #id-start-card p { margin-bottom: 16px; }
+    #id-start-choose { display: block; width: 100%; min-height: 52px; border-radius: 26px; font-size: 17px; }
+    #id-start-card .start-types { margin-top: 14px; }
+    #id-start-card .start-types span { margin: 0 3px; }
+    #id-start-card .start-drop-hint { display: none; }
+    /* Nothing to reload until a cartridge is loaded. */
+    #header #menu-left > .reload-action:has(#id-toolbar-reload:disabled) { display: none; }
+}
+/* Short screens have no room under the pin: the card sits on the bottom edge
+   without the logo, and always shows its button. */
+@media (max-width: 700px) and (max-height: 640px), (max-height: 480px) and (pointer: coarse) {
+    #id-start-card#id-start-card {
+        top: auto;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        max-height: calc(100dvh - var(--webwigo-toolbar-height, 58px) - 32px);
+        padding: 16px 18px 14px;
+    }
+    #id-start-card .start-logo { display: none; }
+    #id-start-card p { margin-bottom: 12px; }
+}
 
 #id-start-drop {
     position: fixed;

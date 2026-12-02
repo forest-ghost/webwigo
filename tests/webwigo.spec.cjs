@@ -1562,3 +1562,28 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await expect(root).not.toHaveAttribute("data-theme", "dark")
   await expect(page.locator("#header")).not.toHaveCSS("background-color", "rgb(10, 47, 107)")
 })
+
+test("a phone opens on the welcome card under the green pin, with no Reload yet", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await page.reload()
+  const card = page.locator("#id-start-card")
+  await expect(card).toBeVisible()
+  await expect(card.locator(".start-logo")).toBeVisible()
+  await expect(card.locator(".start-drop-hint")).toBeHidden()
+  await expect(page.locator("#id-toolbar-reload")).toBeHidden()
+  const pin = await page.locator('.player-pin[aria-label="Player"]').boundingBox()
+  const box = await card.boundingBox()
+  expect(box.y).toBeGreaterThan(pin.y + pin.height - 12)
+  expect(box.y + box.height).toBeLessThanOrEqual(760)
+  await expect(page.locator("#id-start-choose")).toBeInViewport({ ratio: 1 })
+
+  // A short phone drops the logo and keeps the button on screen.
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(card.locator(".start-logo")).toBeHidden()
+  await expect(page.locator("#id-start-choose")).toBeInViewport({ ratio: 1 })
+
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await expect(card).toBeHidden()
+  await expect(page.locator("#id-toolbar-reload")).toBeVisible()
+})

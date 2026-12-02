@@ -52,7 +52,9 @@ define([
       minZoom    : 2,
       maxZoom    : 20,
     })
-    map.setView(loc, 2)
+    // A phone opens closer in, so the green pin is the first thing seen
+    // instead of the whole world. The start card sits just under the pin.
+    map.setView(loc, compactScreen.matches ? 5 : 2)
     map.setMaxBounds([[-85, -190], [+85, +190]])
 
     basemap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {

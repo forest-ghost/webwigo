@@ -124,7 +124,6 @@
 }
 
 .emulator-dialog #id-emul {
-  --webwigo-panel-height: calc(100vh - 100px);
   --webwigo-panel-height: calc(100dvh - 100px);
   box-sizing: border-box;
   max-height: var(--webwigo-panel-height);
@@ -215,7 +214,7 @@
     background: #edf4ff;
     padding: 0 12px;
   }
-  .mobile-player-toggle { display: block; }
+  .mobile-player-toggle { display: block; white-space: nowrap; }
   .mobile-view-map, .mobile-player-toggle {
     min-height: 44px;
     background: transparent;
@@ -240,19 +239,15 @@
   }
 
   .emulator-dialog .ui-dialog-title { width: auto; font-weight: normal; }
-  .mobile-player-toggle { white-space: nowrap; }
-  .mobile-player-expanded #id-emul {
-    height: var(--webwigo-panel-height) !important;
-  }
 
   .emulator-dialog #id-emul {
-    --webwigo-panel-height: min(58vh, calc(100vh - 136px));
     --webwigo-panel-height: min(45dvh, max(92px, calc(var(--webwigo-visible-height, 100dvh) - 107px)));
     max-height: var(--webwigo-panel-height) !important;
   }
 
   .mobile-player-expanded #id-emul {
     --webwigo-panel-height: min(69dvh, calc(var(--webwigo-visible-height, 100dvh) - 110px));
+    height: var(--webwigo-panel-height) !important;
   }
 
   .emulator-dialog .wig-btn {

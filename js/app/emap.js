@@ -135,8 +135,8 @@ define([
       }
     }).addTo(map)
 
-    // Desktop keeps the buttons in the bottom right corner of the map. When the
-    // emulator window covers that corner they sit just left of it instead.
+    // Desktop keeps the buttons on the right edge of the map. When the game
+    // covers that spot they sit just left of it instead.
     var placing = false
     var watchedPanel
     function placeControls() {
@@ -151,8 +151,11 @@ define([
       if (corner && panel && panel.offsetWidth && !compactScreen.matches) {
         var frame = map.getContainer().getBoundingClientRect()
         var rect = panel.getBoundingClientRect()
+        // The buttons are high beside the Emulator window and low beside the
+        // sheet column (css/styles.css), so compare with where they are now.
+        var spot = corner.getBoundingClientRect()
         var covers = rect.right > frame.right - 64 && rect.left < frame.right &&
-          rect.bottom > frame.bottom - corner.offsetHeight - 40 && rect.top < frame.bottom
+          rect.bottom > spot.top - 12 && rect.top < spot.bottom + 12
         if (covers && rect.left - frame.left > 120)
           shift = Math.round(frame.right - rect.left)
       }
@@ -166,6 +169,7 @@ define([
       requestAnimationFrame(placeControls)
     }
     $(window).on("resize", queuePlaceControls)
+    $(document).on("webwigo-mobile-layout", queuePlaceControls)
     $(document).on("dialogopen dialogclose dialogdrag dialogresize dialogdragstop dialogresizestop", queuePlaceControls)
     queuePlaceControls()
 

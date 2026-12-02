@@ -839,10 +839,12 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
    bottom right corner of the map, and the simulated GPS readout as a white
    pill in the top left. */
 @media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  /* High beside the Emulator window, low beside the sheet column. */
   #id-emap .leaflet-top.leaflet-left {
-    top: auto; left: auto; bottom: 22px; right: var(--webwigo-map-controls-right, 0px);
+    top: 2px; left: auto; bottom: auto; right: var(--webwigo-map-controls-right, 0px);
   }
-  .webwigo-debug-open.webwigo-controls-shifted #id-emap .leaflet-top.leaflet-left { bottom: calc(var(--webwigo-debug-height, 220px) + 6px); }
+  [data-desktop-layout="sheet"] #id-emap .leaflet-top.leaflet-left { top: auto; bottom: 22px; }
+  [data-desktop-layout="sheet"].webwigo-debug-open.webwigo-controls-shifted #id-emap .leaflet-top.leaflet-left { bottom: calc(var(--webwigo-debug-height, 220px) + 6px); }
   #id-emap .leaflet-top.leaflet-left .leaflet-control {
     float: right; clear: both; margin: 10px 12px 0 0; border: 0; border-radius: 22px;
     background: white; box-shadow: 0 1px 2px #10204024, 0 4px 12px #10204029;

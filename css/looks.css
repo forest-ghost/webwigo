@@ -715,12 +715,12 @@
 
   [data-emulator-look="atlas"] #emulator-panel #id-emul :is(.btn, button[data-seal]) { text-decoration: none !important; }
   [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal="word"] { text-transform: uppercase; font-variant: normal; }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul :is(a, button):focus-visible { outline: 1px dashed var(--chart-red); outline-offset: -3px; }
+  [data-emulator-look="atlas"] #emulator-panel #id-emul :is(a, button):is(:focus, :focus-visible) { outline: 1px dashed var(--chart-red) !important; outline-offset: -3px; }
   [data-emulator-look="atlas"] #emulator-panel > #id-emul { width: auto !important; }
   [data-emulator-look="atlas"] #emulator-panel .wig-scroll-cue { background: var(--chart-paper); border: 1px solid var(--chart-line); color: var(--chart-ink); font-family: var(--emu-display); }
   [data-emulator-look="atlas"] #emulator-panel #id-splashscreen-play .fa-play::after { font: 400 18px var(--emu-display); font-variant: small-caps; letter-spacing: .06em; color: var(--chart-ink); }
   [data-emulator-look="atlas"] #emulator-panel #id-detailscreen-ok[data-seal] { margin-top: 8px; }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal]:focus-visible { outline: 0 !important; }
+  [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal]:is(:focus, :focus-visible) { outline: 0 !important; }
   /* Answers are written on the letter in ink. */
   [data-emulator-look="atlas"] #emulator-panel .wig-input-actions { align-items: end; }
   [data-emulator-look="atlas"] #emulator-panel .wig-input-actions .wig-input {

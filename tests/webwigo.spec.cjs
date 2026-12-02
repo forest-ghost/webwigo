@@ -1151,8 +1151,22 @@ test("desktop messages grow around their image and keep actions visible on short
   const body = message(page).getByRole("region", { name: "Cartridge message" })
   const skip = message(page).getByRole("button", { name: "Skip" })
   await expect.poll(() => image.evaluate(element => element.naturalHeight)).toBe(540)
-  await expect.poll(async () => (await panel.boundingBox()).height).toBeGreaterThan(splashHeight)
-  expect(await body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+  // Steady height is the default: the window stays as tall as it was for the
+  // poster, the message scrolls inside it and the buttons stay in view.
+  await expect.poll(async () => (await panel.boundingBox()).height).toBe(splashHeight)
+  expect(Math.round(splashHeight)).toBe(Math.round((800 - 48) * 0.75))
+  await expect(skip).toBeInViewport({ ratio: 1 })
+  await page.mouse.move(600, 300)
+  const edge = await panel.boundingBox()
+  await page.mouse.move(edge.x + 200, edge.y + edge.height - 2)
+  await page.mouse.down()
+  await page.mouse.move(edge.x + 200, edge.y + edge.height + 58, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(async () => Math.round((await panel.boundingBox()).height - splashHeight)).toBeGreaterThan(40)
+
+  // View > Grow wraps the window around its contents instead.
+  await panel.getByRole("combobox", { name: "Emulator view" }).selectOption("grow")
+  await expect.poll(() => body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
   await expect(skip).toBeInViewport({ ratio: 1 })
 
   await page.setViewportSize({ width: 1280, height: 420 })

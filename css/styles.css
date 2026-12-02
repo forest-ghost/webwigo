@@ -904,3 +904,16 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   html[data-desktop-layout="sheet"] #id-debug-panel { right: var(--webwigo-game-column); border-top-right-radius: 0; }
   html[data-desktop-layout="sheet"] #id-debug-panel header { border-top-right-radius: 0; }
 }
+
+/* Emulator window, View > Steady height (the default): one height whatever is
+   on screen, about three quarters of the space under the menu, or the height
+   it was last dragged to. Long content scrolls inside. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  html:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
+    height: min(var(--desktop-player-height, calc((100dvh - 48px) * .75)), calc(100dvh - 60px)) !important;
+    min-height: 0 !important;
+  }
+  html:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"] > #id-emul {
+    flex: 1 1 auto; height: auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto;
+  }
+}

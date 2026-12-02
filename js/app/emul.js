@@ -114,6 +114,14 @@ define([
         if (locked && viewMode === "map")
           setViewMode(lastVisibleMode)
       })
+      // Phone, GPS and Atlas have no View menu, so they keep the steady height.
+      $(document).on("webwigo-emulator-skin", function(event, skin) {
+        if (_emulvdlg && skin !== "default" && viewMode !== "steady") {
+          lastVisibleMode = "steady"
+          setViewMode("steady")
+          fitEmulator()
+        }
+      })
       $(document).on("webwigo-mobile-layout", function() {
         if (!_emulvdlg)
           return

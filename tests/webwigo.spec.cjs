@@ -1124,6 +1124,17 @@ test("View menu switches height and restores the emulator from map only", async 
   await restore.click()
   await expect(view).toHaveValue("grow")
 
+  // The Phone, GPS and Atlas skins have no View menu and go back to the steady height.
+  await page.getByRole("button", { name: "Settings" }).click()
+  await page.locator("#id-emulator-look").click()
+  await expect(view).toBeHidden()
+  await expect(page.locator(".emulator-dialog")).toHaveAttribute("data-view", "steady")
+  await page.evaluate(() => localStorage.removeItem("webwigo-emulator-look"))
+  await page.locator("#id-emulator-look").click()
+  await page.locator("#id-emulator-look").click()
+  await page.locator("#id-emulator-look").click()
+  await expect(view).toBeVisible()
+
   // Phones move the sheet with its handle, so the View menu is desktop only.
   await page.setViewportSize({ width: 320, height: 700 })
   await expect(view).toBeHidden()

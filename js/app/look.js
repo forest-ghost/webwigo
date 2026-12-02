@@ -146,6 +146,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       button.prop("disabled", column).find(".toggle-state").text(column ? "Window only" : LOOKS[index][1])
       button.attr("aria-label", "Emulator skin: " + LOOKS[index][1] + ". Activate to change.")
       renderReadout()
+      $(document).trigger("webwigo-emulator-skin", [document.documentElement.getAttribute("data-emulator-look")])
     }
 
     button.on("click", function(event) {

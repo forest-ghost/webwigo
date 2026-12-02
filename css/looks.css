@@ -276,3 +276,6 @@
 }
 
 #id-emulator-gps { display: none; }
+
+/* Phone, GPS and Atlas look like devices, so they go without the View menu. */
+:root:not([data-emulator-look="default"]) #emulator-panel .emulator-view-control { display: none; }

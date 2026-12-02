@@ -13,7 +13,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-// Settings > Emulator look. The looks themselves are in css/looks.css.
+// Settings > Emulator skin. The looks themselves are in css/looks.css.
 define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr) {
 
   // The GPS look carries a readout of the simulated position under its screen.
@@ -144,7 +144,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       var column = document.documentElement.getAttribute("data-desktop-layout") === "sheet"
       document.documentElement.setAttribute("data-emulator-look", column ? "default" : LOOKS[index][0])
       button.prop("disabled", column).find(".toggle-state").text(column ? "Window only" : LOOKS[index][1])
-      button.attr("aria-label", "Emulator look: " + LOOKS[index][1] + ". Activate to change.")
+      button.attr("aria-label", "Emulator skin: " + LOOKS[index][1] + ". Activate to change.")
       renderReadout()
     }
 

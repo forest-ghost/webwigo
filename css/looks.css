@@ -14,7 +14,7 @@
 */
 
 /* Emulator looks for the desktop panel. The default refines the blue blocks.
-   Settings > Emulator look switches to Phone, GPS or Atlas by changing these values. */
+   Settings > Emulator skin switches to Phone, GPS or Atlas by changing these values. */
 #emulator-panel {
   --emu-bg: #fff;
   --emu-ink: #16243a;

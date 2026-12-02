@@ -1302,7 +1302,7 @@ test("the start card gives way to the cartridge and one tip teaches moving", asy
   expect(await page.evaluate(() => localStorage.getItem("webwigo-move-tip"))).toBe("seen")
 })
 
-test("Settings switches the emulator look and remembers it", async ({ page }) => {
+test("Settings switches the emulator skin and remembers it", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const look = page.locator("#id-emulator-look")
   const root = page.locator("html")

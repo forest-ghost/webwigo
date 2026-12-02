@@ -41,15 +41,24 @@ define([
     )
   }
 
+  // Phones show far less ground, so they start and recentre at the sharpest street map level.
+  var compactScreen = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+  function _closeZoom() {
+    return compactScreen.matches ? 19 : 16
+  }
+
   function _mapCreate(div, loc) {
     map = L.map(div, {
       minZoom    : 2,
-      maxZoom    : 18,
+      maxZoom    : 20,
     })
     map.setView(loc, 2)
     map.setMaxBounds([[-85, -190], [+85, +190]])
 
     basemap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      // The street map stops at 19; closer levels enlarge those tiles.
+      maxNativeZoom: 19,
+      maxZoom: 20,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
     })
     var basemapEnabled = true
@@ -95,7 +104,7 @@ define([
       title: "Center on player",
       icon: "fa fa-crosshairs fa-lg",
       callback: function() {
-        map.closePopup().setView(player.getLatLng(), 16, { animate: false })
+        map.closePopup().setView(player.getLatLng(), _closeZoom(), { animate: false })
       }
     }).addTo(map)
 
@@ -185,7 +194,7 @@ define([
 
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
-        map.setView(loc, 16, { animate: false })
+        map.setView(loc, _closeZoom(), { animate: false })
       })
 
       // mMAP.Reset() event

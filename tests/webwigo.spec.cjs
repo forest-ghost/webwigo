@@ -1086,11 +1086,12 @@ test("desktop emulator keeps the height chosen with its bottom edge", async ({ p
     expect(Math.abs(after.height - before.height - delta)).toBeLessThan(12)
     return after.height
   }
-  const height = await resizeBy(110)
+  // The window starts as tall as the page allows, so it is dragged shorter first.
+  const height = await resizeBy(-110)
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
   expect((await panel.boundingBox()).height).toBeCloseTo(height, 0)
-  await resizeBy(-50)
+  await resizeBy(50)
 })
 
 test("View menu switches height and restores the emulator from map only", async ({ page }) => {
@@ -1171,15 +1172,16 @@ test("desktop messages grow around their image and keep actions visible on short
   // Steady height is the default: the window stays as tall as it was for the
   // poster, the message scrolls inside it and the buttons stay in view.
   await expect.poll(async () => (await panel.boundingBox()).height).toBe(splashHeight)
-  expect(Math.round(splashHeight)).toBe(Math.round((800 - 48) * 0.75))
+  // The window floats 14px under the toolbar and 14px above the bottom edge.
+  expect(Math.round(splashHeight)).toBe(800 - 48 - 14 - 14)
   await expect(skip).toBeInViewport({ ratio: 1 })
   await page.mouse.move(600, 300)
   const edge = await panel.boundingBox()
   await page.mouse.move(edge.x + 200, edge.y + edge.height - 2)
   await page.mouse.down()
-  await page.mouse.move(edge.x + 200, edge.y + edge.height + 58, { steps: 4 })
+  await page.mouse.move(edge.x + 200, edge.y + edge.height - 58, { steps: 4 })
   await page.mouse.up()
-  await expect.poll(async () => Math.round((await panel.boundingBox()).height - splashHeight)).toBeGreaterThan(40)
+  await expect.poll(async () => Math.round(splashHeight - (await panel.boundingBox()).height)).toBeGreaterThan(40)
 
   // View > Grow wraps the window around its contents instead.
   await panel.getByRole("combobox", { name: "Emulator view" }).selectOption("grow")

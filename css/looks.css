@@ -524,11 +524,12 @@
      dragged shorter, with the same gap above, below and to the right.
      emul.js places them by the same numbers; the GPS antenna stands in
      part of the gap above its casing. */
+  html { --skin-top: 62px; }
   html[data-emulator-look="phone"] { --skin-top: 70px; }
   html[data-emulator-look="gps"] { --skin-top: 58px; }
   html[data-emulator-look="atlas"] { --skin-top: 70px; }
-  html:is([data-emulator-look="gps"], [data-emulator-look="phone"], [data-emulator-look="atlas"]):not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
-    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - var(--skin-top) - 22px)) !important;
+  html:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
+    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - var(--skin-top) - 14px)) !important;
   }
   [data-emulator-look="gps"] #emulator-panel > #id-emul:has(> #id-mainscreen:not([hidden])) { padding: 0; }
   [data-emulator-look="gps"] #emulator-panel :is(#id-mainscreen, #id-mainscreen-items) { margin: 0; padding: 0; }

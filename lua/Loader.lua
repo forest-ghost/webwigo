@@ -108,6 +108,9 @@ package.path = package.path .. ";/cartridge-modules/?.lua;/cartridge-modules/?/i
 -- Cartridges can read Env while their top-level code runs.
 EnvProtect()
 cart = dofile("cartridge.lua")
+-- The debug panel asked for line tracing before this engine was loaded. Start
+-- it here so the lines that ran while loading are not all lit up.
+JS2LUA_SetTrace(WEBWIGO_TRACE == true)
 --if _protected() then
 --  _suicide()
 --end

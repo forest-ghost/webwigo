@@ -781,3 +781,57 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     font: 600 13px/20px Inter, Arial, sans-serif;
 }
 .wig-scroll-cue .fa { margin-right: 4px; font-size: 11px; }
+
+/* Desktop debug panel, docked under the map beside the emulator */
+#id-debug-panel {
+  position: absolute; left: 0; bottom: 0; right: min(412px, 45vw); height: var(--webwigo-debug-height, 220px);
+  z-index: 1001; display: flex; flex-direction: column; background: #0f1724; color: #cfd8e6;
+  border-top-right-radius: 12px; box-shadow: 0 -6px 20px #0b142240; text-align: left;
+  font: 12px/18px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+#id-debug-panel[hidden] { display: none; }
+#id-debug-panel .debug-resize { position: absolute; inset: -4px 0 auto 0; height: 9px; cursor: ns-resize; touch-action: none; }
+#id-debug-panel .debug-resize:focus-visible { outline: 2px solid #7fb0ff; outline-offset: -2px; }
+#id-debug-panel header {
+  flex: none; display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 0 6px 0 12px;
+  background: #162133; border-top-right-radius: 12px; font: 600 12px/1 Inter, system-ui, sans-serif; color: #fff;
+}
+#id-debug-panel .debug-where { color: #f2c14e; font-weight: 500; }
+#id-debug-panel header label { margin: 0 0 0 auto; display: flex; align-items: center; gap: 6px; font-weight: 500; color: #b9c6d8; cursor: pointer; }
+#id-debug-panel header input { margin: 0; }
+#id-debug-panel .debug-close { width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #b9c6d8; }
+#id-debug-panel .debug-close:hover { background: #ffffff1f; color: #fff; }
+#id-debug-panel .debug-cols { flex: 1; min-height: 0; display: flex; }
+#id-debug-panel .debug-code { flex: 1.6; min-width: 0; overflow: auto; border-right: 1px solid #23314a; }
+#id-debug-panel .debug-code-inner { position: relative; display: flex; width: max-content; min-width: 100%; padding: 6px 0; }
+#id-debug-panel .debug-code-inner[hidden], #id-debug-panel .debug-empty[hidden] { display: none; }
+#id-debug-panel pre {
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; overflow: visible;
+  font: inherit; white-space: pre; word-break: normal; word-wrap: normal; tab-size: 2; position: relative;
+}
+#id-debug-panel .debug-gutter { flex: none; min-width: 30px; padding: 0 10px 0 8px; text-align: right; color: #56677f; user-select: none; }
+#id-debug-panel .debug-source { padding-right: 16px; }
+#id-debug-panel .debug-marks { position: absolute; inset: 6px 0 0 0; pointer-events: none; }
+#id-debug-panel .debug-marks div { position: absolute; left: 0; right: 0; background: #f2a90033; box-shadow: inset 3px 0 0 #f2a900; }
+#id-debug-panel .debug-marks .debug-mark-error { background: #ff6b6b33; box-shadow: inset 3px 0 0 #ff6b6b; }
+#id-debug-panel .debug-keyword { color: #7fb0ff; }
+#id-debug-panel .debug-string { color: #9fd89f; }
+#id-debug-panel .debug-comment { color: #7186a0; }
+#id-debug-panel .debug-empty { margin: 0; padding: 18px 16px; color: #9fb0c8; font: 13px/1.5 Inter, system-ui, sans-serif; }
+#id-debug-panel .debug-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#id-debug-panel .debug-log { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 6px 10px; list-style: none; color: #9fb0c8; }
+#id-debug-panel .debug-log li { white-space: pre-wrap; overflow-wrap: anywhere; }
+#id-debug-panel .debug-log time { color: #62748c; margin-right: 8px; }
+#id-debug-panel .debug-log button { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+#id-debug-panel .debug-log button:hover { color: #fff; }
+#id-debug-panel .debug-event { color: #dfe7f2; }
+#id-debug-panel .debug-ran { color: #f2c14e; }
+#id-debug-panel .debug-ran[data-times]::after { content: " " attr(data-times); color: #9fb0c8; }
+#id-debug-panel .debug-error { color: #ff8f8f; }
+#id-debug-panel .debug-command { color: #7fb0ff; }
+#id-debug-panel .debug-run { flex: none; border-top: 1px solid #23314a; }
+#id-debug-panel .debug-run input { box-sizing: border-box; width: 100%; border: 0; background: #0b1220; color: #fff; padding: 7px 10px; font: inherit; }
+#id-debug-panel .debug-run input::placeholder { color: #62748c; }
+#id-debug-panel :is(.debug-code, .debug-log, .debug-run input):focus-visible { outline: 2px solid #7fb0ff; outline-offset: -2px; }
+.webwigo-debug-open #id-emap .leaflet-bottom.leaflet-left { bottom: var(--webwigo-debug-height, 220px); }
+.webwigo-debug-open #id-start-card { bottom: calc(var(--webwigo-debug-height, 220px) + 44px); }

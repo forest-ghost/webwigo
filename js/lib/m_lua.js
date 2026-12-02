@@ -23,6 +23,7 @@ define([], function() {
   var session = 0
   var nextRequest = 0
   var requests = new Map()
+  var tracing = false
   var bridgeMethods = new Set([
     "CartridgeLoaded", "CartridgeEvent", "GetInput", "MessageBox", "PlayAudio",
     "RefreshMedia", "RefreshObjects", "RefreshZone", "ShowScreen",
@@ -49,6 +50,8 @@ define([], function() {
       runtime.trigger("evt-lua-wig", message.method, message.args)
     } else if (message.type === "print") {
       runtime.trigger("evt-lua-print", message.text)
+    } else if (message.type === "trace") {
+      runtime.trigger("evt-lua-trace", message.lines)
     } else if (message.type === "exit") {
       runtime.Stop()
       runtime.trigger("evt-luavm-info", "Cartridge stopped itself.")
@@ -112,7 +115,12 @@ define([], function() {
       })
     }
     running = true
-    return send("start", data, false)
+    return send("start", data, false).then(function(started) {
+      if (!started || !tracing)
+        return started
+      // The engine is not loaded yet, so leave a note for Loader.lua.
+      return send("exec", "WEBWIGO_TRACE = true", false).then(function() { return started })
+    })
   }
 
   runtime.Stop = function() {
@@ -126,6 +134,13 @@ define([], function() {
 
   runtime.Exec = function(source, fatal) {
     return running ? send("exec", source, fatal) : Promise.resolve(false)
+  }
+
+  // Used by the debug panel to learn which cartridge lines ran.
+  runtime.SetTrace = function(enabled) {
+    tracing = !!enabled
+    if (running)
+      send("exec", "JS2LUA_SetTrace(" + tracing + ")", false)
   }
 
   runtime.Call = function(name) {

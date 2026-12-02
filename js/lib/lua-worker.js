@@ -46,12 +46,17 @@ var mWIG = {
     report("wig", { method: method, args: Array.from(arguments) })
   }
 })
+var mDBG = {
+  on: false,
+  Trace: function(lines) { report("trace", { lines: lines }) }
+}
 var mLUA = {
   Exit: function() { report("exit") }
 }
 
 function reset() {
   zoneRefreshPending = false
+  mDBG.on = false
   if (initialized) {
     Lua.stop()
     initialized = false
@@ -107,6 +112,9 @@ function exec(source) {
     zoneRefreshPending = false
     error = Pointer_stringify(Lua.exec("JS2LUA_RefreshLocation()")) || undefined
   }
+  // Report the cartridge lines that ran, including the ones before an error.
+  if (mDBG.on)
+    Lua.exec("JS2LUA_FlushTrace()")
   return error
 }
 

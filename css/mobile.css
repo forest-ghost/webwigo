@@ -803,3 +803,10 @@
   }
   #emulator-panel .mobile-view-map:active .fa { background: #d3dbe6; }
 }
+
+/* Debug tools are for desktop: phones have no room for them. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #id-debug-panel,
+  #header .desktop-only-setting,
+  #header li:has(> #id-tab-btn-debug) { display: none !important; }
+}

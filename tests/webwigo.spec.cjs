@@ -606,6 +606,45 @@ test("a phone starts the map zoomed in close on the cartridge", async ({ page })
   await expect.poll(zoom).toBe(19)
 })
 
+test("the desktop debug panel follows the code that runs and stays off phones", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const panel = page.locator("#id-debug-panel")
+  await expect(panel).toBeHidden()
+  await page.locator("#id-webwigo-more-menu").click()
+  await page.getByRole("button", { name: "Debug panel" }).click()
+  await expect(panel).toBeVisible()
+  await expect(panel).toContainText("Load a cartridge to see its code here.")
+
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const source = fixture("gameplay.lua").toString().split("\n")
+  await expect(panel.locator(".debug-source")).toContainText(source.find(line => line.trim()).trim())
+  await page.locator("#id-splashscreen-play").click()
+  const ran = panel.locator(".debug-log .debug-ran button").first()
+  await expect(ran).toContainText(/^Ran /)
+  await expect(panel.locator(".debug-where")).toContainText(/^Last ran /)
+  await expect.poll(() => panel.locator(".debug-marks div").count()).toBeGreaterThan(0)
+
+  await panel.getByLabel("Run a Lua command").fill("print(1 + nil)")
+  await page.keyboard.press("Enter")
+  await expect(panel.locator(".debug-log .debug-error")).toContainText("attempt to perform arithmetic")
+
+  const box = await panel.boundingBox()
+  expect(Math.round(box.y + box.height)).toBe(800)
+  const emulator = await page.locator(".emulator-dialog").boundingBox()
+  expect(box.x + box.width).toBeLessThanOrEqual(emulator.x)
+
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(panel).toBeHidden()
+  await page.locator("#id-builder-tools").click()
+  await expect(page.getByRole("button", { name: "Debug panel" })).toBeHidden()
+  await expect(page.getByRole("button", { name: "Debug console" })).toBeHidden()
+  await page.keyboard.press("Escape")
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(panel).toBeVisible()
+  await panel.getByRole("button", { name: "Close debug panel" }).click()
+  await expect(panel).toBeHidden()
+})
+
 test("the map starts at world zoom and the location and cartridge controls work", async ({ page }) => {
   await page.addInitScript(() => {
     window.locationRequests = 0
@@ -897,10 +936,16 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       await reachable(close)
       await close.click()
       await tools.click()
-      await page.locator("#id-tab-btn-debug").click()
-      const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: "Back to Map"})
-      await reachable(consoleClose)
-      await consoleClose.click()
+      // Debug tools are desktop only.
+      if (compactMenu) {
+        await expect(page.locator("#id-tab-btn-debug")).toBeHidden()
+        await page.keyboard.press("Escape")
+      } else {
+        await page.locator("#id-tab-btn-debug").click()
+        const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: "Back to Map"})
+        await reachable(consoleClose)
+        await consoleClose.click()
+      }
       await expect(page.locator("#section-emap")).toHaveClass(/active/)
       for (const section of ["code", "data"]) {
         await tools.click()

@@ -25,6 +25,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       var panel = $("#emulator-panel")
       if (panel.length && !readout.parent().is(panel))
         panel.append(readout)
+      $("#id-emulator-status").attr("data-gps", state.run ? "on" : "off")
       var format = getViewGpsr.formatCoordinate
       var position = format(state.lat, "N", "S", 2) + "  " + format(state.lng, "E", "W", 3)
       readout.attr("data-state", state.run ? "on" : "off")
@@ -41,6 +42,110 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       render()
     })
     return render
+  }
+
+  // The Phone and GPS skins carry a status bar over the screen: the time and
+  // the usual signal icons. The arrow dims while the simulated GPS is off.
+  function setupStatusBar() {
+    var bar = $('<div id="id-emulator-status" aria-hidden="true"><span class="status-time"></span>' +
+      '<i class="fa fa-location-arrow"></i><i class="fa fa-signal"></i><i class="fa fa-wifi"></i><i class="fa fa-battery-full"></i></div>')
+    function tick() {
+      var now = new Date()
+      var minutes = now.getMinutes()
+      bar.children(".status-time").text((now.getHours() % 12 || 12) + ":" + (minutes < 10 ? "0" : "") + minutes)
+    }
+    tick()
+    setInterval(tick, 15000)
+    return bar
+  }
+
+  // The GPS skin has working keys under its screen. The rocker pad moves a
+  // highlight bar over whatever can be pressed, ENTER presses it, BACK leaves
+  // a list or a detail, FIND opens Locations and MAP centres the map.
+  function setupKeys() {
+    var keys = $('<div id="id-emulator-keys" role="group" aria-label="GPS keys">' +
+      '<div><button type="button" class="gps-key" data-key="find">FIND</button><button type="button" class="gps-key" data-key="back">BACK</button></div>' +
+      '<div class="gps-pad">' +
+        '<button type="button" data-key="up" aria-label="Up">&#9650;</button><button type="button" data-key="left" aria-label="Left">&#9664;</button>' +
+        '<button type="button" data-key="right" aria-label="Right">&#9654;</button><button type="button" data-key="down" aria-label="Down">&#9660;</button>' +
+      '</div>' +
+      '<div><button type="button" class="gps-key" data-key="enter">ENTER</button><button type="button" class="gps-key" data-key="map">MAP</button></div></div>')
+    var PRESSABLE = "button, a[href], .wig-list-item, input:not([type=hidden]), textarea, select"
+
+    function active() {
+      return document.documentElement.getAttribute("data-emulator-look") === "gps"
+    }
+    function shown(selector) {
+      return $("#id-emul").children(selector).not("[hidden]")
+    }
+    // The highlight always rests on something that can be pressed.
+    function selection() {
+      var all = $("#id-emul").find(PRESSABLE).filter(":visible").not(":disabled")
+      var current = all.filter(".gps-sel").first()
+      $("#id-emul .gps-sel").not(current).removeClass("gps-sel")
+      if (!current.length)
+        current = all.first().addClass("gps-sel")
+      return { all: all, current: current }
+    }
+    function move(step) {
+      var now = selection()
+      if (!now.all.length)
+        return
+      var index = (now.all.index(now.current) + step + now.all.length) % now.all.length
+      now.current.removeClass("gps-sel")
+      var next = now.all.eq(index).addClass("gps-sel")
+      if (next[0].scrollIntoView)
+        next[0].scrollIntoView({ block: "nearest" })
+    }
+    var queued = false
+    function refresh() {
+      if (queued)
+        return
+      queued = true
+      requestAnimationFrame(function() {
+        queued = false
+        if (active())
+          selection()
+        else
+          $("#id-emul .gps-sel").removeClass("gps-sel")
+      })
+    }
+
+    keys.on("click", "button", function() {
+      var popup = shown("#id-messagebox, #id-getinput, #id-splashscreen").length
+      switch (this.dataset.key) {
+        case "up": case "left": move(-1); break
+        case "down": case "right": move(1); break
+        case "enter":
+          var target = selection().current
+          if (target.is("input, textarea, select")) target.trigger("focus")
+          else if (target.length) target[0].click()
+          break
+        case "back":
+          if (popup) break
+          if (shown("#id-detailscreen").length) $("#id-detailscreen-ok").trigger("click")
+          else if (shown("#id-listscreen").length) $("#id-listscreen-back").trigger("click")
+          break
+        case "find":
+          if (!popup && shown("#id-listscreen").attr("data-category") !== "1")
+            $('#emulator-panel .mobile-category-bar button[data-category="1"]').trigger("click")
+          break
+        case "map":
+          $('[title="Center on player"]').each(function() { this.click() })
+          break
+      }
+    })
+    $(document).on("mouseenter", "#id-emul " + PRESSABLE.split(", ").join(", #id-emul "), function() {
+      if (active()) {
+        $("#id-emul .gps-sel").removeClass("gps-sel")
+        $(this).addClass("gps-sel")
+      }
+    })
+    keys.refresh = refresh
+    keys.watch = function(screen) {
+      new MutationObserver(refresh).observe(screen, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "disabled"] })
+    }
+    return keys
   }
 
   var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Atlas"]]
@@ -134,6 +239,17 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     var button = $("#id-emulator-look")
     var index = 0
     var renderReadout = setupReadout()
+    var status = setupStatusBar()
+    var keys = setupKeys()
+    // The Emulator window is built on first use, so the extras join it then.
+    function dress() {
+      var panel = $("#emulator-panel")
+      if (!panel.length || status.parent().is(panel))
+        return
+      panel.prepend(status).append(keys)
+      keys.watch(document.getElementById("id-emul"))
+    }
+    $(document).on("dialogopen", function() { setTimeout(apply) })
     try {
       var saved = localStorage.getItem(KEY)
       LOOKS.forEach(function(look, i) { if (look[0] === saved) index = i })
@@ -145,7 +261,9 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       document.documentElement.setAttribute("data-emulator-look", column ? "default" : LOOKS[index][0])
       button.prop("disabled", column).find(".toggle-state").text(column ? "Window only" : LOOKS[index][1])
       button.attr("aria-label", "Emulator skin: " + LOOKS[index][1] + ". Activate to change.")
+      dress()
       renderReadout()
+      keys.refresh()
       $(document).trigger("webwigo-emulator-skin", [document.documentElement.getAttribute("data-emulator-look")])
     }
 

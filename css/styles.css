@@ -673,7 +673,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 /* A phone opens on a centred welcome card under the green pin: the logo, one
    button and the file types. Files cannot be dropped there, so no drop hint. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
-    #id-start-card#id-start-card {
+    #id-start-card {
         left: 16px;
         right: 16px;
         top: calc(50% + var(--webwigo-toolbar-height, 58px) / 2 + 26px);
@@ -700,7 +700,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 /* Short screens have no room under the pin: the card sits on the bottom edge
    without the logo, and always shows its button. */
 @media (max-width: 700px) and (max-height: 640px), (max-height: 480px) and (pointer: coarse) {
-    #id-start-card#id-start-card {
+    #id-start-card {
         top: auto;
         bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         max-height: calc(100dvh - var(--webwigo-toolbar-height, 58px) - 32px);
@@ -742,7 +742,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 .leaflet-tooltip-top.player-tip::before { border-top-color: #16243a; }
 
 @media (max-width: 700px) {
-    #id-start-card { left: 10px; right: 10px; bottom: 84px; width: auto; }
     #id-start-drop { font-size: 20px; }
 }
 

@@ -53,7 +53,8 @@ define([
     var wide = !window.webwigoSheetLayout()
     var skin = document.documentElement.getAttribute("data-emulator-look")
     var viewport = [window.innerWidth, window.innerHeight, wide, viewMode === "full", skin].join("/")
-    var floats = wide && ({ phone: 70, gps: 58, atlas: 70 }[skin] || 62)
+    // 60px lines the window up with the map controls beside it.
+    var floats = wide && 60
     if (viewport === lastViewport)
       return
     lastViewport = viewport

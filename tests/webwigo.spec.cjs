@@ -674,7 +674,7 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   await layout.click()
   await expect(layout).toContainText("Window")
   await page.keyboard.press("Escape")
-  await expect(sheet.locator(".emulator-view-control")).toBeVisible()
+  await expect(sheet.locator(".emulator-view-control")).toBeHidden()
   await page.setViewportSize({ width: 390, height: 760 })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
   await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "window")
@@ -1094,52 +1094,20 @@ test("desktop emulator keeps the height chosen with its bottom edge", async ({ p
   await resizeBy(50)
 })
 
-test("View menu switches height and restores the emulator from map only", async ({ page }) => {
+test("no skin shows the View menu and the window keeps its steady height", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
-  await page.locator("#id-splashscreen-play").click()
   const panel = page.locator("#emulator-panel")
-  const view = panel.getByRole("combobox", { name: "Emulator view" })
-  const restore = page.getByRole("button", { name: "Show emulator" })
-  await page.setViewportSize({ width: 1280, height: 700 })
-  await expect(view).toBeVisible()
-  await view.selectOption("full")
-  await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBe(48)
-  await expect.poll(async () => Math.round((await panel.boundingBox()).height)).toBe(652)
-  // A waiting message cannot be put away: Map only unlocks once it is answered.
-  await expect(view.locator('option[value="map"]')).toBeDisabled()
-  await message(page).getByRole("button", { name: "Gameplay" }).click()
-  await message(page).getByRole("button", { name: "Ok" }).click()
-  await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
-  await expect(view.locator('option[value="map"]')).toBeEnabled()
-  await view.selectOption("map")
-  await expect(panel).toBeHidden()
-  await expect(restore).toBeFocused()
-  expect((await restore.boundingBox()).y).toBeLessThan(48)
-  await restore.click()
-  await expect(view).toBeFocused()
-  await expect(view).toHaveValue("full")
-  await expect(page.locator("#id-detailscreen-desc")).toBeVisible()
-  await view.selectOption("grow")
-  await expect(view).toHaveValue("grow")
-  await view.selectOption("map")
-  await restore.click()
-  await expect(view).toHaveValue("grow")
-
-  // The Phone, GPS and Cartographer skins have no View menu and go back to the steady height.
-  await page.getByRole("button", { name: "Settings" }).click()
-  await page.locator("#id-emulator-look").click()
-  await expect(view).toBeHidden()
-  await expect(page.locator(".emulator-dialog")).toHaveAttribute("data-view", "steady")
+  const view = panel.locator(".emulator-view-control")
+  await expect(panel).toBeVisible()
+  for (let skin = 0; skin < 4; skin++) {
+    await expect(view).toBeHidden()
+    await expect(page.locator(".emulator-dialog")).toHaveAttribute("data-view", "steady")
+    // Every skin sits level with the map controls.
+    const zoomTop = (await page.locator("#id-emap .leaflet-control-zoom").boundingBox()).y
+    await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBe(Math.round(zoomTop))
+    await page.evaluate(() => document.getElementById("id-emulator-look").click())
+  }
   await page.evaluate(() => localStorage.removeItem("webwigo-emulator-look"))
-  await page.locator("#id-emulator-look").click()
-  await page.locator("#id-emulator-look").click()
-  await page.locator("#id-emulator-look").click()
-  await expect(view).toBeVisible()
-
-  // Phones move the sheet with its handle, so the View menu is desktop only.
-  await page.setViewportSize({ width: 320, height: 700 })
-  await expect(view).toBeHidden()
-  await expect(panel.locator(".mobile-title")).toBeVisible()
 })
 
 test("desktop messages grow around their image and keep actions visible on short windows", async ({ page }) => {
@@ -1172,8 +1140,8 @@ test("desktop messages grow around their image and keep actions visible on short
   // Steady height is the default: the window stays as tall as it was for the
   // poster, the message scrolls inside it and the buttons stay in view.
   await expect.poll(async () => (await panel.boundingBox()).height).toBe(splashHeight)
-  // The window floats 14px under the toolbar and 14px above the bottom edge.
-  expect(Math.round(splashHeight)).toBe(800 - 48 - 14 - 14)
+  // The window floats 12px under the toolbar, level with the map controls, and 14px above the bottom edge.
+  expect(Math.round(splashHeight)).toBe(800 - 48 - 12 - 14)
   await expect(skip).toBeInViewport({ ratio: 1 })
   await page.mouse.move(600, 300)
   const edge = await panel.boundingBox()
@@ -1183,10 +1151,6 @@ test("desktop messages grow around their image and keep actions visible on short
   await page.mouse.up()
   await expect.poll(async () => Math.round(splashHeight - (await panel.boundingBox()).height)).toBeGreaterThan(40)
 
-  // View > Grow wraps the window around its contents instead.
-  await panel.getByRole("combobox", { name: "Emulator view" }).selectOption("grow")
-  await expect.poll(() => body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
-  await expect(skip).toBeInViewport({ ratio: 1 })
 
   await page.setViewportSize({ width: 1280, height: 420 })
   await expect.poll(() => body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
@@ -1593,7 +1557,7 @@ test("the desktop console docks under the map and every page stays reachable", a
   await page.evaluate(() => localStorage.removeItem("webwigo-debug-panel"))
 })
 
-test("Dark mode switches the whole site to black and is remembered", async ({ page }) => {
+test("Dark mode switches the whole site to the Midnight look and is remembered", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const root = page.locator("html")
@@ -1604,9 +1568,11 @@ test("Dark mode switches the whole site to black and is remembered", async ({ pa
   await toggle.click()
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
   await expect(root).toHaveAttribute("data-theme", "dark")
-  await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(0, 0, 0)")
-  await expect(page.locator("#emulator-panel")).toHaveCSS("background-color", "rgb(0, 0, 0)")
-  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("color", "rgb(111, 176, 255)")
+  await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(10, 47, 107)")
+  await expect(page.locator("#emulator-panel")).toHaveCSS("background-color", "rgb(18, 31, 61)")
+  // The main action takes the Wherigo site's orange; toolbar buttons never do.
+  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 127, 53)")
+  await expect(page.locator("#id-tab-btn-playstop")).not.toHaveCSS("background-color", "rgb(255, 127, 53)")
   await expect(page.locator("#id-emap .leaflet-tile-pane")).toHaveCSS("filter", /invert/)
 
   await page.reload({ waitUntil: "networkidle" })
@@ -1614,5 +1580,5 @@ test("Dark mode switches the whole site to black and is remembered", async ({ pa
   await page.locator("#id-webwigo-more-menu").click()
   await page.getByRole("button", { name: "Dark mode" }).click()
   await expect(root).not.toHaveAttribute("data-theme", "dark")
-  await expect(page.locator("#header")).not.toHaveCSS("background-color", "rgb(0, 0, 0)")
+  await expect(page.locator("#header")).not.toHaveCSS("background-color", "rgb(10, 47, 107)")
 })

@@ -420,7 +420,7 @@ test.describe("touch navigation", () => {
     await about.tap()
     const aboutDialog = page.getByRole("dialog", { name: "About WebWigo" })
     await expect(aboutDialog).toBeVisible()
-    await expect(aboutDialog.getByRole("heading")).toHaveCSS("font-size", "16px")
+    await expect(aboutDialog.getByRole("heading")).toHaveCSS("font-size", "17px")
     await page.getByRole("button", { name: "Close", exact: true }).tap()
     await expect(more).toBeFocused()
     const tools = more

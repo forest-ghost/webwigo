@@ -575,7 +575,7 @@
   #header #id-tab-btn-basemap::before { content: "\f0ac"; content: "\f0ac" / ""; }
   #header #id-tab-btn-hidden-zones::before { content: "\f06e"; content: "\f06e" / ""; }
   #header #id-emulator-look::before { content: "\f108"; content: "\f108" / ""; }
-  #header #id-mobile-layout::before { content: "\f10b"; content: "\f10b" / ""; font-size: 22px; }
+  #header #id-mobile-layout::before { content: "\f0db"; content: "\f0db" / ""; }
   #header #id-fullscreen-btn::before { content: "\f065"; content: "\f065" / ""; }
   #header #id-webwigo-about-link::before { content: "\f129"; content: "\f129" / ""; }
   #header .toolbar-dropdown .dropdown-menu a[href^="classic"]::before { content: "\f08e"; content: "\f08e" / ""; }
@@ -814,4 +814,43 @@
 /* A message or an input must be answered first, so it offers no way to the map. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
   #emulator-panel.mobile-locked .mobile-view-map { display: none !important; }
+}
+
+/* Phone Cartridge info: the same white rounded drop-down as the Menu and the
+   Load panel, and Back to Map on the Code and Data pages as a white pill. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #header #id-tab-info-toaster {
+    left: auto;
+    right: 6px;
+    top: calc(var(--webwigo-toolbar-height) + 5px);
+    width: min(310px, calc(100vw - 12px));
+    max-width: none;
+    padding: 6px;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 10px 30px #10204040;
+    color: #14315a;
+    font: 500 15px/1.35 Inter, Arial, sans-serif;
+  }
+  #header #id-tab-info-toaster > div { display: block !important; padding: 6px 14px; border-radius: 14px; background: #f1f4f8; }
+  #header #id-tab-info-toaster > div > div { display: flex !important; gap: 12px; padding: 8px 0; }
+  #header #id-tab-info-toaster > div > div + div { border-top: 1px solid #e0e6ee; }
+  #header #id-tab-info-toaster .info-label { display: block; flex: none; width: 92px; color: #62748c; font-size: 13px; font-weight: 600; }
+  #header #id-tab-info-toaster .info-value { display: block; min-width: 0; font-size: 15px; font-weight: 600; }
+
+  #header .menu > .return-to-map > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 19px;
+    background: white;
+    color: var(--webwigo-blue);
+    font: 600 14px/1 Inter, Arial, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  #id-data .thumbnail { padding: 0; border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px #10204014, 0 3px 10px #1020400f; }
+  #id-data .thumbnail p { padding: 6px 4px; font-size: 13px; font-weight: 600; color: #14315a; }
 }

@@ -71,8 +71,11 @@ define([
     })
     toolsMenu.parent().on("show.bs.dropdown", function() {
       if (!compact.matches) return
+      // Until a cartridge is loaded every Tools item is disabled, so the menu
+      // opens on Settings instead.
+      var loaded = !$("#id-tab-btn-info").prop("disabled")
       groups.forEach(function(group) {
-        group.details.prop("open", group.menu === toolsMenu)
+        group.details.prop("open", (group.menu === toolsMenu) === loaded)
       })
       toolsMenu.scrollTop(0)
     })

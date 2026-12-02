@@ -146,6 +146,9 @@ define([
             classes    : { "ui-dialog": "vdlg-margin-top emulator-dialog" },
             position   : { my: "right top", at: "right top+48", of: window },
             minWidth   : 0,
+            // Escape belongs to the game's own lists and dialogs; it must not
+            // close the Emulator, which has no way back short of a reload.
+            closeOnEscape: false,
             width      : Math.min(400, Math.max(0, window.innerWidth - 24)),
             maxHeight  : Math.max(120, window.innerHeight - 60),
             dragStop: function() {
@@ -205,6 +208,8 @@ define([
         }
         resetPanel()
         mEMU.Start()
+        // Every skin names the cartridge in the title bar, as the Phone skin does.
+        $("#id-emul").dialog("option", "title", mRDR.getReader().getCartMetaData().name || "Emulator")
         $.fn.fullpage.moveTo(SECTION_HOME)
       })
 

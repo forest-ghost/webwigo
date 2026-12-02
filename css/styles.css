@@ -258,22 +258,27 @@ li > a {
     text-align: left;
 }
 
-#id-tab-info-toaster {
-    width                : 512px;
-    padding              : 16px 16px 16px 16px;
-    z-index              : 5000;
+/* Cartridge info: a white rounded card like the Tools menu, dropping from
+   under Tools (js/app/info.js sets --info-right). Phones place it in mobile.css. */
+#header #id-tab-info-toaster {
+    left: auto;
+    right: var(--info-right, 16px);
+    top: 53px;
+    width: 400px;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 10px 30px #10204040;
+    color: #14315a;
+    font: 500 15px/1.35 Inter, Arial, sans-serif;
+    z-index: 5000;
 }
-
-.info-label {
-    display  : table-cell;
-    width    : 96px;
-    font-size: 16px;
-}
-
-.info-value {
-    display  : table-cell;
-    font-size: 16px;
-}
+#header #id-tab-info-toaster > div { display: block !important; padding: 6px 14px; border-radius: 14px; background: #f1f4f8; }
+#header #id-tab-info-toaster > div > div { display: flex !important; gap: 12px; padding: 8px 0; }
+#header #id-tab-info-toaster > div > div + div { border-top: 1px solid #e0e6ee; }
+#header #id-tab-info-toaster .info-label { display: block; flex: none; width: 92px; color: #62748c; font-size: 13px; font-weight: 600; }
+#header #id-tab-info-toaster .info-value { display: block; min-width: 0; font-size: 15px; font-weight: 600; }
 
 #id-tab-load-toaster, #id-tab-info-toaster {
     max-height: calc(100dvh - 64px);
@@ -617,6 +622,12 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
         min-width: 0;
         padding-inline: 14px;
     }
+    /* Play, Stop and Reload carry a word like Load, Tools and Settings. */
+    #header #menu-left > li > :is(#id-tab-btn-playstop, #id-toolbar-reload) { display: inline-flex; align-items: center; gap: 6px; }
+    #header #id-tab-btn-playstop > .fa { font-size: 18px; }
+    #header #id-tab-btn-playstop::after { content: "Play"; }
+    #header .cartridge-running #id-tab-btn-playstop::after { content: "Stop"; }
+    #header #id-toolbar-reload::after { content: "Reload"; }
 
     #header .tab-toaster, #header .dropdown-menu, .info-label, .info-value { font-size: 14px; }
     #header #id-tab-gpsr-toaster { font-size: 16px; }
@@ -667,11 +678,10 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 }
 
 #id-start-card[hidden] { display: none; }
-#id-start-card .start-logo { display: none; }
 #id-start-card .start-drop-hint { font-style: normal; }
 
-/* A phone opens on a centred welcome card under the green pin: the logo, one
-   button and the file types. Files cannot be dropped there, so no drop hint. */
+/* A phone opens on a centred welcome card under the green pin: one button
+   and the file types. Files cannot be dropped there, so no drop hint. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
     #id-start-card {
         left: 16px;
@@ -687,7 +697,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
         overflow: auto;
         text-align: center;
     }
-    #id-start-card .start-logo { display: block; margin: 0 auto 12px; border-radius: 14px; box-shadow: 0 6px 14px #0f59c140; }
     #id-start-card h2 { font-size: 21px; }
     #id-start-card p { margin-bottom: 16px; }
     #id-start-choose { display: block; width: 100%; min-height: 52px; border-radius: 26px; font-size: 17px; }
@@ -698,7 +707,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     #header #menu-left > .reload-action:has(#id-toolbar-reload:disabled) { display: none; }
 }
 /* Short screens have no room under the pin: the card sits on the bottom edge
-   without the logo, and always shows its button. */
+   and always shows its button. */
 @media (max-width: 700px) and (max-height: 640px), (max-height: 480px) and (pointer: coarse) {
     #id-start-card {
         top: auto;
@@ -706,7 +715,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
         max-height: calc(100dvh - var(--webwigo-toolbar-height, 58px) - 32px);
         padding: 16px 18px 14px;
     }
-    #id-start-card .start-logo { display: none; }
     #id-start-card p { margin-bottom: 12px; }
 }
 

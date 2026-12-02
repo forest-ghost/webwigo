@@ -161,6 +161,31 @@
     text-decoration: none !important;
   }
   #emulator-panel .wig-btn-large + .wig-btn-large { margin-top: 10px; }
+  /* Focus that follows a click or an answered message shows no ring; the keyboard gets the blue one. */
+  #emulator-panel .wig-btn-large:focus { outline: 0; }
+  #emulator-panel .wig-btn-large:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+  /* One title place in every screen: the cartridge name on the left. */
+  #emulator-panel .ui-dialog-title { margin-right: auto; }
+  /* The distance on a detail is a slim white line, as on a phone. */
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing { padding-top: 0; margin-bottom: 8px; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-btn-small {
+    height: auto;
+    min-height: 0;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 14px;
+    background: white;
+    box-shadow: var(--emu-block-shadow);
+    color: #17385f;
+    text-decoration: none !important;
+    cursor: default;
+  }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing :is(.wig-table, .wig-row) { display: flex; align-items: center; width: 100%; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-cell { display: block; width: auto !important; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-cell:last-child { margin-left: auto; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-distance { font-size: 16px; font-weight: 700; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing img { height: 20px; }
+  [data-emulator-look="default"] #emulator-panel .wig-arrived { color: #1b7a3d; }
   #emulator-panel .wig-btn-large:is(:hover, :focus, :active) {
     background: var(--emu-block-hover) !important;
     border-color: var(--emu-block-line);

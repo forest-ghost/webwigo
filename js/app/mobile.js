@@ -36,7 +36,7 @@ define([], function() {
 
     // Vertical layout: the map is a fifth category under the other four and
     // the simulated position stays along the bottom of the screen.
-    var foot = $('<div class="mobile-vertical-foot"><button type="button" class="mobile-map-row"><i class="fa fa-map-o" aria-hidden="true"></i><span><b>Map</b><small></small></span><i class="fa fa-angle-right" aria-hidden="true"></i></button></div>').appendTo(panel)
+    var foot = $('<div class="mobile-vertical-foot"><button type="button" class="mobile-map-row"><i class="fa fa-map-o" aria-hidden="true"></i><span><b>Map</b><small>Move the player and see the zones</small></span><i class="fa fa-angle-right" aria-hidden="true"></i></button></div>').appendTo(panel)
     var position = $('<button type="button" id="id-mobile-position" title="Turn the simulated GPS on or off"><span></span></button>').appendTo(document.body)
     foot.on("click", "button", function() { resize("hidden") })
     position.on("click", function() { $("#id-gpsr-toggle-onoff").trigger("click") })
@@ -152,7 +152,6 @@ define([], function() {
         if (this.hasAttribute("data-empty") !== empty)
           this.toggleAttribute("data-empty", empty)
       })
-      foot.find("small").text($("#id-mainscreen-items-1 .wig-text-item").first().text())
 
       var open = (detail.length ? detail : list).attr("data-category")
       tabs.each(function() {

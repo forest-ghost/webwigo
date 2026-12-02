@@ -100,6 +100,10 @@ define([
     },
     show: function() {
       this.render()
+      // On a desktop the card drops from under Tools, where its menu opens.
+      var tools = document.querySelector("#header .toolbar-dropdown")
+      var bounds = tools && tools.getBoundingClientRect()
+      this.el.style.setProperty("--info-right", bounds && bounds.width ? Math.max(6, window.innerWidth - bounds.right) + "px" : "")
       this.$el.show()
     },
     hide: function() {

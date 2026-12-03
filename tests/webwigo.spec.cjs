@@ -1723,6 +1723,20 @@ test("an iPhone-style keyboard keeps the toolbar and the answer box in view", as
   }).toBeLessThanOrEqual(520)
   await expect.poll(async () => Math.round((await input.boundingBox()).y)).toBeGreaterThanOrEqual(120 + 58)
 
+  // Safari can slide the page up by the keyboard's whole height, so nothing
+  // is left under the visible part. The toolbar and the sheet still follow.
+  await keyboard(400, 360)
+  await expect(page.locator("html")).toHaveClass(/webwigo-keyboard-open/)
+  await expect.poll(async () => Math.round((await page.locator("#header").boundingBox()).y)).toBe(360)
+  await expect.poll(async () => {
+    const box = await panel.boundingBox()
+    return [Math.round(box.y), Math.round(box.y + box.height)]
+  }).toEqual([360 + 58, 760])
+  await expect.poll(async () => {
+    const box = await ok.boundingBox()
+    return box.y >= 360 + 58 && box.y + box.height <= 760
+  }).toBe(true)
+
   // Keyboard away: everything returns.
   await keyboard(760, 0)
   await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)

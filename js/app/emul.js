@@ -112,9 +112,13 @@ define([
         var updateVisibleArea = function() {
           var inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
           // Only an on-screen keyboard insets the page. Smaller differences are
-          // browser bars settling and would leave a gap under the panel.
+          // browser bars settling and would leave a gap under the panel. An
+          // iPhone may slide the page up by the keyboard's whole height, which
+          // leaves no inset at all, so the keyboard is judged by the height
+          // it takes and not by the inset.
           var height = viewport.height
-          if (inset < 60) {
+          var keyboard = window.innerHeight - viewport.height >= 60
+          if (!keyboard) {
             inset = 0
             height = window.innerHeight
           }
@@ -123,7 +127,6 @@ define([
           // An iPhone slides the page up under its keyboard instead of
           // resizing it. The toolbar follows the part that is still showing,
           // and the field being typed in is brought above the keyboard.
-          var keyboard = inset > 0
           document.documentElement.style.setProperty("--webwigo-viewport-top", (keyboard ? Math.max(0, viewport.offsetTop) : 0) + "px")
           document.documentElement.classList.toggle("webwigo-keyboard-open", keyboard)
           if (keyboard)

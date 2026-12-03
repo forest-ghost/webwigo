@@ -351,7 +351,7 @@
   #id-listscreen[data-category="1"] :is(.wig-list-description, .wig-list-routing) { display: none; }
   #id-detailscreen { display: flex; flex-direction: column; }
   #id-detailscreen[hidden] { display: none; }
-  #id-detailscreen-name { order: -1; margin: 0 0 8px; text-align: left; color: #0a2a5c; }
+  #id-detailscreen-name { order: -1; margin: 0 0 8px; text-align: center; color: #0a2a5c; }
   .mobile-task-state { align-self: flex-start; padding: 4px 10px; background: #edf4ff; border-radius: 12px; }
   .emulator-dialog :is(#id-detailscreen-items,#id-getinput) .wig-btn,
   .emulator-dialog #id-messagebox button + button { background: #e7f0ff; border-color: #d8e6fa; color: #0b52b8; }

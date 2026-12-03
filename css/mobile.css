@@ -853,3 +853,8 @@
   #id-data .thumbnail { padding: 0; border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px #10204014, 0 3px 10px #1020400f; }
   #id-data .thumbnail p { padding: 6px 4px; font-size: 13px; font-weight: 600; color: #14315a; }
 }
+
+/* An item, character, zone or task: its name sits centred over its picture. */
+#emulator-panel:has(#id-detailscreen:not([hidden])) .mobile-title,
+#emulator-panel #id-detailscreen-name { text-align: center; }
+#emulator-panel #id-detailscreen-img { display: block; margin-left: auto; margin-right: auto; }

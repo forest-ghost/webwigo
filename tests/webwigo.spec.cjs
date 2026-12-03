@@ -1066,6 +1066,44 @@ test("a category list closes with its button or a swipe down, and empty lists do
   await expect(page.locator("#id-mainscreen:not([hidden])")).toHaveCount(1)
   await expect(panel).not.toHaveClass(/mobile-player-hidden/)
 })
+
+test("closing a full screen detail on a phone brings the map and sheet back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  const categories = page.getByRole("navigation", { name: "Cartridge categories" })
+  const panel = page.locator("#emulator-panel")
+  // Every category with something in it: open a detail, go full screen, close.
+  let checked = 0
+  for (const name of ["Locations", "You see", "Inventory", "Tasks"]) {
+    await categories.getByRole("button", { name }).click()
+    await expect(page.locator("#id-listscreen:not([hidden])")).toHaveAttribute("data-category", /./)
+    const items = page.locator("#id-listscreen .wig-list-item")
+    if (!(await items.count())) {
+      await page.getByRole("button", { name: "Close list" }).click()
+      continue
+    }
+    await items.first().click()
+    await expect(page.locator("#id-detailscreen:not([hidden])")).toHaveCount(1)
+    // A swipe up on the title bar takes the sheet to full screen.
+    const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+    await page.mouse.move(bar.x + 120, bar.y + bar.height - 4)
+    await page.mouse.down()
+    await page.mouse.move(bar.x + 120, bar.y + 2, { steps: 4 })
+    await page.mouse.up()
+    await expect(panel).toHaveClass(/mobile-player-expanded/)
+    await page.getByRole("button", { name: "Close", exact: true }).click()
+    await expect(page.locator("#id-mainscreen:not([hidden])")).toHaveCount(1)
+    // The sheet drops back so the map shows above the tabs, not a blank panel.
+    await expect(panel).not.toHaveClass(/mobile-player-expanded/)
+    const header = await page.locator("#header").boundingBox()
+    expect((await panel.boundingBox()).y - header.y - header.height).toBeGreaterThan(200)
+    checked++
+  }
+  expect(checked).toBeGreaterThan(1)
+})
 test("desktop emulator keeps the height chosen with its bottom edge", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const panel = page.locator(".emulator-dialog")

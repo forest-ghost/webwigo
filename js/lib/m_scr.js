@@ -63,16 +63,36 @@ define([
     return obj.level
   }
 
+  // A screen with a picture waits for it (up to a second) before it is
+  // shown, so its text does not flash higher up and then jump down. The
+  // screen it replaces stays in view meanwhile, and later operations wait
+  // their turn. Clear() drops a screen that is still waiting.
+  var PREPARE_LIMIT = 1000
+  var _generation = 0
   var _qexec_running = false
   function qexec() {
     if (_queue.length > 0) {
       _qexec_running = true
       _.delay(function() {
         var op = _queue.shift()
-        if (op) {
+        if (!op)
+          return qexec()
+        var obj = op.f === qshow && typeof op.p !== "number" ? op.p : null
+        if (!obj || !obj.prepare) {
           op.f(op.p)
+          return qexec()
+        }
+        var generation = _generation
+        var done = false
+        function go() {
+          if (done) return
+          done = true
+          if (generation === _generation)
+            op.f(op.p)
           qexec()
         }
+        setTimeout(go, PREPARE_LIMIT)
+        Promise.resolve().then(obj.prepare).then(go, go)
       }, 0)
     } else {
       _qexec_running = false
@@ -173,6 +193,7 @@ define([
       r = clear(level)
     } else {
       _queue.length = 0
+      _generation++
       for(var i = 0 ; i < NLEVELS ; i++)
         r = r | clear(i)
     }

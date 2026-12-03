@@ -131,6 +131,7 @@ define([
     var gobj = {
       object: $(_.template(mTPL.splash)(data)),
       level : mSCR.LEVEL_INI,
+      prepare: function() { return mTPL.preload(data.media) },
       update: null,
       onshow: function() {
         watchScrollCue(gobj.object, gobj.object.find("#id-splashscreen-description")[0])
@@ -205,6 +206,7 @@ define([
     var gobj = {
       object: $(_.template(mTPL.inpbox)(data)),
       level : mSCR.LEVEL_TOP,
+      prepare: function() { return mTPL.preload(data.media) },
       update: null,
       onshow: function() {
         mTPL.setimage(data)
@@ -264,6 +266,7 @@ define([
     var gobj = {
       object: $(_.template(mTPL.msgbox)(data)),
       level : mSCR.LEVEL_TOP,
+      prepare: function() { return mTPL.preload(data.media) },
       update: null,
       onshow: function() {
         watchScrollCue(gobj.object, gobj.object.find(".wig-message-body")[0])
@@ -482,6 +485,7 @@ define([
     var gobj = {
       object: $(_.template(mTPL.dtl__0)(data)),
       level : mSCR.LEVEL_3RD,
+      prepare: function() { return mTPL.preload(data.media) },
       update: function() {
         var item = __itembyobjidx(_screens[screenidx].items, objidx)
         if (item != undefined) {

@@ -66,6 +66,32 @@ define([
     })
   }
 
+  // Loads and decodes a picture before its screen is shown, so the text
+  // does not appear first and then jump down when the picture arrives.
+  // The decoded image is kept so the screen's own <img> finds it ready.
+  var _ready = {}
+  _this.preload = function(media) {
+    return new Promise(function(resolve) {
+      if (!media)
+        return resolve()
+      mWIG.getImage(media, function(src) {
+        if (!src)
+          return resolve()
+        if (_ready[src])
+          return _ready[src].then(resolve)
+        var img = new Image()
+        _ready[src] = new Promise(function(done) {
+          img.onload = function() {
+            (img.decode ? img.decode() : Promise.resolve()).catch(function() {}).then(function() { done(img) })
+          }
+          img.onerror = function() { delete _ready[src]; done() }
+        })
+        img.src = src
+        _ready[src].then(resolve)
+      })
+    })
+  }
+
   _this.setimage = function(data) {
     if (data.media)
       __setmedia("#"+data.id+"-img", data.media)

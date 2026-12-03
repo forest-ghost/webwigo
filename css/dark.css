@@ -114,6 +114,8 @@ html[data-theme="dark"][data-emulator-look="default"] #emulator-panel {
   background: var(--dk-surface) !important;
   color: var(--dk-ink);
 }
+/* A task's state keeps a dark green pill, so its light text stays readable. */
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel#emulator-panel .mobile-task-state { background: #12432a; color: #9be6b5; }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(#id-emul, .ui-dialog-titlebar, .ui-dialog-title, .mobile-title, .wig-text, .wig-header, h1, h2, h3, h4, h5, p, label, .mobile-game-heading, .mobile-task-state) { color: var(--dk-ink); }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > :is(#id-emul, .ui-dialog-titlebar) { background: var(--dk-surface) !important; border-color: var(--dk-line) !important; }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > .ui-dialog-titlebar { background: var(--dk-raise) !important; }

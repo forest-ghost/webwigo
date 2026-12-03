@@ -1122,8 +1122,17 @@ test("closing a full screen detail on a phone brings the map and sheet back", as
     await page.mouse.move(bar.x + 120, bar.y + 2, { steps: 4 })
     await page.mouse.up()
     await expect(panel).toHaveClass(/mobile-player-expanded/)
-    await page.getByRole("button", { name: "Close", exact: true }).click()
+    // Full screen, the blue bar holds Back at the top left with the category
+    // beside it, and the name sits in its own bar. Back steps from the
+    // detail to its list, then from the list to the map.
+    const top = page.locator("#screen-bar")
+    await expect(top.locator(".screen-where")).toHaveText(name)
+    await expect(page.locator("#id-toolbar-reload")).toBeHidden()
+    await top.getByRole("button", { name: "Back to " + name }).click()
+    await expect(page.locator("#id-listscreen:not([hidden])")).toHaveCount(1)
+    await top.getByRole("button", { name: "Close list" }).click()
     await expect(page.locator("#id-mainscreen:not([hidden])")).toHaveCount(1)
+    await expect(top).toBeHidden()
     // The sheet drops back so the map shows above the tabs, not a blank panel.
     await expect(panel).not.toHaveClass(/mobile-player-expanded/)
     const header = await page.locator("#header").boundingBox()
@@ -1479,8 +1488,10 @@ test("the vertical phone layout lists five categories and returns from the map",
   await page.locator("#id-splashscreen-play").click()
   await message(page).getByRole("button", { name: "Gameplay" }).click()
   await message(page).getByRole("button", { name: "Ok" }).click()
-  const back = page.locator("#emulator-panel .mobile-back")
-  const title = page.locator("#emulator-panel .mobile-title")
+  // Every screen but the menu turns the blue bar into its own top bar:
+  // a round Back at the top left and the screen's name in the middle.
+  const back = page.locator("#screen-bar .screen-back")
+  const title = page.locator("#screen-bar .screen-where")
   // Answering the last message lands on the map, not on the menu.
   await expect(title).toHaveText("Map")
   await expect(page.locator("#id-emul")).toBeHidden()
@@ -1489,6 +1500,9 @@ test("the vertical phone layout lists five categories and returns from the map",
   await back.click()
 
   // Home: four cartridge categories, then the map, with the position below.
+  // The menu has nothing to go back to, so the toolbar returns.
+  await expect(page.locator("#screen-bar")).toBeHidden()
+  await expect(page.locator("#id-toolbar-reload")).toBeVisible()
   const panel = page.locator("#emulator-panel")
   await expect(page.locator("#id-mainscreen .wig-btn-large")).toHaveCount(4)
   await expect(page.locator("#id-mainscreen-items-4")).toBeVisible()
@@ -1503,13 +1517,13 @@ test("the vertical phone layout lists five categories and returns from the map",
   await mapRow.click()
   await expect(title).toHaveText("Map")
   await expect(page.locator("#id-emul")).toBeHidden()
-  await expect(back).toHaveText("Menu")
+  await expect(back).toHaveAttribute("aria-label", "Back to Menu")
   await back.click()
   await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
 
   await page.locator("#id-mainscreen-items-3").click()
   await expect(title).toHaveText("Inventory")
-  await expect(back).toHaveText("Menu")
+  await expect(back).toHaveAttribute("aria-label", "Back to Menu")
   await back.click()
   await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
 })
@@ -1964,7 +1978,8 @@ test("a zone's compass sits at the bottom, just above the buttons, on every layo
     await page.locator("#id-listscreen-items button").first().click()
 
     const compass = page.locator("#id-detailscreen .wig-compass")
-    await expect(compass).toContainText("151m")
+    // The test browser's region is the US, so distances start in feet.
+    await expect(compass).toContainText("495ft")
     await expect(compass).toContainText("East · 90°")
     // A long description scrolls under it, so the compass stays in view.
     await expect(compass).toBeInViewport({ ratio: 1 })
@@ -1979,6 +1994,39 @@ test("a zone's compass sits at the bottom, just above the buttons, on every layo
       expect(panel.y + panel.height - (box.y + box.height)).toBeLessThan(20)
     }
   }
+})
+
+test("Settings switches distances between feet and miles and metres and kilometres", async ({ page }) => {
+  const lua = fixture("gameplay.lua").toString().replace(/function cart:OnStart\(\)[\s\S]*?return cart/,
+    "function cart:OnStart() end\nreturn cart")
+  await load(page, "units.lua", Buffer.from(lua))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
+  await page.evaluate(() => new Promise(resolve => {
+    require(["lib/m_wig"], wig => {
+      wig.trigger("evt-wig-refresh-objects", {
+        zones: [{ idx: 1, name: "Far gate", description: "", distance: 2500, bearing: 0, commands: [] }],
+        items: [], inven: [], tasks: [],
+      })
+      resolve()
+    })
+  }))
+  await page.locator("#id-mainscreen-items-1").click()
+  const chip = page.locator("#id-listscreen-items-0-routing")
+  await expect(chip).toHaveText("1.5mi")
+  await page.locator("#id-listscreen-items-0").click()
+  const compass = page.locator("#id-detailscreen .wig-compass-distance")
+  await expect(compass).toHaveText("1.5mi")
+
+  const units = page.locator("#id-distance-units")
+  await expect(units).toContainText("Imperial")
+  await units.evaluate(button => button.click())
+  await expect(units).toContainText("Metric")
+  await expect(compass).toHaveText("2.5km")
+  expect(await page.evaluate(() => localStorage.getItem("webwigo-distance-units"))).toBe("metric")
+
+  await page.reload({ waitUntil: "networkidle" })
+  await expect(page.locator("#id-distance-units")).toContainText("Metric")
 })
 
 test("Automatic layout swaps between the sheet and the window as the screen turns, keeping the open screen", async ({ page }) => {

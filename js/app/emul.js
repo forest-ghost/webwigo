@@ -124,7 +124,17 @@ define([
           // itself, which the scale takes back out.
           var height = viewport.height
           var keyboard = page - viewport.height * scale >= 60
-          if (!keyboard) {
+          // The keyboard is up but the page has not been slid and the box
+          // being typed in is already above it: leave everything exactly
+          // where it is, so nothing on screen shifts.
+          var field = document.activeElement
+          var settled = keyboard && viewport.offsetTop < 1 && field && /^(INPUT|TEXTAREA)$/.test(field.tagName) &&
+            field.getBoundingClientRect().bottom <= viewport.height * scale
+          if (settled) {
+            keyboard = false
+            inset = 0
+            height = page
+          } else if (!keyboard) {
             inset = 0
             height = window.innerHeight
           }

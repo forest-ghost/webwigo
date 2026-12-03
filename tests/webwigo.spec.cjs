@@ -1759,6 +1759,16 @@ test("an iPhone-style keyboard keeps the toolbar and the answer box in view", as
   await page.evaluate(() => document.querySelector("#id-mobile-layout").click())
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
 
+  // A keyboard that opens without sliding the page, under a box that is
+  // already clear of it, moves nothing at all.
+  await input.focus()
+  await keyboard(400, 0)
+  await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)
+  await expect.poll(async () => {
+    const box = await panel.boundingBox()
+    return [Math.round((await page.locator("#header").boundingBox()).y), Math.round(box.y), Math.round(box.y + box.height)]
+  }).toEqual([0, 58, 760])
+
   // Keyboard away: everything returns.
   await keyboard(760, 0)
   await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)

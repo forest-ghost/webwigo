@@ -597,13 +597,14 @@ test("tall cartridge icons and long descriptions stay inside their list rows", a
 })
 
 
-test("a phone starts the map zoomed in close on the cartridge", async ({ page }) => {
+test("a phone opens on the whole world and zooms in close once a cartridge loads", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
-  await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const zoom = () => page.evaluate(() => {
     const tiles = Array.from(document.querySelectorAll("#id-emap img.leaflet-tile"))
     return Math.max(...tiles.map(image => Number(new URL(image.src).pathname.split("/")[1])))
   })
+  await expect.poll(zoom).toBe(2)
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await expect.poll(zoom).toBe(19)
 })
 

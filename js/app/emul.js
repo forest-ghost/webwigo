@@ -128,6 +128,15 @@ define([
         document.addEventListener("focusout", function() {
           setTimeout(updateVisibleArea, 100)
           setTimeout(updateVisibleArea, 500)
+          // An iPhone can leave the page a little way down after its keyboard
+          // closes, which showed the next question lower than it belongs.
+          // The page itself never scrolls, so its resting place is the top.
+          setTimeout(function() {
+            if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) && (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop)) {
+              window.scrollTo(0, 0)
+              document.body.scrollTop = 0
+            }
+          }, 120)
         })
         // Add ?kbdebug to the address to see what the phone reports while the
         // keyboard opens. It shows numbers only and changes nothing.

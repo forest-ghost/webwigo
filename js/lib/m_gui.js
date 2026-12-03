@@ -210,6 +210,9 @@ define([
       update: null,
       onshow: function() {
         mTPL.setimage(data)
+        // A question always opens at its top, whatever was scrolled before.
+        $("#id-emul").scrollTop(0)
+        gobj.object.scrollTop(0)
 
         if (type == "MultipleChoice") {
           choices.forEach(function(choice, index) {

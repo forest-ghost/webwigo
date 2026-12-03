@@ -1756,7 +1756,7 @@ test("a waiting message on a phone cannot be swiped down to the map", async ({ p
   await expect(panel).not.toHaveClass(/mobile-message-locked/)
 })
 
-test("an iPhone-style keyboard keeps the toolbar and the answer box in view", async ({ page }) => {
+test("an iPhone-style keyboard moves nothing: the toolbar and panel stay put", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
   const imageFile = Buffer.from(await page.evaluate(() => {
     const canvas = document.createElement("canvas")
@@ -1793,68 +1793,22 @@ test("an iPhone-style keyboard keeps the toolbar and the answer box in view", as
     Object.defineProperty(window, "innerHeight", { configurable: true, get: () => height })
     window.visualViewport.dispatchEvent(new Event("resize"))
   }, [height, offsetTop])
-  await keyboard(400, 120)
-  await expect(page.locator("html")).toHaveClass(/webwigo-keyboard-open/)
-  // The toolbar follows the visible part, and the sheet ends at the keyboard.
-  await expect.poll(async () => Math.round((await page.locator("#header").boundingBox()).y)).toBe(120)
+  // The answer box is near the top, clear of the keyboard, so whatever the
+  // phone reports while the keyboard is up, nothing on the page moves.
   const panel = page.locator(".emulator-dialog")
-  await expect.poll(async () => {
-    const box = await panel.boundingBox()
-    return Math.round(box.y + box.height)
-  }).toBe(520)
-  await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBeGreaterThanOrEqual(120 + 58)
-  // The answer box and its OK button sit above the keyboard.
-  const ok = page.locator("#id-getinput form button[type=submit]")
-  await expect.poll(async () => {
-    const box = await ok.boundingBox()
-    return Math.round(box.y + box.height)
-  }).toBeLessThanOrEqual(520)
-  await expect.poll(async () => Math.round((await input.boundingBox()).y)).toBeGreaterThanOrEqual(120 + 58)
-
-  // Safari can slide the page up by the keyboard's whole height, so nothing
-  // is left under the visible part. The toolbar and the sheet still follow.
-  await keyboard(400, 360)
-  await expect(page.locator("html")).toHaveClass(/webwigo-keyboard-open/)
-  await expect.poll(async () => Math.round((await page.locator("#header").boundingBox()).y)).toBe(360)
-  await expect.poll(async () => {
-    const box = await panel.boundingBox()
-    return [Math.round(box.y), Math.round(box.y + box.height)]
-  }).toEqual([360 + 58, 760])
-  await expect.poll(async () => {
-    const box = await ok.boundingBox()
-    return box.y >= 360 + 58 && box.y + box.height <= 760
-  }).toBe(true)
-
-  // The vertical layout hangs from the toolbar, so it has to follow it too.
-  await page.evaluate(() => { const button = document.querySelector("#id-mobile-layout"); button.click(); button.click() })
-  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
-  await input.focus()
-  await keyboard(400, 360)
-  await expect.poll(async () => {
-    const box = await panel.boundingBox()
-    return [Math.round(box.y), box.y + box.height <= 760]
-  }).toEqual([360 + 58, true])
-  await expect.poll(async () => {
-    const box = await input.boundingBox()
-    return box.y >= 360 + 58 && box.y + box.height <= 760
-  }).toBe(true)
-  await page.evaluate(() => document.querySelector("#id-mobile-layout").click())
-  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
-
-  // A keyboard that opens without sliding the page, under a box that is
-  // already clear of it, moves nothing at all.
-  await input.focus()
-  await keyboard(400, 0)
-  await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)
-  await expect.poll(async () => {
+  const places = async () => {
     const box = await panel.boundingBox()
     return [Math.round((await page.locator("#header").boundingBox()).y), Math.round(box.y), Math.round(box.y + box.height)]
-  }).toEqual([0, 58, 760])
-
-  // Keyboard away: everything returns.
+  }
+  const before = await places()
+  for (const [height, offsetTop] of [[400, 0], [400, 120], [400, 360]]) {
+    await keyboard(height, offsetTop)
+    await page.waitForTimeout(150)
+    expect(await places()).toEqual(before)
+    expect((await input.boundingBox()).y + (await input.boundingBox()).height).toBeLessThan(400)
+  }
   await keyboard(760, 0)
-  await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)
-  await expect.poll(async () => Math.round((await page.locator("#header").boundingBox()).y)).toBe(0)
+  await expect.poll(places).toEqual(before)
   await input.fill("iron")
   await input.press("Enter")
   await expect(message(page)).toContainText("Received: iron")
@@ -1902,13 +1856,6 @@ test("a pinch on a touch screen cannot zoom the page away from its menus", async
   await expect(message(page)).toContainText("Choose a test")
   expect(await page.evaluate(() => [...document.querySelectorAll("body, body *")]
     .filter(node => !node.closest(".leaflet-container") && /auto|pinch-zoom|manipulation/.test(getComputedStyle(node).touchAction)).length)).toBe(0)
-  // A zoomed page is not mistaken for an open keyboard.
-  await page.evaluate(() => {
-    Object.defineProperty(visualViewport, "height", { configurable: true, get: () => 380 })
-    Object.defineProperty(visualViewport, "scale", { configurable: true, get: () => 2 })
-    visualViewport.dispatchEvent(new Event("resize"))
-  })
-  await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)
   await context.close()
 })
 

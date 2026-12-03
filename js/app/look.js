@@ -265,6 +265,31 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
   // Settings > Shortcut bar. The first WebWigo had a row of icons at the
   // left of the toolbar. On a desktop the row can stand in for the Play, Reload,
   // Load and Tools buttons. Each icon presses the button it stands in for.
+  // Settings > Distance units: metres and kilometres, or feet and miles.
+  function setupDistanceUnits() {
+    var button = $("#id-distance-units")
+    function apply() {
+      require(["lib/m_tpl"], function(mTPL) {
+        var name = mTPL.units() === "imperial" ? "Imperial" : "Metric"
+        var hint = name === "Imperial" ? "feet and miles" : "metres and kilometres"
+        button.find(".toggle-state").text(name)
+        button.attr("aria-label", "Distance units: " + name + ", " + hint + ". Activate to change.")
+        button.attr("title", "Showing " + hint)
+      })
+    }
+    button.on("click", function(event) {
+      // Keep the Settings menu open so the change can be seen.
+      event.stopPropagation()
+      require(["lib/m_tpl", "lib/m_scr"], function(mTPL, mSCR) {
+        prefs.set(mTPL.UNITS_KEY, mTPL.units() === "imperial" ? "metric" : "imperial")
+        apply()
+        // Redraw the screen on show so its distances change at once.
+        mSCR.Update()
+      })
+    })
+    apply()
+  }
+
   function setupShortcutBar() {
     // The saved key keeps the bar's first name, Classic toolbar.
     var KEY = "webwigo-classic-toolbar"
@@ -335,6 +360,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
     setupDarkMode()
     setupScreenLayout()
     setupShortcutBar()
+    setupDistanceUnits()
     var button = $("#id-emulator-look")
     var index = 0
     var renderReadout = setupReadout()

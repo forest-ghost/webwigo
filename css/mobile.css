@@ -539,7 +539,7 @@
     font: inherit;
     text-decoration: none;
   }
-  #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
+  #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-distance-units, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
   #header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-size: 14px; font-weight: 700; }
 
 }

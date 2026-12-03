@@ -76,6 +76,18 @@ define([
       __setmedia("#"+data.id+"-ico", data.icon)
   }
 
+  // Distances show in metres and kilometres, or in feet and miles. A saved
+  // choice wins; otherwise the browser's region picks (feet in the US).
+  _this.UNITS_KEY = "webwigo-distance-units"
+  _this.units = function() {
+    var saved = null
+    try { saved = localStorage.getItem(_this.UNITS_KEY) } catch (error) {}
+    if (saved === "metric" || saved === "imperial")
+      return saved
+    var region = (navigator.language || "").split("-")[1] || ""
+    return /^(US|LR|MM)$/i.test(region) ? "imperial" : "metric"
+  }
+
   _this.setrouting = function(data, T) {
     var d = data.distance
     var b = data.bearing
@@ -83,11 +95,22 @@ define([
     var dir = isNaN(deg) ? "" :
       ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"][Math.round(deg / 45) % 8]
 
-    if (Math.floor(d) == 0) {
-      d = "0m"
+    var here = Math.floor(d) == 0
+    var imperial = _this.units() === "imperial"
+    if (here) {
+      d = imperial ? "0ft" : "0m"
       b = "visibility: hidden"
     } else {
-      if (d < 1000) {
+      if (imperial) {
+        var feet = d * 3.28084
+        var miles = d / 1609.344
+        if (feet < 1000)
+          d = string.sprintf("%dft", Math.floor(feet))
+        else if (miles < 100)
+          d = string.sprintf("%3.1fmi", Math.floor(miles * 10) / 10)
+        else
+          d = string.sprintf("%4dmi", Math.floor(miles))
+      } else if (d < 1000) {
         d = string.sprintf("%dm", Math.floor(d))
       } else {
         if (d < 100000) {
@@ -96,6 +119,7 @@ define([
           d = string.sprintf("%4dkm", Math.floor(d)/1000)
         }
       }
+      d = d.trim()
       b = [
         "transform        : rotate("+b+"deg)",
         "-moz-transform   : rotate("+b+"deg)",
@@ -103,7 +127,7 @@ define([
       ]
       b = b.join(";")
     }
-    $("#"+data.id+"-routing").html(_.template(T)({ distance: d, bearing: b, degrees: deg, direction: dir }))
+    $("#"+data.id+"-routing").html(_.template(T)({ distance: d, here: here, bearing: b, degrees: deg, direction: dir }))
   }
 
   return _this

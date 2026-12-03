@@ -1933,7 +1933,8 @@ test("a zone's compass sits at the bottom, just above the buttons, on every layo
     await page.locator("#id-listscreen-items button").first().click()
 
     const compass = page.locator("#id-detailscreen .wig-compass")
-    await expect(compass).toContainText("151m")
+    // The test browser's region is the US, so distances start in feet.
+    await expect(compass).toContainText("495ft")
     await expect(compass).toContainText("East · 90°")
     // A long description scrolls under it, so the compass stays in view.
     await expect(compass).toBeInViewport({ ratio: 1 })
@@ -1948,4 +1949,37 @@ test("a zone's compass sits at the bottom, just above the buttons, on every layo
       expect(panel.y + panel.height - (box.y + box.height)).toBeLessThan(20)
     }
   }
+})
+
+test("Settings switches distances between feet and miles and metres and kilometres", async ({ page }) => {
+  const lua = fixture("gameplay.lua").toString().replace(/function cart:OnStart\(\)[\s\S]*?return cart/,
+    "function cart:OnStart() end\nreturn cart")
+  await load(page, "units.lua", Buffer.from(lua))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
+  await page.evaluate(() => new Promise(resolve => {
+    require(["lib/m_wig"], wig => {
+      wig.trigger("evt-wig-refresh-objects", {
+        zones: [{ idx: 1, name: "Far gate", description: "", distance: 2500, bearing: 0, commands: [] }],
+        items: [], inven: [], tasks: [],
+      })
+      resolve()
+    })
+  }))
+  await page.locator("#id-mainscreen-items-1").click()
+  const chip = page.locator("#id-listscreen-items-0-routing")
+  await expect(chip).toHaveText("1.5mi")
+  await page.locator("#id-listscreen-items-0").click()
+  const compass = page.locator("#id-detailscreen .wig-compass-distance")
+  await expect(compass).toHaveText("1.5mi")
+
+  const units = page.locator("#id-distance-units")
+  await expect(units).toContainText("Imperial")
+  await units.evaluate(button => button.click())
+  await expect(units).toContainText("Metric")
+  await expect(compass).toHaveText("2.5km")
+  expect(await page.evaluate(() => localStorage.getItem("webwigo-distance-units"))).toBe("metric")
+
+  await page.reload({ waitUntil: "networkidle" })
+  await expect(page.locator("#id-distance-units")).toContainText("Metric")
 })

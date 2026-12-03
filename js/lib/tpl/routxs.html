@@ -1,5 +1,5 @@
 <div>
-<% if (distance !== "0m") { %>
+<% if (!here) { %>
   <img style="<%= bearing %>;" src="js/lib/bearing.png"/>
 <% } else { %>
   <i class="fa fa-check wig-arrived" role="img" aria-label="You are here"></i>

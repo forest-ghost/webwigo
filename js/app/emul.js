@@ -173,6 +173,7 @@ define([
             var bounds = panel.getBoundingClientRect()
             document.documentElement.style.setProperty("--webwigo-player-sheet-height", bounds.height + "px")
             keepDesktopDialogInView(bounds)
+            $(document).trigger("webwigo-sheet-resized")
           }).observe(panel, { box: "border-box" })
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')

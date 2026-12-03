@@ -76,11 +76,13 @@ define([], function() {
       var popup = shown("#id-messagebox, #id-getinput")
       if (splash.length)
         cartridge = splash.find("h4.wig-header").first().text()
-      // Like the Wherigo apps, a newly loaded cartridge opens on its poster
-      // filling the screen under the menu. Pressing Play brings the map back.
+      // On a phone a newly loaded cartridge opens on its poster in the half
+      // open sheet, under the map centred on the green pin (app/emap). The
+      // desktop sheet column shows the poster at full height instead.
+      // Pressing Play brings the column back to its usual size.
       if (!!splash.length !== onSplash) {
         onSplash = !!splash.length
-        if (onSplash && window.webwigoSheetLayout() && !vertical() && size() !== "expanded") {
+        if (onSplash && window.webwigoSheetLayout() && !window.webwigoCompactScreen.matches && !vertical() && size() !== "expanded") {
           openedForSplash = true
           return resize("expanded")
         }

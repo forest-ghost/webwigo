@@ -1616,3 +1616,17 @@ test("the Emulator steps aside on the Code page and returns with the map", async
   await expect(page.locator(".fp-section.active")).toHaveId("section-emap")
   await expect(panel).toBeVisible()
 })
+
+test("a phone opens a loaded cartridge's poster half open under the green pin", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#emulator-panel")
+  await expect(panel).not.toHaveClass(/mobile-player-(expanded|hidden)/)
+  await expect.poll(async () => {
+    const sheet = await panel.boundingBox()
+    const pin = await page.locator('.player-pin[aria-label="Player"]').boundingBox()
+    const header = await page.locator("#header").boundingBox()
+    return Math.abs(pin.y + pin.height / 2 - (header.y + header.height + sheet.y) / 2) <= 4
+  }).toBe(true)
+})

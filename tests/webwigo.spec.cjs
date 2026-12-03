@@ -481,7 +481,7 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
   await load(page, "zones.lua", Buffer.from(source))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
-  await expect(page.locator("#id-emap path[stroke='green']")).toHaveCount(0)
+  await expect(page.locator("#id-emap path[stroke='#0f59c1']")).toHaveCount(0)
   await page.getByRole("button", { name: "Settings" }).click()
   const hiddenZones = page.getByRole("button", { name: "Show hidden zones" })
   await expect(hiddenZones.getByText("Off", { exact: true })).toBeVisible()
@@ -491,6 +491,30 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
   await hiddenZones.click()
   await expect(hiddenZones.getByText("Off", { exact: true })).toBeVisible()
   await expect(page.locator("#id-emap path[stroke='red']")).toHaveCount(0)
+})
+
+test("small zones get pins that group when close and come apart when the badge is tapped", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const insert = zones => page.evaluate(zones => new Promise(resolve => {
+    require(["lib/m_map"], model => {
+      zones.forEach(zone => model.trigger("evt-map-insert-zone", zone))
+      resolve()
+    })
+  }), zones)
+  const square = (lat, lng) => [[lat, lng], [lat + 0.00006, lng], [lat + 0.00006, lng + 0.00006], [lat, lng + 0.00006]]
+  await insert([
+    { idx: 801, name: "North stone", visible: true, points: square(0.0600, 0.0400), center: { lat: 0.06003, lng: 0.04003 } },
+    { idx: 802, name: "South stone", visible: true, points: square(0.0598, 0.0400) },
+  ])
+  const badge = page.locator(".leaflet-marker-icon.zone-group")
+  await page.getByRole("button", { name: "Fit zones on map" }).click()
+  await expect(badge.filter({ hasText: "2" })).toHaveAttribute("aria-label", "2 zones: North stone, South stone")
+  await badge.filter({ hasText: "2" }).click()
+  await expect(badge).toHaveCount(0)
+  await expect(page.locator(".zone-pin[aria-label='North stone'], .zone-label[aria-label='North stone']")).toHaveCount(1)
+  await expect(page.locator(".zone-pin[aria-label='South stone'], .zone-label[aria-label='South stone']")).toHaveCount(1)
+  await page.locator(":is(.zone-pin, .zone-label)[aria-label='South stone'] .zone-name").click()
+  await expect(page.locator(".leaflet-popup-content")).toHaveText("South stone")
 })
 
 test("ordinary query parameters leave the player ready and a private basemap stays off", async ({ page }) => {

@@ -32,6 +32,16 @@ define([
     mSCR.Hide(mSCR.LEVEL_2ND)
   })
 
+  // A zone's pin on the map opens that zone's details, if Locations lists it.
+  $(document).on("webwigo-open-zone", function(event, objidx, result) {
+    objidx = Number(objidx)
+    if (__itembyobjidx(_screens[LOCATIONSCREEN].items, objidx) === undefined)
+      return
+    result.opened = true
+    mSCR.Clear(mSCR.LEVEL_3RD)
+    DetailScreen(LOCATIONSCREEN, objidx, false, false)
+  })
+
   function updateCategoryBar() {
     var panel = $("#id-emul").parent()
     var bar = panel.children(".mobile-category-bar")

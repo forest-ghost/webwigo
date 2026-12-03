@@ -294,6 +294,14 @@ function LUA2JS_RefreshZone(zone)
     visible = zone.Visible ,
     points  = {}
   }
+  -- The author's centre point, if any: the map puts the zone's pin there.
+  local ok, lat, lng = pcall(function()
+    local centre = zone.OriginalPoint
+    return tonumber(centre.latitude), tonumber(centre.longitude)
+  end)
+  if ok and lat and lng then
+    obj.center = { lat = lat, lng = lng }
+  end
   for k,v in pairs(zone.Points) do
     obj.points[k] = {
       lat = v.latitude,

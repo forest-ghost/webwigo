@@ -22,13 +22,31 @@ define([
   "lib/m_map",
   "lib/m_rdr",
   "app/app0",
-  "app/prefs"
-], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs) {
+  "app/prefs",
+  "app/zonepins"
+], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs, ZonePins) {
 
   var map    = undefined
   var player = undefined
   var zones  = []
+  var pins   = undefined
   var basemap
+
+  // Zones the cartridge shows are blue; hidden ones a builder chose to see are red.
+  var ZONE_BLUE = "#0f59c1"
+  var ZONE_RED  = "red"
+
+  // A zone's pin opens its details, as Locations would. A zone that
+  // Locations does not list (a hidden one) just shows its name.
+  function _openZone(entry) {
+    var result = { opened: false }
+    $(document).trigger("webwigo-open-zone", [entry.idx, result])
+    if (result.opened)
+      return
+    var label = document.createElement("span")
+    label.textContent = entry.name + (entry.hidden ? " (hidden)" : "")
+    L.popup().setLatLng(entry.anchor).setContent(label).openOn(map)
+  }
 
   function _mapOnPlayerMoveEnd(event) {
     player.setLatLng(
@@ -189,6 +207,8 @@ define([
           '<circle cy="-25" r="3.2" fill="#fff"/><path d="M-5.5,-14.5c0,-4 2.5,-6 5.5,-6s5.5,2 5.5,6z" fill="#fff"/></svg>'
       })
     })
+    pins = ZonePins(map, { open: _openZone })
+
     player.on("dragend", _mapOnPlayerMoveEnd)
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
     player.addTo(map)
@@ -285,28 +305,30 @@ define([
             map.removeLayer(zone)
           zones[i] = null
         }
+        pins.clear()
       })
 
       // mMAP.RefreshZone(zone) event (insert a zone)
       this.listenTo(mMAP, "evt-map-insert-zone", function(zone) {
         var id = zone.idx
 
-        if (zones[id] == null)
-          zones[id] = L.polygon([], { weight: 3 })
+        if (zones[id] == null) {
+          zones[id] = L.polygon([], { weight: 3, fillOpacity: 0.15 })
+          zones[id].on("click", function(event) {
+            L.DomEvent.stopPropagation(event)
+            var entry = zones[id] && zones[id].zoneEntry
+            if (entry)
+              _openZone(entry)
+          })
+        }
 
-        if (zone.visible)
-          zones[id].setStyle({ color: "green" })
-        else
-          zones[id].setStyle({ color: "red" })
-
+        zones[id].setStyle({ color: zone.visible ? ZONE_BLUE : ZONE_RED })
         zones[id].setLatLngs(zone.points)
-        var label = document.createElement("span")
-        label.textContent = zone.name+" ("+(zone.visible ? "visible" : "not visible")+")"
-        zones[id].bindPopup(label)
 
         if (! map.hasLayer(zones[id]))
           zones[id].addTo(map)
         zones[id].redraw()
+        zones[id].zoneEntry = pins.set(zone, zones[id])
       })
 
       // mMAP.RefreshZone(zone) event (remove a zone)
@@ -314,6 +336,7 @@ define([
         var id = zone.idx
         if (zones[id] && map.hasLayer(zones[id]))
           map.removeLayer(zones[id])
+        pins.remove(id)
       })
     },
   })

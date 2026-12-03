@@ -158,7 +158,11 @@ define([
         document.addEventListener("focusin", function() {
           setTimeout(updateVisibleArea, 100)
           setTimeout(updateVisibleArea, 400)
+          // The keyboard can finish sliding the page after its last report.
+          setTimeout(updateVisibleArea, 800)
+          setTimeout(updateVisibleArea, 1400)
         })
+        window.addEventListener("scroll", updateVisibleArea, { passive: true })
         viewport.addEventListener("resize", updateVisibleArea)
         viewport.addEventListener("scroll", updateVisibleArea)
         // iOS does not always report the keyboard closing, so measure again.

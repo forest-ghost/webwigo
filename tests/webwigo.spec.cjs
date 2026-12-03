@@ -1741,6 +1741,22 @@ test("an iPhone-style keyboard keeps the toolbar and the answer box in view", as
     return box.y >= 360 + 58 && box.y + box.height <= 760
   }).toBe(true)
 
+  // The vertical layout hangs from the toolbar, so it has to follow it too.
+  await page.evaluate(() => document.querySelector("#id-mobile-layout").click())
+  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
+  await input.focus()
+  await keyboard(400, 360)
+  await expect.poll(async () => {
+    const box = await panel.boundingBox()
+    return [Math.round(box.y), box.y + box.height <= 760]
+  }).toEqual([360 + 58, true])
+  await expect.poll(async () => {
+    const box = await input.boundingBox()
+    return box.y >= 360 + 58 && box.y + box.height <= 760
+  }).toBe(true)
+  await page.evaluate(() => document.querySelector("#id-mobile-layout").click())
+  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
+
   // Keyboard away: everything returns.
   await keyboard(760, 0)
   await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)

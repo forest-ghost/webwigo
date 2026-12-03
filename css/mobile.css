@@ -273,7 +273,8 @@
   }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel {
     position: fixed !important;
-    top: var(--webwigo-toolbar-height) !important;
+    /* Under the toolbar, which an iPhone keyboard can slide down the page. */
+    top: calc(var(--webwigo-viewport-top, 0px) + var(--webwigo-toolbar-height)) !important;
     bottom: auto !important;
     left: 0 !important;
     right: auto !important;

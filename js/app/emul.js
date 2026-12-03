@@ -213,6 +213,9 @@ define([
               panelButton.attr("aria-expanded", false).text("Show player").trigger("focus")
             })
           panelButton.on("click", function() {
+            // The poster always fills the sheet; Play is the way on.
+            if ($("#id-emul > #id-splashscreen:not([hidden])").length)
+              return
             var wasExpanded = _emulvdlg.hasClass("mobile-player-expanded")
             var wasHidden = _emulvdlg.hasClass("mobile-player-hidden")
             // An open message or input cannot be put away: go back to the middle size.

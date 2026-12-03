@@ -30,7 +30,6 @@ define([], function() {
     var cartridge = ""
     var sizes = ["hidden", "normal", "expanded"]
     var labels = { hidden: "Show player", normal: "Expand", expanded: "Hide player" }
-    var onSplash = false
     var openedForSplash = false
     var listCategory = ""
     var hadPopup = false
@@ -91,21 +90,18 @@ define([], function() {
       var popup = shown("#id-messagebox, #id-getinput")
       if (splash.length)
         cartridge = splash.find("h4.wig-header").first().text()
-      // On a phone a newly loaded cartridge opens on its poster in the half
-      // open sheet, under the map centred on the green pin (app/emap). The
-      // desktop sheet column shows the poster at full height instead.
-      // Pressing Play brings the column back to its usual size.
-      if (!!splash.length !== onSplash) {
-        onSplash = !!splash.length
-        if (onSplash && window.webwigoSheetLayout() && !window.webwigoCompactScreen.matches && !vertical() && size() !== "expanded") {
-          openedForSplash = true
-          return resize("expanded")
-        }
-        if (!onSplash && openedForSplash) {
-          openedForSplash = false
-          if (size() === "expanded")
-            return resize("normal")
-        }
+      // A newly loaded cartridge opens on its poster at full size, as other
+      // Wherigo players show it: the sheet fills the screen up to the menu
+      // bar and nothing drags, shrinks or hides it. Play is the only way on,
+      // and it brings the sheet back to its usual size.
+      if (splash.length && window.webwigoSheetLayout() && !vertical() && size() !== "expanded") {
+        openedForSplash = true
+        return resize("expanded")
+      }
+      if (!splash.length && openedForSplash) {
+        openedForSplash = false
+        if (size() === "expanded")
+          return resize("normal")
       }
 
       // A list with nothing in it has no use for the tallest size, so moving
@@ -128,8 +124,9 @@ define([], function() {
       var locked = !!(popup.length || splash.length)
       if (locked !== panel.hasClass("mobile-locked"))
         panel.toggleClass("mobile-locked", locked)
-      // A waiting message or input also holds its size: no swipe moves it.
-      panel.toggleClass("mobile-message-locked", !!popup.length)
+      // A waiting message or input, and the poster, also hold their size:
+      // no swipe moves them.
+      panel.toggleClass("mobile-message-locked", !!(popup.length || splash.length))
       // Vertical layout: once the last message or input is answered the map
       // comes back, not the menu. The short wait lets a message that follows
       // straight on take over without the map flashing by.
@@ -228,8 +225,7 @@ define([], function() {
       new MutationObserver(refresh).observe(toaster, { childList: true, subtree: true, characterData: true })
     window.webwigoCompactScreen.addEventListener("change", refresh)
     $(document).on("webwigo-mobile-layout", function() {
-      // A poster already on screen opens tall in the layout just chosen.
-      onSplash = false
+      // A poster already on screen fills the layout just chosen.
       openedForSplash = false
       refresh()
     })

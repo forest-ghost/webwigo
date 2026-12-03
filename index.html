@@ -82,6 +82,8 @@
     <link rel="stylesheet" href="css/looks.css">
     <link rel="stylesheet" href="css/mobile.css">
     <link rel="stylesheet" href="css/dark.css">
+    <!-- Picks the phone or desktop layout before the page first paints. -->
+    <script src="js/layout.js"></script>
     <script>
       // Settings > Dark mode. Set before the page paints so it never flashes light.
       try { if (localStorage.getItem("webwigo-dark-mode") === "on") document.documentElement.setAttribute("data-theme", "dark") } catch (error) {}

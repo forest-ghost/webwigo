@@ -79,6 +79,9 @@ define([
   _this.setrouting = function(data, T) {
     var d = data.distance
     var b = data.bearing
+    var deg = ((Math.round(Number(b)) % 360) + 360) % 360
+    var dir = isNaN(deg) ? "" :
+      ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"][Math.round(deg / 45) % 8]
 
     if (Math.floor(d) == 0) {
       d = "0m"
@@ -100,7 +103,7 @@ define([
       ]
       b = b.join(";")
     }
-    $("#"+data.id+"-routing").html(_.template(T)({ distance: d, bearing: b }))
+    $("#"+data.id+"-routing").html(_.template(T)({ distance: d, bearing: b, degrees: deg, direction: dir }))
   }
 
   return _this

@@ -1,18 +1,19 @@
-<div class="btn btn-info btn-block wig-btn wig-btn-small">
-	<div class="wig-table">
-    <div class="wig-row">
-      <div class="wig-cell" style="width: 64px;">
-        <span class="wig-distance">
-        <% if (distance !== "0m") { %>
-          <img class="wig-bearing" style="<%= bearing %>;" src="js/lib/bearing.png"/>
-        <% } else { %>
-          <i class="fa fa-check wig-arrived" role="img" aria-label="You are here"></i>
-        <% } %>
-        </span>
-      </div>
-      <div class="wig-cell">
-        <span class="wig-distance"><%= distance %></span>
-      </div>  
-    </div>
-  </div>
+<div class="wig-compass<% if (distance === "0m") { %> wig-compass-here<% } %>" role="group" aria-label="<%- distance === "0m" ? "You are here" : "Distance " + distance + ", heading " + direction %>">
+  <span class="wig-compass-dial" aria-hidden="true">
+    <span class="wig-compass-n">N</span>
+  <% if (distance !== "0m") { %>
+    <svg class="wig-compass-needle" viewBox="0 0 24 24" style="<%= bearing %>"><path d="M12 2.5 19 20.5 12 16.6 5 20.5Z"/></svg>
+  <% } else { %>
+    <i class="fa fa-check wig-arrived"></i>
+  <% } %>
+  </span>
+  <span class="wig-compass-text">
+  <% if (distance !== "0m") { %>
+    <span class="wig-compass-distance"><%= distance %></span>
+    <span class="wig-compass-heading"><%= direction %> &middot; <%= degrees %>&deg;</span>
+  <% } else { %>
+    <span class="wig-compass-distance">You are here</span>
+    <span class="wig-compass-heading">Inside the zone</span>
+  <% } %>
+  </span>
 </div>

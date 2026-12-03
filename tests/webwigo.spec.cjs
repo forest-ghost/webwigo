@@ -1865,3 +1865,49 @@ test("on a phone the answer box sits near the top, above the picture, in a full 
   expect(answer.y + answer.height).toBeLessThan(380)
   expect(await page.locator("#id-getinput-value").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)
 })
+
+test("a zone's compass sits at the bottom, just above the buttons, on every layout", async ({ page }) => {
+  const lua = fixture("gameplay.lua").toString().replace(/function cart:OnStart\(\)[\s\S]*?return cart/,
+    "function cart:OnStart() end\nreturn cart")
+  const desc = "Look beside the old gate. ".repeat(60)
+  async function openZone() {
+    await page.evaluate(description => new Promise(resolve => {
+      require(["lib/m_wig"], wig => {
+        wig.trigger("evt-wig-refresh-objects", {
+          zones: [{ idx: 1, name: "Gate", description, distance: 151, bearing: 90, commands: [] }],
+          items: [], inven: [], tasks: [],
+        })
+        resolve()
+      })
+    }), desc)
+  }
+  for (const setup of ["desktop", "sheet", "vertical"]) {
+    await page.setViewportSize(setup === "desktop" ? { width: 1280, height: 800 } : { width: 390, height: 760 })
+    await page.goto("/", { waitUntil: "networkidle" })
+    if (setup === "vertical") await page.locator("#id-mobile-layout").evaluate(button => button.click())
+    await load(page, "compass.lua", Buffer.from(lua))
+    await page.locator("#id-splashscreen-play").click()
+    await expect(page.locator("#id-mainscreen-items-1")).toBeAttached()
+    await openZone()
+    const category = page.locator("#id-mainscreen-items-1")
+    if (await category.isVisible()) await category.click()
+    else await page.getByRole("navigation", { name: "Cartridge categories" }).getByRole("button", { name: "Locations" }).click()
+    await page.locator("#id-listscreen-items button").first().click()
+
+    const compass = page.locator("#id-detailscreen .wig-compass")
+    await expect(compass).toContainText("151m")
+    await expect(compass).toContainText("East · 90°")
+    // A long description scrolls under it, so the compass stays in view.
+    await expect(compass).toBeInViewport({ ratio: 1 })
+    const panel = await page.locator("#id-emul").boundingBox()
+    const box = await compass.boundingBox()
+    const ok = page.locator("#id-detailscreen-ok")
+    if (await ok.isVisible()) {
+      const okBox = await ok.boundingBox()
+      expect(okBox.y).toBeGreaterThan(box.y + box.height)
+      expect(okBox.y + okBox.height).toBeLessThanOrEqual(panel.y + panel.height + 1)
+    } else {
+      expect(panel.y + panel.height - (box.y + box.height)).toBeLessThan(20)
+    }
+  }
+})

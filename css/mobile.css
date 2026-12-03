@@ -115,7 +115,7 @@
   /* The title bar names the screen and goes back, so the screens need not. */
   #emulator-panel #id-listscreen > .mobile-game-heading,
   #emulator-panel #id-listscreen > .wig-spacer:has(> #id-listscreen-back),
-  #emulator-panel #id-detailscreen > .wig-spacer:has(> #id-detailscreen-ok),
+  #emulator-panel #id-detailscreen .wig-detail-foot > .wig-spacer:has(> #id-detailscreen-ok),
   #emulator-panel #id-detailscreen-name,
   #emulator-panel :is(#id-messagebox, #id-getinput) .mobile-game-heading { display: none; }
   #emulator-panel #id-splashscreen h4.wig-header { display: none; }
@@ -171,24 +171,6 @@
   #emulator-panel #id-splashscreen .wig-header { color: #17385f; }
   #emulator-panel #id-splashscreen h5.wig-header { color: #5a6b80; font-size: 14px; }
 
-  /* A slim distance line instead of a solid block. */
-  #emulator-panel #id-detailscreen-routing { padding-top: 0; margin-bottom: 8px; }
-  #emulator-panel #id-detailscreen-routing .wig-btn-small {
-    height: auto;
-    min-height: 0;
-    padding: 4px 10px;
-    border: 0;
-    border-radius: 14px;
-    background: white;
-    box-shadow: var(--phone-card-shadow);
-    color: #17385f;
-    cursor: default;
-  }
-  #emulator-panel #id-detailscreen-routing :is(.wig-table, .wig-row) { display: flex; align-items: center; width: 100%; }
-  #emulator-panel #id-detailscreen-routing .wig-cell { display: block; width: auto !important; }
-  #emulator-panel #id-detailscreen-routing .wig-cell:last-child { margin-left: auto; }
-  #emulator-panel #id-detailscreen-routing .wig-distance { font-size: 16px; font-weight: 700; }
-  #emulator-panel #id-detailscreen-routing img { height: 20px; }
   #emulator-panel .wig-arrived { color: #1b7a3d; }
 
   /* Once the cartridge plays, the map gets its room back. */
@@ -256,7 +238,6 @@
   #emulator-panel .mobile-task-state { padding: 4px 11px; background: #e6f5eb; color: #1b7a3d; font-size: 13px; font-weight: 700; }
   /* An empty list is a quiet line, not a row. */
   #emulator-panel #id-listscreen-items:not(:has(*)) { padding: 28px 12px; color: #6a7a8f; font-size: 15px; text-align: center; }
-  #emulator-panel #id-detailscreen-routing .wig-btn-small { padding: 8px 14px; text-decoration: none !important; }
 }
 
 /*

@@ -181,7 +181,6 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
   var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["cartographer", "Cartographer"]]
   var KEY = "webwigo-emulator-look"
 
-  var COMPACT = window.webwigoCompactQuery
   var compact = window.webwigoCompactScreen
 
   // The sheet layout is written for phones in css/mobile.css. Desktop can use
@@ -195,20 +194,14 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
     if (desktopSheet)
       return desktopSheet
     var css = ""
-    Array.prototype.forEach.call(document.styleSheets, function(sheet) {
-      var rules
-      try {
-        rules = /\/(css\/(mobile|styles|looks)|js\/lib\/m_gui)\.css/.test(sheet.href || "") ? sheet.cssRules : []
-      } catch (error) {
-        rules = []
-      }
-      Array.prototype.forEach.call(rules, function(rule) {
-        if (!rule.media || rule.media.mediaText.replace(/\s/g, "") !== COMPACT.replace(/\s/g, ""))
-          return
-        Array.prototype.forEach.call(rule.cssRules, function(inner) {
-          if (inner.selectorText && GAME_PANEL.test(inner.selectorText) && !PAGE_FURNITURE.test(inner.selectorText))
-            css += inner.cssText + "\n"
-        })
+    // js/layout.js switches these rules on and off, so they are found by
+    // where they were written and not by their query.
+    window.webwigoCompactRules.forEach(function(rule) {
+      if (rule.parentRule || !/\/(css\/(mobile|styles|looks)|js\/lib\/m_gui)\.css/.test(rule.parentStyleSheet.href || ""))
+        return
+      Array.prototype.forEach.call(rule.cssRules, function(inner) {
+        if (inner.selectorText && GAME_PANEL.test(inner.selectorText) && !PAGE_FURNITURE.test(inner.selectorText))
+          css += inner.cssText + "\n"
       })
     })
     desktopSheet = $("<style>", { id: "id-desktop-sheet-styles", media: "not all" }).text(css).appendTo("head")[0]
@@ -220,32 +213,51 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
     return compact.matches || document.documentElement.getAttribute("data-desktop-layout") === "sheet"
   }
 
-  // Settings > Screen layout. A phone chooses between the game as a sheet
-  // under the map and the vertical layout with the map as a fifth category.
-  // A desktop chooses between the Emulator window and the sheet as a column
-  // on the right. Each kind of screen remembers its own choice.
+  // Settings > Screen layout. Automatic, the default, follows the shape of
+  // the screen (js/layout.js): taller than wide gets the sheet, on a phone
+  // under the map and on a larger screen as a column on the right, and wider
+  // than tall gets the Emulator window. A phone can also be kept on the sheet
+  // or the vertical layout with the map as a fifth category, and a desktop on
+  // the window or the column. Each kind of screen remembers its own choice,
+  // which holds until Automatic is picked again.
   function setupScreenLayout() {
-    var PHONE = [["sheet", "Sheet"], ["vertical", "Vertical"]]
-    var DESKTOP = [["window", "Window"], ["sheet", "Sheet"]]
+    var AUTO = ["auto", "Automatic"]
+    var PHONE = [AUTO, ["sheet", "Sheet"], ["vertical", "Vertical"]]
+    var DESKTOP = [AUTO, ["window", "Window"], ["sheet", "Sheet"]]
+    var layout = window.webwigoLayout
     var button = $("#id-mobile-layout")
-    var chosen = {
-      phone: prefs.get("webwigo-mobile-layout") === "vertical" ? 1 : 0,
-      desktop: prefs.get("webwigo-desktop-layout") === "sheet" ? 1 : 0
+    function saved(key, choices) {
+      var value = prefs.get(key)
+      var index = 1
+      choices.forEach(function(choice, i) { if (i && choice[0] === value) index = i })
+      return index
     }
+    var chosen = {
+      phone: saved("webwigo-mobile-layout", PHONE),
+      desktop: saved("webwigo-desktop-layout", DESKTOP)
+    }
+    var shown
 
     function apply() {
       var phone = compact.matches
       var choices = phone ? PHONE : DESKTOP
-      var choice = choices[phone ? chosen.phone : chosen.desktop]
+      var choice = layout.auto() ? AUTO : choices[phone ? chosen.phone : chosen.desktop]
+      // Automatic shows a phone the sheet, and a larger screen the column
+      // when taller than wide.
+      var used = choice !== AUTO ? choice[0] : phone ? "sheet" : layout.portrait() ? "sheet" : "window"
       var root = document.documentElement
-      var column = !phone && choice[0] === "sheet"
-      // The copied phone rules read data-mobile-layout, so the column uses "sheet".
-      root.setAttribute("data-mobile-layout", phone ? choice[0] : "sheet")
-      root.setAttribute("data-desktop-layout", phone ? "window" : choice[0])
-      if (column || desktopSheet)
-        desktopSheetStyles().media = column ? "all" : "not all"
+      var column = !phone && used === "sheet"
+      var key = (phone ? "phone/" : "desktop/") + used
       button.find(".toggle-state").text(choice[1])
       button.attr("aria-label", "Screen layout: " + choice[1] + ". Activate to change.")
+      if (key === shown)
+        return
+      shown = key
+      // The copied phone rules read data-mobile-layout, so the column uses "sheet".
+      root.setAttribute("data-mobile-layout", phone ? used : "sheet")
+      root.setAttribute("data-desktop-layout", phone ? "window" : used)
+      if (column || desktopSheet)
+        desktopSheetStyles().media = column ? "all" : "not all"
       $(document).trigger("webwigo-mobile-layout")
     }
 
@@ -254,11 +266,21 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
       var phone = compact.matches
       var choices = phone ? PHONE : DESKTOP
       var kind = phone ? "phone" : "desktop"
-      chosen[kind] = (chosen[kind] + 1) % choices.length
-      prefs.set(phone ? "webwigo-mobile-layout" : "webwigo-desktop-layout", choices[chosen[kind]][0])
-      apply()
+      // Automatic, then each layout of this kind of screen, then Automatic again.
+      var next = layout.auto() ? 1 : chosen[kind] + 1
+      if (next < choices.length) {
+        chosen[kind] = next
+        prefs.set(phone ? "webwigo-mobile-layout" : "webwigo-desktop-layout", choices[next][0])
+      }
+      // Turning Automatic on or off may change the kind of screen, which
+      // calls apply through the compact listener; otherwise call it here.
+      var before = shown
+      layout.setAuto(next >= choices.length)
+      if (shown === before)
+        apply()
     })
     compact.addEventListener("change", apply)
+    layout.onTurn(apply)
     apply()
   }
 

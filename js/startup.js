@@ -1,9 +1,4 @@
 (function() {
-  // Phones and short touch screens get the compact layout. The style sheets
-  // repeat this query in their @media rules, and js/app/look.js matches it.
-  window.webwigoCompactQuery = "(max-width: 700px), (max-height: 480px) and (pointer: coarse)"
-  window.webwigoCompactScreen = window.matchMedia(window.webwigoCompactQuery)
-
   var assetVersion = document.querySelector('meta[name="webwigo-assets"]').content
   window.webwigoAsset = function(path) {
     return assetVersion ? path + "?v=" + assetVersion : path

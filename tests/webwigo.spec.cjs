@@ -656,6 +656,8 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   const layout = page.locator("#id-mobile-layout")
   await page.locator("#id-webwigo-more-menu").click()
   await expect(layout).toContainText("Screen layout")
+  await expect(layout).toContainText("Automatic")
+  await layout.click()
   await expect(layout).toContainText("Window")
   await layout.click()
   await expect(layout).toContainText("Sheet")
@@ -673,10 +675,12 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   await expect(page.locator("#id-webwigo-more-menu")).toBeVisible()
   await expect(page.locator("#id-builder-tools")).toContainText("Tools")
 
-  // Back to the window, and a phone still gets its own choice.
+  // Back to Automatic, which is the window on a wide screen, and a phone
+  // still gets its own choice.
   await page.locator("#id-webwigo-more-menu").click()
   await layout.click()
-  await expect(layout).toContainText("Window")
+  await expect(layout).toContainText("Automatic")
+  await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "window")
   await page.keyboard.press("Escape")
   await page.setViewportSize({ width: 390, height: 760 })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
@@ -1437,8 +1441,10 @@ return cart
 
 test("the vertical phone layout lists five categories and returns from the map", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
-  // Settings > Screen layout switches between the sheet and this layout.
+  // Settings > Screen layout goes from Automatic to the sheet and then this layout.
   const layout = page.locator("#id-mobile-layout")
+  await expect(layout).toContainText("Automatic")
+  await layout.evaluate(button => button.click())
   await expect(layout).toContainText("Sheet")
   await layout.evaluate(button => button.click())
   await expect(layout).toContainText("Vertical")
@@ -1661,7 +1667,7 @@ test("the Emulator steps aside on the Code page and returns with the map", async
 
 test("the vertical layout shows the whole poster with Play along the bottom", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 })
-  await page.locator("#id-mobile-layout").evaluate(button => button.click())
+  await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
   await load(page, "Creekside Adventure.gwz", fixture("cartridges/Creekside Adventure.gwz"))
   const poster = page.locator("#id-splashscreen-img")
@@ -1782,7 +1788,7 @@ test("an iPhone-style keyboard keeps the toolbar and the answer box in view", as
   }).toBe(true)
 
   // The vertical layout hangs from the toolbar, so it has to follow it too.
-  await page.evaluate(() => document.querySelector("#id-mobile-layout").click())
+  await page.evaluate(() => { const button = document.querySelector("#id-mobile-layout"); button.click(); button.click() })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
   await input.focus()
   await keyboard(400, 360)
@@ -1922,7 +1928,8 @@ test("a zone's compass sits at the bottom, just above the buttons, on every layo
   for (const setup of ["desktop", "sheet", "vertical"]) {
     await page.setViewportSize(setup === "desktop" ? { width: 1280, height: 800 } : { width: 390, height: 760 })
     await page.goto("/", { waitUntil: "networkidle" })
-    if (setup === "vertical") await page.locator("#id-mobile-layout").evaluate(button => button.click())
+    // Settings > Screen layout goes Automatic, Sheet, Vertical.
+    if (setup === "vertical") await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
     await load(page, "compass.lua", Buffer.from(lua))
     await page.locator("#id-splashscreen-play").click()
     await expect(page.locator("#id-mainscreen-items-1")).toBeAttached()
@@ -1948,4 +1955,43 @@ test("a zone's compass sits at the bottom, just above the buttons, on every layo
       expect(panel.y + panel.height - (box.y + box.height)).toBeLessThan(20)
     }
   }
+})
+
+test("Automatic layout swaps between the sheet and the window as the screen turns, keeping the open screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const html = page.locator("html")
+  const layout = page.locator("#id-mobile-layout")
+  const compact = () => page.evaluate(() => window.webwigoCompactScreen.matches)
+  await expect(layout).toContainText("Automatic")
+  await load(page, "Creekside Adventure.gwz", fixture("cartridges/Creekside Adventure.gwz"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await page.locator(".mobile-category-bar button:visible").first().click()
+  await page.locator("#id-listscreen button:visible").first().click()
+  const detail = page.locator("#id-detailscreen")
+  await expect(detail).toBeVisible()
+
+  // Wider than tall: the Emulator window, with the same zone still open.
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect.poll(compact).toBe(false)
+  await expect(html).toHaveAttribute("data-desktop-layout", "window")
+  await expect(page.locator("#id-webwigo-more-menu")).toBeVisible()
+  await expect(detail).toBeVisible()
+  await expect(page.locator("#emulator-panel")).toHaveClass(/ui-draggable/)
+
+  // Taller than wide again: back to the sheet.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(compact).toBe(true)
+  await expect(html).toHaveAttribute("data-mobile-layout", "sheet")
+  await expect(detail).toBeVisible()
+
+  // A manual pick holds when the screen turns, until Automatic is picked again.
+  await layout.evaluate(button => button.click())
+  await expect(layout).toContainText("Sheet")
+  await page.setViewportSize({ width: 600, height: 400 })
+  await expect.poll(compact).toBe(true)
+  await layout.evaluate(button => { button.click(); button.click() })
+  await expect(layout).toContainText("Automatic")
+  await expect.poll(compact).toBe(false)
+  await expect(detail).toBeVisible()
 })

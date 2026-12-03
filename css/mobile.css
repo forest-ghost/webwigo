@@ -1013,3 +1013,19 @@
   }
   :root[data-screen-bar="detail"][data-theme="dark"] #emulator-panel#emulator-panel .mobile-title { color: var(--dk-ink); }
 }
+
+/* A message or question with no name of its own has nothing to put in the
+   title row, so the row goes and the text starts right under the toolbar. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel:has(#id-emul > :is(#id-messagebox, #id-getinput):not([hidden])) > .ui-dialog-titlebar:has(> .mobile-title:empty):has(> .mobile-back[hidden]) {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border: 0 !important;
+    overflow: hidden;
+  }
+  /* OK is as tall as the answer box and lines up with it top and bottom. */
+  #emulator-panel #id-getinput .wig-input-actions .wig-input { height: 44px; min-height: 44px; margin: 0; }
+  #emulator-panel #id-getinput .wig-input-actions button { box-sizing: border-box; height: 44px; min-height: 44px; margin: 0; padding-top: 0; padding-bottom: 0; }
+}

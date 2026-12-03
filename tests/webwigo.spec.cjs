@@ -1820,25 +1820,38 @@ test("a pinch on a touch screen cannot zoom the page away from its menus", async
   await context.close()
 })
 
-test("on a phone the answer box stays pinned to the bottom of a long question", async ({ page }) => {
+test("on a phone the answer box sits near the top, above the picture, in a full height panel", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
+  const imageFile = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement("canvas")
+    canvas.width = 400
+    canvas.height = 400
+    return canvas.toDataURL().split(",")[1]
+  }), "base64")
   const source = [
     'local Wherigo = require "Wherigo"',
     'local cart = Wherigo.ZCartridge()',
-    'cart.Name = "Long question"',
+    'cart.Name = "Answer on top"',
+    'local picture = Wherigo.ZMedia(cart)',
+    'picture.Resources = {{Type = "png", Filename = "cover.png"}}',
     'local input = Wherigo.ZInput(cart)',
-    'input.Text = "' + "Look closely at the cover. ".repeat(40) + '"',
+    'input.Text = "What is written on the cover?"',
     'input.InputType = "Text"',
+    'input.Media = picture',
     'function cart:OnStart() Wherigo.GetInput(input) end',
     'return cart',
   ].join("\n")
-  await load(page, "long.lua", Buffer.from(source))
+  await load(page, "top.gwz", await archive({ "cartridge.lua": source, "cover.png": imageFile }))
   await page.locator("#id-splashscreen-play").click()
   const form = page.locator("#id-getinput-form")
   await expect(form).toBeVisible()
-  // The question is longer than the panel, yet the box is at its foot.
-  expect(await page.locator("#id-emul").evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true)
-  const bottom = async locator => { const box = await locator.boundingBox(); return Math.round(box.y + box.height) }
-  await expect.poll(() => bottom(form)).toBe(await bottom(page.locator(".emulator-dialog")))
-  await expect(page.locator("#emulator-panel > .wig-scroll-cue")).toBeHidden()
+  const box = async locator => locator.boundingBox()
+  // Question, answer box, then picture; the panel reaches up to the toolbar.
+  await expect.poll(async () => Math.round((await box(page.locator(".emulator-dialog"))).y)).toBe(58)
+  const answer = await box(form)
+  expect((await box(page.locator("#id-getinput-prompt"))).y).toBeLessThan(answer.y)
+  expect((await box(page.locator("#id-getinput-img"))).y).toBeGreaterThanOrEqual(answer.y + answer.height)
+  // High enough to clear a keyboard that covers the lower half of the screen.
+  expect(answer.y + answer.height).toBeLessThan(380)
+  expect(await page.locator("#id-getinput-value").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)
 })

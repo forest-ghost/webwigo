@@ -922,23 +922,31 @@
   }
 }
 
-/* A typed answer, as in the Android player: the answer box and OK stay at the
-   bottom of the panel, just above the keyboard, and the picture and question
-   scroll above them. Wherever the phone slides the page, the bottom of the
-   panel is in view, so the box is too. */
+/* A typed answer: the question, then the answer box, then the picture. The
+   panel opens at full height, so the box sits near the top of the screen and
+   well clear of the keyboard. An iPhone only slides the page when the box
+   being typed in would be covered, so here nothing has to move. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
-  #emulator-panel #id-getinput .wig-input-actions {
-    position: sticky;
-    /* Down over the screen's own 12px of bottom padding, so nothing shows under it. */
-    bottom: -12px;
-    z-index: 2;
-    margin: 0 -16px;
-    padding: 10px 16px 14px;
-    background: #f1f4f8;
-    box-shadow: 0 -8px 12px -10px rgba(20, 40, 80, .28);
+  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) { display: flex; flex-direction: column; }
+  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) > .wig-text { order: 1; }
+  #emulator-panel #id-getinput .wig-input-actions { order: 2; margin-bottom: 14px; }
+  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) > .wig-image-container { order: 3; }
+  /* iPhone zooms the page for any text box set smaller than 16px. */
+  #emulator-panel #id-getinput .wig-input { font-size: 16px; }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden):has(#id-getinput:not([hidden]) .wig-input-actions) {
+    height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
+    display: flex !important;
+    flex-direction: column;
+    border-radius: 0;
+    overflow: hidden;
+    transition: none;
   }
-  /* The box already marks the bottom, so the "Scroll for more" cue goes. */
-  #emulator-panel:has(#id-getinput:not([hidden]) .wig-input-actions) > .wig-scroll-cue { display: none !important; }
-  /* Cancel would otherwise be the last thing above the keyboard. */
-  html.webwigo-keyboard-open #emulator-panel #id-getinput:has(.wig-input-actions) > .wig-spacer:has(> #id-getinput-back) { display: none; }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden):has(#id-getinput:not([hidden]) .wig-input-actions) > #id-emul {
+    flex: 1 1 0;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  /* The picture keeps its size when the keyboard opens, so nothing jumps. */
+  html.webwigo-keyboard-open #emulator-panel #id-getinput:has(.wig-input-actions) .wig-image { max-height: none; width: 100%; }
 }

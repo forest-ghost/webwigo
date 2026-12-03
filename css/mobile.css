@@ -858,3 +858,60 @@
 #emulator-panel:has(#id-detailscreen:not([hidden])) .mobile-title,
 #emulator-panel #id-detailscreen-name { text-align: center; }
 #emulator-panel #id-detailscreen-img { display: block; margin-left: auto; margin-right: auto; }
+
+/* Back and Close are round white buttons like the map controls, with the
+   screen's name centred between them on one row. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel .mobile-back:not([hidden]) {
+    flex: none;
+    justify-content: center;
+    width: 44px;
+    max-width: none;
+    height: 44px;
+    margin-left: -6px;
+    padding: 0;
+    color: #17385f;
+  }
+  #emulator-panel:not(.mobile-player-hidden) .mobile-back:not([hidden]) { max-width: none; }
+  #emulator-panel .mobile-back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #emulator-panel :is(.mobile-back, .mobile-close) .fa {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(20, 40, 80, .22);
+    color: #17385f;
+    font-size: 15px;
+    line-height: 38px;
+    text-align: center;
+  }
+  #emulator-panel .mobile-back .fa { text-indent: -2px; }
+  #emulator-panel :is(.mobile-back, .mobile-close):active .fa { background: #e6edf7; }
+  #emulator-panel .mobile-close { margin-right: -6px; }
+  #emulator-panel:not(.mobile-player-hidden) .mobile-back:not([hidden]) ~ .mobile-title {
+    order: 0;
+    flex: 1;
+    align-self: center;
+    padding: 8px 6px;
+    font-size: 19px;
+    line-height: 24px;
+    text-align: center;
+  }
+  /* No Close on this side: keep the name in the middle of the bar. */
+  #emulator-panel:not(.mobile-player-hidden) .mobile-back:not([hidden]) ~ .mobile-title:has(+ .mobile-close[hidden]),
+  [data-mobile-layout="vertical"] #emulator-panel:not(.mobile-player-hidden):has(#id-listscreen:not([hidden])) .mobile-back:not([hidden]) ~ .mobile-title { padding-right: 44px; }
+  #emulator-panel#emulator-panel .mobile-view-map .fa {
+    width: 38px;
+    height: 38px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(20, 40, 80, .22);
+    color: #17385f;
+    line-height: 38px;
+  }
+}

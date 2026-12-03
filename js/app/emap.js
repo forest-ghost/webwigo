@@ -52,9 +52,9 @@ define([
       minZoom    : 2,
       maxZoom    : 20,
     })
-    // A phone opens closer in, so the green pin is the first thing seen
-    // instead of the whole world. The start card sits just under the pin.
-    map.setView(loc, compactScreen.matches ? 5 : 2)
+    // Every screen opens fully zoomed out on the whole world. Loading a
+    // cartridge then zooms in close on its starting point (evt-map-start).
+    map.setView(loc, map.getMinZoom())
     map.setMaxBounds([[-85, -190], [+85, +190]])
 
     basemap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {

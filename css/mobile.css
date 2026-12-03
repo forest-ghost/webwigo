@@ -811,6 +811,11 @@
 /* A message or an input must be answered first, so it offers no way to the map. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
   #emulator-panel.mobile-locked .mobile-view-map { display: none !important; }
+  #emulator-panel.mobile-message-locked :is(.mobile-player-toggle, .ui-dialog-titlebar) { cursor: default; }
+  /* Phone browsers stretch a page that is pulled past its end, which slid a
+     waiting message down and showed the map behind it. Nothing stretches. */
+  html, body { overscroll-behavior: none; }
+  #emulator-panel, #emulator-panel #id-emul, #emulator-panel #id-messagebox, #emulator-panel #id-getinput { overscroll-behavior: contain; }
 }
 
 /* Phone Cartridge info sits under the Menu button (the card is in styles.css),

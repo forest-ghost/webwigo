@@ -108,6 +108,8 @@ define([], function() {
       var locked = !!(popup.length || splash.length)
       if (locked !== panel.hasClass("mobile-locked"))
         panel.toggleClass("mobile-locked", locked)
+      // A waiting message or input also holds its size: no swipe moves it.
+      panel.toggleClass("mobile-message-locked", !!popup.length)
       if (locked && size() === "hidden" && window.webwigoSheetLayout())
         return resize("normal")
 
@@ -207,7 +209,7 @@ define([], function() {
         return
       var moved = event.clientY - dragStart
       dragStart = null
-      if (event.type !== "pointerup" || Math.abs(moved) < 24)
+      if (event.type !== "pointerup" || Math.abs(moved) < 24 || panel.hasClass("mobile-message-locked"))
         return
       dragged = true
       // Swiping an open list down closes it; the next swipe hides the player.

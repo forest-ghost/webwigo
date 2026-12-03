@@ -1646,3 +1646,26 @@ test("a phone opens a loaded cartridge's poster half open under the green pin", 
     return Math.abs(pin.y + pin.height / 2 - (header.y + header.height + sheet.y) / 2) <= 4
   }).toBe(true)
 })
+
+test("a waiting message on a phone cannot be swiped down to the map", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toContainText("Choose a test")
+  const panel = page.locator(".emulator-dialog")
+  await expect(panel).toHaveClass(/mobile-message-locked/)
+  const before = await panel.boundingBox()
+  const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+  for (const distance of [80, 300]) {
+    await page.mouse.move(bar.x + 120, bar.y + bar.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(bar.x + 120, bar.y + bar.height / 2 + distance, { steps: 6 })
+    await page.mouse.up()
+    await expect(panel).not.toHaveClass(/mobile-player-hidden/)
+    expect(Math.round((await panel.boundingBox()).y)).toBe(Math.round(before.y))
+  }
+  // Once it is answered the sheet moves again.
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await expect(panel).not.toHaveClass(/mobile-message-locked/)
+})

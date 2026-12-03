@@ -104,6 +104,11 @@ define([], function() {
           return resize("normal")
       }
 
+      // With nothing left to browse the tallest sheet would be a blank panel
+      // over the map, so closing a full screen list or detail drops it back.
+      if (!vertical() && size() === "expanded" && !splash.length && !list.length && !detail.length && !popup.length)
+        return resize("normal")
+
       // A message or an input has to be answered before the map comes back,
       // and one that arrives while the map is showing brings the game up.
       // The poster is the same: the way on is Play.

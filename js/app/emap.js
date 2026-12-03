@@ -272,21 +272,37 @@ define([
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
         map.setView(loc, _closeZoom(), { animate: false })
+        centreAfterPoster = true
+        posterClosedAt = 0
         centrePinAboveSheet()
       })
 
-      // On a phone the poster opens in the half-open sheet, so the green pin
-      // is centred in the part of the map above it. Until Play the map follows
-      // the sheet as it settles or the screen turns; after that it is the
-      // player's to move.
+      // On a phone the poster covers the map, and Play brings the sheet back
+      // to its usual size. Once the map shows again (after any message that
+      // follows Play) the green pin is centred in the part of the map above
+      // the sheet, following it for a moment while it settles;
+      // after that the map is the player's to move.
+      var centreAfterPoster = false
+      var posterClosedAt = 0
       function centrePinAboveSheet() {
         var panel = document.getElementById("emulator-panel")
         var splash = document.getElementById("id-splashscreen")
-        if (!compactScreen.matches || !panel || !panel.offsetHeight || !splash || splash.hidden
+        if (!centreAfterPoster || !compactScreen.matches || !panel || !panel.offsetHeight
+            || panel.classList.contains("mobile-player-expanded") || panel.classList.contains("mobile-player-hidden")
+            || (splash && !splash.hidden)
             || document.documentElement.getAttribute("data-mobile-layout") !== "sheet")
           return
         var mapBox = map.getContainer().getBoundingClientRect()
         var bottom = Math.min(panel.getBoundingClientRect().top, mapBox.bottom)
+        // A message that follows Play still covers the map: wait for it.
+        if (bottom - mapBox.top < 120)
+          return
+        if (!posterClosedAt)
+          posterClosedAt = Date.now()
+        else if (Date.now() - posterClosedAt > 1000) {
+          centreAfterPoster = false
+          return
+        }
         var pin = map.latLngToContainerPoint(player.getLatLng())
         // The pin's point is its tip, so its head sits half a pin above it.
         var wantedY = (bottom - mapBox.top) / 2 + 22

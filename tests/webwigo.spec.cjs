@@ -1719,16 +1719,37 @@ test("the vertical layout shows the whole poster with Play along the bottom", as
   expect(panel.y + panel.height - (play.y + play.height)).toBeLessThan(24)
 })
 
-test("a phone opens a loaded cartridge's poster half open under the green pin", async ({ page }) => {
+test("a phone opens a loaded cartridge's poster full screen, fixed until Play", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.reload()
-  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  // No message after Play, so the map shows straight away.
+  const source = String(fixture("gameplay.lua")).replace(/function cart:OnStart\(\)/, "function cart:OnStartUnused()")
+  await load(page, "quiet.lua", Buffer.from(source))
   const panel = page.locator("#emulator-panel")
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  // The poster fills the screen from the menu bar down.
+  await expect(panel).toHaveClass(/mobile-player-expanded/)
+  await expect(panel).toHaveClass(/mobile-message-locked/)
+  const header = await page.locator("#header").boundingBox()
+  await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBe(Math.round(header.y + header.height))
+  expect(Math.round((await panel.boundingBox()).y + (await panel.boundingBox()).height)).toBe(844)
+  await expect(page.locator("#emulator-panel .mobile-view-map")).toBeHidden()
+  await expect(page.locator("#emulator-panel .mobile-player-toggle")).toBeHidden()
+  // No swipe shrinks or hides it.
+  const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+  for (const distance of [80, 300]) {
+    await page.mouse.move(bar.x + 120, bar.y + bar.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(bar.x + 120, bar.y + bar.height / 2 + distance, { steps: 6 })
+    await page.mouse.up()
+    await expect(panel).toHaveClass(/mobile-player-expanded/)
+  }
+  // Play brings the usual sheet back, with the green pin centred above it.
+  await page.locator("#id-splashscreen-play").click()
   await expect(panel).not.toHaveClass(/mobile-player-(expanded|hidden)/)
   await expect.poll(async () => {
     const sheet = await panel.boundingBox()
     const pin = await page.locator('.player-pin[aria-label="Player"]').boundingBox()
-    const header = await page.locator("#header").boundingBox()
     return Math.abs(pin.y + pin.height / 2 - (header.y + header.height + sheet.y) / 2) <= 4
   }).toBe(true)
 })

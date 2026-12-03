@@ -932,3 +932,93 @@
      the screen does not look zoomed in. */
   html.webwigo-keyboard-open #emulator-panel #id-getinput:has(.wig-input-actions) .wig-image { max-height: none; width: auto; }
 }
+
+/* Screen bar: a list or detail that covers the map takes over the blue bar,
+   with a round Back at the top left and the category in the middle. A
+   detail's name gets its own light bar underneath, centred, and wraps when
+   it is long. js/app/mobile.js sets data-screen-bar. */
+#screen-bar { display: none; }
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  :root[data-screen-bar] #header { position: relative; }
+  :root[data-screen-bar] #header > :not(#screen-bar) { visibility: hidden; }
+  :root[data-screen-bar] #screen-bar:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    background: inherit;
+    color: #fff;
+  }
+  #screen-bar .screen-back {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
+    font-size: 17px;
+  }
+  #screen-bar .screen-back .fa { margin-left: -2px; }
+  #screen-bar .screen-back:active { background: rgba(255, 255, 255, .32); }
+  #screen-bar .screen-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #screen-bar .screen-where {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 120px);
+    overflow: hidden;
+    font: 600 16px/22px Inter, Arial, sans-serif;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #screen-bar .screen-where > span { overflow: hidden; text-overflow: ellipsis; }
+
+  /* The panel's own Back and Close give way to the one in the blue bar. */
+  :root[data-screen-bar] #emulator-panel#emulator-panel :is(.mobile-back, .mobile-close) { display: none; }
+  :root[data-screen-bar] #emulator-panel#emulator-panel { border-radius: 0; }
+  :root[data-screen-bar] #emulator-panel#emulator-panel > .ui-dialog-titlebar { border-radius: 0; }
+
+  /* Vertical layout's map: the blue bar says Map, so the panel's row goes. */
+  :root[data-screen-bar="map"] #emulator-panel#emulator-panel > .ui-dialog-titlebar { display: none; }
+  /* The map no longer sits under that row, so it starts right below the bar. */
+  :root[data-screen-bar="map"] #section-emap { padding-top: 0 !important; }
+  :root[data-screen-bar="map"] .leaflet-top { top: 0 !important; }
+
+  /* A list names itself in the blue bar, so its own title row goes. */
+  :root[data-screen-bar="list"] #emulator-panel#emulator-panel .mobile-title { display: none; }
+  /* The vertical layout's lists have no handle to drag, so the row goes too. */
+  :root[data-screen-bar="list"][data-mobile-layout="vertical"] #emulator-panel#emulator-panel > .ui-dialog-titlebar { display: none; }
+
+  /* A detail's name: centred in a light bar of its own, wrapping. */
+  :root[data-screen-bar="detail"] #emulator-panel#emulator-panel > .ui-dialog-titlebar {
+    /* The dialog writes a transparent background inline. */
+    background: #dfe8f6 !important;
+    border-bottom: 1px solid #c9d6ea !important;
+  }
+  :root[data-screen-bar="detail"] #emulator-panel#emulator-panel .mobile-title {
+    flex: 1 1 100%;
+    padding: 11px 8px;
+    overflow: visible;
+    color: #17385f;
+    font: 700 19px/25px Inter, Arial, sans-serif;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :root[data-screen-bar="detail"][data-theme="dark"] #emulator-panel#emulator-panel > .ui-dialog-titlebar {
+    background: var(--dk-surface) !important;
+    border-bottom-color: var(--dk-line) !important;
+  }
+  :root[data-screen-bar="detail"][data-theme="dark"] #emulator-panel#emulator-panel .mobile-title { color: var(--dk-ink); }
+}

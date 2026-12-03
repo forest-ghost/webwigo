@@ -43,6 +43,19 @@ define([], function() {
     foot.on("click", "button", function() { resize("hidden") })
     position.on("click", function() { $("#id-gpsr-toggle-onoff").trigger("click") })
 
+    // A list or detail that covers the map turns the blue bar into the
+    // screen's own top bar: a round Back at the top left and the category in
+    // the middle. A detail's name sits in its own bar below, so a long one
+    // wraps instead of being cut off. Stop, Reload and Menu come back with
+    // the map.
+    var screenBar = $('<div id="screen-bar" hidden><button type="button" class="screen-back"><i class="fa fa-chevron-left" aria-hidden="true"></i></button><span class="screen-where"><i class="fa" aria-hidden="true"></i><span></span></span></div>').appendTo("#header")
+    screenBar.children(".screen-back").on("click", function() {
+      if (!back.prop("hidden"))
+        back.trigger("click")
+      else
+        close.trigger("click")
+    })
+
     function vertical() {
       return document.documentElement.getAttribute("data-mobile-layout") === "vertical"
     }
@@ -163,6 +176,25 @@ define([], function() {
       panel.toggleClass("mobile-closable", !!(browsing || reading))
       back.prop("hidden", !parent).attr("aria-label", parent === "Back" ? "Back" : "Back to " + parent).children("span").text(parent)
 
+      var mapHidden = panel.hasClass("mobile-player-hidden")
+      var covering = !!window.webwigoCompactScreen.matches && !popup.length && !splash.length &&
+        (!back.prop("hidden") || !close.prop("hidden")) &&
+        (vertical() || detail.length || size() === "expanded")
+      var kind = !covering ? "" : mapHidden ? "map" : detail.length ? "detail" : "list"
+      var where = kind === "detail" ? tabs.filter('[data-category="' + category + '"]') : $()
+      if (!where.length && list.length && !mapHidden)
+        where = tabs.filter('[data-category="' + list.attr("data-category") + '"]')
+      var label = kind === "detail" ? where.children("span").text() || parent : mapHidden ? "Map" : where.children("span").text() || name
+      var icon = mapHidden ? "fa fa-map-o" : where.children("i").attr("class") || "fa"
+      screenBar.prop("hidden", !kind)
+      screenBar.find(".screen-where > span").text(label)
+      screenBar.find(".screen-where > i").attr("class", icon)
+      screenBar.children(".screen-back").attr("aria-label", !back.prop("hidden") ? back.attr("aria-label") : close.attr("aria-label"))
+      if (document.documentElement.getAttribute("data-screen-bar") !== (kind || null)) {
+        if (kind) document.documentElement.setAttribute("data-screen-bar", kind)
+        else document.documentElement.removeAttribute("data-screen-bar")
+      }
+
       var here = $("#id-latitude").text() + "  " + $("#id-longitude").text()
       var running = $("#id-gpsr-toggle-onoff").attr("aria-pressed") !== "false"
       position.children("span").text(running ? here.trim() || "Waiting for a position" : "GPS off")
@@ -194,6 +226,7 @@ define([], function() {
     var toaster = document.getElementById("id-tab-gpsr-toaster")
     if (toaster)
       new MutationObserver(refresh).observe(toaster, { childList: true, subtree: true, characterData: true })
+    window.webwigoCompactScreen.addEventListener("change", refresh)
     $(document).on("webwigo-mobile-layout", function() {
       // A poster already on screen opens tall in the layout just chosen.
       onSplash = false

@@ -727,17 +727,3 @@ EnvProtect = function()
 end
 
 Env = {}
-
--------------------------------------------------------------------------------
--- D E B U G
--------------------------------------------------------------------------------
---[[
-function __dump(object, msg)
-  print(msg)
-  if (object ~= nil and getmetatable(object) ~= nil) then
-    for k, v in pairs(getmetatable(object)._self) do
-      print(">", k, v)
-    end
-  end
-end
-]]

@@ -24,7 +24,6 @@ define([
 ], function(mLUA, mWIG, mGPS, mSCR, mTPL) {
 
   var _this = {}
-  var cartridgeName = ""
   var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
 
   // The phone sheet's X closes a list, or a detail with its list, in one go.
@@ -103,7 +102,6 @@ define([
 
   _this.ShowSplashScreen = function(gwx) {
     var meta = gwx.getCartMetaData()
-    cartridgeName = meta.name || ""
     var data = {
       id       : "id-splashscreen",
       media    : meta.media       ,
@@ -128,7 +126,7 @@ define([
 
         MainScreen()
 
-        $("#id-splashscreen-play").click(function(event) {
+        $("#id-splashscreen-play").click(function() {
           _this.trigger("evt-gui-play")
         })
       }
@@ -412,13 +410,13 @@ define([
             })
           }
         } else {
-          if (window.webwigoSheetLayout ? window.webwigoSheetLayout() : window.matchMedia("(max-width:700px), (max-height:480px) and (pointer:coarse)").matches)
+          if (window.webwigoSheetLayout())
             $("#id-listscreen-items").text(_screens[screenidx].if0name)
           else mSCR.Hide(gobj)
         }
       },
       onshow: function() {
-        $("#id-listscreen-back").click(function(event) {
+        $("#id-listscreen-back").click(function() {
           mSCR.Hide(gobj)
         })
       }
@@ -499,7 +497,7 @@ define([
       onshow: function() {
         mTPL.setimage(data)
 
-        $("#id-detailscreen-ok").click(function(event) {
+        $("#id-detailscreen-ok").click(function() {
           _back(gobj, screenidx, cmdwith)
         })
       }

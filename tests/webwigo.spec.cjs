@@ -28,7 +28,7 @@ test("wheel and Page Down stay in the active view while toolbar links navigate",
   const activeView = page.locator(".fp-section.active")
   await expect(activeView).toHaveId("section-emap")
 
-  const emulator = await page.getByRole("dialog", { name: "Emulator" }).boundingBox()
+  const emulator = await page.locator("#emulator-panel").boundingBox()
   await page.mouse.move(emulator.x + 150, emulator.y + 92)
   await page.mouse.move(emulator.x + 90, emulator.y + emulator.height - 2)
   await page.mouse.wheel(0, 800)
@@ -430,7 +430,7 @@ test.describe("touch navigation", () => {
     await expect(info).toBeInViewport({ ratio: 1 })
     const toolsWidth = (await info.boundingBox()).width
     await groups.filter({ hasText: "Settings" }).tap()
-    const zones = page.getByRole("button", { name: "Show Hidden Zones" })
+    const zones = page.getByRole("button", { name: "Show hidden zones" })
     await expect(zones).toBeInViewport({ ratio: 1 })
     expect((await zones.boundingBox()).width).toEqual(toolsWidth)
     await expect(info).toBeHidden()
@@ -483,7 +483,7 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
   await expect(message(page)).toContainText("Choose a test")
   await expect(page.locator("#id-emap path[stroke='green']")).toHaveCount(0)
   await page.getByRole("button", { name: "Settings" }).click()
-  const hiddenZones = page.getByRole("button", { name: "Show Hidden Zones" })
+  const hiddenZones = page.getByRole("button", { name: "Show hidden zones" })
   await expect(hiddenZones.getByText("Off", { exact: true })).toBeVisible()
   await hiddenZones.click()
   await expect(hiddenZones.getByText("On", { exact: true })).toBeVisible()
@@ -678,7 +678,6 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   await layout.click()
   await expect(layout).toContainText("Window")
   await page.keyboard.press("Escape")
-  await expect(sheet.locator(".emulator-view-control")).toBeHidden()
   await page.setViewportSize({ width: 390, height: 760 })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
   await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "window")
@@ -1092,13 +1091,11 @@ test("desktop emulator keeps the height chosen with its bottom edge", async ({ p
   await resizeBy(50)
 })
 
-test("no skin shows the View menu and the window keeps its steady height", async ({ page }) => {
+test("every skin keeps the window's steady height", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const panel = page.locator("#emulator-panel")
-  const view = panel.locator(".emulator-view-control")
   await expect(panel).toBeVisible()
   for (let skin = 0; skin < 4; skin++) {
-    await expect(view).toBeHidden()
     await expect(page.locator(".emulator-dialog")).toHaveAttribute("data-view", "steady")
     // Every skin sits level with the map controls.
     const zoomTop = (await page.locator("#id-emap .leaflet-control-zoom").boundingBox()).y
@@ -1382,7 +1379,7 @@ test("Settings switches the emulator skin and remembers it", async ({ page }) =>
   await expect(page.locator("#emulator-panel")).toHaveCSS("background-image", /chart\.svg/)
 
   await page.reload({ waitUntil: "networkidle" })
-  await expect(root).toHaveAttribute("data-emulator-look", "atlas")
+  await expect(root).toHaveAttribute("data-emulator-look", "cartographer")
 })
 
 test("an archive cartridge shows its poster before Play", async ({ page }) => {
@@ -1447,7 +1444,7 @@ test("the vertical phone layout lists five categories and returns from the map",
 
 test("the Shortcut bar setting brings back the icon row on desktop only", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
-  const bar = page.locator("#menu-classic")
+  const bar = page.locator("#menu-shortcuts")
   await expect(bar).toBeHidden()
   await page.locator("#id-webwigo-more-menu").click()
   const toggle = page.getByRole("button", { name: "Shortcut bar" })
@@ -1570,7 +1567,6 @@ test("a phone opens on the welcome card under the green pin, with no Reload yet"
   await page.reload()
   const card = page.locator("#id-start-card")
   await expect(card).toBeVisible()
-  await expect(card.locator(".start-logo")).toBeVisible()
   await expect(card.locator(".start-drop-hint")).toBeHidden()
   await expect(page.locator("#id-toolbar-reload")).toBeHidden()
   const pin = await page.locator('.player-pin[aria-label="Player"]').boundingBox()
@@ -1579,13 +1575,58 @@ test("a phone opens on the welcome card under the green pin, with no Reload yet"
   expect(box.y + box.height).toBeLessThanOrEqual(760)
   await expect(page.locator("#id-start-choose")).toBeInViewport({ ratio: 1 })
 
-  // A short phone drops the logo and keeps the button on screen.
+  // A short phone keeps the button on screen.
   await page.setViewportSize({ width: 320, height: 568 })
-  await expect(card.locator(".start-logo")).toBeHidden()
   await expect(page.locator("#id-start-choose")).toBeInViewport({ ratio: 1 })
 
   await page.setViewportSize({ width: 390, height: 760 })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await expect(card).toBeHidden()
   await expect(page.locator("#id-toolbar-reload")).toBeVisible()
+})
+
+test("Escape keeps the Emulator, which is titled with the cartridge name", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#emulator-panel")
+  await expect(panel.locator(".ui-dialog-title")).toHaveText("Synthetic gameplay fixture")
+  await page.locator("#id-splashscreen-play").focus()
+  await page.keyboard.press("Escape")
+  await expect(panel).toBeVisible()
+  // The toolbar names Play as it names Load.
+  expect(await page.locator("#id-tab-btn-playstop").evaluate(button => getComputedStyle(button, "::after").content)).toBe('"Play"')
+})
+
+test("before a cartridge is loaded the phone menu opens on Settings", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await page.reload()
+  await page.locator("#id-builder-tools").click()
+  await expect(page.getByRole("button", { name: "Show hidden zones" })).toBeVisible()
+  await expect(page.locator("#id-tab-btn-info")).toBeHidden()
+})
+
+test("the Emulator steps aside on the Code page and returns with the map", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#emulator-panel")
+  await expect(panel).toBeVisible()
+  await page.locator("#id-builder-tools").click()
+  await page.locator("#id-tab-btn-code").click()
+  await expect(page.locator(".fp-section.active")).toHaveId("section-code")
+  await expect(panel).toBeHidden()
+  await page.getByRole("link", { name: "Back to Map" }).click()
+  await expect(page.locator(".fp-section.active")).toHaveId("section-emap")
+  await expect(panel).toBeVisible()
+})
+
+test("a phone opens a loaded cartridge's poster half open under the green pin", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#emulator-panel")
+  await expect(panel).not.toHaveClass(/mobile-player-(expanded|hidden)/)
+  await expect.poll(async () => {
+    const sheet = await panel.boundingBox()
+    const pin = await page.locator('.player-pin[aria-label="Player"]').boundingBox()
+    const header = await page.locator("#header").boundingBox()
+    return Math.abs(pin.y + pin.height / 2 - (header.y + header.height + sheet.y) / 2) <= 4
+  }).toBe(true)
 })

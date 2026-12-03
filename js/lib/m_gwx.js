@@ -20,6 +20,7 @@ define([
 ], function(Class) {
 
   function state2str(state) {
+    var str
     switch(state) {
       case 0 : str = "UNSENT"           ; break
       case 1 : str = "OPENED"           ; break

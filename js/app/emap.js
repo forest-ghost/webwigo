@@ -21,8 +21,9 @@ define([
   "custombutton",
   "lib/m_map",
   "lib/m_rdr",
-  "app/app0"
-], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App) {
+  "app/app0",
+  "app/prefs"
+], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs) {
 
   var map    = undefined
   var player = undefined
@@ -42,7 +43,7 @@ define([
   }
 
   // Phones show far less ground, so they start and recentre at the sharpest street map level.
-  var compactScreen = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
+  var compactScreen = window.webwigoCompactScreen
   function _closeZoom() {
     return compactScreen.matches ? 19 : 16
   }
@@ -63,12 +64,7 @@ define([
       maxZoom: 20,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
     })
-    var basemapEnabled = true
-    try {
-      basemapEnabled = localStorage.getItem("webwigo-basemap") !== "off"
-    } catch (error) {
-      // Storage can be disabled in a browser profile.
-    }
+    var basemapEnabled = prefs.get("webwigo-basemap") !== "off"
     if (basemapEnabled)
       basemap.addTo(map)
     $("#id-tab-btn-basemap").attr("aria-pressed", basemapEnabled).on("click", function(event) {
@@ -79,11 +75,7 @@ define([
         basemap.addTo(map)
       else
         map.removeLayer(basemap)
-      try {
-        localStorage.setItem("webwigo-basemap", basemapEnabled ? "on" : "off")
-      } catch (error) {
-        // The setting still applies to this tab.
-      }
+      prefs.set("webwigo-basemap", basemapEnabled ? "on" : "off")
     })
     var hiddenZones = $("#id-tab-btn-hidden-zones")
     mRDR.on("evt-gwx-loaded", function(reader) {
@@ -220,7 +212,6 @@ define([
 
       _mapCreate($("#id-emap")[0], origin)
 
-      mMAP.Create()
       mMAP.setPlayerLocation(origin)
 
       // fullpage plugin event: redraw map when section1 (= map) is loaded
@@ -261,7 +252,30 @@ define([
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
         map.setView(loc, _closeZoom(), { animate: false })
+        centrePinAboveSheet()
       })
+
+      // On a phone the poster opens in the half-open sheet, so the green pin
+      // is centred in the part of the map above it. Until Play the map follows
+      // the sheet as it settles or the screen turns; after that it is the
+      // player's to move.
+      function centrePinAboveSheet() {
+        var panel = document.getElementById("emulator-panel")
+        var splash = document.getElementById("id-splashscreen")
+        if (!compactScreen.matches || !panel || !panel.offsetHeight || !splash || splash.hidden
+            || document.documentElement.getAttribute("data-mobile-layout") !== "sheet")
+          return
+        var mapBox = map.getContainer().getBoundingClientRect()
+        var bottom = Math.min(panel.getBoundingClientRect().top, mapBox.bottom)
+        var pin = map.latLngToContainerPoint(player.getLatLng())
+        // The pin's point is its tip, so its head sits half a pin above it.
+        var wantedY = (bottom - mapBox.top) / 2 + 22
+        var wantedX = mapBox.width / 2
+        if (Math.abs(pin.y - wantedY) > 1 || Math.abs(pin.x - wantedX) > 1)
+          map.panBy([pin.x - wantedX, pin.y - wantedY], { animate: false })
+      }
+      $(document).on("webwigo-sheet-resized", centrePinAboveSheet)
+      this.listenTo(App, "evt-app-on-window-resize", centrePinAboveSheet)
 
       // mMAP.Reset() event
       this.listenTo(mMAP, "evt-map-reset", function() {

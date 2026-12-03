@@ -29,14 +29,6 @@ define([
   var _audio = new Audio()
   var _audioRequest
 
-  /*
-  function b64enc(str) {
-    if (str)
-      return window.btoa(unescape(encodeURIComponent(str)))
-    return str
-  }
-  */
-
   function b64dec(str) {
     return decodeByteString(window.atob(str))
   }
@@ -264,7 +256,6 @@ define([
   }
 
   _this.CartridgeEvent = function(evt) {
-    console.log("CartridgeEvent = ", evt)
     _this.trigger("evt-wig-cartridge-"+evt)
   }
 

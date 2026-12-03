@@ -43,7 +43,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  #emulator-panel .emulator-view-control { display: none; }
   #emulator-panel .mobile-title {
     display: block;
     flex: 1;
@@ -261,7 +260,7 @@
 }
 
 /*
-  Vertical phone layout (Settings > Phone layout). One home screen lists five
+  Vertical phone layout (Settings > Screen layout). One home screen lists five
   categories with the map last, every other screen goes back from its title
   bar, and the simulated position stays along the bottom.
 
@@ -272,7 +271,7 @@
   [data-mobile-layout="vertical"] {
     --vertical-foot: calc(40px + env(safe-area-inset-bottom, 0px));
   }
-  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel:not([data-view="map"]) {
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel {
     position: fixed !important;
     top: var(--webwigo-toolbar-height) !important;
     bottom: auto !important;
@@ -798,27 +797,15 @@
   #emulator-panel.mobile-locked .mobile-view-map { display: none !important; }
 }
 
-/* Phone Cartridge info: the same white rounded drop-down as the Menu and the
-   Load panel, and Back to Map on the Code and Data pages as a white pill. */
+/* Phone Cartridge info sits under the Menu button (the card is in styles.css),
+   and Back to Map on the Code and Cartridge files pages as a white pill. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
   #header #id-tab-info-toaster {
-    left: auto;
     right: 6px;
     top: calc(var(--webwigo-toolbar-height) + 5px);
     width: min(310px, calc(100vw - 12px));
     max-width: none;
-    padding: 6px;
-    border-radius: 18px;
-    background: white;
-    box-shadow: 0 10px 30px #10204040;
-    color: #14315a;
-    font: 500 15px/1.35 Inter, Arial, sans-serif;
   }
-  #header #id-tab-info-toaster > div { display: block !important; padding: 6px 14px; border-radius: 14px; background: #f1f4f8; }
-  #header #id-tab-info-toaster > div > div { display: flex !important; gap: 12px; padding: 8px 0; }
-  #header #id-tab-info-toaster > div > div + div { border-top: 1px solid #e0e6ee; }
-  #header #id-tab-info-toaster .info-label { display: block; flex: none; width: 92px; color: #62748c; font-size: 13px; font-weight: 600; }
-  #header #id-tab-info-toaster .info-value { display: block; min-width: 0; font-size: 15px; font-weight: 600; }
 
   #header .menu > .return-to-map > a {
     display: inline-flex;

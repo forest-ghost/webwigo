@@ -61,7 +61,6 @@ define([
     var alt = mWIG.getMediaName(media)
     target.attr("alt", alt)
     target.attr("title", alt)
-    console.log("__setmedia: "+id+" "+media)
     mWIG.getImage(media, function(src) {
       target.attr("src", src)
     })

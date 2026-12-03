@@ -82,7 +82,8 @@ define([
     //             C   A   R   T
       0x02, 0x0a, 67, 65, 82, 84, 0x0
     ]
-    for(i = 0, hdlr.offt = 0 ; i < signature.length ; i++) {
+    hdlr.offt = 0
+    for(var i = 0 ; i < signature.length ; i++) {
       if (_read(hdlr, "u8") !== signature[i])        return "ERR_BAD_SIGNATURE"
     }
     return ""
@@ -147,8 +148,8 @@ define([
     return obj.oid+"."+_typ2ext(obj.typ)
   }
 
-  function _read_objdat(hdlr, URL) {
-    for(i = 0 ; i < hdlr.n_objects ; i++) {
+  function _read_objdat(hdlr) {
+    for(var i = 0 ; i < hdlr.n_objects ; i++) {
       var obj = hdlr.p_objects[i]
       _seek(hdlr, obj.off)
       if (i == 0) {

@@ -30,14 +30,13 @@ define([], function() {
     var cartridge = ""
     var sizes = ["hidden", "normal", "expanded"]
     var labels = { hidden: "Show player", normal: "Expand", expanded: "Hide player" }
-    var compact = window.matchMedia("(max-width: 700px), (max-height: 480px) and (pointer: coarse)")
     var onSplash = false
     var openedForSplash = false
     var listCategory = ""
 
     // Vertical layout: the map is a fifth category under the other four and
     // the simulated position stays along the bottom of the screen.
-    var foot = $('<div class="mobile-vertical-foot"><button type="button" class="mobile-map-row"><i class="fa fa-map-o" aria-hidden="true"></i><span><b>Map</b><small></small></span><i class="fa fa-angle-right" aria-hidden="true"></i></button></div>').appendTo(panel)
+    var foot = $('<div class="mobile-vertical-foot"><button type="button" class="mobile-map-row"><i class="fa fa-map-o" aria-hidden="true"></i><span><b>Map</b><small>Move the player and see the zones</small></span><i class="fa fa-angle-right" aria-hidden="true"></i></button></div>').appendTo(panel)
     var position = $('<button type="button" id="id-mobile-position" title="Turn the simulated GPS on or off"><span></span></button>').appendTo(document.body)
     foot.on("click", "button", function() { resize("hidden") })
     position.on("click", function() { $("#id-gpsr-toggle-onoff").trigger("click") })
@@ -77,11 +76,13 @@ define([], function() {
       var popup = shown("#id-messagebox, #id-getinput")
       if (splash.length)
         cartridge = splash.find("h4.wig-header").first().text()
-      // Like the Wherigo apps, a newly loaded cartridge opens on its poster
-      // filling the screen under the menu. Pressing Play brings the map back.
+      // On a phone a newly loaded cartridge opens on its poster in the half
+      // open sheet, under the map centred on the green pin (app/emap). The
+      // desktop sheet column shows the poster at full height instead.
+      // Pressing Play brings the column back to its usual size.
       if (!!splash.length !== onSplash) {
         onSplash = !!splash.length
-        if (onSplash && window.webwigoSheetLayout() && !vertical() && size() !== "expanded") {
+        if (onSplash && window.webwigoSheetLayout() && !window.webwigoCompactScreen.matches && !vertical() && size() !== "expanded") {
           openedForSplash = true
           return resize("expanded")
         }
@@ -105,10 +106,8 @@ define([], function() {
       // and one that arrives while the map is showing brings the game up.
       // The poster is the same: the way on is Play.
       var locked = !!(popup.length || splash.length)
-      if (locked !== panel.hasClass("mobile-locked")) {
+      if (locked !== panel.hasClass("mobile-locked"))
         panel.toggleClass("mobile-locked", locked)
-        $(document).trigger("webwigo-game-locked", [locked])
-      }
       if (locked && size() === "hidden" && window.webwigoSheetLayout())
         return resize("normal")
 
@@ -155,7 +154,6 @@ define([], function() {
         if (this.hasAttribute("data-empty") !== empty)
           this.toggleAttribute("data-empty", empty)
       })
-      foot.find("small").text($("#id-mainscreen-items-1 .wig-text-item").first().text())
 
       var open = (detail.length ? detail : list).attr("data-category")
       tabs.each(function() {

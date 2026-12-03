@@ -89,7 +89,7 @@
   --emu-accent-radius: 5px;
 }
 
-[data-emulator-look="atlas"] #emulator-panel {
+[data-emulator-look="cartographer"] #emulator-panel {
   --chart-ink: #3b2a14;
   --chart-paper: #f6ebcd;
   --chart-line: #8a6a36;
@@ -123,7 +123,7 @@
     background: var(--emu-bg) !important;
     color: var(--emu-ink);
   }
-  #emulator-panel:not([data-view="full"]) {
+  #emulator-panel {
     border-radius: 16px;
     box-shadow: 0 0 0 1px #dbe3ef, 0 14px 34px rgba(16, 32, 64, .18);
     overflow: hidden;
@@ -161,6 +161,31 @@
     text-decoration: none !important;
   }
   #emulator-panel .wig-btn-large + .wig-btn-large { margin-top: 10px; }
+  /* Focus that follows a click or an answered message shows no ring; the keyboard gets the blue one. */
+  #emulator-panel .wig-btn-large:focus { outline: 0; }
+  #emulator-panel .wig-btn-large:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+  /* One title place in every screen: the cartridge name on the left. */
+  #emulator-panel .ui-dialog-title { margin-right: auto; }
+  /* The distance on a detail is a slim white line, as on a phone. */
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing { padding-top: 0; margin-bottom: 8px; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-btn-small {
+    height: auto;
+    min-height: 0;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 14px;
+    background: white;
+    box-shadow: var(--emu-block-shadow);
+    color: #17385f;
+    text-decoration: none !important;
+    cursor: default;
+  }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing :is(.wig-table, .wig-row) { display: flex; align-items: center; width: 100%; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-cell { display: block; width: auto !important; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-cell:last-child { margin-left: auto; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing .wig-distance { font-size: 16px; font-weight: 700; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen-routing img { height: 20px; }
+  [data-emulator-look="default"] #emulator-panel .wig-arrived { color: #1b7a3d; }
   #emulator-panel .wig-btn-large:is(:hover, :focus, :active) {
     background: var(--emu-block-hover) !important;
     border-color: var(--emu-block-line);
@@ -249,7 +274,7 @@
   :is([data-emulator-look="phone"], [data-emulator-look="gps"]) #emulator-panel .mobile-title:empty::before { content: "Message"; }
 
   /* Phone: a handset running the cartridge as one of its own apps. */
-  [data-emulator-look="phone"] #emulator-panel:not([data-view="full"]) {
+  [data-emulator-look="phone"] #emulator-panel {
     border: 9px solid #0b0d12;
     border-radius: 34px;
     box-shadow: 0 0 0 3px #cfd4db, 0 0 0 4px #9aa1ab, 0 26px 44px rgba(11, 20, 34, .38), 0 6px 12px rgba(11, 20, 34, .24);
@@ -341,13 +366,13 @@
     font: 700 10px/16px Inter, Arial, sans-serif;
   }
   /* The home bar. Behind it the tab bar's white carries on when the tabs show. */
-  [data-emulator-look="phone"] #emulator-panel:not([data-view="full"])::after {
+  [data-emulator-look="phone"] #emulator-panel::after {
     content: "";
     flex: none;
     height: 19px;
     background: linear-gradient(#101319, #101319) center 8px / 118px 5px no-repeat;
   }
-  [data-emulator-look="phone"] #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])):not([data-view="full"])::after { background-color: #fff; }
+  [data-emulator-look="phone"] #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden]))::after { background-color: #fff; }
 
   /* Phone, before Play: a home screen. The poster is the cartridge's app
      icon and Play sits on it, shortcuts stand beside it, and a widget
@@ -360,7 +385,7 @@
   [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])) > #id-emulator-status { color: #fff; }
   [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar { min-height: 0; padding-block: 3px; }
   [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])) .mobile-title { display: none; }
-  [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden])):not([data-view="full"])::after { background-image: linear-gradient(#fff, #fff); }
+  [data-emulator-look="phone"] #emulator-panel:has(#id-splashscreen:not([hidden]))::after { background-image: linear-gradient(#fff, #fff); }
   [data-emulator-look="phone"] #emulator-panel #id-splashscreen:not([hidden]) {
     display: grid;
     grid-template: "icon apps" auto "name apps" auto "about about" minmax(0, 1fr) "dock dock" auto / 150px minmax(0, 1fr);
@@ -467,14 +492,14 @@
 
   /* GPS: a button handheld. The casing is drawn behind the screen so the
      antenna can stand above it, and the keys under the screen work. */
-  [data-emulator-look="gps"] #emulator-panel:not([data-view="full"]) {
+  [data-emulator-look="gps"] #emulator-panel {
     padding: 54px 18px 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
     overflow: visible !important;
   }
-  [data-emulator-look="gps"] #emulator-panel:not([data-view="full"])::before {
+  [data-emulator-look="gps"] #emulator-panel::before {
     content: "WEBWIGO";
     position: absolute;
     inset: 22px 0 0;
@@ -489,7 +514,7 @@
     letter-spacing: .26em;
     text-align: right;
   }
-  [data-emulator-look="gps"] #emulator-panel:not([data-view="full"])::after {
+  [data-emulator-look="gps"] #emulator-panel::after {
     content: "";
     position: absolute;
     top: 0;
@@ -622,20 +647,20 @@
 
   /* Cartographer: the window is a sheet of an engraved chart. The menu is its
      cartouche, messages are letters laid on it, and OK is a red wax seal. */
-  [data-emulator-look="atlas"] #emulator-panel:not([data-view="full"]) {
+  [data-emulator-look="cartographer"] #emulator-panel {
     border: 8px solid var(--chart-ink);
     border-image: repeating-linear-gradient(45deg, #3b2a14 0 9px, #f3e3bd 9px 18px) 8;
     border-radius: 0;
     box-shadow: 0 0 0 1px #3b2a14, 0 24px 50px rgba(40, 24, 8, .45);
   }
-  [data-emulator-look="atlas"] #emulator-panel, [data-emulator-look="atlas"] #emulator-panel #id-emul, [data-emulator-look="atlas"] #emulator-panel #id-emul :is(p, a, button, input, label) { font-family: var(--emu-display); }
-  [data-emulator-look="atlas"] #emulator-panel > .ui-dialog-titlebar { border-bottom: 3px double var(--chart-ink) !important; }
-  [data-emulator-look="atlas"] #emulator-panel .ui-dialog-title { font-size: 19px; font-weight: 400; font-variant: small-caps; letter-spacing: .08em; }
-  [data-emulator-look="atlas"] #emulator-panel > #id-emul { scrollbar-color: var(--chart-line) transparent; }
+  [data-emulator-look="cartographer"] #emulator-panel, [data-emulator-look="cartographer"] #emulator-panel #id-emul, [data-emulator-look="cartographer"] #emulator-panel #id-emul :is(p, a, button, input, label) { font-family: var(--emu-display); }
+  [data-emulator-look="cartographer"] #emulator-panel > .ui-dialog-titlebar { border-bottom: 3px double var(--chart-ink) !important; }
+  [data-emulator-look="cartographer"] #emulator-panel .ui-dialog-title { font-size: 19px; font-weight: 400; font-variant: small-caps; letter-spacing: .08em; }
+  [data-emulator-look="cartographer"] #emulator-panel > #id-emul { scrollbar-color: var(--chart-line) transparent; }
 
   /* The paper things lie on: the menu cartouche and the letters. */
-  [data-emulator-look="atlas"] #emulator-panel #id-mainscreen-items,
-  [data-emulator-look="atlas"] #emulator-panel #id-emul > :is(#id-splashscreen, #id-listscreen, #id-detailscreen, #id-messagebox, #id-getinput, .alert):not([hidden]) {
+  [data-emulator-look="cartographer"] #emulator-panel #id-mainscreen-items,
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul > :is(#id-splashscreen, #id-listscreen, #id-detailscreen, #id-messagebox, #id-getinput, .alert):not([hidden]) {
     margin: 12px;
     padding: 12px 14px;
     border: 1px solid var(--chart-ink);
@@ -644,25 +669,25 @@
     box-shadow: inset 0 0 0 3px var(--chart-paper), inset 0 0 0 4px var(--chart-line), 0 6px 16px rgba(59, 42, 20, .38);
     color: var(--chart-ink);
   }
-  [data-emulator-look="atlas"] #emulator-panel #id-mainscreen-items { padding-block: 4px; border-radius: 3px 3px 40px 40px / 3px 3px 14px 14px; }
-  [data-emulator-look="atlas"] #emulator-panel :is(#id-mainscreen, #id-emul:has(> #id-mainscreen:not([hidden]))) { padding: 0; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-btn-large { padding: 0 4px; border: 0; border-bottom: 1px dotted var(--chart-line); }
-  [data-emulator-look="atlas"] #emulator-panel .wig-btn-large:last-child { border-bottom: 0; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-btn-large + .wig-btn-large { margin-top: 0; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-btn-large .wig-row::before { width: 38px; height: 38px; font-size: 18px; line-height: 38px; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-btn-large .wig-row { grid-template-columns: 38px minmax(0, 1fr) auto; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-btn-large .wig-category-count { font-weight: 400; font-variant: small-caps; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-btn-large .wig-cell:first-child > p:first-child { font-size: 19px !important; font-weight: 400; font-variant: small-caps; letter-spacing: .04em; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-btn-large .wig-cell:last-child { font-style: italic; }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul :is(h4, h5).wig-header { font-weight: 400; font-variant: small-caps; letter-spacing: .05em; }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul .wig-text { color: var(--chart-ink); }
-  [data-emulator-look="atlas"] #emulator-panel .wig-image { border: 1px solid var(--chart-line); border-radius: 2px; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-list-item { border: 0; border-bottom: 1px dotted var(--chart-line); border-radius: 0; }
-  [data-emulator-look="atlas"] #emulator-panel :is(.wig-message-more, .wig-scroll-cue) { color: var(--chart-ink); border-color: var(--chart-line); background: none; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-message-body { scrollbar-color: var(--chart-line) transparent; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-mainscreen-items { padding-block: 4px; border-radius: 3px 3px 40px 40px / 3px 3px 14px 14px; }
+  [data-emulator-look="cartographer"] #emulator-panel :is(#id-mainscreen, #id-emul:has(> #id-mainscreen:not([hidden]))) { padding: 0; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-btn-large { padding: 0 4px; border: 0; border-bottom: 1px dotted var(--chart-line); }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-btn-large:last-child { border-bottom: 0; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-btn-large + .wig-btn-large { margin-top: 0; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-btn-large .wig-row::before { width: 38px; height: 38px; font-size: 18px; line-height: 38px; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-btn-large .wig-row { grid-template-columns: 38px minmax(0, 1fr) auto; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-btn-large .wig-category-count { font-weight: 400; font-variant: small-caps; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-btn-large .wig-cell:first-child > p:first-child { font-size: 19px !important; font-weight: 400; font-variant: small-caps; letter-spacing: .04em; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-btn-large .wig-cell:last-child { font-style: italic; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul :is(h4, h5).wig-header { font-weight: 400; font-variant: small-caps; letter-spacing: .05em; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul .wig-text { color: var(--chart-ink); }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-image { border: 1px solid var(--chart-line); border-radius: 2px; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-list-item { border: 0; border-bottom: 1px dotted var(--chart-line); border-radius: 0; }
+  [data-emulator-look="cartographer"] #emulator-panel :is(.wig-message-more, .wig-scroll-cue) { color: var(--chart-ink); border-color: var(--chart-line); background: none; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-message-body { scrollbar-color: var(--chart-line) transparent; }
 
   /* Ordinary buttons are framed labels. */
-  [data-emulator-look="atlas"] #emulator-panel #id-emul .btn:not(.wig-btn-large, .wig-list-item, [data-seal]) {
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul .btn:not(.wig-btn-large, .wig-list-item, [data-seal]) {
     border: 1px solid var(--chart-ink) !important;
     border-radius: 3px;
     background: var(--chart-paper) !important;
@@ -672,14 +697,14 @@
     font-variant: small-caps;
     letter-spacing: .05em;
   }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul .btn:not(.wig-btn-large, .wig-list-item, [data-seal]):is(:hover, :focus-visible) { background: #fff6dc !important; color: var(--chart-red) !important; }
-  [data-emulator-look="atlas"] #emulator-panel #id-splashscreen-play .fa { color: var(--chart-red); }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul .btn:not(.wig-btn-large, .wig-list-item, [data-seal]):is(:hover, :focus-visible) { background: #fff6dc !important; color: var(--chart-red) !important; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-splashscreen-play .fa { color: var(--chart-red); }
 
   /* OK is a wax seal pressed onto the letter. A short label is stamped into
      the wax; a longer one is written under a seal stamped with a star. */
-  [data-emulator-look="atlas"] #emulator-panel .wig-message-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; padding: 8px 0 0; border: 0; background: none; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-message-actions .btn:not([data-seal]) { flex: 0 1 auto; width: auto; min-width: 110px; margin: 0; }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal] {
+  [data-emulator-look="cartographer"] #emulator-panel .wig-message-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; padding: 8px 0 0; border: 0; background: none; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-message-actions .btn:not([data-seal]) { flex: 0 1 auto; width: auto; min-width: 110px; margin: 0; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul button[data-seal] {
     flex: none;
     display: block;
     width: 88px;
@@ -697,7 +722,7 @@
     text-shadow: -1px -1px 0 #5c0c08, 1px 1px 0 rgba(255, 205, 185, .5);
     transition: transform .12s, filter .12s;
   }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal="mark"] {
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul button[data-seal="mark"] {
     width: auto;
     min-width: 88px;
     max-width: 100%;
@@ -711,20 +736,20 @@
     text-shadow: none;
     white-space: normal;
   }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal]:is(:hover, :focus-visible) { filter: brightness(1.1) drop-shadow(0 2px 3px rgba(59, 42, 20, .5)); }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal]:active { transform: scale(.94); }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul button[data-seal]:is(:hover, :focus-visible) { filter: brightness(1.1) drop-shadow(0 2px 3px rgba(59, 42, 20, .5)); }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul button[data-seal]:active { transform: scale(.94); }
 
-  [data-emulator-look="atlas"] #emulator-panel #id-emul :is(.btn, button[data-seal]) { text-decoration: none !important; }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal="word"] { text-transform: uppercase; font-variant: normal; }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul :is(a, button):is(:focus, :focus-visible) { outline: 1px dashed var(--chart-red) !important; outline-offset: -3px; }
-  [data-emulator-look="atlas"] #emulator-panel > #id-emul { width: auto !important; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-scroll-cue { background: var(--chart-paper); border: 1px solid var(--chart-line); color: var(--chart-ink); font-family: var(--emu-display); }
-  [data-emulator-look="atlas"] #emulator-panel #id-splashscreen-play .fa-play::after { font: 400 18px var(--emu-display); font-variant: small-caps; letter-spacing: .06em; color: var(--chart-ink); }
-  [data-emulator-look="atlas"] #emulator-panel #id-detailscreen-ok[data-seal] { margin-top: 8px; }
-  [data-emulator-look="atlas"] #emulator-panel #id-emul button[data-seal]:is(:focus, :focus-visible) { outline: 0 !important; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul :is(.btn, button[data-seal]) { text-decoration: none !important; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul button[data-seal="word"] { text-transform: uppercase; font-variant: normal; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul :is(a, button):is(:focus, :focus-visible) { outline: 1px dashed var(--chart-red) !important; outline-offset: -3px; }
+  [data-emulator-look="cartographer"] #emulator-panel > #id-emul { width: auto !important; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-scroll-cue { background: var(--chart-paper); border: 1px solid var(--chart-line); color: var(--chart-ink); font-family: var(--emu-display); }
+  [data-emulator-look="cartographer"] #emulator-panel #id-splashscreen-play .fa-play::after { font: 400 18px var(--emu-display); font-variant: small-caps; letter-spacing: .06em; color: var(--chart-ink); }
+  [data-emulator-look="cartographer"] #emulator-panel #id-detailscreen-ok[data-seal] { margin-top: 8px; }
+  [data-emulator-look="cartographer"] #emulator-panel #id-emul button[data-seal]:is(:focus, :focus-visible) { outline: 0 !important; }
   /* Answers are written on the letter in ink. */
-  [data-emulator-look="atlas"] #emulator-panel .wig-input-actions { align-items: end; }
-  [data-emulator-look="atlas"] #emulator-panel .wig-input-actions .wig-input {
+  [data-emulator-look="cartographer"] #emulator-panel .wig-input-actions { align-items: end; }
+  [data-emulator-look="cartographer"] #emulator-panel .wig-input-actions .wig-input {
     border: 0;
     border-bottom: 1.5px solid var(--chart-ink);
     border-radius: 0;
@@ -738,5 +763,3 @@
 
 #id-emulator-gps, #id-emulator-status, #id-emulator-keys { display: none; }
 
-/* Every skin floats at one steady height, so none of them shows the View menu. */
-#emulator-panel .emulator-view-control { display: none; }

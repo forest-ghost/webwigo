@@ -14,7 +14,7 @@
 */
 
 // Settings > Emulator skin. The looks themselves are in css/looks.css.
-define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr) {
+define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP, getViewGpsr, prefs) {
 
   // The GPS look carries a readout of the simulated position under its screen.
   function setupReadout() {
@@ -178,11 +178,11 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     })
   }
 
-  var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["atlas", "Cartographer"]]
+  var LOOKS = [["default", "Default"], ["phone", "Phone"], ["gps", "GPS"], ["cartographer", "Cartographer"]]
   var KEY = "webwigo-emulator-look"
 
-  var COMPACT = "(max-width: 700px), (max-height: 480px) and (pointer: coarse)"
-  var compact = window.matchMedia(COMPACT)
+  var COMPACT = window.webwigoCompactQuery
+  var compact = window.webwigoCompactScreen
 
   // The sheet layout is written for phones in css/mobile.css. Desktop can use
   // it too, as a game column on the right, so the same rules are copied into
@@ -228,11 +228,10 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
     var PHONE = [["sheet", "Sheet"], ["vertical", "Vertical"]]
     var DESKTOP = [["window", "Window"], ["sheet", "Sheet"]]
     var button = $("#id-mobile-layout")
-    var chosen = { phone: 0, desktop: 0 }
-    try {
-      if (localStorage.getItem("webwigo-mobile-layout") === "vertical") chosen.phone = 1
-      if (localStorage.getItem("webwigo-desktop-layout") === "sheet") chosen.desktop = 1
-    } catch (error) {}
+    var chosen = {
+      phone: prefs.get("webwigo-mobile-layout") === "vertical" ? 1 : 0,
+      desktop: prefs.get("webwigo-desktop-layout") === "sheet" ? 1 : 0
+    }
 
     function apply() {
       var phone = compact.matches
@@ -256,47 +255,46 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       var choices = phone ? PHONE : DESKTOP
       var kind = phone ? "phone" : "desktop"
       chosen[kind] = (chosen[kind] + 1) % choices.length
-      try { localStorage.setItem(phone ? "webwigo-mobile-layout" : "webwigo-desktop-layout", choices[chosen[kind]][0]) } catch (error) {}
+      prefs.set(phone ? "webwigo-mobile-layout" : "webwigo-desktop-layout", choices[chosen[kind]][0])
       apply()
     })
-    if (compact.addEventListener)
-      compact.addEventListener("change", apply)
+    compact.addEventListener("change", apply)
     apply()
   }
 
   // Settings > Shortcut bar. The first WebWigo had a row of icons at the
   // left of the toolbar. On a desktop the row can stand in for the Play, Reload,
   // Load and Tools buttons. Each icon presses the button it stands in for.
-  function setupClassicToolbar() {
+  function setupShortcutBar() {
+    // The saved key keeps the bar's first name, Classic toolbar.
     var KEY = "webwigo-classic-toolbar"
-    var toggle = $("#id-classic-toolbar-toggle")
-    var bar = $("#menu-classic")
-    var on = false
-    try { on = localStorage.getItem(KEY) === "on" } catch (error) {}
+    var toggle = $("#id-shortcut-bar-toggle")
+    var bar = $("#menu-shortcuts")
+    var on = prefs.get(KEY) === "on"
 
     function sync() {
-      bar.find("[data-classic^='#']").each(function() {
-        var source = $($(this).attr("data-classic"))
+      bar.find("[data-shortcut^='#']").each(function() {
+        var source = $($(this).attr("data-shortcut"))
         this.disabled = !source.length || source.prop("disabled")
       })
       var running = $("#menu-left").hasClass("cartridge-running")
-      bar.find("[data-classic='#id-tab-btn-playstop']")
+      bar.find("[data-shortcut='#id-tab-btn-playstop']")
         .attr("aria-label", running ? "Stop cartridge" : "Play cartridge")
         .find("i").toggleClass("fa-stop", running).toggleClass("fa-play", !running)
     }
 
     function apply() {
       var shown = on && !compact.matches
-      document.documentElement.setAttribute("data-classic-toolbar", shown ? "on" : "off")
+      document.documentElement.setAttribute("data-shortcut-bar", shown ? "on" : "off")
       bar.prop("hidden", !shown)
       toggle.attr("aria-pressed", String(on))
       if (!compact.matches)
-        $("#id-tab-load-toaster").appendTo(shown ? "#menu-classic > .classic-load" : "#menu-left > .load-action")
+        $("#id-tab-load-toaster").appendTo(shown ? "#menu-shortcuts > .shortcut-load" : "#menu-left > .load-action")
       sync()
     }
 
-    bar.on("click", "[data-classic]", function() {
-      var target = $(this).attr("data-classic")
+    bar.on("click", "[data-shortcut]", function() {
+      var target = $(this).attr("data-shortcut")
       if (target === "map")
         $.fn.fullpage.moveTo("map")
       else
@@ -306,13 +304,12 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       // Keep the Settings menu open so the change can be seen.
       event.stopPropagation()
       on = !on
-      try { localStorage.setItem(KEY, on ? "on" : "off") } catch (error) {}
+      prefs.set(KEY, on ? "on" : "off")
       apply()
     })
     new MutationObserver(sync).observe(document.getElementById("menu-left"),
       { attributes: true, subtree: true, attributeFilter: ["disabled", "class"] })
-    if (compact.addEventListener)
-      compact.addEventListener("change", apply)
+    compact.addEventListener("change", apply)
     apply()
   }
 
@@ -328,7 +325,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       // Keep the Settings menu open so the change can be seen.
       event.stopPropagation()
       var on = document.documentElement.getAttribute("data-theme") !== "dark"
-      try { localStorage.setItem("webwigo-dark-mode", on ? "on" : "off") } catch (error) {}
+      prefs.set("webwigo-dark-mode", on ? "on" : "off")
       apply(on)
     })
     apply(document.documentElement.getAttribute("data-theme") === "dark")
@@ -337,7 +334,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
   return function setupEmulatorLook() {
     setupDarkMode()
     setupScreenLayout()
-    setupClassicToolbar()
+    setupShortcutBar()
     var button = $("#id-emulator-look")
     var index = 0
     var renderReadout = setupReadout()
@@ -354,10 +351,11 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       markSeals()
     }
     $(document).on("dialogopen", function() { setTimeout(apply) })
-    try {
-      var saved = localStorage.getItem(KEY)
-      LOOKS.forEach(function(look, i) { if (look[0] === saved) index = i })
-    } catch (error) {}
+    var saved = prefs.get(KEY)
+    // Cartographer replaced a skin called Atlas and kept its saved name.
+    if (saved === "atlas")
+      saved = "cartographer"
+    LOOKS.forEach(function(look, i) { if (look[0] === saved) index = i })
 
     function apply() {
       // The looks dress the Emulator window, so the sheet column goes without.
@@ -377,7 +375,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr"], function(mGPS, mMAP, getViewGpsr)
       // Keep the Settings menu open so the looks can be compared.
       event.stopPropagation()
       index = (index + 1) % LOOKS.length
-      try { localStorage.setItem(KEY, LOOKS[index][0]) } catch (error) {}
+      prefs.set(KEY, LOOKS[index][0])
       apply()
     })
     $(document).on("webwigo-mobile-layout", apply)

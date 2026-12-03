@@ -69,10 +69,6 @@ define([
     _this.trigger("evt-map-start", _this.setPlayerLocation(loc))
   }
 
-  _this.Create = function() {
-   _this.trigger("evt-map-create")
-  }
-
   // extends module with Backbone Events
   _.extend(_this, Backbone.Events)
   return _this

@@ -24,8 +24,6 @@ require.config({
     screenfull    : "../lib/screenfull.min",
     string        : "../lib/underscore.string.min",
 
-    mousewheel    : "../lib/jquery.mousewheel-min",
-
     prism         : "../lib/prism",
 
     leaflet       : "../lib/leaflet",
@@ -35,8 +33,7 @@ require.config({
     text          : "../lib/text",
 
     JSZip         : "../lib/jszip.min",
-    klass         : "../lib/Class",
-    luavm         : "lib/lua.vm"
+    klass         : "../lib/Class"
   },
 
   shim: {

@@ -128,7 +128,7 @@ define([
         viewInfo.hide()
       })
 
-      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
+      this.listenTo(mRDR, "evt-gwx-loaded", function() {
         // enable info button
         $("#id-tab-btn-info").removeClass("disabled").prop("disabled", false)
 

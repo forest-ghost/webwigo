@@ -61,6 +61,19 @@ define([
         that._load()
       })
 
+      // The panel has no close button of its own: a tap or click anywhere
+      // else, or Escape, puts it away. A cartridge loading from a link stays.
+      var dismiss = function(event) {
+        if (!that.$el.is(":visible") || $("#id-load-rem").is(":visible"))
+          return
+        if (event.type === "keydown" ? event.key !== "Escape"
+            : $(event.target).closest("#id-tab-load-toaster, #id-tab-btn-load, #id-load-another, [data-shortcut='#id-tab-btn-load']").length)
+          return
+        that.hide()
+      }
+      document.addEventListener("pointerdown", dismiss, true)
+      document.addEventListener("keydown", dismiss, true)
+
       // fullpage plugin event: section leave
       this.listenTo(App, "evt-app-on-section-leave", function() {
         this.hide()

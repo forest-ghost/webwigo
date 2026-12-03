@@ -1745,3 +1745,17 @@ test("an iPhone-style keyboard keeps the toolbar and the answer box in view", as
   await input.press("Enter")
   await expect(message(page)).toContainText("Received: iron")
 })
+
+test("the Load panel goes away when you press Play, click elsewhere or press Escape", async ({ page }) => {
+  await page.goto("/")
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#id-tab-load-toaster")
+  await page.locator("#id-tab-btn-load").click()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(panel).toBeHidden()
+  await page.locator("#id-tab-btn-load").click()
+  await expect(panel).toBeVisible()
+  await page.locator("#id-splashscreen-play").click()
+  await expect(panel).toBeHidden()
+})

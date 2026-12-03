@@ -221,3 +221,55 @@ for (const [phase, failure] of [
     await expect(popup(page)).toContainText("Cartridge started")
   })
 }
+
+test("a zone's proximity fires on the way in, before OnEnter, not only on the way out", async ({ page }) => {
+  // A 44 m wide, 11 m deep zone: walking up to the middle of its south edge
+  // comes within 8 m of the edge while every corner is still over 20 m away.
+  await open(page, "proximity.lua", [
+    'require "Wherigo"',
+    "local cart = Wherigo.ZCartridge()",
+    "cart.Name = 'Proximity'",
+    "cart.StartingLocation = Wherigo.ZonePoint(-0.0003, 0.0002, 0)",
+    "local zone = Wherigo.Zone(cart)",
+    "zone.Name = 'Wide zone'",
+    "zone.Active = true",
+    "zone.Visible = true",
+    "zone.ProximityRange = Wherigo.Distance(8, 'm')",
+    "zone.DistanceRange = Wherigo.Distance(-1, 'm')",
+    "zone.OriginalPoint = Wherigo.ZonePoint(0.00005, 0.0002, 0)",
+    "zone.Points = {",
+    "  Wherigo.ZonePoint(0, 0, 0), Wherigo.ZonePoint(0, 0.0004, 0),",
+    "  Wherigo.ZonePoint(0.0001, 0.0004, 0), Wherigo.ZonePoint(0.0001, 0, 0)",
+    "}",
+    "function zone:OnProximity() Wherigo.MessageBox{Text = 'Approaching the zone'} end",
+    "function zone:OnEnter() Wherigo.MessageBox{Text = 'Entered the zone'} end",
+    "function zone:OnExit() Wherigo.MessageBox{Text = 'Left the zone'} end",
+    "return cart",
+  ].join("\n"))
+  await play(page).click()
+  const walk = position => page.evaluate(position => new Promise(resolve => {
+    window.require(["lib/m_map"], map => {
+      map.setPlayerLocation(position)
+      resolve()
+    })
+  }), position)
+  await walk({ lat: -0.0003, lng: 0.0002 })
+  await page.waitForTimeout(300)
+  await expect(popup(page)).toBeHidden()
+
+  // 5.6 m short of the edge: in range, not yet inside.
+  await walk({ lat: -0.00005, lng: 0.0002 })
+  await expect(popup(page)).toContainText("Approaching the zone")
+  await popup(page).getByRole("button", { name: "Ok" }).click()
+  await expect(popup(page)).toBeHidden()
+
+  await walk({ lat: 0.00005, lng: 0.0002 })
+  await expect(popup(page)).toContainText("Entered the zone")
+  await popup(page).getByRole("button", { name: "Ok" }).click()
+
+  // Stepping back out lands in the proximity ring again.
+  await walk({ lat: -0.00005, lng: 0.0002 })
+  await expect(popup(page)).toContainText("Left the zone")
+  await popup(page).getByRole("button", { name: "Ok" }).click()
+  await expect(popup(page)).toContainText("Approaching the zone")
+})

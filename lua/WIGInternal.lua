@@ -578,15 +578,18 @@ WIGInternal.VectorToSegment = function(point, p1, p2)
   local d1     = math.rad(m2nmi(d1:GetValue("m")) / 60.0)
   local ds, bs = Wherigo.VectorToPoint(p1, p2)
   local dist   = math.asin(math.sin(d1) * math.sin(math.rad(b1 - bs)))
-  local dat    = math.acos(math.cos(d1) / math.cos(dist))
+  -- Clamped, since rounding can push the ratio just past 1 when the point is on the line.
+  local dat    = math.acos(math.min(1, math.cos(d1) / math.cos(dist)))
 
-  if dat <= 0 then
+  -- acos never goes negative, so a point behind p1 is told apart by its bearing.
+  if dat <= 0 or math.cos(math.rad(b1 - bs)) < 0 then
     return Wherigo.VectorToPoint(point, p1)
   elseif dat >= math.rad(m2nmi(ds:GetValue("m")) / 60.0) then
     return Wherigo.VectorToPoint(point, p2)
   end
 
-  local intersect = Wherigo.TranslatePoint(p1, Wherigo.Distance(nmi2m(dat * 60), "m"), bs)
+  -- dat is in radians: turn it into degrees, then arc minutes (nautical miles).
+  local intersect = Wherigo.TranslatePoint(p1, Wherigo.Distance(nmi2m(math.deg(dat) * 60), "m"), bs)
   return Wherigo.VectorToPoint(point, intersect)
 end
 

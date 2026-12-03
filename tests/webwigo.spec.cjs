@@ -1413,6 +1413,10 @@ test("the vertical phone layout lists five categories and returns from the map",
   await message(page).getByRole("button", { name: "Ok" }).click()
   const back = page.locator("#emulator-panel .mobile-back")
   const title = page.locator("#emulator-panel .mobile-title")
+  // Answering the last message lands on the map, not on the menu.
+  await expect(title).toHaveText("Map")
+  await expect(page.locator("#id-emul")).toBeHidden()
+  await back.click()
   await back.click()
   await back.click()
 
@@ -1758,4 +1762,29 @@ test("the Load panel goes away when you press Play, click elsewhere or press Esc
   await expect(panel).toBeVisible()
   await page.locator("#id-splashscreen-play").click()
   await expect(panel).toBeHidden()
+})
+
+test("a pinch on a touch screen cannot zoom the page away from its menus", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  await page.goto("/")
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /user-scalable=no/)
+  await expect(page.locator(".leaflet-container")).toBeVisible()
+  // Safari's own pinch events and two-finger moves are refused outside the map.
+  const refused = await page.evaluate(() => {
+    const fire = (target, type, touches) => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      if (touches) event.touches = touches
+      target.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    return {
+      gesture: fire(document.body, "gesturestart"),
+      twoFingers: fire(document.querySelector("#header"), "touchmove", [{}, {}]),
+      oneFinger: fire(document.querySelector("#header"), "touchmove", [{}]),
+      map: fire(document.querySelector(".leaflet-container"), "touchmove", [{}, {}])
+    }
+  })
+  expect(refused).toEqual({ gesture: true, twoFingers: true, oneFinger: false, map: false })
+  await context.close()
 })

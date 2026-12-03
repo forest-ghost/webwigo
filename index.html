@@ -21,7 +21,22 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta name="webwigo-assets" content="">
-    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content"/>
+    <script>
+      // A pinch must never zoom the page itself: the toolbar and menus would
+      // slide out of reach. iPhone Safari ignores the viewport setting, so its
+      // own gesture events are refused, as is any two-finger move outside the
+      // map. The map still zooms with a pinch, through Leaflet.
+      if ("ontouchstart" in window) {
+        ["gesturestart", "gesturechange", "gestureend"].forEach(function(type) {
+          document.addEventListener(type, function(event) { event.preventDefault() }, { passive: false })
+        })
+        document.addEventListener("touchmove", function(event) {
+          if (event.touches.length > 1 && !(event.target.closest && event.target.closest(".leaflet-container")))
+            event.preventDefault()
+        }, { passive: false })
+      }
+    </script>
     <title>WebWigo</title>
     <meta name="author" content="Nicolas Bertin"/>
     <meta name="description" content="A browser-based Wherigo emulator"/>

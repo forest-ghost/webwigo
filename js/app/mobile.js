@@ -33,6 +33,8 @@ define([], function() {
     var onSplash = false
     var openedForSplash = false
     var listCategory = ""
+    var hadPopup = false
+    var toMap = 0
 
     // Vertical layout: the map is a fifth category under the other four and
     // the simulated position stays along the bottom of the screen.
@@ -110,6 +112,17 @@ define([], function() {
         panel.toggleClass("mobile-locked", locked)
       // A waiting message or input also holds its size: no swipe moves it.
       panel.toggleClass("mobile-message-locked", !!popup.length)
+      // Vertical layout: once the last message or input is answered the map
+      // comes back, not the menu. The short wait lets a message that follows
+      // straight on take over without the map flashing by.
+      if (vertical() && hadPopup && !popup.length) {
+        clearTimeout(toMap)
+        toMap = setTimeout(function() {
+          if (vertical() && !shown("#id-messagebox, #id-getinput, #id-splashscreen").length && size() !== "hidden")
+            resize("hidden")
+        }, 150)
+      }
+      hadPopup = !!popup.length
       if (locked && size() === "hidden" && window.webwigoSheetLayout())
         return resize("normal")
 

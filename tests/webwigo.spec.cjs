@@ -1669,3 +1669,65 @@ test("a waiting message on a phone cannot be swiped down to the map", async ({ p
   await message(page).getByRole("button", { name: "Ok" }).click()
   await expect(panel).not.toHaveClass(/mobile-message-locked/)
 })
+
+test("an iPhone-style keyboard keeps the toolbar and the answer box in view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const imageFile = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement("canvas")
+    canvas.width = 400
+    canvas.height = 400
+    return canvas.toDataURL().split(",")[1]
+  }), "base64")
+  const source = [
+    'local Wherigo = require "Wherigo"',
+    'local cart = Wherigo.ZCartridge()',
+    'cart.Name = "Keyboard fixture"',
+    'local picture = Wherigo.ZMedia(cart)',
+    'picture.Resources = {{Type = "png", Filename = "cover.png"}}',
+    'local input = Wherigo.ZInput(cart)',
+    'input.Text = "What is written on the cover?"',
+    'input.InputType = "Text"',
+    'input.Media = picture',
+    'function input:OnGetInput(answer) Wherigo.MessageBox{Text = "Received: " .. tostring(answer)} end',
+    'function cart:OnStart() Wherigo.GetInput(input) end',
+    'return cart',
+  ].join("\n")
+  await load(page, "keyboard.gwz", await archive({ "cartridge.lua": source, "cover.png": imageFile }))
+  await page.locator("#id-splashscreen-play").click()
+  const input = page.getByRole("textbox", { name: "Answer" })
+  await expect(input).toBeVisible()
+  await input.focus()
+
+  // An iPhone keeps the page its full height, slides it up by offsetTop and
+  // reports only the part above the keyboard as visible.
+  const keyboard = (height, offsetTop) => page.evaluate(([height, offsetTop]) => {
+    Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => height })
+    Object.defineProperty(window.visualViewport, "offsetTop", { configurable: true, get: () => offsetTop })
+    window.visualViewport.dispatchEvent(new Event("resize"))
+  }, [height, offsetTop])
+  await keyboard(400, 120)
+  await expect(page.locator("html")).toHaveClass(/webwigo-keyboard-open/)
+  // The toolbar follows the visible part, and the sheet ends at the keyboard.
+  await expect.poll(async () => Math.round((await page.locator("#header").boundingBox()).y)).toBe(120)
+  const panel = page.locator(".emulator-dialog")
+  await expect.poll(async () => {
+    const box = await panel.boundingBox()
+    return Math.round(box.y + box.height)
+  }).toBe(520)
+  await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBeGreaterThanOrEqual(120 + 58)
+  // The answer box and its OK button sit above the keyboard.
+  const ok = page.locator("#id-getinput form button[type=submit]")
+  await expect.poll(async () => {
+    const box = await ok.boundingBox()
+    return Math.round(box.y + box.height)
+  }).toBeLessThanOrEqual(520)
+  await expect.poll(async () => Math.round((await input.boundingBox()).y)).toBeGreaterThanOrEqual(120 + 58)
+
+  // Keyboard away: everything returns.
+  await keyboard(760, 0)
+  await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)
+  await expect.poll(async () => Math.round((await page.locator("#header").boundingBox()).y)).toBe(0)
+  await input.fill("iron")
+  await input.press("Enter")
+  await expect(message(page)).toContainText("Received: iron")
+})

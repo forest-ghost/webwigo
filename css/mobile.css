@@ -815,6 +815,15 @@
   /* Phone browsers stretch a page that is pulled past its end, which slid a
      waiting message down and showed the map behind it. Nothing stretches. */
   html, body { overscroll-behavior: none; }
+  /* The page itself never zooms on a phone: a pinch or a double tap on a
+     button used to leave everything enlarged and half off screen. The map
+     still zooms with its own pinch. */
+  html { touch-action: pan-x pan-y; }
+  /* With the keyboard up, the toolbar stays at the top of what is showing,
+     and a picture gives way so the question and its answer box fit. */
+  html.webwigo-keyboard-open #header { top: var(--webwigo-viewport-top, 0px); }
+  html.webwigo-keyboard-open #emulator-panel #id-getinput .wig-image { max-height: 16vh; width: auto; }
+  html.webwigo-keyboard-open #emulator-panel > .wig-scroll-cue { display: none !important; }
   #emulator-panel, #emulator-panel #id-emul, #emulator-panel #id-messagebox, #emulator-panel #id-getinput { overscroll-behavior: contain; }
 }
 

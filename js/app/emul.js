@@ -120,7 +120,35 @@ define([
           }
           document.documentElement.style.setProperty("--webwigo-bottom-inset", inset + "px")
           document.documentElement.style.setProperty("--webwigo-visible-height", height + "px")
+          // An iPhone slides the page up under its keyboard instead of
+          // resizing it. The toolbar follows the part that is still showing,
+          // and the field being typed in is brought above the keyboard.
+          var keyboard = inset > 0
+          document.documentElement.style.setProperty("--webwigo-viewport-top", (keyboard ? Math.max(0, viewport.offsetTop) : 0) + "px")
+          document.documentElement.classList.toggle("webwigo-keyboard-open", keyboard)
+          if (keyboard)
+            requestAnimationFrame(showFocusedField)
         }
+        var showFocusedField = function() {
+          var field = document.activeElement
+          if (!field || !/^(INPUT|TEXTAREA)$/.test(field.tagName) || !$(field).closest("#emulator-panel").length)
+            return
+          var form = $(field).closest("form")[0] || field
+          for (var box = form.parentElement; box && box !== document.body; box = box.parentElement) {
+            if (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY))
+              continue
+            var frame = box.getBoundingClientRect()
+            var target = form.getBoundingClientRect()
+            if (target.bottom > frame.bottom - 12)
+              box.scrollTop += target.bottom - frame.bottom + 12
+            else if (target.top < frame.top + 12)
+              box.scrollTop -= frame.top + 12 - target.top
+          }
+        }
+        document.addEventListener("focusin", function() {
+          setTimeout(updateVisibleArea, 100)
+          setTimeout(updateVisibleArea, 400)
+        })
         viewport.addEventListener("resize", updateVisibleArea)
         viewport.addEventListener("scroll", updateVisibleArea)
         // iOS does not always report the keyboard closing, so measure again.

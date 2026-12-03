@@ -312,23 +312,20 @@ define([
       this.listenTo(mMAP, "evt-map-insert-zone", function(zone) {
         var id = zone.idx
 
-        if (zones[id] == null) {
+        if (zones[id] == null)
           zones[id] = L.polygon([], { weight: 3, fillOpacity: 0.15 })
-          zones[id].on("click", function(event) {
-            L.DomEvent.stopPropagation(event)
-            var entry = zones[id] && zones[id].zoneEntry
-            if (entry)
-              _openZone(entry)
-          })
-        }
 
         zones[id].setStyle({ color: zone.visible ? ZONE_BLUE : ZONE_RED })
         zones[id].setLatLngs(zone.points)
+        // The pin or name opens the zone; a click inside a big outline only names it.
+        var label = document.createElement("span")
+        label.textContent = zone.name+" ("+(zone.visible ? "visible" : "not visible")+")"
+        zones[id].bindPopup(label)
 
         if (! map.hasLayer(zones[id]))
           zones[id].addTo(map)
         zones[id].redraw()
-        zones[id].zoneEntry = pins.set(zone, zones[id])
+        pins.set(zone, zones[id])
       })
 
       // mMAP.RefreshZone(zone) event (remove a zone)

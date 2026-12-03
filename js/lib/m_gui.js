@@ -35,6 +35,9 @@ define([
   // A zone's pin on the map opens that zone's details, if Locations lists it.
   $(document).on("webwigo-open-zone", function(event, objidx, result) {
     objidx = Number(objidx)
+    // A message or question waiting for an answer stays in front.
+    if ($("#id-messagebox:visible, #id-getinput:visible").length)
+      return
     if (__itembyobjidx(_screens[LOCATIONSCREEN].items, objidx) === undefined)
       return
     result.opened = true

@@ -100,6 +100,7 @@ define([
     var layer   = L.layerGroup().addTo(map)
     var entries = {}
     var queued  = false
+    var skipped = false
 
     function set(zone, polygon) {
       var latlngs = polygon.getLatLngs()[0] || []
@@ -158,7 +159,9 @@ define([
 
     function render() {
       layer.clearLayers()
-      if (!map.getContainer().offsetWidth)
+      // Grouping is measured on screen, so wait until the map is shown.
+      skipped = !map.getContainer().offsetWidth
+      if (skipped)
         return
       var pins = []
       Object.keys(entries).forEach(function(key) {
@@ -270,7 +273,11 @@ define([
     }
 
     map.on("zoomend", queue)
-    map.on("resize", queue)
+    // Pin spacing depends on the zoom only, so a resize needs no new layout.
+    map.on("resize", function() {
+      if (skipped)
+        queue()
+    })
 
     return { set: set, remove: remove, clear: clear, refresh: queue }
   }

@@ -1786,5 +1786,18 @@ test("a pinch on a touch screen cannot zoom the page away from its menus", async
     }
   })
   expect(refused).toEqual({ gesture: true, twoFingers: true, oneFinger: false, map: false })
+  // No part of the game asks the browser for a pinch zoom of its own.
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toContainText("Choose a test")
+  expect(await page.evaluate(() => [...document.querySelectorAll("body, body *")]
+    .filter(node => !node.closest(".leaflet-container") && /auto|pinch-zoom|manipulation/.test(getComputedStyle(node).touchAction)).length)).toBe(0)
+  // A zoomed page is not mistaken for an open keyboard.
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport, "height", { configurable: true, get: () => 380 })
+    Object.defineProperty(visualViewport, "scale", { configurable: true, get: () => 2 })
+    visualViewport.dispatchEvent(new Event("resize"))
+  })
+  await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)
   await context.close()
 })

@@ -375,7 +375,7 @@
   min-height: 2em;
   overflow-y: auto;
   overscroll-behavior: contain;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-y;
   scrollbar-color: #708399 #eef2f6;
 }
 

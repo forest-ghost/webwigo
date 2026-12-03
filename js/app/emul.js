@@ -118,6 +118,13 @@ define([
           // it takes and not by the inset.
           var height = viewport.height
           var keyboard = window.innerHeight - viewport.height >= 60
+          // A zoomed page also shows less of itself, but that is no keyboard:
+          // the layout stays as it is so the toolbar and menus keep working.
+          if ((viewport.scale || 1) > 1.01) {
+            keyboard = false
+            if (document.documentElement.classList.contains("webwigo-keyboard-open") && /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName))
+              return
+          }
           if (!keyboard) {
             inset = 0
             height = window.innerHeight

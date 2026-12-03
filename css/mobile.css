@@ -819,6 +819,11 @@
      button used to leave everything enlarged and half off screen. The map
      still zooms with its own pinch. */
   html { touch-action: pan-x pan-y; }
+  /* iPhone Safari wants this on the elements themselves, not only the page.
+     :where() keeps it weakest, so the map and the drag bar keep their own. */
+  :where(body, body *) { touch-action: pan-x pan-y; }
+  /* Bootstrap lets its buttons be pinched; ours are not. */
+  body .btn { touch-action: pan-x pan-y; }
   /* With the keyboard up, the toolbar stays at the top of what is showing,
      and a picture gives way so the question and its answer box fit. */
   html.webwigo-keyboard-open #header { top: var(--webwigo-viewport-top, 0px); }

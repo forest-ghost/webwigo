@@ -947,6 +947,7 @@
     max-height: none !important;
     height: auto !important;
   }
-  /* The picture keeps its size when the keyboard opens, so nothing jumps. */
-  html.webwigo-keyboard-open #emulator-panel #id-getinput:has(.wig-input-actions) .wig-image { max-height: none; width: 100%; }
+  /* The picture keeps its size when the keyboard opens, so nothing grows and
+     the screen does not look zoomed in. */
+  html.webwigo-keyboard-open #emulator-panel #id-getinput:has(.wig-input-actions) .wig-image { max-height: none; width: auto; }
 }

@@ -1617,6 +1617,22 @@ test("the Emulator steps aside on the Code page and returns with the map", async
   await expect(panel).toBeVisible()
 })
 
+test("the vertical layout shows the whole poster with Play along the bottom", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.locator("#id-mobile-layout").evaluate(button => button.click())
+  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
+  await load(page, "Creekside Adventure.gwz", fixture("cartridges/Creekside Adventure.gwz"))
+  const poster = page.locator("#id-splashscreen-img")
+  await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
+  const picture = await poster.boundingBox()
+  const scroller = await page.locator("#id-splashscreen-description").boundingBox()
+  expect(picture.y).toBeGreaterThanOrEqual(scroller.y)
+  expect(picture.y + picture.height).toBeLessThanOrEqual(scroller.y + scroller.height)
+  const play = await page.locator("#id-splashscreen-play").boundingBox()
+  const panel = await page.locator("#emulator-panel").boundingBox()
+  expect(panel.y + panel.height - (play.y + play.height)).toBeLessThan(24)
+})
+
 test("a phone opens a loaded cartridge's poster half open under the green pin", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.reload()

@@ -921,3 +921,24 @@
     line-height: 38px;
   }
 }
+
+/* A typed answer, as in the Android player: the answer box and OK stay at the
+   bottom of the panel, just above the keyboard, and the picture and question
+   scroll above them. Wherever the phone slides the page, the bottom of the
+   panel is in view, so the box is too. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel #id-getinput .wig-input-actions {
+    position: sticky;
+    /* Down over the screen's own 12px of bottom padding, so nothing shows under it. */
+    bottom: -12px;
+    z-index: 2;
+    margin: 0 -16px;
+    padding: 10px 16px 14px;
+    background: #f1f4f8;
+    box-shadow: 0 -8px 12px -10px rgba(20, 40, 80, .28);
+  }
+  /* The box already marks the bottom, so the "Scroll for more" cue goes. */
+  #emulator-panel:has(#id-getinput:not([hidden]) .wig-input-actions) > .wig-scroll-cue { display: none !important; }
+  /* Cancel would otherwise be the last thing above the keyboard. */
+  html.webwigo-keyboard-open #emulator-panel #id-getinput:has(.wig-input-actions) > .wig-spacer:has(> #id-getinput-back) { display: none; }
+}

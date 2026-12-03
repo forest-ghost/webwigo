@@ -220,3 +220,4 @@ html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu .menu-group-lab
 /* Round Back and Close buttons on the phone panel. */
 html[data-theme="dark"][data-emulator-look] #emulator-panel#emulator-panel :is(.mobile-back, .mobile-close, .mobile-view-map):not(.gps-key) { background: none !important; border: 0 !important; }
 html[data-theme="dark"] #emulator-panel#emulator-panel :is(.mobile-back, .mobile-close, .mobile-view-map) .fa { background: var(--dk-raise); color: var(--dk-ink); box-shadow: 0 0 0 1px var(--dk-line); }
+html[data-theme="dark"] #emulator-panel #id-getinput .wig-input-actions { background: var(--dk-surface); box-shadow: 0 -8px 12px -10px rgba(0, 0, 0, .6); }

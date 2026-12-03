@@ -1819,3 +1819,26 @@ test("a pinch on a touch screen cannot zoom the page away from its menus", async
   await expect(page.locator("html")).not.toHaveClass(/webwigo-keyboard-open/)
   await context.close()
 })
+
+test("on a phone the answer box stays pinned to the bottom of a long question", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const source = [
+    'local Wherigo = require "Wherigo"',
+    'local cart = Wherigo.ZCartridge()',
+    'cart.Name = "Long question"',
+    'local input = Wherigo.ZInput(cart)',
+    'input.Text = "' + "Look closely at the cover. ".repeat(40) + '"',
+    'input.InputType = "Text"',
+    'function cart:OnStart() Wherigo.GetInput(input) end',
+    'return cart',
+  ].join("\n")
+  await load(page, "long.lua", Buffer.from(source))
+  await page.locator("#id-splashscreen-play").click()
+  const form = page.locator("#id-getinput-form")
+  await expect(form).toBeVisible()
+  // The question is longer than the panel, yet the box is at its foot.
+  expect(await page.locator("#id-emul").evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true)
+  const bottom = async locator => { const box = await locator.boundingBox(); return Math.round(box.y + box.height) }
+  await expect.poll(() => bottom(form)).toBe(await bottom(page.locator(".emulator-dialog")))
+  await expect(page.locator("#emulator-panel > .wig-scroll-cue")).toBeHidden()
+})

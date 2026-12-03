@@ -7,17 +7,15 @@
 
 // Pins that show where each zone is. Zones are often only a few metres
 // across, so their outlines are hard to spot until you zoom in close.
-//  - A small zone gets a flag pin standing on its centre, with its name.
+//  - Every zone gets a flag pin standing on its centre, with its name, at
+//    every zoom, so a zone is always marked the same way.
 //  - Pins closer than PIN_GAP pixels merge into one numbered badge; tapping
 //    the badge zooms in until they come apart.
-//  - Once a zone is wider than OUTLINE_PX on screen, its pin gives way to the
-//    outline with the name just above it.
 define([
   "leaflet"
 ], function(L) {
 
   var PIN_GAP    = 44
-  var OUTLINE_PX = 24
 
   var FLAG = '<path d="M-3.5,-6v12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>' +
              '<path d="M-2.6,-6.2h7l-1.8,2.6l1.8,2.6h-7z" fill="#fff"/>'
@@ -135,13 +133,6 @@ define([
       })
     }
 
-    function screenWidth(entry) {
-      var b = entry.polygon.getBounds()
-      var nw = map.latLngToContainerPoint(b.getNorthWest())
-      var se = map.latLngToContainerPoint(b.getSouthEast())
-      return Math.max(se.x - nw.x, se.y - nw.y)
-    }
-
     function addMarker(latlng, icon, label, onClick) {
       var marker = L.marker(latlng, { icon: icon, keyboard: true, riseOnHover: true })
       marker.on("click", function(event) {
@@ -168,17 +159,6 @@ define([
         var entry = entries[key]
         if (!entry.anchor || !map.hasLayer(entry.polygon))
           return
-        if (screenWidth(entry) > OUTLINE_PX) {
-          // Close enough to see the outline: just name it, above the top edge.
-          var b = entry.polygon.getBounds()
-          addMarker(L.latLng(b.getNorth(), entry.anchor.lng), L.divIcon({
-            className : "zone-label" + (entry.hidden ? " zone-hidden" : ""),
-            iconSize  : [0, 0],
-            iconAnchor: [0, 0],
-            html      : '<span class="zone-name">' + _.escape(entry.name) + '</span>'
-          }), entry.name, function() { options.open(entry) })
-          return
-        }
         pins.push({ entry: entry, point: map.latLngToContainerPoint(entry.anchor) })
       })
 
@@ -259,7 +239,7 @@ define([
       function overlaps(a, b, gap) {
         return !(a.right + gap < b.left || a.left - gap > b.right || a.bottom < b.top || a.top > b.bottom)
       }
-      container.querySelectorAll(".zone-pin .zone-name, .zone-label .zone-name").forEach(function(name) {
+      container.querySelectorAll(".zone-pin .zone-name").forEach(function(name) {
         name.classList.remove("zone-name-hidden")
         var box = name.getBoundingClientRect()
         var own = name.parentNode

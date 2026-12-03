@@ -511,9 +511,9 @@ test("small zones get pins that group when close and come apart when the badge i
   await expect(badge.filter({ hasText: "2" })).toHaveAttribute("aria-label", "2 zones: North stone, South stone")
   await badge.filter({ hasText: "2" }).click()
   await expect(badge).toHaveCount(0)
-  await expect(page.locator(".zone-pin[aria-label='North stone'], .zone-label[aria-label='North stone']")).toHaveCount(1)
-  await expect(page.locator(".zone-pin[aria-label='South stone'], .zone-label[aria-label='South stone']")).toHaveCount(1)
-  await page.locator(":is(.zone-pin, .zone-label)[aria-label='South stone'] .zone-name").click()
+  await expect(page.locator(".zone-pin[aria-label='North stone']")).toHaveCount(1)
+  await expect(page.locator(".zone-pin[aria-label='South stone']")).toHaveCount(1)
+  await page.locator(".zone-pin[aria-label='South stone'] .zone-name").click()
   await expect(page.locator(".leaflet-popup-content")).toHaveText("South stone")
 })
 

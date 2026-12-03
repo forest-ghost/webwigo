@@ -938,12 +938,11 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 .leaflet-marker-icon.player-pin:focus-visible { outline: 2px solid var(--webwigo-blue, #0f59c1); outline-offset: 2px; border-radius: 8px; }
 
 /* Zone pins (js/app/zonepins.js): a blue flag pin with the zone's name under
-   it, a numbered badge where pins would overlap, and just the name above the
-   outline once the zone is big enough to see. Red marks a hidden zone. */
-.leaflet-marker-icon:is(.zone-pin, .zone-group, .zone-label) { background: none; border: 0; cursor: pointer; --zone-colour: var(--webwigo-blue, #0f59c1); }
+   it, and a numbered badge where pins would overlap. Red marks a hidden zone. */
+.leaflet-marker-icon:is(.zone-pin, .zone-group) { background: none; border: 0; cursor: pointer; --zone-colour: var(--webwigo-blue, #0f59c1); }
 .leaflet-marker-icon.zone-hidden { --zone-colour: #d32f2f; }
 .zone-pin .zone-pin-svg { display: block; overflow: visible; fill: var(--zone-colour); filter: drop-shadow(0 1px 1.5px #0b142266); }
-.zone-pin .zone-name, .zone-label .zone-name {
+.zone-pin .zone-name {
     position: absolute; left: 50%; transform: translateX(-50%);
     max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     padding: 3px 8px; border-radius: 999px; background: #fff; color: #14213d;
@@ -951,7 +950,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     pointer-events: auto;
 }
 .zone-pin .zone-name { top: 40px; }
-.zone-label .zone-name { bottom: 6px; }
 .zone-hidden .zone-name { color: #b71c1c; }
 .zone-name.zone-name-hidden { visibility: hidden; }
 .leaflet-marker-icon.zone-group span {
@@ -959,10 +957,10 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     border-radius: 50%; border: 2.5px solid #fff; background: var(--zone-colour); color: #fff;
     font: 700 14px/1 Inter, system-ui, sans-serif; box-shadow: 0 1px 3px #0b142299;
 }
-.leaflet-marker-icon:is(.zone-pin, .zone-group, .zone-label):focus-visible { outline: none; }
+.leaflet-marker-icon:is(.zone-pin, .zone-group):focus-visible { outline: none; }
 .leaflet-marker-icon.zone-pin:focus-visible .zone-pin-svg,
 .leaflet-marker-icon.zone-group:focus-visible span { outline: 2px solid var(--zone-colour); outline-offset: 3px; border-radius: 50%; }
-.leaflet-marker-icon:is(.zone-pin, .zone-label):focus-visible .zone-name { outline: 2px solid var(--zone-colour); outline-offset: 1px; }
+.leaflet-marker-icon.zone-pin:focus-visible .zone-name { outline: 2px solid var(--zone-colour); outline-offset: 1px; }
 .zone-group-list { display: flex; flex-direction: column; gap: 4px; }
 .zone-group-list button { padding: 6px 10px; border: 0; border-radius: 8px; background: #eef3fb; color: #14213d; font: 600 13px Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
 .zone-group-list button:hover { background: #dfe8f7; }

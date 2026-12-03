@@ -110,21 +110,20 @@ define([
       if (window.visualViewport) {
         var viewport = window.visualViewport
         var updateVisibleArea = function() {
-          var inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+          // The page's own height. An iPhone reports window.innerHeight as
+          // the part still showing, so it cannot tell a keyboard on its own;
+          // the document's height stays put while the keyboard is up.
+          var page = Math.max(window.innerHeight, document.documentElement.clientHeight)
+          var scale = viewport.scale || 1
+          var inset = Math.max(0, page - viewport.height - viewport.offsetTop)
           // Only an on-screen keyboard insets the page. Smaller differences are
           // browser bars settling and would leave a gap under the panel. An
           // iPhone may slide the page up by the keyboard's whole height, which
           // leaves no inset at all, so the keyboard is judged by the height
-          // it takes and not by the inset.
+          // it takes and not by the inset. A zoomed page also shows less of
+          // itself, which the scale takes back out.
           var height = viewport.height
-          var keyboard = window.innerHeight - viewport.height >= 60
-          // A zoomed page also shows less of itself, but that is no keyboard:
-          // the layout stays as it is so the toolbar and menus keep working.
-          if ((viewport.scale || 1) > 1.01) {
-            keyboard = false
-            if (document.documentElement.classList.contains("webwigo-keyboard-open") && /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName))
-              return
-          }
+          var keyboard = page - viewport.height * scale >= 60
           if (!keyboard) {
             inset = 0
             height = window.innerHeight

@@ -1707,6 +1707,8 @@ test("an iPhone-style keyboard keeps the toolbar and the answer box in view", as
   const keyboard = (height, offsetTop) => page.evaluate(([height, offsetTop]) => {
     Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => height })
     Object.defineProperty(window.visualViewport, "offsetTop", { configurable: true, get: () => offsetTop })
+    // An iPhone also reports window.innerHeight as only the visible part.
+    Object.defineProperty(window, "innerHeight", { configurable: true, get: () => height })
     window.visualViewport.dispatchEvent(new Event("resize"))
   }, [height, offsetTop])
   await keyboard(400, 120)

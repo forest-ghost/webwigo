@@ -111,74 +111,40 @@ define([
         var viewport = window.visualViewport
         var updateVisibleArea = function() {
           // The page's own height. An iPhone reports window.innerHeight as
-          // the part still showing, so it cannot tell a keyboard on its own;
-          // the document's height stays put while the keyboard is up.
+          // only the part still showing, so the document's height is used to
+          // tell an on-screen keyboard from browser bars settling.
           var page = Math.max(window.innerHeight, document.documentElement.clientHeight)
-          var scale = viewport.scale || 1
-          var inset = Math.max(0, page - viewport.height - viewport.offsetTop)
-          // Only an on-screen keyboard insets the page. Smaller differences are
-          // browser bars settling and would leave a gap under the panel. An
-          // iPhone may slide the page up by the keyboard's whole height, which
-          // leaves no inset at all, so the keyboard is judged by the height
-          // it takes and not by the inset. A zoomed page also shows less of
-          // itself, which the scale takes back out.
-          var height = viewport.height
-          var keyboard = page - viewport.height * scale >= 60
-          // The keyboard is up but the page has not been slid and the box
-          // being typed in is already above it: leave everything exactly
-          // where it is, so nothing on screen shifts.
-          var field = document.activeElement
-          var settled = keyboard && viewport.offsetTop < 1 && field && /^(INPUT|TEXTAREA)$/.test(field.tagName) &&
-            field.getBoundingClientRect().bottom <= viewport.height * scale
-          if (settled) {
-            keyboard = false
-            inset = 0
-            height = page
-          } else if (!keyboard) {
-            inset = 0
-            height = window.innerHeight
-          }
-          document.documentElement.style.setProperty("--webwigo-bottom-inset", inset + "px")
-          document.documentElement.style.setProperty("--webwigo-visible-height", height + "px")
-          // An iPhone slides the page up under its keyboard instead of
-          // resizing it. The toolbar follows the part that is still showing,
-          // and the field being typed in is brought above the keyboard.
-          document.documentElement.style.setProperty("--webwigo-viewport-top", (keyboard ? Math.max(0, viewport.offsetTop) : 0) + "px")
-          document.documentElement.classList.toggle("webwigo-keyboard-open", keyboard)
-          if (keyboard)
-            requestAnimationFrame(showFocusedField)
-        }
-        var showFocusedField = function() {
-          var field = document.activeElement
-          if (!field || !/^(INPUT|TEXTAREA)$/.test(field.tagName) || !$(field).closest("#emulator-panel").length)
+          // A keyboard (or a zoomed page) changes nothing here: the layout is
+          // left exactly as it was, so the toolbar and panel never move while
+          // an answer is typed. Answer boxes sit near the top of the panel,
+          // clear of the keyboard, so nothing needs to follow it.
+          if (page - viewport.height * (viewport.scale || 1) >= 60)
             return
-          var form = $(field).closest("form")[0] || field
-          for (var box = form.parentElement; box && box !== document.body; box = box.parentElement) {
-            if (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY))
-              continue
-            var frame = box.getBoundingClientRect()
-            var target = form.getBoundingClientRect()
-            if (target.bottom > frame.bottom - 12)
-              box.scrollTop += target.bottom - frame.bottom + 12
-            else if (target.top < frame.top + 12)
-              box.scrollTop -= frame.top + 12 - target.top
-          }
+          document.documentElement.style.setProperty("--webwigo-bottom-inset", "0px")
+          document.documentElement.style.setProperty("--webwigo-visible-height", window.innerHeight + "px")
         }
-        document.addEventListener("focusin", function() {
-          setTimeout(updateVisibleArea, 100)
-          setTimeout(updateVisibleArea, 400)
-          // The keyboard can finish sliding the page after its last report.
-          setTimeout(updateVisibleArea, 800)
-          setTimeout(updateVisibleArea, 1400)
-        })
-        window.addEventListener("scroll", updateVisibleArea, { passive: true })
         viewport.addEventListener("resize", updateVisibleArea)
-        viewport.addEventListener("scroll", updateVisibleArea)
         // iOS does not always report the keyboard closing, so measure again.
         document.addEventListener("focusout", function() {
           setTimeout(updateVisibleArea, 100)
           setTimeout(updateVisibleArea, 500)
         })
+        // Add ?kbdebug to the address to see what the phone reports while the
+        // keyboard opens. It shows numbers only and changes nothing.
+        if (/[?&]kbdebug\b/.test(location.search)) {
+          var readout = $('<pre id="id-kbdebug" style="position:fixed;left:4px;bottom:4px;z-index:99999;margin:0;padding:4px 6px;font:11px/1.3 monospace;background:rgba(0,0,0,.8);color:#fff;border-radius:6px;pointer-events:none"></pre>').appendTo(document.body)
+          var peak = ""
+          var report = function() {
+            var header = document.getElementById("header").getBoundingClientRect()
+            var now = "inner " + window.innerHeight + " doc " + document.documentElement.clientHeight +
+              "\nvv h " + Math.round(viewport.height) + " top " + Math.round(viewport.offsetTop) + " pageTop " + Math.round(viewport.pageTop) + " scale " + (viewport.scale || 1).toFixed(2) +
+              "\nscrollY " + Math.round(window.scrollY) + " bodyTop " + Math.round(document.body.getBoundingClientRect().top) + " header " + Math.round(header.top)
+            if (viewport.offsetTop > 1 || window.scrollY > 1 || Math.abs(header.top) > 1)
+              peak = now
+            readout.text(now + (peak ? "\n-- when moved --\n" + peak : ""))
+          }
+          setInterval(report, 100)
+        }
         updateVisibleArea()
       }
       // fullpage plugin event: section leaved = hide/show emulator dialog

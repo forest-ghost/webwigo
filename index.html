@@ -37,22 +37,6 @@
               event.preventDefault()
           }, { passive: false, capture: true })
         })
-        // Should the page end up zoomed all the same, setting the page size
-        // again makes the browser snap back to its normal size.
-        if (window.visualViewport) {
-          var snapBack = 0
-          window.visualViewport.addEventListener("resize", function() {
-            clearTimeout(snapBack)
-            if ((window.visualViewport.scale || 1) <= 1.01)
-              return
-            snapBack = setTimeout(function() {
-              var meta = document.querySelector('meta[name="viewport"]')
-              var content = meta.getAttribute("content")
-              meta.setAttribute("content", content.replace("initial-scale=1,", "initial-scale=1.0,"))
-              setTimeout(function() { meta.setAttribute("content", content) }, 50)
-            }, 250)
-          })
-        }
       }
     </script>
     <title>WebWigo</title>

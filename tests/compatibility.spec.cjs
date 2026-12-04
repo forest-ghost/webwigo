@@ -253,6 +253,10 @@ test("a zone's proximity fires on the way in, before OnEnter, not only on the wa
       resolve()
     })
   }), position)
+  // A pin moved while Play is still loading is ignored, not sent to an engine
+  // that cannot take it yet (that used to stop the cartridge with an error).
+  await walk({ lat: -0.0003, lng: 0.0002 })
+  await expect(page.locator("#id-tab-btn-playstop")).toHaveAttribute("aria-label", "Stop cartridge")
   await walk({ lat: -0.0003, lng: 0.0002 })
   await page.waitForTimeout(300)
   await expect(popup(page)).toBeHidden()

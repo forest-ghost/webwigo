@@ -112,6 +112,7 @@ define([], function() {
       })
     }
     running = true
+    runtime.trigger("evt-luavm-starting")
     return send("start", data, false)
   }
 

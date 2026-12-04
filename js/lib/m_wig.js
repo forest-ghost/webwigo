@@ -28,6 +28,9 @@ define([
   var _timers = new Map()
   var _audio = new Audio()
   var _audioRequest
+  // Lua only has JS2LUA_SetPlayerLocation once the cartridge has loaded, so a
+  // pin dragged while Play is still loading must not reach it.
+  var _cartridgeLoaded = false
 
   /*
   function b64enc(str) {
@@ -58,12 +61,17 @@ define([
     _this.listenTo(mLUA, "evt-luavm-error evt-luavm-info", function() {
       _this.Reset()
     })
+    _this.listenTo(mLUA, "evt-luavm-starting", function() {
+      _cartridgeLoaded = false
+    })
     _this.listenTo(mGPS, "evt-gps-set-player-location", function(loc, accuracy) {
-      mLUA.Call("JS2LUA_SetPlayerLocation", loc.lat , loc.lng, accuracy)
+      if (_cartridgeLoaded)
+        mLUA.Call("JS2LUA_SetPlayerLocation", loc.lat , loc.lng, accuracy)
     })
 
     _this.listenTo(mGPS, "evt-gps-refresh-location", function(accuracy) {
-      mLUA.Call("JS2LUA_RefreshLocation", accuracy)
+      if (_cartridgeLoaded)
+        mLUA.Call("JS2LUA_RefreshLocation", accuracy)
     })
   }
 
@@ -75,6 +83,7 @@ define([
     * @method   Reset
     */
   _this.Reset = function() {
+    _cartridgeLoaded = false
     _timers.forEach(function(timeout) {
       clearTimeout(timeout)
     })
@@ -256,6 +265,7 @@ define([
   }
 
   _this.CartridgeLoaded = function(lat, lng) {
+    _cartridgeLoaded = true
     _this.trigger("evt-wig-cartridge-loaded", lat, lng)
   }
 

@@ -1911,12 +1911,15 @@ test("on a phone the answer box sits near the top, above the picture, in a full 
   const answer = await box(form)
   expect((await box(page.locator("#id-getinput-prompt"))).y).toBeLessThan(answer.y)
   expect((await box(page.locator("#id-getinput-img"))).y).toBeGreaterThanOrEqual(answer.y + answer.height)
-  // No empty title row: the question starts just under the toolbar, and OK
-  // is as tall as the answer box and level with it.
+  // No empty title row: the question starts just under the toolbar.
   expect((await box(page.locator("#id-getinput-prompt"))).y).toBeLessThan(58 + 30)
   const field = await box(page.locator("#id-getinput-value"))
   const ok = await box(page.locator("#id-getinput-submit"))
-  expect([Math.round(ok.y), Math.round(ok.height)]).toEqual([Math.round(field.y), Math.round(field.height)])
+  // OK sits inside the right end of the answer box, as one control.
+  expect(ok.y).toBeGreaterThan(field.y)
+  expect(ok.y + ok.height).toBeLessThan(field.y + field.height)
+  expect(ok.x + ok.width).toBeLessThan(field.x + field.width)
+  expect(Math.round(field.y + field.height / 2)).toBe(Math.round(ok.y + ok.height / 2))
   // High enough to clear a keyboard that covers the lower half of the screen.
   expect(answer.y + answer.height).toBeLessThan(380)
   expect(await page.locator("#id-getinput-value").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)

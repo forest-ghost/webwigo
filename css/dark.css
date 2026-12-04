@@ -229,3 +229,7 @@ html[data-theme="dark"] .wig-compass-n, html[data-theme="dark"] .wig-compass-hea
 html[data-theme="dark"] .wig-compass-needle { fill: var(--dk-accent); }
 html[data-theme="dark"] .wig-compass-here .wig-compass-dial { background: rgba(76, 190, 120, .16); }
 html[data-theme="dark"] .wig-compass-here .wig-compass-distance, html[data-theme="dark"] .wig-compass .wig-arrived { color: #7fd99c; }
+
+/* Joined answer box. */
+html[data-theme="dark"]:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emulator-panel #id-getinput .wig-input-actions .wig-input { background: #0f1a34; border-color: var(--dk-line); color: var(--dk-ink); }
+html[data-theme="dark"]:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emulator-panel#emulator-panel #id-getinput .wig-input-actions button { background: var(--dk-panel) !important; border: 1px solid #1d4690 !important; color: #f5f9ff !important; }

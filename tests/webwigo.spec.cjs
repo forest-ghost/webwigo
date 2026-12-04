@@ -1920,6 +1920,12 @@ test("on a phone the answer box sits near the top, above the picture, in a full 
   expect(ok.y + ok.height).toBeLessThan(field.y + field.height)
   expect(ok.x + ok.width).toBeLessThan(field.x + field.width)
   expect(Math.round(field.y + field.height / 2)).toBe(Math.round(ok.y + ok.height / 2))
+  // Cancel waits at the foot of the screen, below the picture.
+  const cancel = await box(page.locator("#id-getinput-back"))
+  const picture = await box(page.locator("#id-getinput-img"))
+  expect(cancel.y).toBeGreaterThanOrEqual(picture.y + picture.height)
+  expect(cancel.y + cancel.height).toBeGreaterThan(760 - 40)
+  expect(cancel.y + cancel.height).toBeLessThanOrEqual(760)
   // High enough to clear a keyboard that covers the lower half of the screen.
   expect(answer.y + answer.height).toBeLessThan(380)
   expect(await page.locator("#id-getinput-value").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)

@@ -1068,3 +1068,9 @@ html:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emula
 /* GPS skin: OK stays beside the box, the same height and level with it. */
 [data-emulator-look="gps"] #emulator-panel #id-getinput .wig-input-actions .wig-input { height: 44px; min-height: 44px; margin: 0; }
 [data-emulator-look="gps"] #emulator-panel #id-getinput .wig-input-actions button { box-sizing: border-box; height: 44px; min-height: 44px; margin: 0; padding-top: 0; padding-bottom: 0; }
+
+/* A question keeps Cancel at the foot of the screen, away from the answer.
+   When the question is longer than the screen, Cancel follows at its end. */
+#emulator-panel #id-emul:has(> #id-getinput:not([hidden])) { display: flex; flex-direction: column; }
+#emulator-panel #id-getinput:not([hidden]) { display: flex; flex: 1 0 auto; flex-direction: column; }
+#emulator-panel #id-getinput > .wig-spacer:has(> #id-getinput-back) { margin-top: auto; padding-top: 12px; }

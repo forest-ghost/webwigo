@@ -115,12 +115,13 @@ define([
   function enter(obj, from) {
     var lvl = level(obj)
     var kind = null
-    if (from === lvl) {
+    // One message straight after another rises as well.
+    if (lvl <= _this.LEVEL_TOP)
+      kind = "rise"
+    else if (from === lvl) {
       if (_entered.level === lvl && Date.now() - _entered.at < 120)
         kind = _entered.kind
-    } else if (lvl <= _this.LEVEL_TOP)
-      kind = "rise"
-    else if (from === null || from <= _this.LEVEL_TOP)
+    } else if (from === null || from <= _this.LEVEL_TOP)
       kind = "fade"
     else
       kind = lvl < from ? "forward" : "back"

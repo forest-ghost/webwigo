@@ -475,6 +475,7 @@ define([
     var data = {
       id          : "id-detailscreen"     ,
       category    : screenidx,
+      icon        : categoryIcons[screenidx],
       media       : undefined             ,
       name        : undefined             ,
       desc        : undefined             ,
@@ -502,6 +503,8 @@ define([
           $("#"+data.id+"-name").text(data.name)
           $("#"+data.id+"-task-state").text(item.complete ? "Complete" : "Incomplete")
           $("#"+data.id+"-desc").html(mTPL.richText(data.desc))
+          // Nothing to show or read: the category's icon fills the screen instead.
+          $("#"+data.id+"-empty").prop("hidden", !!(data.media || $.trim(data.desc || "")))
           mTPL.setrouting(data, mTPL.routxl)
 
           if (cmdwith) {
@@ -536,6 +539,7 @@ define([
 
   function DetailScreen_updateCommands(screenidx, objidx, obj) {
     $("#id-detailscreen-items").empty()
+    $("#id-detailscreen-with").prop("hidden", true)
     var item = __itembyobjidx(_screens[screenidx].items, objidx)
     for(var i = 0 ; i < item.commands.length ; i++) {
       var cmd = item.commands[i]
@@ -566,6 +570,11 @@ define([
   function DetailScreen_updateWithCmds(screenidx, objidx, cmdidx, obj) {
     $("#id-detailscreen-items").empty()
     var cmd = __itembyobjidx(_screens[screenidx].items, objidx).commands[cmdidx-1]
+    // Say what the list of targets is for: "Use the tool on", "Give to".
+    var lead = $.trim(cmd.text || "")
+    if (lead && !/\b(on|to|with|at|in|for|from|into|onto)$/i.test(lead))
+      lead += " on"
+    $("#id-detailscreen-with").text(lead).prop("hidden", !lead)
     visibleCommandTargets(cmd).forEach(function(target, i) {
       var data = {
         id      : "id-detailscreen-items-"+i,

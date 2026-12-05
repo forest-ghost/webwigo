@@ -1,13 +1,8 @@
-<% if (add === "row") { %>
-<div class="row" id="<%= id %>">
-</div>
-<% } else { %>
-<div class="data-file">
-    <div class="thumbnail" title="<%- filename %>">
-        <img src="<%- imagesrc %>"/>
+<div class="data-file data-file-<%- add %>" role="listitem">
+    <div class="thumbnail" title="<%- filename %>"<% if (add === "image") { %> role="button" tabindex="0" aria-label="View <%- filename %> larger"<% } %>>
+        <img <% if (imagesrc) { %>src="<%- imagesrc %>"<% } %> alt=""/>
         <p class="text-center">
         <%- filename %>
         </p>
     </div>
 </div>
-<% } %>

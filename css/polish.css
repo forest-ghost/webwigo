@@ -247,3 +247,163 @@ html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashsc
 html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashscreen:not([hidden]) { grid-template-columns: 110px minmax(0, 1fr); overflow-y: auto; }
 html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashscreen-play { width: 110px; border-radius: 24px; }
 html[data-short-window][data-emulator-look="phone"] #emulator-panel .wig-splash-dock { display: none; }
+
+/* ---- Messages, details and questions ---- */
+/* A message with no picture sits in a card in the middle of the screen
+   rather than as a lone line at the top. A long one scrolls as before. */
+html:not([data-emulator-look="gps"], [data-emulator-look="cartographer"]) #emulator-panel .wig-message-plain { display: flex; flex-direction: column; }
+html:not([data-emulator-look="gps"], [data-emulator-look="cartographer"]) #emulator-panel .wig-message-plain > .wig-text {
+  margin: auto 2px;
+  padding: 22px 20px;
+  border-radius: 16px;
+  background: var(--emu-block, #fff);
+  box-shadow: 0 1px 2px rgba(16, 32, 64, .08), 0 6px 18px rgba(16, 32, 64, .1);
+  color: var(--emu-block-ink, inherit);
+}
+html:not([data-emulator-look="gps"], [data-emulator-look="cartographer"]) #emulator-panel#emulator-panel .wig-message-short > .wig-text { font-size: 18px; line-height: 1.45; text-align: center !important; }
+html[data-theme="dark"]:not([data-emulator-look="gps"], [data-emulator-look="cartographer"]) #emulator-panel .wig-message-plain > .wig-text { box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
+
+/* An item or task with no picture and no words shows its category's icon. */
+.wig-detail-empty:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 0 24px;
+  color: var(--emu-count-ink, #0f59c1);
+}
+.wig-detail-empty .fa {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 42px;
+}
+.wig-detail-empty span { color: var(--emu-ink, #16243a); font-size: 15px; opacity: .62; }
+#id-detailscreen:has(.wig-detail-empty:not([hidden])) > .wig-spacer:has(> .wig-image-container:empty),
+#id-detailscreen:has(.wig-detail-empty:not([hidden])) > #id-detailscreen-desc { display: none; }
+
+/* The list of things a command can be used on says what it is for. */
+.wig-detail-with:not([hidden]) {
+  margin: 0 4px 8px;
+  color: var(--emu-ink, #16243a);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  opacity: .62;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+/* Messages, questions and choices all start the same distance from the top. */
+#emulator-panel #id-getinput .wig-image-container:not(:has(img)) { display: none; }
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel .wig-message-body:not(.wig-message-plain) { padding-top: 12px; }
+  #emulator-panel #id-getinput > .wig-spacer:first-of-type { padding-top: 12px; }
+}
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  #emulator-panel .wig-message-body:not(.wig-message-plain) { padding-top: 8px; }
+  #emulator-panel #id-getinput > .wig-spacer:first-of-type { padding-top: 8px; }
+}
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  /* The window's title bar already names the cartridge, so the poster does not repeat it. */
+  html:not([data-emulator-look="phone"], [data-desktop-layout="sheet"]) #emulator-panel #id-splashscreen h4.wig-header { display: none; }
+  html:not([data-emulator-look="phone"], [data-desktop-layout="sheet"]) #emulator-panel #id-splashscreen .wig-splash-about > :first-child { margin-top: 12px; }
+  /* Answers and Cancel are white buttons, as on phones. */
+  [data-emulator-look="default"] #emulator-panel #id-getinput .wig-btn {
+    border: 0;
+    border-radius: var(--emu-accent-radius);
+    background: #fff;
+    box-shadow: var(--emu-block-shadow, none), 0 0 0 1px rgba(16, 32, 64, .06);
+    color: var(--emu-chip-bg);
+    text-shadow: none;
+  }
+  [data-emulator-look="default"] #emulator-panel #id-getinput .wig-btn:is(:hover, :focus-visible) { background: #eef4fd; }
+  [data-emulator-look="default"] #emulator-panel #id-getinput .wig-btn + .wig-btn { margin-top: 8px; }
+}
+
+/* ---- Tools pages: Cartridge files, Code and Cartridge info ---- */
+.std-title { text-align: left; margin: 22px 0 16px; color: #16243a; font: 700 22px/1.2 Inter, Arial, sans-serif; }
+.std-title span { margin-left: 8px; color: #62748c; font-size: 15px; font-weight: 600; }
+html[data-theme="dark"] .std-title { color: var(--dk-ink); }
+html[data-theme="dark"] .std-title span { color: var(--dk-muted); }
+
+#id-data .data-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; padding-bottom: 28px; }
+#id-data .data-file { display: block; width: auto; min-width: 0; }
+#id-data .thumbnail {
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 32, 64, .08), 0 6px 18px rgba(16, 32, 64, .1);
+}
+#id-data .thumbnail img { display: block; width: 100%; height: 120px; border-radius: 9px; background: #eef2f7; object-fit: cover; }
+#id-data :is(.data-file-code, .data-file-sound) .thumbnail img { box-sizing: border-box; padding: 22px; object-fit: contain; }
+#id-data .thumbnail p { margin: 8px 2px 2px; padding: 0; overflow: hidden; color: #485b74; font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+#id-data .data-file-image .thumbnail { cursor: zoom-in; }
+#id-data .data-file-image .thumbnail:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+html[data-theme="dark"] #id-data .thumbnail { box-shadow: 0 0 0 1px var(--dk-line); }
+html[data-theme="dark"] #id-data .thumbnail img { background: var(--dk-raise); }
+html[data-theme="dark"] #id-data :is(.data-file-code, .data-file-sound) .thumbnail img { filter: invert(1) hue-rotate(180deg); background: #e0e5f0; }
+@media (max-width: 700px) {
+  .std-title { margin: 16px 0 12px; font-size: 20px; }
+  #id-data .data-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+  #id-data .thumbnail { padding: 6px; }
+  #id-data .thumbnail img { height: 96px; }
+}
+
+#id-data-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 16, 32, .82);
+  cursor: zoom-out;
+}
+#id-data-viewer figure { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; max-height: 100%; margin: 0; }
+#id-data-viewer img { max-width: 100%; max-height: calc(100dvh - 110px); border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); object-fit: contain; }
+#id-data-viewer figcaption { color: #fff; font: 600 14px/1.3 Inter, Arial, sans-serif; }
+#id-data-viewer button { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; min-height: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; font-size: 18px; }
+#id-data-viewer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+#id-code .code-box { display: flex; margin-bottom: 28px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(16, 32, 64, .08), 0 6px 18px rgba(16, 32, 64, .1); overflow: hidden; }
+#id-code .code-box pre { margin: 0; padding: 16px 0; border: 0; border-radius: 0; background: none; font: 14px/1.55 Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace; white-space: pre; word-break: normal; word-wrap: normal; tab-size: 4; }
+#id-code .code-box pre code { padding: 0; background: none; font: inherit; white-space: inherit; }
+#id-code .code-gutter { flex: none; min-width: 34px; padding-inline: 14px 12px !important; border-right: 1px solid #dbe3ef !important; background: #f6f8fb !important; color: #9aa8ba; text-align: right; user-select: none; }
+#id-code .code-source { flex: 1; min-width: 0; padding-inline: 16px !important; overflow-x: auto; overflow-y: hidden; }
+#id-code .code-source:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: -2px; }
+html[data-theme="dark"] #id-code .code-box { background: var(--dk-bg); box-shadow: 0 0 0 1px var(--dk-line); }
+html[data-theme="dark"] #id-code .code-box :is(pre, code) { background: none !important; }
+html[data-theme="dark"] #id-code .code-gutter { border-right-color: var(--dk-line) !important; background: var(--dk-surface) !important; color: #6f7f9c; }
+@media (max-width: 700px) {
+  #id-code .code-box pre { font-size: 12.5px; }
+  #id-code .code-gutter { min-width: 26px; padding-inline: 8px !important; }
+  #id-code .code-source { padding-inline: 10px !important; }
+}
+
+/* Cartridge info: a card in the middle of the page, over a dimmed map. */
+#header #id-tab-info-toaster#id-tab-info-toaster {
+  position: fixed;
+  top: min(120px, 16dvh);
+  right: auto;
+  left: 50%;
+  width: min(420px, calc(100vw - 24px));
+  max-width: none;
+  padding: 8px;
+  box-shadow: 0 0 0 100vmax rgba(16, 32, 64, .28), 0 20px 50px rgba(16, 32, 64, .3);
+  translate: -50% 0;
+}
+#id-tab-info-toaster .info-title { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 8px 6px 10px 14px; color: #16243a; font: 700 18px/1.2 Inter, Arial, sans-serif; }
+#id-tab-info-toaster .info-close { width: 34px; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #f1f4f8; color: #485b74; font-size: 14px; }
+#id-tab-info-toaster .info-close:hover { background: #e3e9f2; }
+#id-tab-info-toaster .info-close:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+html[data-theme="dark"] #header #id-tab-info-toaster#id-tab-info-toaster { box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .5), 0 0 0 1px var(--dk-line), 0 20px 50px rgba(0, 0, 0, .7); }
+html[data-theme="dark"] #id-tab-info-toaster .info-title { color: var(--dk-ink); }
+html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-raise); color: var(--dk-ink); }

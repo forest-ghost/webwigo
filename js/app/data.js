@@ -50,47 +50,27 @@ define([
       })
     },
     render: function(gwx) {
-      var rows = 0
-      var cols = 0
       var that = this
-
-      $.each(gwx.getMediasList(), function(idx, filename) {
-        if (cols == 0) {
-          rows++
-          that.$el.append(that.template({
-            add: "row",
-            id : "id-data-row-"+rows
-          }))
-        }
-        var row = $("#id-data-row-"+rows)
-        if (gwx.isCode(filename)) {
-          row.append(that.template({
-            add     : "code",
-            imagesrc: "img/code.png",
-            filename: filename
-          }))
-        }
-        else
-        if (gwx.isImage(filename)) {
+      var files = gwx.getMediasList().filter(function(filename) {
+        return gwx.isCode(filename) || gwx.isImage(filename) || gwx.isSound(filename)
+      })
+      // One even grid under a title. Each file gets its tile straight away,
+      // so the tiles keep the cartridge's order while the pictures load.
+      this.$el.html('<h2 class="std-title">Cartridge files <span></span></h2><div class="data-grid" role="list"></div>')
+      this.$el.find(".std-title span").text(files.length)
+      var grid = this.$el.find(".data-grid")
+      files.forEach(function(filename) {
+        var kind = gwx.isCode(filename) ? "code" : gwx.isImage(filename) ? "image" : "sound"
+        var tile = $(that.template({
+          add     : kind,
+          imagesrc: kind === "image" ? "" : "img/" + kind + ".png",
+          filename: filename
+        })).appendTo(grid)
+        if (kind === "image") {
           gwx.getMediaData(filename, function(src) {
-            row.append(that.template({
-              add     : "image",
-              imagesrc: src,
-              filename: filename
-            }))
+            tile.find("img").attr("src", src)
           })
         }
-        else
-        if (gwx.isSound(filename)) {
-          row.append(that.template({
-            add     : "sound",
-            imagesrc: "img/sound.png",
-            filename: filename
-          }))
-        }
-        cols++
-        if (cols == 6)
-          cols = 0
       })
       _.delay(function() {
         // data will be displayed: force a rebuild to get the scrollbar
@@ -99,6 +79,35 @@ define([
       return this
     }
   });
+
+  // A picture opens large over the page. A click anywhere or Escape closes it.
+  function viewLarger(tile) {
+    var src = tile.find("img").attr("src")
+    if (!src)
+      return
+    var viewer = $('<div id="id-data-viewer" role="dialog" aria-modal="true" tabindex="-1"><figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button type="button" aria-label="Close"><i class="fa fa-times" aria-hidden="true"></i></button></div>')
+    viewer.attr("aria-label", tile.attr("title")).find("img").attr("src", src)
+    viewer.find("figcaption").text(tile.attr("title"))
+    function close() {
+      $(document).off("keydown.dataviewer")
+      viewer.remove()
+      tile.trigger("focus")
+    }
+    viewer.on("click", close).appendTo(document.body)
+    $(document).on("keydown.dataviewer", function(event) {
+      if (event.key === "Escape")
+        close()
+    })
+    viewer.find("button").trigger("focus")
+  }
+  $(document).on("click", "#id-data .data-file-image .thumbnail", function() { viewLarger($(this)) })
+  $(document).on("keydown", "#id-data .data-file-image .thumbnail", function(event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault()
+      viewLarger($(this))
+    }
+  })
 
   // singleton
   var _instance;

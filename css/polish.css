@@ -125,5 +125,89 @@ html[data-theme="dark"] .zone-hidden .zone-name { color: #ff9a8f; }
   #emulator-panel #id-detailscreen-items .wig-btn + .wig-btn { margin-top: 8px; }
 
   /* GPS skin: its screen is short, so a detail's picture leaves room for the name. */
-  [data-emulator-look="gps"] #emulator-panel #id-detailscreen .wig-image { max-height: 168px; width: auto; }
+  [data-emulator-look="gps"] #emulator-panel #id-detailscreen .wig-image { max-height: 120px !important; width: auto; }
 }
+
+/* ---- Dark mode inside the Phone and GPS skins ----
+   The Phone skin follows a handset's own dark look (black ground, graphite
+   cards) and the GPS skin a night screen. The opening poster of the Phone
+   skin is a home screen wallpaper and stays as it is. */
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:not(:has(#id-splashscreen:not([hidden]))) {
+  --emu-bg: #000;
+  --emu-ink: #f5f5f7;
+  --emu-head-bg: #000;
+  --emu-head-ink: #f5f5f7;
+  --emu-block: #1c1c1e;
+  --emu-block-hover: #2c2c2e;
+  --emu-block-ink: #f5f5f7;
+  --emu-block-hover-ink: #f5f5f7;
+  --emu-chip-bg: #0a84ff;
+  --emu-count-ink: #98989f;
+  --emu-accent: #0a84ff;
+  color: #f5f5f7;
+}
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:not(:has(#id-splashscreen:not([hidden]))) > #id-emulator-status { color: #f5f5f7; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:not(:has(#id-splashscreen:not([hidden]))) :is(.mobile-title, .wig-text, .wig-header, h4, h5, p, label) { color: #f5f5f7; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel #id-mainscreen-items { background: #1c1c1e; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-btn-large + .wig-btn-large { border-top-color: #38383a; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-btn-large:is(:hover, :focus, :active) { background: #2c2c2e !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-btn-large .wig-cell:last-child { color: #98989f; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-btn-large .wig-category-count::after { color: #5a5a5e; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) > .mobile-category-bar { border-top-color: #2c2c2e; background: #121214; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .mobile-category-bar button { color: #98989f; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .mobile-category-bar button[data-open] { color: #0a84ff; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:not(:has(#id-splashscreen:not([hidden])))::after { background-image: linear-gradient(#f5f5f7, #f5f5f7); }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden]))::after { background-color: #121214; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel .mobile-back:not([hidden]) { color: #0a84ff; }
+/* The Back link of this skin is plain text with a chevron, not a round button. */
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel#emulator-panel .mobile-back .fa { background: none; box-shadow: none; color: inherit; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel :is(.wig-list-item, #id-listscreen-back, #id-messagebox button + button) { background: #1c1c1e !important; border-color: #38383a !important; color: #f5f5f7 !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .btn-default.wig-btn:not(#id-splashscreen-play) { background: #1c1c1e !important; border-color: #38383a !important; color: #f5f5f7 !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel #id-getinput .wig-input-actions .wig-input { background: #1c1c1e; border-color: #38383a; color: #f5f5f7; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel#emulator-panel #id-getinput .wig-input-actions button { background: #0a84ff !important; border-color: #0a84ff !important; color: #fff !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-item:is(:hover, :focus-visible) { background: #2c2c2e !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-item :is(p, span) { color: inherit; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-routing { background: rgba(10, 132, 255, .2); color: #6cb4ff; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-routing:has(.wig-arrived) { background: rgba(48, 209, 88, .18); color: #5ee08a; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .mobile-task-state { background: rgba(48, 209, 88, .18); color: #5ee08a; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel #id-detailscreen-items .wig-btn { background: #1c1c1e; border-color: #38383a; color: #6cb4ff; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-input { background: #1c1c1e; border-color: #38383a; color: #f5f5f7; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel :is(.wig-message-more, .wig-message-actions) { background: #000; border-color: #2c2c2e; color: #98989f; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel > .wig-scroll-cue { background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .94) 55%); }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-compass { background: #1c1c1e; box-shadow: 0 0 0 1px #38383a; }
+
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel {
+  --emu-ink: #e6edf5;
+  --emu-head-bg: #1b2634;
+  --emu-head-ink: #e6edf5;
+  --emu-head-line: #2e3b4c;
+  --emu-block: #161d27;
+  --emu-block-hover: #1d2733;
+  --emu-block-ink: #e6edf5;
+  --emu-block-hover-ink: #e6edf5;
+  --emu-block-line: #2a3442;
+  --emu-count-ink: #e6edf5;
+  color: #e6edf5;
+}
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel > #id-emul { background: #0e141b; scrollbar-color: #3a4656 transparent; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.mobile-title, .wig-text, .wig-header, h4, h5, p, label) { color: #e6edf5; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-btn-large .wig-cell:last-child { color: #93a1b3; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.wig-list-item, #id-listscreen-back, #id-messagebox button + button, #id-detailscreen-items .wig-btn):not(.gps-sel) { background: #161d27 !important; border-color: #2a3442 !important; color: #e6edf5 !important; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-list-item :is(p, span) { color: inherit; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-list-item:not(.gps-sel) .wig-list-routing { background: rgba(134, 184, 255, .16); color: #9cc5ff; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-input { background: #161d27; border-color: #2a3442; color: #e6edf5; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.wig-message-more, .wig-message-actions) { background: #0e141b; border-color: #2a3442; color: #93a1b3; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel > .wig-scroll-cue { background: linear-gradient(to bottom, transparent, rgba(14, 20, 27, .94) 55%); }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-compass { background: #161d27; box-shadow: 0 0 0 1px #2a3442; }
+/* The highlighted row keeps its amber bar and dark text. */
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel #id-emul .gps-sel :is(p, span, .wig-cell) { color: #121820 !important; }
+
+/* The Cartographer skin keeps its paper in dark mode, so its compass card
+   keeps the paper colours too. */
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass { background: var(--chart-paper); color: var(--chart-ink); box-shadow: inset 0 0 0 2px var(--chart-paper), inset 0 0 0 3px rgba(138, 106, 54, .35); }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass-dial { background: #fbf3dc; box-shadow: inset 0 0 0 1px var(--chart-line), inset 0 0 0 4px #fbf3dc, inset 0 0 0 5px rgba(138, 106, 54, .45); }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel :is(.wig-compass-n, .wig-compass-heading) { color: var(--chart-line); }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass-needle { fill: var(--chart-red); }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel :is(.wig-compass-here .wig-compass-distance, .wig-compass .wig-arrived) { color: #2c6a35; }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass-here .wig-compass-dial { background: #e4ecc8; }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel#emulator-panel :is(.mobile-back, .mobile-close, .mobile-view-map) .fa { background: var(--chart-paper); color: var(--chart-ink); box-shadow: 0 0 0 1px var(--chart-line); }

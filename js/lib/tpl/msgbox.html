@@ -1,5 +1,5 @@
 <div id="<%= id %>">
-  <div class="wig-message-body" role="region" aria-label="Cartridge message" tabindex="0">
+  <div class="wig-message-body<%= media ? "" : String(text).replace(/<[^>]*>/g, "").length < 140 ? " wig-message-plain wig-message-short" : " wig-message-plain" %>" role="region" aria-label="Cartridge message" tabindex="0">
     <p class="mobile-game-heading"><%- heading %></p>
     <% if (media) { %>
       <div class="wig-image-container">

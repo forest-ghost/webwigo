@@ -1,0 +1,492 @@
+/*
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+/* Polish pass, December 2026: small fixes to screens that looked broken,
+   a tidier finish for plain screens, and (at the end) motion. It loads
+   last, after dark.css. The compact and desktop queries are written exactly
+   as in the other sheets because js/layout.js switches them by their text. */
+
+/* ---- Fixes ---- */
+
+/* A message's text keeps clear of its picture. */
+.emulator-dialog .wig-message-body .wig-image-container + .wig-text { margin-top: 14px; }
+
+/* Text that scrolls on under "Scroll for more" fades out instead of being
+   cut through the middle of a line. */
+.emulator-dialog :is(#id-splashscreen-description, .wig-message-body):has(+ .wig-message-more:not([hidden])) {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+}
+
+/* The coordinates mean nothing until a cartridge has placed the player. */
+body:has(#id-start-card:not([hidden])) #id-tab-gpsr-toaster { display: none !important; }
+
+/* The zone's name plate follows dark mode, as the player's tip does. */
+html[data-theme="dark"] .zone-pin .zone-name { background: var(--dk-surface); color: var(--dk-ink); box-shadow: 0 0 0 1px var(--dk-line), 0 2px 8px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .zone-hidden .zone-name { color: #ff9a8f; }
+
+/* A flag the player stands on steps aside (js/app/zonepins.js). */
+.zone-pin .zone-pin-svg { transform-origin: 50% 95%; }
+.zone-pin.zone-pin-aside .zone-pin-svg { transform: translateX(-21px) scale(.86); }
+
+/* The window's own Back and screen name (js/app/mobile.js) belong to the
+   Default skin's desktop window only. */
+#emulator-panel :is(.window-back, .window-title) { display: none; }
+
+/* The foot of a detail screen stays put while the text scrolls under it;
+   the text fades out above it rather than being cut through a line. */
+#id-detailscreen .wig-detail-foot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 20px;
+  background: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000, transparent);
+  mask-image: linear-gradient(to top, #000, transparent);
+  pointer-events: none;
+}
+
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  /* List rows in the window: icon, name, and the distance as a small pill
+     on the right, as the phone has them. */
+  #emulator-panel .wig-list-item { gap: 12px; padding: 10px 14px; min-height: 62px; }
+  #emulator-panel .wig-list-routing {
+    order: 3;
+    flex: none;
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--emu-chip-bg, #0f59c1) 12%, transparent);
+    color: var(--emu-block-ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  #emulator-panel .wig-list-routing > div { display: flex; align-items: center; gap: 5px; }
+  #emulator-panel .wig-list-routing img { width: 12px; height: 12px; }
+  #emulator-panel .wig-list-routing p { font-size: 12px !important; }
+  #emulator-panel .wig-list-routing .wig-arrived { font-size: 12px; }
+  #emulator-panel .wig-list-name { font-weight: 600; }
+
+  /* Default skin: round blue icons, the phone's type sizes, and Back in the
+     title bar in place of a button under the list. */
+  [data-emulator-look="default"] #emulator-panel .mobile-row-icon.fa { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--emu-chip-bg); color: var(--emu-chip-ink); font-size: 17px; }
+  [data-emulator-look="default"] #emulator-panel .wig-list-item + .wig-list-item { margin-top: 9px; }
+  [data-emulator-look="default"] #emulator-panel .wig-list-name { font-size: 15.5px; }
+  [data-emulator-look="default"] #emulator-panel .wig-list-routing:has(.wig-arrived) { background: #e6f5eb; color: #1b7a3d; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:not([hidden]) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    margin: 0 4px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(16, 32, 64, .22);
+    color: var(--webwigo-blue);
+    font-size: 13px;
+  }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:hover { background: #e7f0fd; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-title:not([hidden]) { display: block; flex: 1; min-width: 0; overflow: hidden; color: var(--emu-head-ink); font: 700 15px/1.3 var(--emu-display); text-overflow: ellipsis; white-space: nowrap; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-title:not([hidden]) ~ .ui-dialog-title { display: none; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel #id-listscreen > .wig-spacer:has(> #id-listscreen-back) { display: none; }
+  [data-emulator-look="default"] #emulator-panel #id-emul .wig-text { font-size: 15px; line-height: 1.5; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen .wig-header { font-size: 22px; font-weight: 700; }
+  [data-emulator-look="default"] #emulator-panel .wig-btn:not(.wig-btn-large, .wig-list-item, .wig-btn-small) { font-size: 15px; font-weight: 700; }
+
+  /* Commands are quiet white buttons; the blue one stays the way on. */
+  :is([data-emulator-look="default"], [data-emulator-look="phone"]) #emulator-panel #id-detailscreen-items .wig-btn {
+    border: 0;
+    border-radius: var(--emu-accent-radius);
+    background: #fff;
+    box-shadow: var(--emu-block-shadow, none), 0 0 0 1px rgba(16, 32, 64, .06);
+    color: var(--emu-chip-bg);
+    text-shadow: none;
+  }
+  :is([data-emulator-look="default"], [data-emulator-look="phone"]) #emulator-panel #id-detailscreen-items .wig-btn:is(:hover, :focus-visible) { background: #eef4fd; }
+  :is([data-emulator-look="default"], [data-emulator-look="phone"]) #emulator-panel #id-detailscreen-items .wig-btn:disabled { color: #8a97a8; }
+  #emulator-panel #id-detailscreen-items .wig-btn + .wig-btn { margin-top: 8px; }
+
+  /* GPS skin: its screen is short, so a detail's picture leaves room for the name. */
+  [data-emulator-look="gps"] #emulator-panel #id-detailscreen .wig-image { max-height: 120px !important; width: auto; }
+}
+
+/* ---- Dark mode inside the Phone and GPS skins ----
+   The Phone skin follows a handset's own dark look (black ground, graphite
+   cards) and the GPS skin a night screen. The opening poster of the Phone
+   skin is a home screen wallpaper and stays as it is. */
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:not(:has(#id-splashscreen:not([hidden]))) {
+  --emu-bg: #000;
+  --emu-ink: #f5f5f7;
+  --emu-head-bg: #000;
+  --emu-head-ink: #f5f5f7;
+  --emu-block: #1c1c1e;
+  --emu-block-hover: #2c2c2e;
+  --emu-block-ink: #f5f5f7;
+  --emu-block-hover-ink: #f5f5f7;
+  --emu-chip-bg: #0a84ff;
+  --emu-count-ink: #98989f;
+  --emu-accent: #0a84ff;
+  color: #f5f5f7;
+}
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:not(:has(#id-splashscreen:not([hidden]))) > #id-emulator-status { color: #f5f5f7; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:not(:has(#id-splashscreen:not([hidden]))) :is(.mobile-title, .wig-text, .wig-header, h4, h5, p, label) { color: #f5f5f7; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel #id-mainscreen-items { background: #1c1c1e; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-btn-large + .wig-btn-large { border-top-color: #38383a; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-btn-large:is(:hover, :focus, :active) { background: #2c2c2e !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-btn-large .wig-cell:last-child { color: #98989f; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-btn-large .wig-category-count::after { color: #5a5a5e; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) > .mobile-category-bar { border-top-color: #2c2c2e; background: #121214; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .mobile-category-bar button { color: #98989f; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .mobile-category-bar button[data-open] { color: #0a84ff; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:not(:has(#id-splashscreen:not([hidden])))::after { background-image: linear-gradient(#f5f5f7, #f5f5f7); }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden]))::after { background-color: #121214; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel .mobile-back:not([hidden]) { color: #0a84ff; }
+/* The Back link of this skin is plain text with a chevron, not a round button. */
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel#emulator-panel .mobile-back .fa { background: none; box-shadow: none; color: inherit; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel :is(.wig-list-item, #id-listscreen-back, #id-messagebox button + button) { background: #1c1c1e !important; border-color: #38383a !important; color: #f5f5f7 !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .btn-default.wig-btn:not(#id-splashscreen-play) { background: #1c1c1e !important; border-color: #38383a !important; color: #f5f5f7 !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel #id-getinput .wig-input-actions .wig-input { background: #1c1c1e; border-color: #38383a; color: #f5f5f7; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel#emulator-panel #id-getinput .wig-input-actions button { background: #0a84ff !important; border-color: #0a84ff !important; color: #fff !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-item:is(:hover, :focus-visible) { background: #2c2c2e !important; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-item :is(p, span) { color: inherit; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-routing { background: rgba(10, 132, 255, .2); color: #6cb4ff; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-routing:has(.wig-arrived) { background: rgba(48, 209, 88, .18); color: #5ee08a; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .mobile-task-state { background: rgba(48, 209, 88, .18); color: #5ee08a; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel #id-detailscreen-items .wig-btn { background: #1c1c1e; border-color: #38383a; color: #6cb4ff; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-input { background: #1c1c1e; border-color: #38383a; color: #f5f5f7; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel :is(.wig-message-more, .wig-message-actions) { background: #000; border-color: #2c2c2e; color: #98989f; }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel > .wig-scroll-cue { background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .94) 55%); }
+html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-compass { background: #1c1c1e; box-shadow: 0 0 0 1px #38383a; }
+
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel {
+  --emu-ink: #e6edf5;
+  --emu-head-bg: #1b2634;
+  --emu-head-ink: #e6edf5;
+  --emu-head-line: #2e3b4c;
+  --emu-block: #161d27;
+  --emu-block-hover: #1d2733;
+  --emu-block-ink: #e6edf5;
+  --emu-block-hover-ink: #e6edf5;
+  --emu-block-line: #2a3442;
+  --emu-count-ink: #e6edf5;
+  color: #e6edf5;
+}
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel > #id-emul { background: #0e141b; scrollbar-color: #3a4656 transparent; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.mobile-title, .wig-text, .wig-header, h4, h5, p, label) { color: #e6edf5; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-btn-large .wig-cell:last-child { color: #93a1b3; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.wig-list-item, #id-listscreen-back, #id-messagebox button + button, #id-detailscreen-items .wig-btn):not(.gps-sel) { background: #161d27 !important; border-color: #2a3442 !important; color: #e6edf5 !important; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-list-item :is(p, span) { color: inherit; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-list-item:not(.gps-sel) .wig-list-routing { background: rgba(134, 184, 255, .16); color: #9cc5ff; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-input { background: #161d27; border-color: #2a3442; color: #e6edf5; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.wig-message-more, .wig-message-actions) { background: #0e141b; border-color: #2a3442; color: #93a1b3; }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel > .wig-scroll-cue { background: linear-gradient(to bottom, transparent, rgba(14, 20, 27, .94) 55%); }
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-compass { background: #161d27; box-shadow: 0 0 0 1px #2a3442; }
+/* The highlighted row keeps its amber bar and dark text. */
+html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel #id-emul .gps-sel :is(p, span, .wig-cell) { color: #121820 !important; }
+
+/* The Cartographer skin keeps its paper in dark mode, so its compass card
+   keeps the paper colours too. */
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass { background: var(--chart-paper); color: var(--chart-ink); box-shadow: inset 0 0 0 2px var(--chart-paper), inset 0 0 0 3px rgba(138, 106, 54, .35); }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass-dial { background: #fbf3dc; box-shadow: inset 0 0 0 1px var(--chart-line), inset 0 0 0 4px #fbf3dc, inset 0 0 0 5px rgba(138, 106, 54, .45); }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel :is(.wig-compass-n, .wig-compass-heading) { color: var(--chart-line); }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass-needle { fill: var(--chart-red); }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel :is(.wig-compass-here .wig-compass-distance, .wig-compass .wig-arrived) { color: #2c6a35; }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass-here .wig-compass-dial { background: #e4ecc8; }
+html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel#emulator-panel :is(.mobile-back, .mobile-close, .mobile-view-map) .fa { background: var(--chart-paper); color: var(--chart-ink); box-shadow: 0 0 0 1px var(--chart-line); }
+
+/* ---- A phone held sideways ----
+   js/app/emul.js docks the Emulator window as a column down the right edge
+   (html[data-short-window]), so nothing floats over the map buttons, and
+   the poster's picture sits small beside its words. */
+html[data-short-window]:root #emulator-panel#emulator-panel {
+  height: calc(100dvh - var(--webwigo-toolbar-height, 48px)) !important;
+  border-radius: 0;
+  box-shadow: -4px 0 20px rgba(16, 32, 64, .16);
+}
+html[data-short-window] #emulator-panel .ui-resizable-handle { display: none; }
+html[data-short-window] #emulator-panel > .ui-dialog-titlebar { cursor: default; }
+html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen-description > .wig-spacer:has(.wig-image) {
+  float: left;
+  width: 104px;
+  margin: 0 14px 6px 0;
+  padding: 0;
+}
+html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen .wig-image { width: 100%; max-height: 150px; object-fit: cover; }
+html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen :is(.wig-header, .wig-text) { text-align: left; }
+html[data-short-window] #emulator-panel :is(#id-messagebox, #id-getinput, #id-detailscreen) .wig-image { max-height: 30dvh !important; width: auto; }
+html[data-short-window][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large { min-height: 62px; height: auto; padding-block: 8px; }
+html[data-short-window][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large + .wig-btn-large { margin-top: 8px; }
+/* The menus scroll inside the short page. */
+html[data-short-window] #header .toolbar-dropdown .dropdown-menu { max-height: calc(100dvh - 58px); overflow-y: auto; overscroll-behavior: contain; }
+/* The handsets of the Phone and GPS skins do not fit a sideways phone, so
+   their screens fill the column there without the casing. */
+html[data-short-window][data-emulator-look="gps"] #emulator-panel#emulator-panel { padding: 0; }
+html[data-short-window][data-emulator-look="gps"] #emulator-panel:is(::before, ::after),
+html[data-short-window][data-emulator-look="gps"] #emulator-panel > #id-emulator-keys { display: none; }
+html[data-short-window][data-emulator-look="gps"] #emulator-panel > :is(#id-emulator-status, #id-emulator-gps) { border-radius: 0; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel#emulator-panel { border-width: 0 0 0 1px; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashscreen .wig-image { width: 110px; max-height: 120px; border-radius: 24px; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashscreen:not([hidden]) { grid-template-columns: 110px minmax(0, 1fr); overflow-y: auto; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashscreen-play { width: 110px; border-radius: 24px; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel .wig-splash-dock { display: none; }
+
+/* ---- Messages, details and questions ---- */
+/* A message with no picture sits in a card in the middle of the screen
+   rather than as a lone line at the top. A long one scrolls as before. */
+html:not([data-emulator-look="gps"], [data-emulator-look="cartographer"]) #emulator-panel .wig-message-plain { display: flex; flex-direction: column; }
+html:not([data-emulator-look="gps"], [data-emulator-look="cartographer"]) #emulator-panel .wig-message-plain > .wig-text {
+  margin: auto 2px;
+  padding: 22px 20px;
+  border-radius: 16px;
+  background: var(--emu-block, #fff);
+  box-shadow: 0 1px 2px rgba(16, 32, 64, .08), 0 6px 18px rgba(16, 32, 64, .1);
+  color: var(--emu-block-ink, inherit);
+}
+html:not([data-emulator-look="gps"], [data-emulator-look="cartographer"]) #emulator-panel#emulator-panel .wig-message-short > .wig-text { font-size: 18px; line-height: 1.45; text-align: center !important; }
+html[data-theme="dark"]:not([data-emulator-look="gps"], [data-emulator-look="cartographer"]) #emulator-panel .wig-message-plain > .wig-text { box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
+
+/* An item or task with no picture and no words shows its category's icon. */
+.wig-detail-empty:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 0 24px;
+  color: var(--emu-count-ink, #0f59c1);
+}
+.wig-detail-empty .fa {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 42px;
+}
+.wig-detail-empty span { color: var(--emu-ink, #16243a); font-size: 15px; opacity: .62; }
+#id-detailscreen:has(.wig-detail-empty:not([hidden])) > .wig-spacer:has(> .wig-image-container:empty),
+#id-detailscreen:has(.wig-detail-empty:not([hidden])) > #id-detailscreen-desc { display: none; }
+
+/* The list of things a command can be used on says what it is for. */
+.wig-detail-with:not([hidden]) {
+  margin: 0 4px 8px;
+  color: var(--emu-ink, #16243a);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  opacity: .62;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+/* Messages, questions and choices all start the same distance from the top. */
+#emulator-panel #id-getinput .wig-image-container:not(:has(img)) { display: none; }
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel .wig-message-body:not(.wig-message-plain) { padding-top: 12px; }
+  #emulator-panel #id-getinput > .wig-spacer:first-of-type { padding-top: 12px; }
+}
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  #emulator-panel .wig-message-body:not(.wig-message-plain) { padding-top: 8px; }
+  #emulator-panel #id-getinput > .wig-spacer:first-of-type { padding-top: 8px; }
+}
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  /* The title bar keeps one height with and without its Back arrow. */
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:not([hidden]) { margin-block: -2px; }
+  /* The window's title bar already names the cartridge, so the poster does not repeat it. */
+  html:not([data-emulator-look="phone"], [data-desktop-layout="sheet"]) #emulator-panel #id-splashscreen h4.wig-header { display: none; }
+  html:not([data-emulator-look="phone"], [data-desktop-layout="sheet"]) #emulator-panel #id-splashscreen .wig-splash-about > :first-child { margin-top: 12px; }
+  /* Answers and Cancel are white buttons, as on phones. */
+  [data-emulator-look="default"] #emulator-panel #id-getinput .wig-btn {
+    border: 0;
+    border-radius: var(--emu-accent-radius);
+    background: #fff;
+    box-shadow: var(--emu-block-shadow, none), 0 0 0 1px rgba(16, 32, 64, .06);
+    color: var(--emu-chip-bg);
+    text-shadow: none;
+  }
+  [data-emulator-look="default"] #emulator-panel #id-getinput .wig-btn:is(:hover, :focus-visible) { background: #eef4fd; }
+  [data-emulator-look="default"] #emulator-panel #id-getinput .wig-btn + .wig-btn { margin-top: 8px; }
+}
+
+/* ---- Tools pages: Cartridge files, Code and Cartridge info ---- */
+.std-title { text-align: left; margin: 22px 0 16px; color: #16243a; font: 700 22px/1.2 Inter, Arial, sans-serif; }
+.std-title span { margin-left: 8px; color: #62748c; font-size: 15px; font-weight: 600; }
+html[data-theme="dark"] .std-title { color: var(--dk-ink); }
+html[data-theme="dark"] .std-title span { color: var(--dk-muted); }
+
+#id-data .data-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; padding-bottom: 28px; }
+#id-data .data-file { display: block; width: auto; min-width: 0; }
+#id-data .thumbnail {
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 32, 64, .08), 0 6px 18px rgba(16, 32, 64, .1);
+}
+#id-data .thumbnail img { display: block; width: 100%; height: 120px; border-radius: 9px; background: #eef2f7; object-fit: cover; }
+#id-data :is(.data-file-code, .data-file-sound) .thumbnail img { box-sizing: border-box; padding: 22px; object-fit: contain; }
+#id-data .thumbnail p { margin: 8px 2px 2px; padding: 0; overflow: hidden; color: #485b74; font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+#id-data .data-file-image .thumbnail { cursor: zoom-in; }
+#id-data .data-file-image .thumbnail:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+html[data-theme="dark"] #id-data .thumbnail { box-shadow: 0 0 0 1px var(--dk-line); }
+html[data-theme="dark"] #id-data .thumbnail img { background: var(--dk-raise); }
+html[data-theme="dark"] #id-data :is(.data-file-code, .data-file-sound) .thumbnail img { filter: invert(1) hue-rotate(180deg); background: #e0e5f0; }
+@media (max-width: 700px) {
+  .std-title { margin: 16px 0 12px; font-size: 20px; }
+  #id-data .data-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+  #id-data .thumbnail { padding: 6px; }
+  #id-data .thumbnail img { height: 96px; }
+}
+
+#id-data-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 16, 32, .82);
+  cursor: zoom-out;
+}
+#id-data-viewer figure { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; max-height: 100%; margin: 0; }
+#id-data-viewer img { max-width: 100%; max-height: calc(100dvh - 110px); border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); object-fit: contain; }
+#id-data-viewer figcaption { color: #fff; font: 600 14px/1.3 Inter, Arial, sans-serif; }
+#id-data-viewer button { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; min-height: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; font-size: 18px; }
+#id-data-viewer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+#id-code .code-box { display: flex; margin-bottom: 28px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(16, 32, 64, .08), 0 6px 18px rgba(16, 32, 64, .1); overflow: hidden; }
+#id-code .code-box pre { margin: 0; padding: 16px 0; border: 0; border-radius: 0; background: none; font: 14px/1.55 Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace; white-space: pre; word-break: normal; word-wrap: normal; tab-size: 4; }
+#id-code .code-box pre code { padding: 0; background: none; font: inherit; white-space: inherit; }
+#id-code .code-gutter { flex: none; min-width: 34px; padding-inline: 14px 12px !important; border-right: 1px solid #dbe3ef !important; background: #f6f8fb !important; color: #9aa8ba; text-align: right; user-select: none; }
+#id-code .code-source { flex: 1; min-width: 0; padding-inline: 16px !important; overflow-x: auto; overflow-y: hidden; }
+#id-code .code-source:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: -2px; }
+html[data-theme="dark"] #id-code .code-box { background: var(--dk-bg); box-shadow: 0 0 0 1px var(--dk-line); }
+html[data-theme="dark"] #id-code .code-box :is(pre, code) { background: none !important; }
+html[data-theme="dark"] #id-code .code-gutter { border-right-color: var(--dk-line) !important; background: var(--dk-surface) !important; color: #6f7f9c; }
+@media (max-width: 700px) {
+  #id-code .code-box pre { font-size: 12.5px; }
+  #id-code .code-gutter { min-width: 26px; padding-inline: 8px !important; }
+  #id-code .code-source { padding-inline: 10px !important; }
+}
+
+/* Cartridge info: a card in the middle of the page, over a dimmed map. */
+#header #id-tab-info-toaster#id-tab-info-toaster {
+  position: fixed;
+  top: min(120px, 16dvh);
+  right: auto;
+  left: 50%;
+  width: min(420px, calc(100vw - 24px));
+  max-width: none;
+  padding: 8px;
+  box-shadow: 0 0 0 100vmax rgba(16, 32, 64, .28), 0 20px 50px rgba(16, 32, 64, .3);
+  translate: -50% 0;
+}
+#id-tab-info-toaster .info-title { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 8px 6px 10px 14px; color: #16243a; font: 700 18px/1.2 Inter, Arial, sans-serif; }
+#id-tab-info-toaster .info-close { width: 34px; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #f1f4f8; color: #485b74; font-size: 14px; }
+#id-tab-info-toaster .info-close:hover { background: #e3e9f2; }
+#id-tab-info-toaster .info-close:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+html[data-theme="dark"] #header #id-tab-info-toaster#id-tab-info-toaster { box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .5), 0 0 0 1px var(--dk-line), 0 20px 50px rgba(0, 0, 0, .7); }
+html[data-theme="dark"] #id-tab-info-toaster .info-title { color: var(--dk-ink); }
+html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-raise); color: var(--dk-ink); }
+
+/* ---- Motion ----
+   Short and quiet: screens slide the way they are going, messages rise,
+   things that are pressed give a little, and new things arrive rather than
+   appear. None of it runs for someone who has asked their device for less
+   motion; the sheet glide (js/app/emul.js) and the theme cross-fade
+   (js/app/look.js) check the same setting. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes polish-forward { from { opacity: 0; transform: translateX(26px); } }
+  @keyframes polish-back { from { opacity: 0; transform: translateX(-26px); } }
+  @keyframes polish-rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes polish-fade { from { opacity: 0; } }
+  @keyframes polish-picture { from { opacity: 0; transform: scale(1.035); } }
+  @keyframes polish-menu { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+  @keyframes polish-pop { 35% { transform: scale(1.45); } 70% { transform: scale(.92); } }
+  @keyframes polish-drop { from { opacity: 0; transform: translateY(-18px); } 70% { opacity: 1; transform: translateY(2px); } }
+  @keyframes polish-pulse { 30% { stroke-width: 9; fill-opacity: .38; } }
+  @keyframes polish-spin { to { transform: rotate(360deg); } }
+
+  /* Screens: deeper comes in from the right, back from the left (js/lib/m_scr.js). */
+  #emulator-panel #id-emul { overflow-x: hidden; }
+  #id-emul > [data-enter="forward"] { animation: polish-forward .24s cubic-bezier(.2, .8, .2, 1); }
+  #id-emul > [data-enter="back"] { animation: polish-back .24s cubic-bezier(.2, .8, .2, 1); }
+  #id-emul > [data-enter="fade"] { animation: polish-fade .2s ease-out; }
+  /* Messages, questions and the poster rise into place; their picture eases in after. */
+  #id-emul > [data-enter="rise"] { animation: polish-rise .3s cubic-bezier(.2, .8, .2, 1); }
+  #id-emul > [data-enter="rise"] .wig-image { animation: polish-picture .5s .06s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+  /* Buttons and rows give a little under a press. */
+  #emulator-panel :is(.wig-btn, .mobile-category-bar button, .mobile-back, .mobile-close, .window-back, .wig-splash-apps button),
+  #id-start-choose, #id-emap .leaflet-top .leaflet-control, #id-tab-load-toaster .btn {
+    transition: transform .12s ease-out, background-color .15s, box-shadow .15s;
+  }
+  #emulator-panel :is(.wig-btn, .wig-splash-apps button):active:not(:disabled), #id-start-choose:active, #id-tab-load-toaster .btn:active { transform: scale(.97); }
+  #emulator-panel :is(.mobile-category-bar button, .mobile-back, .mobile-close, .window-back):active, #id-emap .leaflet-top .leaflet-control:active { transform: scale(.92); }
+
+  /* Menus and cards open from the button that called them. */
+  #header .toolbar-dropdown.open > .dropdown-menu { animation: polish-menu .16s ease-out; transform-origin: top right; }
+  #header :is(#id-tab-load-toaster, #id-tab-gpsr-toaster) { animation: polish-menu .16s ease-out; transform-origin: top center; }
+  #header #id-tab-info-toaster { animation: polish-rise .22s cubic-bezier(.2, .8, .2, 1); }
+  #id-data-viewer { animation: polish-fade .18s ease-out; }
+  #id-data-viewer img { animation: polish-picture .26s cubic-bezier(.2, .8, .2, 1); }
+  /* Only a fade: js/app/emap.js measures where the card sits. */
+  #id-start-card { animation: polish-fade .35s ease-out; }
+
+  /* A category's number pops when it changes (js/app/mobile.js). */
+  .mobile-tab-count.count-pop { animation: polish-pop .42s ease-out; }
+
+  /* Zone flags drop in, and a zone's outline pulses once as the player enters it. */
+  .zone-pin.zone-pin-new :is(.zone-pin-svg, .zone-name) { animation: polish-drop .42s cubic-bezier(.3, .7, .3, 1) backwards; }
+  .zone-pin.zone-pin-new .zone-name { animation-delay: .08s; }
+  .zone-pin .zone-pin-svg { transition: transform .2s ease-out; }
+  #id-emap path.zone-entered { animation: polish-pulse .9s ease-out; }
+
+  /* The player pin lifts off the map while it is carried. */
+  .player-pin .player-body { transition: transform .16s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
+  .player-pin ellipse { transition: transform .16s ease-out, opacity .16s; transform-box: fill-box; transform-origin: center; }
+  .player-pin.player-lifted .player-body { transform: translateY(-7px) scale(1.1); }
+  .player-pin.player-lifted ellipse { opacity: .55; transform: scale(1.5); }
+  .player-pin.player-lifted { cursor: grabbing; }
+
+  /* Light and dark cross-fade. */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+}
+
+/* Play turns into a spinner while the cartridge starts. */
+#id-splashscreen-play:disabled span:not([hidden])::before {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 9px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+#id-splashscreen-play:disabled { opacity: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  #id-splashscreen-play:disabled span:not([hidden])::before { animation: polish-spin .7s linear infinite; }
+}

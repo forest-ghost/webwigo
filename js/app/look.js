@@ -197,7 +197,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
     // js/layout.js switches these rules on and off, so they are found by
     // where they were written and not by their query.
     window.webwigoCompactRules.forEach(function(rule) {
-      if (rule.parentRule || !/\/(css\/(mobile|styles|looks)|js\/lib\/m_gui)\.css/.test(rule.parentStyleSheet.href || ""))
+      if (rule.parentRule || !/\/(css\/(mobile|styles|looks|polish)|js\/lib\/m_gui)\.css/.test(rule.parentStyleSheet.href || ""))
         return
       Array.prototype.forEach.call(rule.cssRules, function(inner) {
         if (inner.selectorText && GAME_PANEL.test(inner.selectorText) && !PAGE_FURNITURE.test(inner.selectorText))
@@ -373,7 +373,11 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
       event.stopPropagation()
       var on = document.documentElement.getAttribute("data-theme") !== "dark"
       prefs.set("webwigo-dark-mode", on ? "on" : "off")
-      apply(on)
+      // The two themes cross-fade where the browser can do it.
+      if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        document.startViewTransition(function() { apply(on) })
+      else
+        apply(on)
     })
     apply(document.documentElement.getAttribute("data-theme") === "dark")
   }

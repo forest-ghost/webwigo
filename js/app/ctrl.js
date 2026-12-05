@@ -109,7 +109,13 @@ define([
       "click #id-tab-btn-load, #id-load-another": function() {
         $("#header .toolbar-dropdown.open > .dropdown-toggle").dropdown("toggle")
         viewInfo.hide()
-        viewLoad.toggle()
+        // A phone's welcome card already has the one Choose file button, so
+        // Load goes straight to the file chooser instead of a second panel.
+        var card = document.getElementById("id-start-card")
+        if (window.webwigoCompactScreen.matches && card && !card.hidden && card.offsetHeight)
+          viewLoad.choose()
+        else
+          viewLoad.toggle()
       },
       "click #id-tab-btn-reload, #id-toolbar-reload": function() {
         if (!mEMU.isPlaying() || window.confirm("Reload this cartridge file and discard the current progress?"))

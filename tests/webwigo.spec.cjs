@@ -70,7 +70,9 @@ test("task details, inventory target, literal inputs and zone entry reach Lua", 
   await message(page).getByRole("button", { name: "Ok" }).click()
   await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
   await page.locator("#id-detailscreen-ok").click()
-  await page.locator("#id-listscreen-back").click()
+  // The desktop window's Back is the round arrow in its title bar.
+  await expect(page.locator("#id-listscreen-back")).toBeHidden()
+  await page.getByRole("button", { name: "Back to the menu" }).click()
 
   await expect(page.locator("#id-mainscreen-items-2")).toContainText("Nothing of interest")
   await page.locator("#id-mainscreen-items-3").click()
@@ -316,12 +318,13 @@ test.describe("touch navigation", () => {
     await menu.tap()
     await expect(menu).toHaveAttribute("aria-expanded", "true")
 
+    // The welcome card already has the one Choose file button, so Load goes
+    // straight to the file chooser instead of opening a second panel.
     const target = await loadButton.boundingBox()
+    const chooser = page.waitForEvent("filechooser")
     await page.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2)
+    await chooser
     await expect(menu).toHaveAttribute("aria-expanded", "false")
-    await expect(loadPanel).toBeVisible()
-
-    await loadButton.tap()
     await expect(loadPanel).toBeHidden()
     await menu.tap()
     await page.touchscreen.tap(12, 530)
@@ -957,6 +960,11 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
     [844, 390], [900, 479], [900, 480], [900, 481], [1024, 768], [1440, 900]]) {
     await test.step(width + " x " + height, async () => {
       await page.setViewportSize({ width, height })
+      // The page switches layout on its resize event. Wait for that before
+      // asking which layout it is, or a phone's checks can be run against the
+      // desktop column (seen now and then at 701 x 900, just past the boundary).
+      await page.waitForFunction(([w, h]) => window.innerWidth === w && window.innerHeight === h, [width, height])
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
       const viewMap = sheet.getByRole("button", { name: "View map" })
       const desktop = await more.isVisible()
       // The message on screen must be answered, so no layout offers the map.
@@ -2049,4 +2057,50 @@ test("Automatic layout swaps between the sheet and the window as the screen turn
   await expect(layout).toContainText("Automatic")
   await expect.poll(compact).toBe(false)
   await expect(detail).toBeVisible()
+})
+
+test.describe("motion", () => {
+  test.use({ reducedMotion: "no-preference" })
+
+  test("screens say which way they arrive, and the phone sheet glides between sizes", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 760 })
+    await load(page, "gameplay.lua", fixture("gameplay.lua"))
+    // The poster and messages rise; the screen under a closed message fades in.
+    await expect(page.locator("#id-splashscreen")).toHaveAttribute("data-enter", "rise")
+    await page.locator("#id-splashscreen-play").click()
+    await message(page).getByRole("button", { name: "Gameplay" }).click()
+    await expect(page.locator("#id-messagebox")).toHaveAttribute("data-enter", "rise")
+    await message(page).getByRole("button", { name: "Ok" }).click()
+    // Leave the task and its list, so the menu is what shows.
+    await page.getByRole("button", { name: /Back/ }).first().click()
+    const closeList = page.getByRole("button", { name: "Close list" })
+    await expect(page.locator("#id-detailscreen")).toHaveCount(0)
+    if (await closeList.isVisible())
+      await closeList.click()
+    await expect(page.locator("#id-listscreen")).toHaveCount(0)
+    await expect(page.locator("#id-mainscreen")).not.toHaveAttribute("data-enter", /./)
+
+    // A list is one step deeper than the menu, so it comes in from the right,
+    // and the sheet slides to its new height instead of jumping there.
+    const categories = page.getByRole("navigation", { name: "Cartridge categories" })
+    await page.evaluate(() => {
+      window.glides = 0
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function() {
+        const animation = animate.apply(this, arguments)
+        if (this.id === "emulator-panel")
+          window.glides++
+        return animation
+      }
+    })
+    await categories.getByRole("button", { name: "Inventory" }).click()
+    await expect(page.locator("#id-listscreen")).toHaveAttribute("data-enter", "forward")
+    await page.getByRole("button", { name: "Expand" }).click()
+    await expect.poll(() => page.evaluate(() => window.glides)).toBeGreaterThan(0)
+    // The mark is taken off once the entrance has played.
+    await expect(page.locator("#id-listscreen")).not.toHaveAttribute("data-enter", /./)
+    // The fixture hands things over as it plays, and a category's number
+    // pops when it changes.
+    await expect(page.locator(".mobile-tab-count.count-pop").first()).toBeVisible()
+  })
 })

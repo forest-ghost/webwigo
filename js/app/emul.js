@@ -45,12 +45,30 @@ define([
     // The sheet layout, on a phone or as the desktop column, is not a window.
     var wide = !window.webwigoSheetLayout()
     var skin = document.documentElement.getAttribute("data-emulator-look")
-    var viewport = [window.innerWidth, window.innerHeight, wide, skin].join("/")
+    // A phone held sideways has no room for a floating window: there it is
+    // a column down the right edge, as tall as the page (css/polish.css).
+    var short = wide && window.matchMedia("(max-height: 480px) and (pointer: coarse)").matches
+    var viewport = [window.innerWidth, window.innerHeight, wide, skin, short].join("/")
     // 60px lines the window up with the map controls beside it.
-    var floats = wide && 60
+    var floats = wide && !short && 60
     if (viewport === lastViewport)
       return
     lastViewport = viewport
+    document.documentElement.toggleAttribute("data-short-window", short)
+    if (short) {
+      var bar = $("#header").outerHeight() || 48
+      _emulvdlg.css("--desktop-player-height", "")
+      $("#id-emul").dialog("option", {
+        width: Math.min(400, Math.round(window.innerWidth * .48)),
+        height: window.innerHeight - bar,
+        maxHeight: window.innerHeight - bar,
+        draggable: false,
+        resizable: false,
+        position: { my: "right top", at: "right top+" + bar, of: window, collision: "none" }
+      })
+      $(document).trigger("webwigo-short-window")
+      return
+    }
     var height = desktopSize.height ? Math.min(desktopSize.height, window.innerHeight - 60) : "auto"
     _emulvdlg.css("--desktop-player-height", height === "auto" ? "" : height + "px")
     $("#id-emul").dialog("option", {
@@ -195,11 +213,36 @@ define([
           _emulvdlg = $("#id-emul").dialog("widget").attr({ id: "emulator-panel", "data-view": "steady" })
 
           var panel = _emulvdlg[0]
+          var lastSheet = null
+          var still = window.matchMedia("(prefers-reduced-motion: reduce)")
           new ResizeObserver(function() {
             var bounds = panel.getBoundingClientRect()
             document.documentElement.style.setProperty("--webwigo-player-sheet-height", bounds.height + "px")
             keepDesktopDialogInView(bounds)
             $(document).trigger("webwigo-sheet-resized")
+            // The phone sheet glides from its old height to the new one. It
+            // is already laid out at the new size, so it starts shifted by
+            // the difference; while it comes down, a block of its own colour
+            // follows underneath so the map does not show through.
+            var sheet = window.webwigoCompactScreen.matches && $(panel).is(":visible") &&
+              document.documentElement.getAttribute("data-mobile-layout") === "sheet"
+            var by = sheet && lastSheet !== null ? Math.round(bounds.height - lastSheet) : 0
+            lastSheet = sheet ? bounds.height : null
+            if (Math.abs(by) < 40 || still.matches || !panel.animate)
+              return
+            panel.getAnimations().forEach(function(animation) {
+              if (animation.id === "sheet-glide")
+                animation.cancel()
+            })
+            var from = { transform: "translateY(" + by + "px)" }
+            if (by < 0)
+              from.boxShadow = "0 " + -by + "px 0 0 " + getComputedStyle(panel).backgroundColor
+            var timing = { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" }
+            panel.animate([from, { transform: "translateY(0)" }], timing).id = "sheet-glide"
+            // The tabs along the bottom edge stay where they are meanwhile.
+            var tabs = panel.querySelector(".mobile-category-bar")
+            if (tabs && tabs.offsetHeight)
+              tabs.animate([{ transform: "translateY(" + -by + "px)" }, { transform: "translateY(0)" }], timing)
           }).observe(panel, { box: "border-box" })
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')

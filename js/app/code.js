@@ -51,8 +51,17 @@ define([
       })
     },
     render: function(gwx) {
+      // Line numbers stand in their own column, so they stay put while a
+      // long line is scrolled sideways.
+      var code = String(gwx.getCode() || "").replace(/^\n+|\s+$/g, "")
+      var lines = code.split("\n").length
+      var numbers = []
+      for (var n = 1; n <= lines; n++)
+        numbers.push(n)
       this.$el.html(this.template({
-        code: gwx.getCode()
+        code: code,
+        lines: lines,
+        numbers: numbers.join("\n")
       }))
       if (!document.getElementById("id-prism-style"))
         $("<link>", { id: "id-prism-style", rel: "stylesheet", href: window.webwigoAsset("lib/prism.css") }).appendTo("head")

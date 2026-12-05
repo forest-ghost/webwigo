@@ -182,8 +182,12 @@
 .emulator-dialog .btn-info:is(:hover, :focus, :active) {
   background: var(--webwigo-blue);
   border-color: var(--webwigo-blue);
-  text-decoration: underline;
+  text-decoration: none;
 }
+/* A button that takes the focus after a click, or because its screen just
+   opened, shows no ring. The keyboard gets a clear one. */
+.emulator-dialog .btn:focus:not(:focus-visible) { outline: 0; }
+.emulator-dialog .btn:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
 
 .emulator-dialog .wig-btn-large.btn-info:is(:hover, :focus, :active) {
   background: var(--webwigo-category-active);

@@ -115,11 +115,13 @@ define([
 
     function remove(idx) {
       delete entries[idx]
+      delete dropped[idx]
       queue()
     }
 
     function clear() {
       entries = {}
+      dropped = {}
       layer.clearLayers()
     }
 
@@ -148,8 +150,23 @@ define([
       return marker
     }
 
+    // A flag the player is standing on steps to one side, so the green pin
+    // does not hide it.
+    var singles = []
+    var dropped = {}
+    function stepAside() {
+      var here = options.player && options.player()
+      var at = here && map.latLngToContainerPoint(here)
+      singles.forEach(function(marker) {
+        var el = marker.getElement()
+        if (el)
+          el.classList.toggle("zone-pin-aside", !!at && at.distanceTo(map.latLngToContainerPoint(marker.getLatLng())) < 22)
+      })
+    }
+
     function render() {
       layer.clearLayers()
+      singles = []
       // Grouping is measured on screen, so wait until the map is shown.
       skipped = !map.getContainer().offsetWidth
       if (skipped)
@@ -180,12 +197,15 @@ define([
       groups.forEach(function(group) {
         if (group.pins.length == 1) {
           var entry = group.pins[0].entry
-          addMarker(entry.anchor, L.divIcon({
-            className : "zone-pin" + (entry.hidden ? " zone-hidden" : ""),
+          // The first time a zone shows, its flag drops into place.
+          var fresh = !dropped[entry.idx]
+          dropped[entry.idx] = true
+          singles.push(addMarker(entry.anchor, L.divIcon({
+            className : "zone-pin" + (entry.hidden ? " zone-hidden" : "") + (fresh ? " zone-pin-new" : ""),
             iconSize  : [30, 40],
             iconAnchor: [15, 38],
             html      : pinHtml(entry.name)
-          }), entry.name, function() { options.open(entry) })
+          }), entry.name, function() { options.open(entry) }))
           return
         }
         var members = group.pins.map(function(pin) { return pin.entry })
@@ -201,6 +221,7 @@ define([
         })
       })
 
+      stepAside()
       declutter()
     }
 
@@ -259,6 +280,6 @@ define([
         queue()
     })
 
-    return { set: set, remove: remove, clear: clear, refresh: queue }
+    return { set: set, remove: remove, clear: clear, refresh: queue, playerMoved: stepAside }
   }
 });

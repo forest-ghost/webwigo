@@ -46,6 +46,20 @@ define([
         this.hide()
       })
 
+      // The card stands in the middle of the page. Its Close button, a
+      // click outside it or Escape puts it away.
+      var view = this
+      this.$el.attr({ role: "dialog", "aria-labelledby": "id-info-title" })
+      this.$el.on("click", ".info-close", function() { view.hide() })
+      $(document).on("mousedown touchstart", function(event) {
+        if (view.$el.is(":visible") && !$(event.target).closest("#id-tab-info-toaster, #id-tab-btn-info").length)
+          view.hide()
+      })
+      $(document).on("keydown", function(event) {
+        if (event.key === "Escape" && view.$el.is(":visible"))
+          view.hide()
+      })
+
       this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
         data.remote = mRDR.isRemote()
         if (data.remote) {

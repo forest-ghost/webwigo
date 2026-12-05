@@ -9,10 +9,12 @@
   </div>
   <h3 class="wig-header" id="<%= id %>-name"><%- name %></h3>
   <p  class="wig-text" id="<%= id %>-desc"><%= desc %></p>
+  <div class="wig-detail-empty" id="<%= id %>-empty" hidden><i class="fa fa-<%- icon %>" aria-hidden="true"></i><span>No description</span></div>
   <div class="wig-detail-foot">
     <% if (needrouting) { %>
     <div class="wig-compass-slot" id="<%= id %>-routing"></div>
     <% } %>
+    <p class="wig-detail-with" id="<%= id %>-with" hidden></p>
     <div id="<%= id%>-items"></div>
     <div class="wig-spacer">
       <button type="button" id="<%= id %>-ok" class="btn btn-info btn-block wig-btn">Ok</button>

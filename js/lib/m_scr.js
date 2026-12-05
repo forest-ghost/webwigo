@@ -105,9 +105,41 @@ define([
       qexec()
   }
 
+  // How the screen that has just come into view arrived, for css/polish.css
+  // to animate: "rise" for a message, question or the poster, "forward" one
+  // step deeper (menu, list, detail), "back" the other way, and "fade" for
+  // whatever a closing message uncovers or a list that replaces another. A
+  // screen redrawn in place right after it arrived keeps the same entrance.
+  var _shownLevel = null
+  var _entered = { level: null, kind: null, at: 0 }
+  function enter(obj, from) {
+    var lvl = level(obj)
+    var kind = null
+    // One message straight after another rises as well.
+    if (lvl <= _this.LEVEL_TOP)
+      kind = "rise"
+    else if (from === lvl)
+      // Redrawn just after arriving, or one list swapped for another.
+      kind = _entered.level === lvl && Date.now() - _entered.at < 120 ? _entered.kind : "fade"
+    else if (from === null || from <= _this.LEVEL_TOP)
+      kind = "fade"
+    else
+      kind = lvl < from ? "forward" : "back"
+    if (!kind)
+      return
+    if (from !== lvl)
+      _entered = { level: lvl, kind: kind, at: Date.now() }
+    var el = gobj(obj)[0]
+    el.setAttribute("data-enter", kind)
+    // Taken off again, or the entrance would replay whenever the screen is
+    // hidden and shown.
+    setTimeout(function() { el.removeAttribute("data-enter") }, 450)
+  }
+
   function refresh() {
     var fl_show = false
     var revealed
+    var top = null
     for(var i = 0 ; i < NLEVELS ; i++) {
       var obj = get(i)
       if (obj != null) {
@@ -118,12 +150,16 @@ define([
             obj.update()
           if (gobj(obj).prop("hidden"))
             revealed = obj
+          top = i
           show(obj)
         } else {
           hide(obj)
         }
       }
     }
+    if (revealed)
+      enter(revealed, _shownLevel)
+    _shownLevel = top
     if (revealed && revealed.onvisible && gobj(revealed).is(":visible"))
       revealed.onvisible()
   }

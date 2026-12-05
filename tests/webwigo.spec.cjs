@@ -2066,7 +2066,14 @@ test.describe("motion", () => {
     await message(page).getByRole("button", { name: "Gameplay" }).click()
     await expect(page.locator("#id-messagebox")).toHaveAttribute("data-enter", "rise")
     await message(page).getByRole("button", { name: "Ok" }).click()
+    // Leave the task and its list, so the menu is what shows.
     await page.getByRole("button", { name: /Back/ }).first().click()
+    const closeList = page.getByRole("button", { name: "Close list" })
+    await expect(page.locator("#id-detailscreen")).toHaveCount(0)
+    if (await closeList.isVisible())
+      await closeList.click()
+    await expect(page.locator("#id-listscreen")).toHaveCount(0)
+    await expect(page.locator("#id-mainscreen")).not.toHaveAttribute("data-enter", /./)
 
     // A list is one step deeper than the menu, so it comes in from the right,
     // and the sheet slides to its new height instead of jumping there.

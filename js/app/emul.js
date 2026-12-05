@@ -45,12 +45,30 @@ define([
     // The sheet layout, on a phone or as the desktop column, is not a window.
     var wide = !window.webwigoSheetLayout()
     var skin = document.documentElement.getAttribute("data-emulator-look")
-    var viewport = [window.innerWidth, window.innerHeight, wide, skin].join("/")
+    // A phone held sideways has no room for a floating window: there it is
+    // a column down the right edge, as tall as the page (css/polish.css).
+    var short = wide && window.matchMedia("(max-height: 480px) and (pointer: coarse)").matches
+    var viewport = [window.innerWidth, window.innerHeight, wide, skin, short].join("/")
     // 60px lines the window up with the map controls beside it.
-    var floats = wide && 60
+    var floats = wide && !short && 60
     if (viewport === lastViewport)
       return
     lastViewport = viewport
+    document.documentElement.toggleAttribute("data-short-window", short)
+    if (short) {
+      var bar = $("#header").outerHeight() || 48
+      _emulvdlg.css("--desktop-player-height", "")
+      $("#id-emul").dialog("option", {
+        width: Math.min(400, Math.round(window.innerWidth * .48)),
+        height: window.innerHeight - bar,
+        maxHeight: window.innerHeight - bar,
+        draggable: false,
+        resizable: false,
+        position: { my: "right top", at: "right top+" + bar, of: window, collision: "none" }
+      })
+      $(document).trigger("webwigo-short-window")
+      return
+    }
     var height = desktopSize.height ? Math.min(desktopSize.height, window.innerHeight - 60) : "auto"
     _emulvdlg.css("--desktop-player-height", height === "auto" ? "" : height + "px")
     $("#id-emul").dialog("option", {

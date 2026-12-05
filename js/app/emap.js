@@ -66,6 +66,19 @@ define([
     return compactScreen.matches ? 19 : 16
   }
 
+  // On a phone held sideways the game is a column over the right of the
+  // map, so "the centre" is the middle of the part that still shows.
+  function clearOfColumn() {
+    var panel = document.querySelector(".emulator-dialog")
+    if (!document.documentElement.hasAttribute("data-short-window") || !panel || !panel.offsetWidth)
+      return
+    var frame = map.getContainer().getBoundingClientRect()
+    var covered = Math.max(0, frame.right - panel.getBoundingClientRect().left)
+    var pin = map.latLngToContainerPoint(player.getLatLng())
+    var wanted = (frame.width - covered) / 2
+    if (covered && Math.abs(pin.x - wanted) > 1)
+      map.panBy([pin.x - wanted, 0], { animate: false })
+  }
   function _mapCreate(div, loc) {
     map = L.map(div, {
       minZoom    : 2,
@@ -117,8 +130,11 @@ define([
       icon: "fa fa-crosshairs fa-lg",
       callback: function() {
         map.closePopup().setView(player.getLatLng(), _closeZoom(), { animate: false })
+        clearOfColumn()
       }
     }).addTo(map)
+
+    $(document).on("webwigo-short-window", function() { setTimeout(clearOfColumn, 0) })
 
     L.control.custombutton({
       title: "Fit zones on map",
@@ -290,6 +306,7 @@ define([
         centreAfterPoster = true
         posterClosedAt = 0
         centrePinAboveSheet()
+        setTimeout(clearOfColumn, 0)
       })
 
       // On a phone the poster covers the map, and Play brings the sheet back

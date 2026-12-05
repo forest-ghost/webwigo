@@ -211,3 +211,39 @@ html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-
 html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel :is(.wig-compass-here .wig-compass-distance, .wig-compass .wig-arrived) { color: #2c6a35; }
 html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel .wig-compass-here .wig-compass-dial { background: #e4ecc8; }
 html[data-theme="dark"][data-emulator-look="cartographer"] #emulator-panel#emulator-panel :is(.mobile-back, .mobile-close, .mobile-view-map) .fa { background: var(--chart-paper); color: var(--chart-ink); box-shadow: 0 0 0 1px var(--chart-line); }
+
+/* ---- A phone held sideways ----
+   js/app/emul.js docks the Emulator window as a column down the right edge
+   (html[data-short-window]), so nothing floats over the map buttons, and
+   the poster's picture sits small beside its words. */
+html[data-short-window]:root #emulator-panel#emulator-panel {
+  height: calc(100dvh - var(--webwigo-toolbar-height, 48px)) !important;
+  border-radius: 0;
+  box-shadow: -4px 0 20px rgba(16, 32, 64, .16);
+}
+html[data-short-window] #emulator-panel .ui-resizable-handle { display: none; }
+html[data-short-window] #emulator-panel > .ui-dialog-titlebar { cursor: default; }
+html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen-description > .wig-spacer:has(.wig-image) {
+  float: left;
+  width: 104px;
+  margin: 0 14px 6px 0;
+  padding: 0;
+}
+html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen .wig-image { width: 100%; max-height: 150px; object-fit: cover; }
+html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen :is(.wig-header, .wig-text) { text-align: left; }
+html[data-short-window] #emulator-panel :is(#id-messagebox, #id-getinput, #id-detailscreen) .wig-image { max-height: 30dvh !important; width: auto; }
+html[data-short-window][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large { min-height: 62px; height: auto; padding-block: 8px; }
+html[data-short-window][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large + .wig-btn-large { margin-top: 8px; }
+/* The menus scroll inside the short page. */
+html[data-short-window] #header .toolbar-dropdown .dropdown-menu { max-height: calc(100dvh - 58px); overflow-y: auto; overscroll-behavior: contain; }
+/* The handsets of the Phone and GPS skins do not fit a sideways phone, so
+   their screens fill the column there without the casing. */
+html[data-short-window][data-emulator-look="gps"] #emulator-panel#emulator-panel { padding: 0; }
+html[data-short-window][data-emulator-look="gps"] #emulator-panel:is(::before, ::after),
+html[data-short-window][data-emulator-look="gps"] #emulator-panel > #id-emulator-keys { display: none; }
+html[data-short-window][data-emulator-look="gps"] #emulator-panel > :is(#id-emulator-status, #id-emulator-gps) { border-radius: 0; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel#emulator-panel { border-width: 0 0 0 1px; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashscreen .wig-image { width: 110px; max-height: 120px; border-radius: 24px; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashscreen:not([hidden]) { grid-template-columns: 110px minmax(0, 1fr); overflow-y: auto; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel #id-splashscreen-play { width: 110px; border-radius: 24px; }
+html[data-short-window][data-emulator-look="phone"] #emulator-panel .wig-splash-dock { display: none; }

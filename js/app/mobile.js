@@ -231,7 +231,17 @@ define([], function() {
         if (!count.length)
           count = $('<b class="mobile-tab-count" aria-hidden="true"></b>').appendTo(this)
         var items = Number($("#id-mainscreen-items-" + this.dataset.category + " .wig-category-count").text())
-        count.text(items > 0 ? items : "")
+        var label = items > 0 ? String(items) : ""
+        if (count.text() !== label) {
+          var first = !count[0].hasAttribute("data-counted")
+          count.text(label).attr("data-counted", "")
+          // A pop draws the eye to a category that has just gained or lost something.
+          if (!first && label) {
+            count.removeClass("count-pop")
+            void count[0].offsetWidth
+            count.addClass("count-pop")
+          }
+        }
         if (this.dataset.category === open) this.setAttribute("data-open", "")
         else this.removeAttribute("data-open")
       })

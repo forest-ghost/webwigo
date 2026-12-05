@@ -219,14 +219,17 @@ define([
         iconAnchor: [24, 43.6],
         html      : '<svg viewBox="-22 -40 44 46" width="48" height="50" aria-hidden="true" focusable="false">' +
           '<ellipse cy="1.5" rx="7" ry="2.4" fill="#0004"/>' +
-          '<path d="M0,-34a13,13 0 0 0 -13,13c0,9.5 13,21 13,21s13,-11.5 13,-21a13,13 0 0 0 -13,-13z" fill="#58c043" stroke="#fff" stroke-width="2.4"/>' +
-          '<circle cy="-25" r="3.2" fill="#fff"/><path d="M-5.5,-14.5c0,-4 2.5,-6 5.5,-6s5.5,2 5.5,6z" fill="#fff"/></svg>'
+          '<g class="player-body"><path d="M0,-34a13,13 0 0 0 -13,13c0,9.5 13,21 13,21s13,-11.5 13,-21a13,13 0 0 0 -13,-13z" fill="#58c043" stroke="#fff" stroke-width="2.4"/>' +
+          '<circle cy="-25" r="3.2" fill="#fff"/><path d="M-5.5,-14.5c0,-4 2.5,-6 5.5,-6s5.5,2 5.5,6z" fill="#fff"/></g></svg>'
       })
     })
     pins = ZonePins(map, { open: _openZone, player: function() { return player.getLatLng() } })
     player.on("move", function() { pins.playerMoved() })
 
     player.on("dragend", _mapOnPlayerMoveEnd)
+    // The pin lifts off the map while it is carried (css/polish.css).
+    player.on("dragstart", function() { player.getElement().classList.add("player-lifted") })
+    player.on("dragend", function() { player.getElement().classList.remove("player-lifted") })
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
     player.addTo(map)
 
@@ -296,8 +299,32 @@ define([
       if (window.visualViewport)
         window.visualViewport.addEventListener("resize", liftPinAboveStartCard)
 
+      // A zone's outline pulses once as the player walks into it.
+      var within = {}
+      function pulseEntered(loc) {
+        var point = L.latLng(loc)
+        zones.forEach(function(zone, id) {
+          var ring = zone && map.hasLayer(zone) && zone.getLatLngs()[0]
+          var inside = false
+          if (ring && ring.length > 2 && zone.getBounds().contains(point)) {
+            for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+              if ((ring[i].lat > point.lat) !== (ring[j].lat > point.lat) &&
+                  point.lng < (ring[j].lng - ring[i].lng) * (point.lat - ring[i].lat) / (ring[j].lat - ring[i].lat) + ring[i].lng)
+                inside = !inside
+            }
+          }
+          var path = zone && zone.getElement && zone.getElement()
+          if (inside && !within[id] && path) {
+            path.classList.remove("zone-entered")
+            void path.getBoundingClientRect()
+            path.classList.add("zone-entered")
+          }
+          within[id] = inside
+        })
+      }
       this.listenTo(mMAP, "evt-map-set-player-location", function(loc) {
         player.setLatLng(loc)
+        pulseEntered(loc)
       })
 
       // mMAP.Setup(location) event
@@ -354,6 +381,7 @@ define([
           zones[i] = null
         }
         pins.clear()
+        within = {}
       })
 
       // mMAP.RefreshZone(zone) event (insert a zone)
@@ -374,6 +402,7 @@ define([
           zones[id].addTo(map)
         zones[id].redraw()
         pins.set(zone, zones[id])
+        pulseEntered(player.getLatLng())
       })
 
       // mMAP.RefreshZone(zone) event (remove a zone)

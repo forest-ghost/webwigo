@@ -407,3 +407,83 @@ html[data-theme="dark"] #id-code .code-gutter { border-right-color: var(--dk-lin
 html[data-theme="dark"] #header #id-tab-info-toaster#id-tab-info-toaster { box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .5), 0 0 0 1px var(--dk-line), 0 20px 50px rgba(0, 0, 0, .7); }
 html[data-theme="dark"] #id-tab-info-toaster .info-title { color: var(--dk-ink); }
 html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-raise); color: var(--dk-ink); }
+
+/* ---- Motion ----
+   Short and quiet: screens slide the way they are going, messages rise,
+   things that are pressed give a little, and new things arrive rather than
+   appear. None of it runs for someone who has asked their device for less
+   motion; the sheet glide (js/app/emul.js) and the theme cross-fade
+   (js/app/look.js) check the same setting. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes polish-forward { from { opacity: 0; transform: translateX(26px); } }
+  @keyframes polish-back { from { opacity: 0; transform: translateX(-26px); } }
+  @keyframes polish-rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes polish-fade { from { opacity: 0; } }
+  @keyframes polish-picture { from { opacity: 0; transform: scale(1.035); } }
+  @keyframes polish-menu { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+  @keyframes polish-pop { 35% { transform: scale(1.45); } 70% { transform: scale(.92); } }
+  @keyframes polish-drop { from { opacity: 0; transform: translateY(-18px); } 70% { opacity: 1; transform: translateY(2px); } }
+  @keyframes polish-pulse { 30% { stroke-width: 9; fill-opacity: .38; } }
+  @keyframes polish-spin { to { transform: rotate(360deg); } }
+
+  /* Screens: deeper comes in from the right, back from the left (js/lib/m_scr.js). */
+  #emulator-panel #id-emul { overflow-x: hidden; }
+  #id-emul > [data-enter="forward"] { animation: polish-forward .24s cubic-bezier(.2, .8, .2, 1); }
+  #id-emul > [data-enter="back"] { animation: polish-back .24s cubic-bezier(.2, .8, .2, 1); }
+  #id-emul > [data-enter="fade"] { animation: polish-fade .2s ease-out; }
+  /* Messages, questions and the poster rise into place; their picture eases in after. */
+  #id-emul > [data-enter="rise"] { animation: polish-rise .3s cubic-bezier(.2, .8, .2, 1); }
+  #id-emul > [data-enter="rise"] .wig-image { animation: polish-picture .5s .06s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+  /* Buttons and rows give a little under a press. */
+  #emulator-panel :is(.wig-btn, .mobile-category-bar button, .mobile-back, .mobile-close, .window-back, .wig-splash-apps button),
+  #id-start-choose, #id-emap .leaflet-top .leaflet-control, #id-tab-load-toaster .btn {
+    transition: transform .12s ease-out, background-color .15s, box-shadow .15s;
+  }
+  #emulator-panel :is(.wig-btn, .wig-splash-apps button):active:not(:disabled), #id-start-choose:active, #id-tab-load-toaster .btn:active { transform: scale(.97); }
+  #emulator-panel :is(.mobile-category-bar button, .mobile-back, .mobile-close, .window-back):active, #id-emap .leaflet-top .leaflet-control:active { transform: scale(.92); }
+
+  /* Menus and cards open from the button that called them. */
+  #header .toolbar-dropdown.open > .dropdown-menu { animation: polish-menu .16s ease-out; transform-origin: top right; }
+  #header :is(#id-tab-load-toaster, #id-tab-gpsr-toaster) { animation: polish-menu .16s ease-out; transform-origin: top center; }
+  #header #id-tab-info-toaster { animation: polish-rise .22s cubic-bezier(.2, .8, .2, 1); }
+  #id-data-viewer { animation: polish-fade .18s ease-out; }
+  #id-data-viewer img { animation: polish-picture .26s cubic-bezier(.2, .8, .2, 1); }
+  #id-start-card { animation: polish-rise .4s .05s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+  /* A category's number pops when it changes (js/app/mobile.js). */
+  .mobile-tab-count.count-pop { animation: polish-pop .42s ease-out; }
+
+  /* Zone flags drop in, and a zone's outline pulses once as the player enters it. */
+  .zone-pin.zone-pin-new :is(.zone-pin-svg, .zone-name) { animation: polish-drop .42s cubic-bezier(.3, .7, .3, 1) backwards; }
+  .zone-pin.zone-pin-new .zone-name { animation-delay: .08s; }
+  .zone-pin .zone-pin-svg { transition: transform .2s ease-out; }
+  #id-emap path.zone-entered { animation: polish-pulse .9s ease-out; }
+
+  /* The player pin lifts off the map while it is carried. */
+  .player-pin .player-body { transition: transform .16s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
+  .player-pin ellipse { transition: transform .16s ease-out, opacity .16s; transform-box: fill-box; transform-origin: center; }
+  .player-pin.player-lifted .player-body { transform: translateY(-7px) scale(1.1); }
+  .player-pin.player-lifted ellipse { opacity: .55; transform: scale(1.5); }
+  .player-pin.player-lifted { cursor: grabbing; }
+
+  /* Light and dark cross-fade. */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+}
+
+/* Play turns into a spinner while the cartridge starts. */
+#id-splashscreen-play:disabled span:not([hidden])::before {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 9px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+#id-splashscreen-play:disabled { opacity: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  #id-splashscreen-play:disabled span:not([hidden])::before { animation: polish-spin .7s linear infinite; }
+}

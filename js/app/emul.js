@@ -213,11 +213,31 @@ define([
           _emulvdlg = $("#id-emul").dialog("widget").attr({ id: "emulator-panel", "data-view": "steady" })
 
           var panel = _emulvdlg[0]
+          var lastSheet = null
+          var still = window.matchMedia("(prefers-reduced-motion: reduce)")
           new ResizeObserver(function() {
             var bounds = panel.getBoundingClientRect()
             document.documentElement.style.setProperty("--webwigo-player-sheet-height", bounds.height + "px")
             keepDesktopDialogInView(bounds)
             $(document).trigger("webwigo-sheet-resized")
+            // The phone sheet glides from its old height to the new one. It
+            // is already laid out at the new size, so it starts shifted by
+            // the difference; while it comes down, a block of its own colour
+            // follows underneath so the map does not show through.
+            var sheet = window.webwigoCompactScreen.matches && $(panel).is(":visible") &&
+              document.documentElement.getAttribute("data-mobile-layout") === "sheet"
+            var by = sheet && lastSheet !== null ? Math.round(bounds.height - lastSheet) : 0
+            lastSheet = sheet ? bounds.height : null
+            if (Math.abs(by) < 40 || still.matches || !panel.animate)
+              return
+            panel.getAnimations().forEach(function(animation) {
+              if (animation.id === "sheet-glide")
+                animation.cancel()
+            })
+            var from = { transform: "translateY(" + by + "px)" }
+            if (by < 0)
+              from.boxShadow = "0 " + -by + "px 0 0 " + getComputedStyle(panel).backgroundColor
+            panel.animate([from, { transform: "translateY(0)" }], { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" }).id = "sheet-glide"
           }).observe(panel, { box: "border-box" })
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')

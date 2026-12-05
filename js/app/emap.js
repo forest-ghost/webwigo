@@ -207,7 +207,8 @@ define([
           '<circle cy="-25" r="3.2" fill="#fff"/><path d="M-5.5,-14.5c0,-4 2.5,-6 5.5,-6s5.5,2 5.5,6z" fill="#fff"/></svg>'
       })
     })
-    pins = ZonePins(map, { open: _openZone })
+    pins = ZonePins(map, { open: _openZone, player: function() { return player.getLatLng() } })
+    player.on("move", function() { pins.playerMoved() })
 
     player.on("dragend", _mapOnPlayerMoveEnd)
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
@@ -253,7 +254,21 @@ define([
         if (!card || card.hidden || !compactScreen.matches || !card.offsetHeight)
           return
         var mapBox = map.getContainer().getBoundingClientRect()
+        // On a small phone the centred card would cover the lowest map
+        // button, so there it sits just below the buttons instead.
+        card.style.top = card.style.transform = ""
         var cardBox = card.getBoundingClientRect()
+        var buttons = 0
+        map.getContainer().querySelectorAll(".leaflet-top .leaflet-control").forEach(function(control) {
+          var box = control.getBoundingClientRect()
+          if (box.height && box.right > cardBox.left && box.left < cardBox.right)
+            buttons = Math.max(buttons, box.bottom)
+        })
+        if (buttons && cardBox.top < buttons + 10) {
+          card.style.top = buttons + 10 + "px"
+          card.style.transform = "none"
+          cardBox = card.getBoundingClientRect()
+        }
         var pin = map.latLngToContainerPoint(player.getLatLng())
         var wantedY = Math.max(64, cardBox.top - mapBox.top - 14)
         var wantedX = mapBox.width / 2

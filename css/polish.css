@@ -1,0 +1,129 @@
+/*
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+/* Polish pass, December 2026: small fixes to screens that looked broken,
+   a tidier finish for plain screens, and (at the end) motion. It loads
+   last, after dark.css. The compact and desktop queries are written exactly
+   as in the other sheets because js/layout.js switches them by their text. */
+
+/* ---- Fixes ---- */
+
+/* A message's text keeps clear of its picture. */
+.emulator-dialog .wig-message-body .wig-image-container + .wig-text { margin-top: 14px; }
+
+/* Text that scrolls on under "Scroll for more" fades out instead of being
+   cut through the middle of a line. */
+.emulator-dialog :is(#id-splashscreen-description, .wig-message-body):has(+ .wig-message-more:not([hidden])) {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+}
+
+/* The coordinates mean nothing until a cartridge has placed the player. */
+body:has(#id-start-card:not([hidden])) #id-tab-gpsr-toaster { display: none !important; }
+
+/* The zone's name plate follows dark mode, as the player's tip does. */
+html[data-theme="dark"] .zone-pin .zone-name { background: var(--dk-surface); color: var(--dk-ink); box-shadow: 0 0 0 1px var(--dk-line), 0 2px 8px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .zone-hidden .zone-name { color: #ff9a8f; }
+
+/* A flag the player stands on steps aside (js/app/zonepins.js). */
+.zone-pin .zone-pin-svg { transform-origin: 50% 95%; }
+.zone-pin.zone-pin-aside .zone-pin-svg { transform: translateX(-21px) scale(.86); }
+
+/* The window's own Back and screen name (js/app/mobile.js) belong to the
+   Default skin's desktop window only. */
+#emulator-panel :is(.window-back, .window-title) { display: none; }
+
+/* The foot of a detail screen stays put while the text scrolls under it;
+   the text fades out above it rather than being cut through a line. */
+#id-detailscreen .wig-detail-foot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 20px;
+  background: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000, transparent);
+  mask-image: linear-gradient(to top, #000, transparent);
+  pointer-events: none;
+}
+
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  /* List rows in the window: icon, name, and the distance as a small pill
+     on the right, as the phone has them. */
+  #emulator-panel .wig-list-item { gap: 12px; padding: 10px 14px; min-height: 62px; }
+  #emulator-panel .wig-list-routing {
+    order: 3;
+    flex: none;
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--emu-chip-bg, #0f59c1) 12%, transparent);
+    color: var(--emu-block-ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  #emulator-panel .wig-list-routing > div { display: flex; align-items: center; gap: 5px; }
+  #emulator-panel .wig-list-routing img { width: 12px; height: 12px; }
+  #emulator-panel .wig-list-routing p { font-size: 12px !important; }
+  #emulator-panel .wig-list-routing .wig-arrived { font-size: 12px; }
+  #emulator-panel .wig-list-name { font-weight: 600; }
+
+  /* Default skin: round blue icons, the phone's type sizes, and Back in the
+     title bar in place of a button under the list. */
+  [data-emulator-look="default"] #emulator-panel .mobile-row-icon.fa { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--emu-chip-bg); color: var(--emu-chip-ink); font-size: 17px; }
+  [data-emulator-look="default"] #emulator-panel .wig-list-item + .wig-list-item { margin-top: 9px; }
+  [data-emulator-look="default"] #emulator-panel .wig-list-name { font-size: 15.5px; }
+  [data-emulator-look="default"] #emulator-panel .wig-list-routing:has(.wig-arrived) { background: #e6f5eb; color: #1b7a3d; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:not([hidden]) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    margin: 0 4px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(16, 32, 64, .22);
+    color: var(--webwigo-blue);
+    font-size: 13px;
+  }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:hover { background: #e7f0fd; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-title:not([hidden]) { display: block; flex: 1; min-width: 0; overflow: hidden; color: var(--emu-head-ink); font: 700 15px/1.3 var(--emu-display); text-overflow: ellipsis; white-space: nowrap; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-title:not([hidden]) ~ .ui-dialog-title { display: none; }
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel #id-listscreen > .wig-spacer:has(> #id-listscreen-back) { display: none; }
+  [data-emulator-look="default"] #emulator-panel #id-emul .wig-text { font-size: 15px; line-height: 1.5; }
+  [data-emulator-look="default"] #emulator-panel #id-detailscreen .wig-header { font-size: 22px; font-weight: 700; }
+  [data-emulator-look="default"] #emulator-panel .wig-btn:not(.wig-btn-large, .wig-list-item, .wig-btn-small) { font-size: 15px; font-weight: 700; }
+
+  /* Commands are quiet white buttons; the blue one stays the way on. */
+  :is([data-emulator-look="default"], [data-emulator-look="phone"]) #emulator-panel #id-detailscreen-items .wig-btn {
+    border: 0;
+    border-radius: var(--emu-accent-radius);
+    background: #fff;
+    box-shadow: var(--emu-block-shadow, none), 0 0 0 1px rgba(16, 32, 64, .06);
+    color: var(--emu-chip-bg);
+    text-shadow: none;
+  }
+  :is([data-emulator-look="default"], [data-emulator-look="phone"]) #emulator-panel #id-detailscreen-items .wig-btn:is(:hover, :focus-visible) { background: #eef4fd; }
+  :is([data-emulator-look="default"], [data-emulator-look="phone"]) #emulator-panel #id-detailscreen-items .wig-btn:disabled { color: #8a97a8; }
+  #emulator-panel #id-detailscreen-items .wig-btn + .wig-btn { margin-top: 8px; }
+
+  /* GPS skin: its screen is short, so a detail's picture leaves room for the name. */
+  [data-emulator-look="gps"] #emulator-panel #id-detailscreen .wig-image { max-height: 168px; width: auto; }
+}

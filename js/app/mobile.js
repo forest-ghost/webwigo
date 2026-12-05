@@ -26,6 +26,16 @@ define([], function() {
     // A category list closes with this button, a swipe down, or its own tab.
     var close = $('<button type="button" class="mobile-close" aria-label="Close list" hidden><i class="fa fa-times" aria-hidden="true"></i></button>').insertAfter(title)
     close.on("click", closeList)
+    // The Default skin's desktop window goes back from its title bar, where
+    // a list is named and a detail names the list it came from.
+    var windowBack = $('<button type="button" class="window-back" hidden><i class="fa fa-chevron-left" aria-hidden="true"></i></button>').prependTo(bar)
+    var windowTitle = $('<span class="window-title" aria-hidden="true" hidden></span>').insertAfter(windowBack)
+    windowBack.on("click", function() {
+      if (shown("#id-detailscreen").length)
+        $("#id-detailscreen-ok").trigger("click")
+      else
+        $("#id-listscreen-back").trigger("click")
+    })
     var screen = document.getElementById("id-emul")
     var cartridge = ""
     var sizes = ["hidden", "normal", "expanded"]
@@ -164,6 +174,17 @@ define([], function() {
           parent = ""
       }
       title.text(name)
+      var stepBack = !popup.length && !splash.length && (detail.length || list.length)
+      var from = !stepBack ? "" : detail.length ? (list.length ? list.children(".mobile-game-heading").text() : tabs.filter('[data-category="' + category + '"]').children("span").text()) : "Menu"
+      var windowName = !stepBack ? "" : detail.length ? from || name : name
+      if (windowTitle.text() !== windowName)
+        windowTitle.text(windowName)
+      if (windowBack.prop("hidden") === !!stepBack) {
+        windowBack.prop("hidden", !stepBack)
+        windowTitle.prop("hidden", !stepBack)
+      }
+      if (stepBack && windowBack.attr("aria-label") !== "Back to " + (detail.length && from ? from : "the menu"))
+        windowBack.attr("aria-label", "Back to " + (detail.length && from ? from : "the menu"))
       var browsing = listOpen() && !panel.hasClass("mobile-player-hidden")
       var count = browsing ? list.find(".wig-list-item").length : 0
       if (count) title.attr("data-count", count)

@@ -960,6 +960,11 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
     [844, 390], [900, 479], [900, 480], [900, 481], [1024, 768], [1440, 900]]) {
     await test.step(width + " x " + height, async () => {
       await page.setViewportSize({ width, height })
+      // The page switches layout on its resize event. Wait for that before
+      // asking which layout it is, or a phone's checks can be run against the
+      // desktop column (seen now and then at 701 x 900, just past the boundary).
+      await page.waitForFunction(([w, h]) => window.innerWidth === w && window.innerHeight === h, [width, height])
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
       const viewMap = sheet.getByRole("button", { name: "View map" })
       const desktop = await more.isVisible()
       // The message on screen must be answered, so no layout offers the map.

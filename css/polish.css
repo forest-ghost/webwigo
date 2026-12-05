@@ -308,6 +308,8 @@ html[data-theme="dark"]:not([data-emulator-look="gps"], [data-emulator-look="car
   #emulator-panel #id-getinput > .wig-spacer:first-of-type { padding-top: 8px; }
 }
 @media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  /* The title bar keeps one height with and without its Back arrow. */
+  [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:not([hidden]) { margin-block: -2px; }
   /* The window's title bar already names the cartridge, so the poster does not repeat it. */
   html:not([data-emulator-look="phone"], [data-desktop-layout="sheet"]) #emulator-panel #id-splashscreen h4.wig-header { display: none; }
   html:not([data-emulator-look="phone"], [data-desktop-layout="sheet"]) #emulator-panel #id-splashscreen .wig-splash-about > :first-child { margin-top: 12px; }
@@ -449,7 +451,8 @@ html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-
   #header #id-tab-info-toaster { animation: polish-rise .22s cubic-bezier(.2, .8, .2, 1); }
   #id-data-viewer { animation: polish-fade .18s ease-out; }
   #id-data-viewer img { animation: polish-picture .26s cubic-bezier(.2, .8, .2, 1); }
-  #id-start-card { animation: polish-rise .4s .05s cubic-bezier(.2, .8, .2, 1) backwards; }
+  /* Only a fade: js/app/emap.js measures where the card sits. */
+  #id-start-card { animation: polish-fade .35s ease-out; }
 
   /* A category's number pops when it changes (js/app/mobile.js). */
   .mobile-tab-count.count-pop { animation: polish-pop .42s ease-out; }

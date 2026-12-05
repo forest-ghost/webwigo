@@ -10,6 +10,9 @@ module.exports = defineConfig({
   use: {
     baseURL: url,
     viewport: { width: 1280, height: 800 },
+    // These tests measure where things end up, so they run as for someone
+    // who asked for less motion. The test named "motion" turns it back on.
+    reducedMotion: "reduce",
   },
   projects: [
     { name: "chromium", use: { browserName: "chromium" } },

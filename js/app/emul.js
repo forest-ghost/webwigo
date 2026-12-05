@@ -237,7 +237,12 @@ define([
             var from = { transform: "translateY(" + by + "px)" }
             if (by < 0)
               from.boxShadow = "0 " + -by + "px 0 0 " + getComputedStyle(panel).backgroundColor
-            panel.animate([from, { transform: "translateY(0)" }], { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" }).id = "sheet-glide"
+            var timing = { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" }
+            panel.animate([from, { transform: "translateY(0)" }], timing).id = "sheet-glide"
+            // The tabs along the bottom edge stay where they are meanwhile.
+            var tabs = panel.querySelector(".mobile-category-bar")
+            if (tabs && tabs.offsetHeight)
+              tabs.animate([{ transform: "translateY(" + -by + "px)" }, { transform: "translateY(0)" }], timing)
           }).observe(panel, { box: "border-box" })
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')

@@ -1,6 +1,5 @@
 # webwigo ignored files
 pkg/*
-.vercel
 .cloudflare/
 .env*
 /tests/node_modules/

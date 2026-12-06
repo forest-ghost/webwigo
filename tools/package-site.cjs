@@ -5,8 +5,9 @@ const os = require("node:os")
 const path = require("node:path")
 
 const root = path.resolve(__dirname, "..")
-const vercel = process.argv.includes("--vercel")
-const output = vercel ? path.join(root, "dist") : fs.mkdtempSync(path.join(os.tmpdir(), "webwigo-site-"))
+// Cloudflare Pages sets CF_PAGES=1 and publishes the dist directory.
+const dist = process.argv.includes("--dist") || process.env.CF_PAGES === "1"
+const output = dist ? path.join(root, "dist") : fs.mkdtempSync(path.join(os.tmpdir(), "webwigo-site-"))
 const publicFiles = new Set([
   "index.html", "site.webmanifest", "LICENSE", "js/startup.js", "js/lib/lua-worker.js", "lib/leaflet.LICENSE", "lib/jszip.LICENSE",
   "lua/Wherigo.Engine.luac", "lua/WIGInternal.lua", "lua/dkjson-v2.5.lua",
@@ -28,7 +29,7 @@ function addAssets(relativeDirectory) {
 for (const directory of ["css", "img", "js", "lib"])
   addAssets(directory)
 
-if (vercel && fs.existsSync(output)) {
+if (dist && fs.existsSync(output)) {
   const resolvedRoot = fs.realpathSync(root)
   const resolvedOutput = fs.realpathSync(output)
   if (path.relative(resolvedRoot, resolvedOutput) !== "dist" || fs.lstatSync(output).isSymbolicLink())
@@ -54,9 +55,8 @@ fs.writeFileSync(player, html
   .replace('name="webwigo-assets" content=""', 'name="webwigo-assets" content="' + version + '"')
   .replace(/((?:src|href)=")((?:js|lib|css)\/[^"]+)"/g, "$1$2?v=" + version + '"'))
 
-// Pages also uses the dist output mode, but reads its policies from _headers.
-if (!vercel || process.env.CF_PAGES === "1")
-  fs.writeFileSync(path.join(output, "_headers"), [
+// Cloudflare reads its response headers from _headers.
+fs.writeFileSync(path.join(output, "_headers"), [
     "/*",
     "  X-Content-Type-Options: nosniff",
     "  Referrer-Policy: strict-origin-when-cross-origin",

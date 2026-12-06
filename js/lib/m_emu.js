@@ -66,11 +66,13 @@ define([
     return runtimeReady
   }
 
-  // Starts downloading the Lua engine while the player is still choosing or
-  // reading a cartridge, so Play does not have to wait for it. A failed
+  // Downloads and starts the Lua engine while the player is still choosing
+  // or reading a cartridge, so Play does not have to wait for it. A failed
   // download is tried again, and reported, when Play needs it.
   _this.Preload = function() {
-    loadRuntime().catch(function() {})
+    loadRuntime().then(function(runtime) {
+      mLUA.Warm(runtime.vm)
+    }, function() {})
   }
 
   //

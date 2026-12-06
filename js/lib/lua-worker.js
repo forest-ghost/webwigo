@@ -67,14 +67,18 @@ function reset() {
   }
 }
 
-function start(data) {
-  reset()
+function loadVM(source) {
   if (!vmLoaded) {
     // This source is the same-origin lua.vm.js shipped as part of WebWigo.
     // A global evaluation preserves the Emscripten build's globals in the worker.
-    ;(0, eval)(data.vm)
+    ;(0, eval)(source)
     vmLoaded = true
   }
+}
+
+function start(data) {
+  reset()
+  loadVM(data.vm)
   data.files.forEach(function(file) {
     FS.writeFile("/" + file.name, file.bytes, { encoding: "binary" })
   })
@@ -122,6 +126,11 @@ self.onmessage = function(event) {
   var message = event.data
   if (message.type === "stop") {
     reset()
+    return
+  }
+  // Sets up the engine ahead of Play. A failure here shows up again at Play.
+  if (message.type === "warm") {
+    try { loadVM(message.data) } catch (error) {}
     return
   }
   currentSession = message.session

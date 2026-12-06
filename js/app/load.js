@@ -19,8 +19,9 @@ define([
   "text!app/tpl/load.html",
   "lib/m_rdr",
   "lib/m_url",
+  "lib/m_emu",
   "app/app0"
-], function(T, mRDR, mURL, App) {
+], function(T, mRDR, mURL, mEMU, App) {
 
   var _handle = undefined
   var _params = undefined
@@ -61,13 +62,26 @@ define([
         that._load()
       })
 
+      // The panel has no close button of its own: a tap or click anywhere
+      // else, or Escape, puts it away. A cartridge loading from a link stays.
+      var dismiss = function(event) {
+        if (!that.$el.is(":visible") || $("#id-load-rem").is(":visible"))
+          return
+        if (event.type === "keydown" ? event.key !== "Escape"
+            : $(event.target).closest("#id-tab-load-toaster, #id-tab-btn-load, #id-load-another, [data-shortcut='#id-tab-btn-load']").length)
+          return
+        that.hide()
+      }
+      document.addEventListener("pointerdown", dismiss, true)
+      document.addEventListener("keydown", dismiss, true)
+
       // fullpage plugin event: section leave
-      this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx, direction) {
+      this.listenTo(App, "evt-app-on-section-leave", function() {
         this.hide()
       })
 
       // cartridge reader event: loaded
-      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
+      this.listenTo(mRDR, "evt-gwx-loaded", function() {
         var that = this
         _.delay(function() {
           that.hide()
@@ -76,15 +90,8 @@ define([
     },
     render: function() {
       this.$el.html(this.template())
-      // iPad Safari can identify itself as a Mac in desktop browsing mode.
-      var isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-      if (isAppleMobile) {
-        // Give iOS a recognized non-media type for its Files picker even
-        // when it cannot resolve the cartridge extensions.
-        var input = this.$("#id-load-loc-inp")[0]
-        input.accept += ",application/octet-stream"
-      }
+      // startup.js adds the type iOS needs for its Files picker.
+      this.$("#id-load-loc-inp").attr("accept", window.webwigoCartridgeTypes)
       return this
     },
     load: function(uri) {
@@ -103,6 +110,16 @@ define([
         }
       }
     },
+    // Open the browser's file chooser without showing the load panel.
+    choose: function() {
+      mEMU.Preload()
+      $("#id-load-loc-inp").trigger("click")
+    },
+    loadFile: function(file) {
+      $("#id-load-err").hide()
+      _handle = file
+      this._read()
+    },
     reload: function() {
       $("#id-load-err").hide()
       this._read()
@@ -114,6 +131,7 @@ define([
         this.show(false)
     },
     show: function(remote) {
+      mEMU.Preload()
       $("#id-load-err").hide()
       if (remote) {
         $("#id-load-msg").html("Loading cartridge from online provider")
@@ -141,16 +159,13 @@ define([
     },
     _read: function() {
       if (_handle != undefined) {
+        mEMU.Preload()
         var that = this
         mRDR.read(
           _handle,
           // onProgress
-          function(val, max) {
+          function(val) {
             $("#id-load-inf-rcv").html(val)
-            //if (max >= val) {
-            //  $("#id-load-rem").show()
-            //  $("#id-load-rem-bar").css("width", ((val * 100)/max)+"%")
-            //}
           },
           // onStatus
           function(msg) {
@@ -166,10 +181,11 @@ define([
             if (isURI()) {
               $("#id-load-rem").hide()
               $("#id-load-inf").hide()
-            //  $("#id-load-loc-nam").html(_handle)
-            //  $("#id-load-loc"    ).show()
             }
             _handle = mRDR.getHandle()
+            // A file chosen from the start card or dropped on the map has no open panel.
+            if (!that.$el.is(":visible"))
+              that.show(false)
             var code = String(msg).split("(")[0]
             $("#id-load-err-msg").text(loadErrors[code] || msg)
             $("#id-load-err"    ).show()

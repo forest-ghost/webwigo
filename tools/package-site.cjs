@@ -13,10 +13,6 @@ const publicFiles = new Set([
   "lua/Wherigo.Engine.luac", "lua/WIGInternal.lua", "lua/dkjson-v2.5.lua",
   "lua/base64.lua", "lua/Loader.lua",
 ])
-const retiredLibraries = new Set([
-  "lib/Bing.js", "lib/jquery-1.11.2.min.js", "lib/jquery-ui.min.js",
-  "lib/js/bootstrap.js", "lib/js/bootstrap.min.js", "lib/js/npm.js",
-])
 function addAssets(relativeDirectory) {
   const directory = path.join(root, relativeDirectory)
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -25,8 +21,7 @@ function addAssets(relativeDirectory) {
     const file = relativeDirectory + "/" + entry.name
     if (entry.isDirectory())
       addAssets(file)
-    else if (entry.isFile() && /\.(?:css|js|html|png|gif|svg|woff2?|ttf|otf|eot|LICENSE)$/i.test(file)
-             && !retiredLibraries.has(file))
+    else if (entry.isFile() && /\.(?:css|js|html|png|gif|svg|woff2?|ttf|otf|eot|LICENSE)$/i.test(file))
       publicFiles.add(file)
   }
 }

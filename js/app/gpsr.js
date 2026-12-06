@@ -57,7 +57,7 @@ define([
         this.show()
 
       // fullpage plugin event: section leave
-      this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx, direction) {
+      this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx) {
         if (srcidx == SECTION_HOME)
           this.hide()
         if (dstidx == SECTION_HOME)
@@ -99,7 +99,9 @@ define([
 
   // singleton
   var _instance;
-  return function getViewGpsr() {
+  function getViewGpsr() {
     return (_instance = (_instance || new ViewGpsr()))
   }
+  getViewGpsr.formatCoordinate = formatCoordinate
+  return getViewGpsr
 });

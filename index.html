@@ -21,7 +21,24 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta name="webwigo-assets" content="">
-    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content"/>
+    <script>
+      // A pinch must never zoom the page itself: the toolbar and menus would
+      // slide out of reach. iPhone Safari ignores the viewport setting, so its
+      // own gesture events are refused, as is any two-finger move outside the
+      // map. The map still zooms with a pinch, through Leaflet.
+      if ("ontouchstart" in window) {
+        ["gesturestart", "gesturechange", "gestureend"].forEach(function(type) {
+          document.addEventListener(type, function(event) { event.preventDefault() }, { passive: false })
+        })
+        ;["touchstart", "touchmove"].forEach(function(type) {
+          document.addEventListener(type, function(event) {
+            if (event.touches.length > 1 && !(event.target.closest && event.target.closest(".leaflet-container")))
+              event.preventDefault()
+          }, { passive: false, capture: true })
+        })
+      }
+    </script>
     <title>WebWigo</title>
     <meta name="author" content="Nicolas Bertin"/>
     <meta name="description" content="A browser-based Wherigo emulator"/>
@@ -46,18 +63,29 @@
     <link rel="stylesheet" href="lib/leaflet.awesome-markers.css">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="js/lib/m_gui.css">
+    <link rel="stylesheet" href="css/looks.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/dark.css">
+    <link rel="stylesheet" href="css/polish.css">
+    <link rel="stylesheet" href="css/phone-home.css">
+    <!-- Picks the phone or desktop layout before the page first paints. -->
+    <script src="js/layout.js"></script>
+    <script>
+      // Settings > Dark mode. Set before the page paints so it never flashes light.
+      try { if (localStorage.getItem("webwigo-dark-mode") === "on") document.documentElement.setAttribute("data-theme", "dark") } catch (error) {}
+    </script>
 
     <!-- project libraries used by (nearly) all modules -->
-    <script src="lib/jquery-3.7.1.min.js"></script>
-    <script src="lib/dompurify.min.js"></script>
-    <script src="lib/underscore-min.js"></script>
-    <script src="lib/backbone-min.js"></script>
-    <script src="lib/js/bootstrap-3.4.1.min.js"></script>
-    <script src="lib/jasny-bootstrap.min.js"></script>
-    <script src="lib/jquery-ui-1.14.2.min.js"></script>
-    <script src="lib/jquery.dialogextend.min.js"></script>
-    <script src="lib/jquery.slimscroll.min.js"></script>
-    <script src="lib/jquery.fullPage.min.js"></script>
+    <script defer src="lib/jquery-3.7.1.min.js"></script>
+    <script defer src="lib/dompurify.min.js"></script>
+    <script defer src="lib/underscore-min.js"></script>
+    <script defer src="lib/backbone-min.js"></script>
+    <script defer src="lib/js/bootstrap-3.4.1.min.js"></script>
+    <script defer src="lib/jasny-bootstrap.min.js"></script>
+    <script defer src="lib/jquery-ui-1.14.2.min.js"></script>
+    <script defer src="lib/jquery.dialogextend.min.js"></script>
+    <script defer src="lib/jquery.slimscroll.min.js"></script>
+    <script defer src="lib/jquery.fullPage.min.js"></script>
 
     <script>
 
@@ -101,6 +129,12 @@
         })
         // The toolbar changes sections. The wheel and touch gestures belong to the current view.
         $.fn.fullpage.setAllowScrolling(false)
+        // Sections move by transform, so the page itself must never scroll. Focus
+        // landing in a dialog could otherwise scroll the map out of sight.
+        var compactScreen = window.webwigoCompactScreen
+        document.body.addEventListener("scroll", function() {
+          if (!compactScreen.matches && document.body.scrollTop) document.body.scrollTop = 0
+        })
       })
     </script>
   </head>
@@ -108,12 +142,22 @@
   <body>
     <div id="header">
       <div class="toolbar-brand"><img src="img/webwigo.svg" width="30" height="30" alt="">WebWigo</div>
+      <ul id="menu-shortcuts" class="menu" aria-label="Shortcut bar" hidden>
+        <li><button type="button" class="menu-action" data-shortcut="map" aria-label="Map" title="Map"><i class="fa fa-map-o" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-tab-btn-playstop" aria-label="Play cartridge" title="Play/Stop" disabled><i class="fa fa-play" aria-hidden="true"></i></button></li>
+        <li class="shortcut-sep" aria-hidden="true">|</li>
+        <li class="shortcut-load"><button type="button" class="menu-action" data-shortcut="#id-tab-btn-load" aria-label="Load cartridge" title="Load" disabled><i class="fa fa-folder-open-o" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-toolbar-reload" aria-label="Reload cartridge" title="Reload the cartridge file and reset progress" disabled><i class="fa fa-refresh" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-tab-btn-info" aria-label="Cartridge info" title="Cartridge information" disabled><i class="fa fa-info" aria-hidden="true"></i></button></li>
+        <li class="shortcut-sep" aria-hidden="true">|</li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-tab-btn-code" aria-label="Code" title="Code" disabled><i class="fa fa-code" aria-hidden="true"></i></button></li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-tab-btn-data" aria-label="Cartridge files" title="Cartridge files" disabled><i class="fa fa-image" aria-hidden="true"></i></button></li>
+        <li class="shortcut-sep" aria-hidden="true">|</li>
+        <li><button type="button" class="menu-action" data-shortcut="#id-debug-panel-toggle" aria-label="Debug panel" title="Debug panel"><i class="fa fa-terminal" aria-hidden="true"></i></button></li>
+      </ul>
       <ul id="menu-left" class="menu">
         <li data-menuanchor="map" class="return-to-map">
           <a href="#map"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back to Map</a>
-        </li>
-        <li id="emulator-restore" hidden>
-          <button type="button" class="menu-action" aria-label="Show emulator" aria-controls="id-emul" title="Show emulator"><i class="fa fa-desktop" aria-hidden="true"></i><span>Show emulator</span></button>
         </li>
         <li class="desktop-play-action">
           <button type="button" id="id-tab-btn-playstop" class="menu-action disabled" aria-label="Play cartridge" disabled><i class="fa fa-play-circle" aria-hidden="true" title="Play/Stop"></i></button>
@@ -135,12 +179,14 @@
           <ul class="dropdown-menu" aria-labelledby="id-builder-tools">
             <li class="compact-menu-heading">Tools</li>
             <li class="compact-run-action"><button type="button" id="id-load-another" class="menu-action">Load another cartridge</button></li>
+            <li class="menu-group-label" role="presentation">Cartridge</li>
             <li class="desktop-reload-action"><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>
             <li><button type="button" id="id-tab-btn-info" class="menu-action" disabled>Cartridge info</button></li>
-            <li data-menuanchor="code"><button type="button" id="id-tab-btn-code" class="menu-action disabled" disabled>Code</button></li>
-            <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Data</button></li>
+            <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Cartridge files</button></li>
             <li class="compact-run-action"><button type="button" id="id-stop-cartridge" class="menu-action">Stop cartridge</button></li>
-            <li><button type="button" id="id-tab-btn-debug" class="menu-action">Debug console</button></li>
+            <li class="menu-group-label" role="presentation">Developer</li>
+            <li data-menuanchor="code"><button type="button" id="id-tab-btn-code" class="menu-action disabled" disabled>Code</button></li>
+            <li class="desktop-only-setting"><button type="button" id="id-debug-panel-toggle" class="menu-action" aria-pressed="false"><span>Debug panel</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
           </ul>
         </li>
       </ul>
@@ -149,23 +195,22 @@
           <button type="button" id="id-webwigo-more-menu" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Settings <span class="caret" aria-hidden="true"></span></button>
           <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="id-webwigo-more-menu">
             <li class="compact-menu-heading">Settings</li>
+            <li class="menu-group-label" role="presentation">Map and sound</li>
             <li><button type="button" class="menu-action" id="id-webwigo-audio-toggle" aria-label="Cartridge sound" aria-pressed="true" title="Turn sound off"><span><i class="fa fa-volume-up" aria-hidden="true"></i> Sound</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
-            <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show Hidden Zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="id-tab-btn-hidden-zones" class="menu-action" aria-pressed="false"><span>Show hidden zones</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li class="menu-group-label" role="presentation">Appearance</li>
+            <li><button type="button" id="id-dark-mode-toggle" class="menu-action" aria-pressed="false"><span>Dark mode</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="id-emulator-look" class="menu-action"><span>Emulator skin</span><span class="toggle-state" aria-hidden="true">Default</span></button></li>
+            <li><button type="button" id="id-distance-units" class="menu-action"><span>Distance units</span><span class="toggle-state" aria-hidden="true">Metric</span></button></li>
+            <li><button type="button" id="id-mobile-layout" class="menu-action"><span>Screen layout</span><span class="toggle-state" aria-hidden="true">Sheet</span></button></li>
+            <li class="desktop-only-setting"><button type="button" id="id-shortcut-bar-toggle" class="menu-action" aria-pressed="false"><span>Shortcut bar</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li style="display: none;"><button type="button" id="id-fullscreen-btn" class="menu-action">Enter fullscreen</button></li>
             <li class="divider" role="separator"></li>
             <li><a id="id-webwigo-about-link" href="#id-webwigo-about" data-toggle="modal" aria-haspopup="dialog" aria-controls="id-webwigo-about">About</a></li>
             <li><a href="classic/index.html" target="_blank" rel="noopener">Classic WebWigo</a></li>
           </ul>
         </li>
-<!-- [20190128/nbertin] removed
-        <li>
-          <a href="http://twitter.com/__webwigo__" title="twitter"><i class="fa fa-twitter"></i></a>
-        </li>
-        <li>
-          <a href="https://github.com/nbertin/webwigo" title="github"><i class="fa fa-github"></i></a>
-        </li>
--->
       </ul>
 
       <div id="id-tab-gpsr-toaster" class="tab-toaster"></div>
@@ -190,24 +235,20 @@
         <div class="section" id="section-data">
           <div class="std-page container" id="id-data"></div>
         </div>
-
-<!-- [20190128/nbertin] removed
-        <div class="section" id="section-help">
-          <div class="std-page container" id="id-help">
-            <h1>Help</h1>
-          </div>
-        </div>
-        <div class="section" id="section-about">
-          <div class="std-page container" id="id-about">
-            <h1>About</h1>
-          </div>
-        </div>
--->
       </div>
     </div>
 
+    <div id="id-start" hidden>
+      <section id="id-start-card" aria-labelledby="id-start-title">
+        <h2 id="id-start-title">Test a Wherigo cartridge</h2>
+        <p>It runs right here in your browser.</p>
+        <button type="button" id="id-start-choose"><i class="fa fa-folder-open-o" aria-hidden="true"></i> Choose file</button>
+        <p class="start-types"><span>.gwz</span><span>.gwc</span><span>.lua</span> <i class="start-drop-hint">or drop a file anywhere</i></p>
+      </section>
+      <div id="id-start-drop" hidden><div><i class="fa fa-upload" aria-hidden="true"></i>Drop to load the cartridge</div></div>
+    </div>
+
     <div id="id-emul"></div>
-    <div id="id-term"></div>
 
     <div class="modal fade" id="id-webwigo-about" tabindex="-1" role="dialog"
          aria-labelledby="id-webwigo-about-title">
@@ -235,14 +276,9 @@
       </div>
     </div>
 
-<!--
-    <div id="id-zone" style="display: none;"></div>
-    <div id="id-vars" style="display: none;"></div>
--->
-
     <script src="js/startup.js"></script>
-    <script src="lib/require.js"></script>
-    <script src="js/boot.js"></script>
+    <script defer src="lib/require.js"></script>
+    <script defer src="js/boot.js"></script>
 
   </body>
 </html>

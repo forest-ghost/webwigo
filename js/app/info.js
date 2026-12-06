@@ -42,8 +42,22 @@ define([
     template  : _.template(T),
     initialize: function() {
       // fullpage plugin event: section leave
-      this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx, direction) {
+      this.listenTo(App, "evt-app-on-section-leave", function() {
         this.hide()
+      })
+
+      // The card stands in the middle of the page. Its Close button, a
+      // click outside it or Escape puts it away.
+      var view = this
+      this.$el.attr({ role: "dialog", "aria-labelledby": "id-info-title" })
+      this.$el.on("click", ".info-close", function() { view.hide() })
+      $(document).on("mousedown touchstart", function(event) {
+        if (view.$el.is(":visible") && !$(event.target).closest("#id-tab-info-toaster, #id-tab-btn-info").length)
+          view.hide()
+      })
+      $(document).on("keydown", function(event) {
+        if (event.key === "Escape" && view.$el.is(":visible"))
+          view.hide()
       })
 
       this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
@@ -100,6 +114,10 @@ define([
     },
     show: function() {
       this.render()
+      // On a desktop the card drops from under Tools, where its menu opens.
+      var tools = document.querySelector("#header .toolbar-dropdown")
+      var bounds = tools && tools.getBoundingClientRect()
+      this.el.style.setProperty("--info-right", bounds && bounds.width ? Math.max(6, window.innerWidth - bounds.right) + "px" : "")
       this.$el.show()
     },
     hide: function() {

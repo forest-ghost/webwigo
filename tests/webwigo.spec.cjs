@@ -28,7 +28,7 @@ test("wheel and Page Down stay in the active view while toolbar links navigate",
   const activeView = page.locator(".fp-section.active")
   await expect(activeView).toHaveId("section-emap")
 
-  const emulator = await page.getByRole("dialog", { name: "Emulator" }).boundingBox()
+  const emulator = await page.locator("#emulator-panel").boundingBox()
   await page.mouse.move(emulator.x + 150, emulator.y + 92)
   await page.mouse.move(emulator.x + 90, emulator.y + emulator.height - 2)
   await page.mouse.wheel(0, 800)
@@ -70,7 +70,9 @@ test("task details, inventory target, literal inputs and zone entry reach Lua", 
   await message(page).getByRole("button", { name: "Ok" }).click()
   await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
   await page.locator("#id-detailscreen-ok").click()
-  await page.locator("#id-listscreen-back").click()
+  // The desktop window's Back is the round arrow in its title bar.
+  await expect(page.locator("#id-listscreen-back")).toBeHidden()
+  await page.getByRole("button", { name: "Back to the menu" }).click()
 
   await expect(page.locator("#id-mainscreen-items-2")).toContainText("Nothing of interest")
   await page.locator("#id-mainscreen-items-3").click()
@@ -134,6 +136,15 @@ test("startup and input keep their screens visible until Lua responds", async ({
   await expect(categories).toBeHidden()
 })
 
+test("Env is available while the cartridge's top-level code runs", async ({ page }) => {
+  await load(page, "gameplay.lua", Buffer.from(
+    'local device = "device:" .. Env.DeviceID .. Env.Platform .. Env.PathSep\n' + fixture("gameplay.lua")))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(page.locator("#id-tab-btn-playstop")).toHaveAttribute("aria-label", "Stop cartridge")
+  await expect(page.locator("#id-emul .alert-danger")).toHaveCount(0)
+  await expect(page.locator("#id-splashscreen")).toHaveCount(0)
+})
+
 test("a restarted countdown waits for its new deadline", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await page.getByRole("button", { name: "Play", exact: true }).click()
@@ -159,7 +170,7 @@ test("Play can recover from an engine download failure", async ({ page }) => {
   await expect(message(page)).toContainText("Choose a test")
 })
 
-test("first Play loads Lua, shows Loading, and retries a failed VM download", async ({ page }) => {
+test("Lua downloads once a cartridge is chosen, Play waits for it, and a failed download is retried", async ({ page }) => {
   const vm = "**/js/lib/lua.vm.js"
   const requests = []
   page.on("request", request => {
@@ -169,15 +180,17 @@ test("first Play loads Lua, shows Loading, and retries a failed VM download", as
   const earlier = await page.evaluate(() => performance.getEntriesByType("resource")
     .filter(entry => entry.name.endsWith("/js/lib/lua.vm.js")).length)
   expect(earlier).toBe(0)
-  await load(page, "gameplay.lua", fixture("gameplay.lua"))
-  expect(requests).toHaveLength(0)
 
+  // The engine starts downloading while the player picks a cartridge, so
+  // Play does not have to wait for all of it.
   let failDownload
   const pending = new Promise(resolve => { failDownload = resolve })
   await page.route(vm, async route => {
     await pending
     await route.fulfill({ status: 503 })
   }, { times: 1 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  expect(requests).toHaveLength(1)
   const splashButton = page.locator("#id-splashscreen-play")
   try {
     await splashButton.click()
@@ -307,15 +320,16 @@ test.describe("touch navigation", () => {
     await menu.tap()
     await expect(menu).toHaveAttribute("aria-expanded", "true")
 
+    // The welcome card already has the one Choose file button, so Load goes
+    // straight to the file chooser instead of opening a second panel.
     const target = await loadButton.boundingBox()
+    const chooser = page.waitForEvent("filechooser")
     await page.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2)
+    await chooser
     await expect(menu).toHaveAttribute("aria-expanded", "false")
-    await expect(loadPanel).toBeVisible()
-
-    await loadButton.tap()
     await expect(loadPanel).toBeHidden()
     await menu.tap()
-    await page.touchscreen.tap(12, 240)
+    await page.touchscreen.tap(12, 530)
     await expect(menu).toHaveAttribute("aria-expanded", "false")
     await expect(loadPanel).toBeHidden()
   })
@@ -333,7 +347,7 @@ test.describe("touch navigation", () => {
     expect(target.width).toBeGreaterThanOrEqual(44)
     expect(target.height).toBeGreaterThanOrEqual(44)
 
-    const tip = page.getByRole("tooltip")
+    const tip = page.locator('[role="tooltip"]:not(.player-tip)')
     await page.mouse.move(4, 160)
     await expect(tip).toBeHidden()
     await reload.hover()
@@ -407,11 +421,11 @@ test.describe("touch navigation", () => {
     await expect(classic).toHaveAttribute("target", "_blank")
     const about = page.getByRole("link", { name: "About", exact: true })
     await expect(about).toHaveCSS("font-size", "16px")
-    await expect(page.locator("#id-gpsr-toggle-onoff")).toHaveCSS("font-size", "16px")
+    await expect(page.locator("#id-latitude")).toHaveCSS("font-size", "13px")
     await about.tap()
     const aboutDialog = page.getByRole("dialog", { name: "About WebWigo" })
     await expect(aboutDialog).toBeVisible()
-    await expect(aboutDialog.getByRole("heading")).toHaveCSS("font-size", "16px")
+    await expect(aboutDialog.getByRole("heading")).toHaveCSS("font-size", "17px")
     await page.getByRole("button", { name: "Close", exact: true }).tap()
     await expect(more).toBeFocused()
     const tools = more
@@ -421,7 +435,7 @@ test.describe("touch navigation", () => {
     await expect(info).toBeInViewport({ ratio: 1 })
     const toolsWidth = (await info.boundingBox()).width
     await groups.filter({ hasText: "Settings" }).tap()
-    const zones = page.getByRole("button", { name: "Show Hidden Zones" })
+    const zones = page.getByRole("button", { name: "Show hidden zones" })
     await expect(zones).toBeInViewport({ ratio: 1 })
     expect((await zones.boundingBox()).width).toEqual(toolsWidth)
     await expect(info).toBeHidden()
@@ -472,9 +486,9 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
   await load(page, "zones.lua", Buffer.from(source))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
-  await expect(page.locator("#id-emap path[stroke='green']")).toHaveCount(0)
+  await expect(page.locator("#id-emap path[stroke='#0f59c1']")).toHaveCount(0)
   await page.getByRole("button", { name: "Settings" }).click()
-  const hiddenZones = page.getByRole("button", { name: "Show Hidden Zones" })
+  const hiddenZones = page.getByRole("button", { name: "Show hidden zones" })
   await expect(hiddenZones.getByText("Off", { exact: true })).toBeVisible()
   await hiddenZones.click()
   await expect(hiddenZones.getByText("On", { exact: true })).toBeVisible()
@@ -482,6 +496,30 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
   await hiddenZones.click()
   await expect(hiddenZones.getByText("Off", { exact: true })).toBeVisible()
   await expect(page.locator("#id-emap path[stroke='red']")).toHaveCount(0)
+})
+
+test("small zones get pins that group when close and come apart when the badge is tapped", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const insert = zones => page.evaluate(zones => new Promise(resolve => {
+    require(["lib/m_map"], model => {
+      zones.forEach(zone => model.trigger("evt-map-insert-zone", zone))
+      resolve()
+    })
+  }), zones)
+  const square = (lat, lng) => [[lat, lng], [lat + 0.00006, lng], [lat + 0.00006, lng + 0.00006], [lat, lng + 0.00006]]
+  await insert([
+    { idx: 801, name: "North stone", visible: true, points: square(0.0600, 0.0400), center: { lat: 0.06003, lng: 0.04003 } },
+    { idx: 802, name: "South stone", visible: true, points: square(0.0598, 0.0400) },
+  ])
+  const badge = page.locator(".leaflet-marker-icon.zone-group")
+  await page.getByRole("button", { name: "Fit zones on map" }).click()
+  await expect(badge.filter({ hasText: "2" })).toHaveAttribute("aria-label", "2 zones: North stone, South stone")
+  await badge.filter({ hasText: "2" }).click()
+  await expect(badge).toHaveCount(0)
+  await expect(page.locator(".zone-pin[aria-label='North stone']")).toHaveCount(1)
+  await expect(page.locator(".zone-pin[aria-label='South stone']")).toHaveCount(1)
+  await page.locator(".zone-pin[aria-label='South stone'] .zone-name").click()
+  await expect(page.locator(".leaflet-popup-content")).toHaveText("South stone")
 })
 
 test("ordinary query parameters leave the player ready and a private basemap stays off", async ({ page }) => {
@@ -498,7 +536,8 @@ test("ordinary query parameters leave the player ready and a private basemap sta
   const basemap = page.getByRole("button", { name: "Basemap" })
   const basemapOn = basemap.getByText("On", { exact: true })
   await expect(basemapOn).toBeVisible()
-  await expect(basemapOn).toHaveCSS("font-weight", "400")
+  // The state is bold and blue, as in the phone menu.
+  await expect(basemapOn).toHaveCSS("font-weight", "700")
   expect(await basemapOn.evaluate(state => getComputedStyle(state).fontSize))
     .toBe(await basemap.evaluate(label => getComputedStyle(label).fontSize))
   await basemap.click()
@@ -586,6 +625,96 @@ test("tall cartridge icons and long descriptions stay inside their list rows", a
   }
 })
 
+
+test("a phone opens on the whole world and zooms in close once a cartridge loads", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const zoom = () => page.evaluate(() => {
+    const tiles = Array.from(document.querySelectorAll("#id-emap img.leaflet-tile"))
+    return Math.max(...tiles.map(image => Number(new URL(image.src).pathname.split("/")[1])))
+  })
+  await expect.poll(zoom).toBe(2)
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await expect.poll(zoom).toBe(19)
+})
+
+test("the desktop debug panel follows the code that runs and stays off phones", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const panel = page.locator("#id-debug-panel")
+  await expect(panel).toBeHidden()
+  // The Debug panel is a tool, and it replaces the separate Lua console.
+  await page.locator("#id-builder-tools").click()
+  await expect(page.getByRole("button", { name: "Lua console" })).toBeHidden()
+  await page.getByRole("button", { name: "Debug panel" }).click()
+  await expect(panel).toBeVisible()
+  await expect(panel).toContainText("Load a cartridge to see its code here.")
+
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const source = fixture("gameplay.lua").toString().split("\n")
+  await expect(panel.locator(".debug-source")).toContainText(source.find(line => line.trim()).trim())
+  await page.locator("#id-splashscreen-play").click()
+  const ran = panel.locator(".debug-log .debug-ran button").first()
+  await expect(ran).toContainText(/^Ran /)
+  await expect(panel.locator(".debug-where")).toContainText(/^Last ran /)
+  await expect.poll(() => panel.locator(".debug-marks div").count()).toBeGreaterThan(0)
+
+  await panel.getByLabel("Run a Lua command").fill("print(1 + nil)")
+  await page.keyboard.press("Enter")
+  await expect(panel.locator(".debug-log .debug-error")).toContainText("attempt to perform arithmetic")
+
+  const box = await panel.boundingBox()
+  expect(Math.round(box.y + box.height)).toBe(800)
+  const emulator = await page.locator(".emulator-dialog").boundingBox()
+  expect(box.x + box.width).toBeLessThanOrEqual(emulator.x)
+
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(panel).toBeHidden()
+  await page.locator("#id-builder-tools").click()
+  await expect(page.getByRole("button", { name: "Debug panel" })).toBeHidden()
+  await expect(page.getByRole("button", { name: "Lua console" })).toBeHidden()
+  await page.keyboard.press("Escape")
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(panel).toBeVisible()
+  await panel.getByRole("button", { name: "Close debug panel" }).click()
+  await expect(panel).toBeHidden()
+})
+
+test("desktop can show the game as a sheet column on the right", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const sheet = page.locator(".emulator-dialog")
+  const layout = page.locator("#id-mobile-layout")
+  await page.locator("#id-webwigo-more-menu").click()
+  await expect(layout).toContainText("Screen layout")
+  await expect(layout).toContainText("Automatic")
+  await layout.click()
+  await expect(layout).toContainText("Window")
+  await layout.click()
+  await expect(layout).toContainText("Sheet")
+  await page.keyboard.press("Escape")
+
+  // The poster fills the column from the menu bar to the bottom of the page.
+  await expect.poll(async () => (await sheet.boundingBox()).x).toBe(880)
+  await expect.poll(async () => { const box = await sheet.boundingBox(); return [Math.round(box.y), Math.round(box.height)] }).toEqual([48, 752])
+  await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toContainText("Choose a test")
+  expect((await sheet.boundingBox()).width).toBe(400)
+  expect(await sheet.evaluate(panel => panel.classList.contains("ui-draggable-disabled") || !panel.classList.contains("ui-draggable"))).toBe(true)
+
+  // The menus stay as they are on desktop.
+  await expect(page.locator("#id-webwigo-more-menu")).toBeVisible()
+  await expect(page.locator("#id-builder-tools")).toContainText("Tools")
+
+  // Back to Automatic, which is the window on a wide screen, and a phone
+  // still gets its own choice.
+  await page.locator("#id-webwigo-more-menu").click()
+  await layout.click()
+  await expect(layout).toContainText("Automatic")
+  await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "window")
+  await page.keyboard.press("Escape")
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
+  await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "window")
+})
 
 test("the map starts at world zoom and the location and cartridge controls work", async ({ page }) => {
   await page.addInitScript(() => {
@@ -753,11 +882,16 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await expect.poll(() => attributionOffset(".emulator-dialog")).toBeLessThan(2)
   await page.getByRole("button", { name: "Play", exact: true }).click()
   await expect(message(page)).toContainText("Choose a test")
-  await expect(message(page).locator(".mobile-game-heading")).toHaveText("Synthetic gameplay fixture")
-  await page.getByRole("button", { name: "View map" }).click()
-  await expect(message(page)).toBeHidden()
-  await expect.poll(() => attributionOffset(".emulator-dialog")).toBeLessThan(2)
-  await page.getByRole("button", { name: "Show player" }).click()
+  await expect(message(page).locator(".mobile-game-heading")).toHaveText("")
+  // A message has to be answered: nothing on it leads to the map, and
+  // swiping the sheet down leaves it where it is.
+  await expect(page.getByRole("button", { name: "View map" })).toBeHidden()
+  const grip = await page.locator(".emulator-dialog .ui-dialog-titlebar").boundingBox()
+  await page.mouse.move(grip.x + 40, grip.y + 8)
+  await page.mouse.down()
+  await page.mouse.move(grip.x + 40, grip.y + 120, { steps: 4 })
+  await page.mouse.up()
+  await expect(message(page)).toBeVisible()
   await message(page).getByRole("button", { name: "Gameplay" }).click()
   await message(page).getByRole("button", { name: "Ok" }).click()
   await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
@@ -773,12 +907,16 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   const input = page.locator("#id-getinput")
   await expect(input).toContainText("What did you find?")
   await expect(input.locator(".mobile-game-heading")).toHaveText("Test zone")
-  await page.getByRole("button", { name: "View map" }).click()
+  await expect(page.getByRole("button", { name: "View map" })).toBeHidden()
+  // Stop has its own labelled button in the phone toolbar.
   await page.getByRole("button", { name: "Menu", exact: true }).click()
-  await page.locator("#id-stop-cartridge").click()
+  await expect(page.locator("#id-stop-cartridge")).toBeHidden()
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Stop cartridge" }).click()
+  await expect(page.getByRole("button", { name: "Play cartridge" })).toBeVisible()
 })
 
-test("a popup triggered by a hidden zone keeps the cartridge heading", async ({ page }) => {
+test("a popup triggered by a hidden zone shows no heading", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 })
   const zoneScript = fixture("gameplay.lua").toString().split("local task =")[0]
     .replace("zone.Visible = true", "zone.Visible = false")
@@ -792,7 +930,8 @@ test("a popup triggered by a hidden zone keeps the cartridge heading", async ({ 
     })
   }))
   await expect(message(page)).toContainText("Entered the test zone")
-  await expect(message(page).locator(".mobile-game-heading")).toHaveText("Synthetic gameplay fixture")
+  await expect(message(page).locator(".mobile-game-heading")).toHaveText("")
+  await expect(page.locator("#emulator-panel .mobile-title")).toHaveText("")
 })
 
 test("toolbar menus and the player sheet fit at responsive boundaries", async ({ page }) => {
@@ -823,10 +962,15 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
     [844, 390], [900, 479], [900, 480], [900, 481], [1024, 768], [1440, 900]]) {
     await test.step(width + " x " + height, async () => {
       await page.setViewportSize({ width, height })
+      // The page switches layout on its resize event. Wait for that before
+      // asking which layout it is, or a phone's checks can be run against the
+      // desktop column (seen now and then at 701 x 900, just past the boundary).
+      await page.waitForFunction(([w, h]) => window.innerWidth === w && window.innerHeight === h, [width, height])
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
       const viewMap = sheet.getByRole("button", { name: "View map" })
       const desktop = await more.isVisible()
-      if (desktop) await expect(viewMap).toBeHidden()
-      else await reachable(viewMap)
+      // The message on screen must be answered, so no layout offers the map.
+      await expect(viewMap).toBeHidden()
       const bounds = await sheet.boundingBox()
       if (desktop) {
         expect(bounds.y).toBeGreaterThanOrEqual(48)
@@ -834,8 +978,9 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         expect(bounds.y + bounds.height).toBeLessThanOrEqual(height)
       } else {
         const header = await page.locator("#header").boundingBox()
-        expect(bounds.y).toBeCloseTo(header.y + header.height, 0)
-        expect(bounds.y + bounds.height).toBeCloseTo(height, 0)
+        // The sheet follows the visible height a frame or two after a resize.
+        await expect.poll(async () => Math.round((await sheet.boundingBox()).y)).toBe(Math.round(header.y + header.height))
+        await expect.poll(async () => Math.round((await sheet.boundingBox()).y + (await sheet.boundingBox()).height)).toBe(height)
         await reachable(tools)
         await tools.click()
         await page.locator("summary").filter({ hasText: "Settings" }).click()
@@ -843,10 +988,6 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         await tools.click()
         await expect(message(page)).toBeVisible()
         expect(bounds.width).toBeCloseTo(width, 0)
-      }
-      if (!desktop) {
-        await viewMap.click()
-        await expect(message(page)).toBeHidden()
       }
       const compactMenu = !(await more.isVisible())
       const menus = await more.isVisible() ? [tools, more] : [tools]
@@ -873,10 +1014,9 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
       await reachable(close)
       await close.click()
       await tools.click()
-      await page.locator("#id-tab-btn-debug").click()
-      const consoleClose = page.getByRole("dialog", { name: "Lua console" }).getByRole("button", {name: "Back to Map"})
-      await reachable(consoleClose)
-      await consoleClose.click()
+      // The Lua console is retired from the menu at every size.
+      await expect(page.locator("#id-tab-btn-debug")).toBeHidden()
+      await page.keyboard.press("Escape")
       await expect(page.locator("#section-emap")).toHaveClass(/active/)
       for (const section of ["code", "data"]) {
         await tools.click()
@@ -887,7 +1027,6 @@ test("toolbar menus and the player sheet fit at responsive boundaries", async ({
         await back.click()
         await expect(page.locator("#section-emap")).toHaveClass(/active/)
       }
-      if (!desktop) await sheet.getByRole("button", { name: "Show player" }).click()
       await reachable(message(page).getByRole("button", { name: "Gameplay" }))
     })
   }
@@ -905,10 +1044,14 @@ test("mobile cartridge categories stay available between lists and task details"
   await expect(page.locator("#id-listscreen-items")).toContainText("Nothing of interest")
   await expect(categories).toHaveCSS("background-color", "rgb(15, 89, 193)")
   await expect(categories.getByRole("button", { name: "You see" }).locator("i")).toHaveCSS("background-color", "rgb(13, 79, 170)")
+  await expect(page.locator("#emulator-panel .mobile-title")).toHaveText("You see")
+  await expect(page.locator("#id-listscreen-back")).toBeHidden()
   expect((await categories.boundingBox()).y + (await categories.boundingBox()).height).toBeCloseTo(760, 0)
-  await page.getByRole("button", { name: "View map" }).click()
-  await expect(page.locator("#id-emul")).toBeHidden()
+  // One handle moves the sheet: taller, then lowered to show the map.
   await expect(page.getByRole("button", { name: "View map" })).toBeHidden()
+  await page.getByRole("button", { name: "Expand" }).click()
+  await page.getByRole("button", { name: "Hide player" }).click()
+  await expect(page.locator("#id-emul")).toBeHidden()
   await expect(page.getByRole("button", { name: "Show player" })).toBeVisible()
   await expect(categories).toBeVisible()
   await categories.getByRole("button", { name: "You see" }).click()
@@ -916,10 +1059,97 @@ test("mobile cartridge categories stay available between lists and task details"
   await expect(page.getByRole("button", { name: "Show player" })).toBeHidden()
   await categories.getByRole("button", { name: "Inventory" }).click()
   await page.locator("#id-listscreen").getByRole("button", { name: "Test tool" }).click()
+  await expect(page.locator("#emulator-panel .mobile-title")).toHaveText("Test tool")
+  await expect(page.locator("#id-detailscreen-ok")).toBeHidden()
+  await page.getByRole("button", { name: "Back to Inventory" }).click()
+  await expect(page.locator("#emulator-panel .mobile-title")).toHaveText("Inventory")
+  await page.locator("#id-listscreen").getByRole("button", { name: "Test tool" }).click()
   await page.getByRole("button", { name: "Use the tool" }).click()
   await page.locator("#id-detailscreen-items").getByRole("button", { name: "Test token" }).click()
   await expect(message(page)).toContainText("Used the tool on the token")
   await expect(categories).toBeHidden()
+})
+test("a category list closes with its button or a swipe down, and empty lists do not stay tall", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  const categories = page.getByRole("navigation", { name: "Cartridge categories" })
+  const panel = page.locator("#emulator-panel")
+  const close = page.getByRole("button", { name: "Close list" })
+  await expect(close).toBeHidden()
+
+  await categories.getByRole("button", { name: "Inventory" }).click()
+  await expect(page.locator("#emulator-panel .mobile-title")).toHaveAttribute("data-count", "2")
+  await close.click()
+  await expect(page.locator("#id-listscreen")).toHaveCount(0)
+  await expect(page.locator("#id-mainscreen:not([hidden])")).toHaveCount(1)
+
+  // The tallest size reaches the menu bar, and an empty category drops back.
+  await categories.getByRole("button", { name: "Inventory" }).click()
+  await page.getByRole("button", { name: "Expand" }).click()
+  const toolbar = await page.locator("#header").boundingBox()
+  expect((await panel.boundingBox()).y).toBeCloseTo(toolbar.y + toolbar.height, 0)
+  await categories.getByRole("button", { name: "You see" }).click()
+  await expect(panel).not.toHaveClass(/mobile-player-expanded/)
+
+  // A swipe down on the title bar closes the list but keeps the player.
+  const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+  await page.mouse.move(bar.x + 120, bar.y + 30)
+  await page.mouse.down()
+  await page.mouse.move(bar.x + 120, bar.y + 110, { steps: 4 })
+  await page.mouse.up()
+  await expect(page.locator("#id-listscreen")).toHaveCount(0)
+  await expect(page.locator("#id-mainscreen:not([hidden])")).toHaveCount(1)
+  await expect(panel).not.toHaveClass(/mobile-player-hidden/)
+})
+
+test("closing a full screen detail on a phone brings the map and sheet back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  const categories = page.getByRole("navigation", { name: "Cartridge categories" })
+  const panel = page.locator("#emulator-panel")
+  // Every category with something in it: open a detail, go full screen, close.
+  let checked = 0
+  for (const name of ["Locations", "You see", "Inventory", "Tasks"]) {
+    await categories.getByRole("button", { name }).click()
+    await expect(page.locator("#id-listscreen:not([hidden])")).toHaveAttribute("data-category", /./)
+    const items = page.locator("#id-listscreen .wig-list-item")
+    if (!(await items.count())) {
+      await page.getByRole("button", { name: "Close list" }).click()
+      continue
+    }
+    await items.first().click()
+    await expect(page.locator("#id-detailscreen:not([hidden])")).toHaveCount(1)
+    // A swipe up on the title bar takes the sheet to full screen.
+    const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+    await page.mouse.move(bar.x + 120, bar.y + bar.height - 4)
+    await page.mouse.down()
+    await page.mouse.move(bar.x + 120, bar.y + 2, { steps: 4 })
+    await page.mouse.up()
+    await expect(panel).toHaveClass(/mobile-player-expanded/)
+    // Full screen, the blue bar holds Back at the top left with the category
+    // beside it, and the name sits in its own bar. Back steps from the
+    // detail to its list, then from the list to the map.
+    const top = page.locator("#screen-bar")
+    await expect(top.locator(".screen-where")).toHaveText(name)
+    await expect(page.locator("#id-toolbar-reload")).toBeHidden()
+    await top.getByRole("button", { name: "Back to " + name }).click()
+    await expect(page.locator("#id-listscreen:not([hidden])")).toHaveCount(1)
+    await top.getByRole("button", { name: "Close list" }).click()
+    await expect(page.locator("#id-mainscreen:not([hidden])")).toHaveCount(1)
+    await expect(top).toBeHidden()
+    // The sheet drops back so the map shows above the tabs, not a blank panel.
+    await expect(panel).not.toHaveClass(/mobile-player-expanded/)
+    const header = await page.locator("#header").boundingBox()
+    expect((await panel.boundingBox()).y - header.y - header.height).toBeGreaterThan(200)
+    checked++
+  }
+  expect(checked).toBeGreaterThan(1)
 })
 test("desktop emulator keeps the height chosen with its bottom edge", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
@@ -938,46 +1168,26 @@ test("desktop emulator keeps the height chosen with its bottom edge", async ({ p
     expect(Math.abs(after.height - before.height - delta)).toBeLessThan(12)
     return after.height
   }
-  const height = await resizeBy(110)
+  // The window starts as tall as the page allows, so it is dragged shorter first.
+  const height = await resizeBy(-110)
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
   expect((await panel.boundingBox()).height).toBeCloseTo(height, 0)
-  await resizeBy(-50)
+  await resizeBy(50)
 })
 
-test("View menu switches height and restores the emulator from map only", async ({ page }) => {
+test("every skin keeps the window's steady height", async ({ page }) => {
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
-  await page.locator("#id-splashscreen-play").click()
   const panel = page.locator("#emulator-panel")
-  const view = panel.getByRole("combobox", { name: "Emulator view" })
-  const restore = page.getByRole("button", { name: "Show emulator" })
-  for (const width of [1280, 320]) {
-    await page.setViewportSize({ width, height: 700 })
-    await expect(view).toBeVisible()
-    await view.selectOption("full")
-    await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBe(48)
-    await expect.poll(async () => Math.round((await panel.boundingBox()).height)).toBe(652)
-    await view.selectOption("map")
-    await expect(panel).toBeHidden()
-    await expect(restore).toBeFocused()
-    const bounds = await restore.boundingBox()
-    if (width === 320) {
-      expect(bounds).toMatchObject({ width: 44, height: 44 })
-      expect(bounds.y).toBeGreaterThanOrEqual(48)
-      await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeInViewport()
-    } else {
-      expect(bounds.y).toBeLessThan(48)
-    }
-    await restore.click()
-    await expect(view).toBeFocused()
-    await expect(view).toHaveValue("full")
-    await expect(message(page)).toContainText("Choose a test")
-    await view.selectOption("grow")
-    await expect(view).toHaveValue("grow")
-    await view.selectOption("map")
-    await restore.click()
-    await expect(view).toHaveValue("grow")
+  await expect(panel).toBeVisible()
+  for (let skin = 0; skin < 4; skin++) {
+    await expect(page.locator(".emulator-dialog")).toHaveAttribute("data-view", "steady")
+    // Every skin sits level with the map controls.
+    const zoomTop = (await page.locator("#id-emap .leaflet-control-zoom").boundingBox()).y
+    await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBe(Math.round(zoomTop))
+    await page.evaluate(() => document.getElementById("id-emulator-look").click())
   }
+  await page.evaluate(() => localStorage.removeItem("webwigo-emulator-look"))
 })
 
 test("desktop messages grow around their image and keep actions visible on short windows", async ({ page }) => {
@@ -1007,15 +1217,33 @@ test("desktop messages grow around their image and keep actions visible on short
   const body = message(page).getByRole("region", { name: "Cartridge message" })
   const skip = message(page).getByRole("button", { name: "Skip" })
   await expect.poll(() => image.evaluate(element => element.naturalHeight)).toBe(540)
-  await expect.poll(async () => (await panel.boundingBox()).height).toBeGreaterThan(splashHeight)
-  expect(await body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+  // Steady height is the default: the window stays as tall as it was for the
+  // poster, the message scrolls inside it and the buttons stay in view.
+  await expect.poll(async () => (await panel.boundingBox()).height).toBe(splashHeight)
+  // The window floats 12px under the toolbar, level with the map controls, and 14px above the bottom edge.
+  expect(Math.round(splashHeight)).toBe(800 - 48 - 12 - 14)
   await expect(skip).toBeInViewport({ ratio: 1 })
+  await page.mouse.move(600, 300)
+  const edge = await panel.boundingBox()
+  await page.mouse.move(edge.x + 200, edge.y + edge.height - 2)
+  await page.mouse.down()
+  await page.mouse.move(edge.x + 200, edge.y + edge.height - 58, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(async () => Math.round(splashHeight - (await panel.boundingBox()).height)).toBeGreaterThan(40)
+
 
   await page.setViewportSize({ width: 1280, height: 420 })
   await expect.poll(() => body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
   await expect(skip).toBeInViewport({ ratio: 1 })
+  // The text fades out at the bottom while more of it is below, and reads
+  // clearly once the reader has reached its end.
+  const fade = () => body.evaluate(element => getComputedStyle(element).maskImage)
+  await expect.poll(fade).toContain("linear-gradient")
   await body.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await expect.poll(fade).toBe("none")
+  await body.evaluate(element => { element.scrollTop = 0 })
+  await expect.poll(fade).toContain("linear-gradient")
   await skip.click()
   await expect(message(page)).toBeHidden()
 })
@@ -1039,10 +1267,12 @@ test("Locations separates the category label and shows zone descriptions only in
     })
   }), [name, desc])
   await expect(category).toContainText(name)
-  const cells = category.locator(".wig-cell")
-  const first = await cells.first().boundingBox()
-  const second = await cells.last().boundingBox()
-  expect(first.x + first.width).toBeLessThanOrEqual(second.x + 1)
+  // The label sits above the items and the count stays to their right.
+  const label = await category.locator(".wig-cell p").first().boundingBox()
+  const items = await category.locator(".wig-cell").last().boundingBox()
+  const count = await category.locator(".wig-category-count").boundingBox()
+  expect(label.y + label.height).toBeLessThanOrEqual(items.y + 1)
+  expect(items.x + items.width).toBeLessThanOrEqual(count.x + 1)
   await category.click()
   const row = page.locator("#id-listscreen-items button").first()
   await expect(row).toContainText(name)
@@ -1100,4 +1330,892 @@ test("opening a toolbar menu dismisses the previous panel", async ({ page }) => 
   }
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await expect(gps).toBeVisible()
+})
+
+test("the start card gives way to the cartridge and one tip teaches moving", async ({ page }) => {
+  const card = page.locator("#id-start-card")
+  const tip = page.locator(".player-tip")
+  await expect(card).toBeVisible()
+  await expect(page.locator("#id-start-steps, #id-start-layout")).toHaveCount(0)
+  await expect(tip).toHaveCount(0)
+
+  // A dragged file shows the drop target, and a dropped cartridge loads.
+  const transfer = await page.evaluateHandle(source => {
+    const data = new DataTransfer()
+    data.items.add(new File([source], "gameplay.lua"))
+    return data
+  }, fixture("gameplay.lua").toString())
+  await page.dispatchEvent("body", "dragenter", { dataTransfer: transfer })
+  await expect(page.locator("#id-start-drop")).toBeVisible()
+  await page.dispatchEvent("body", "drop", { dataTransfer: transfer })
+  await expect(page.locator("#id-start-drop")).toBeHidden()
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  await expect(card).toBeHidden()
+  await expect(tip).toHaveCount(0)
+
+  await page.locator("#id-splashscreen-play").click()
+  await expect(tip).toHaveText("Drag me to walk around")
+  await page.waitForTimeout(1100)
+  const player = page.locator('.player-pin[aria-label="Player"]')
+  const box = await player.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 80, box.y + 60, { steps: 5 })
+  await page.mouse.up()
+  await expect(tip).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem("webwigo-move-tip"))).toBe("seen")
+})
+
+test("Phone skin has a status bar and tabs, and the GPS skin's keys work", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const nextSkin = () => page.evaluate(() => document.getElementById("id-emulator-look").click())
+  const panel = page.locator("#emulator-panel")
+  await nextSkin()
+  await expect(page.locator("html")).toHaveAttribute("data-emulator-look", "phone")
+  await expect(panel.locator("#id-emulator-status")).toBeVisible()
+  await expect(panel.locator("#id-emulator-status .status-time")).toHaveText(/^\d{1,2}:\d\d$/)
+  await expect(panel.locator(".mobile-category-bar")).toBeHidden()
+  // Before Play the Phone shows a home screen: shortcuts and a description widget.
+  await expect(panel.locator(".wig-splash-about")).toBeVisible()
+  const sound = page.locator("#id-webwigo-audio-toggle")
+  await expect(sound).toHaveAttribute("aria-pressed", "true")
+  await panel.locator('.wig-splash-apps [data-app="sound"]').click()
+  await expect(sound).toHaveAttribute("aria-pressed", "false")
+  // Off shows on the shortcut itself, and a long description stays clear of the dock.
+  const shortcut = panel.locator('.wig-splash-apps [data-app="sound"]')
+  await expect(shortcut).toHaveAttribute("aria-pressed", "false")
+  expect(await shortcut.locator("span").evaluate(node => getComputedStyle(node, "::after").content)).toContain("off")
+  await shortcut.click()
+  await expect(shortcut).toHaveAttribute("aria-pressed", "true")
+  await shortcut.click()
+  expect(await panel.locator(".wig-splash-about").evaluate(about => {
+    about.appendChild(document.createElement("p")).textContent = Array(60).fill("A long description of the creek.").join(" ")
+    const dock = about.closest("#id-splashscreen").querySelector(".wig-splash-dock").getBoundingClientRect()
+    return dock.height > 40 && about.getBoundingClientRect().bottom <= dock.top
+  })).toBe(true)
+  await panel.locator('.wig-splash-apps [data-app="settings"]').click()
+  await expect(page.locator("#id-emulator-look")).toBeVisible()
+  await page.keyboard.press("Escape")
+  // A phone has no Emulator window, so the skin setting is greyed out there.
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(page.locator("#id-emulator-look")).toBeDisabled()
+  await expect(page.locator("#id-emulator-look")).toContainText("Desktop only")
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.locator("#id-emulator-look")).toBeEnabled()
+  await page.keyboard.press("Escape")
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await expect(panel.locator(".mobile-title")).toBeVisible()
+  // The tabs open a category and close it again.
+  const tasks = panel.locator('.mobile-category-bar button[data-category="4"]')
+  await tasks.click()
+  await expect(page.locator("#id-listscreen")).toHaveAttribute("data-category", "4")
+  await expect(page.locator("#id-listscreen")).toBeVisible()
+  await tasks.click()
+  await expect(page.locator("#id-mainscreen")).toBeVisible()
+
+  await nextSkin()
+  await expect(page.locator("html")).toHaveAttribute("data-emulator-look", "gps")
+  await expect(panel.locator(".mobile-category-bar")).toBeHidden()
+  const key = name => panel.locator("#id-emulator-keys").getByRole("button", { name, exact: true })
+  await expect(page.locator("#id-mainscreen-items-1")).toHaveClass(/gps-sel/)
+  await key("Down").click()
+  await expect(page.locator("#id-mainscreen-items-2")).toHaveClass(/gps-sel/)
+  await expect(page.locator("#id-mainscreen-items-1")).not.toHaveClass(/gps-sel/)
+  await key("Up").click()
+  await key("Up").click()
+  await expect(page.locator("#id-mainscreen-items-4")).toHaveClass(/gps-sel/)
+  await key("ENTER").click()
+  await expect(page.locator("#id-listscreen")).toHaveAttribute("data-category", "4")
+  await expect(page.locator("#id-listscreen")).toBeVisible()
+  await key("BACK").click()
+  await expect(page.locator("#id-mainscreen")).toBeVisible()
+  // MAP brings the map back to the player.
+  const centre = () => page.evaluate(() => document.querySelector(".leaflet-map-pane").style.transform)
+  const start = await centre()
+  await page.mouse.move(300, 400)
+  await page.mouse.down()
+  await page.mouse.move(500, 520, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(centre).not.toBe(start)
+  const moved = await centre()
+  await key("MAP").click()
+  await expect.poll(centre).not.toBe(moved)
+  // Other skins leave no highlight or keys behind.
+  await nextSkin()
+  await expect(panel.locator("#id-emulator-keys")).toBeHidden()
+  await expect(panel.locator(".gps-sel")).toHaveCount(0)
+})
+
+test("Phone skin's main menu is a home screen of tiles with the list on a second page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.evaluate(() => document.getElementById("id-emulator-look").click())
+  await expect(page.locator("html")).toHaveAttribute("data-emulator-look", "phone")
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await page.locator("#id-detailscreen-ok").click()
+  await page.locator("#id-listscreen-back").click()
+  const home = page.locator("#id-mainscreen")
+  await expect(home).toBeVisible()
+  const pages = home.locator(".wig-home-pages")
+  const dots = home.locator(".wig-home-dots button")
+  const scrolled = () => pages.evaluate(node => Math.round(node.scrollLeft / node.clientWidth))
+  // Page one: four tiles side by side in pairs, the tab bar waits for the lists.
+  await expect(page.locator("#emulator-panel .mobile-category-bar")).toBeHidden()
+  const tile = n => page.locator("#id-mainscreen-items-" + n)
+  const one = await tile(1).boundingBox(), two = await tile(2).boundingBox(), three = await tile(3).boundingBox()
+  expect(Math.abs(one.y - two.y)).toBeLessThan(2)
+  expect(three.y).toBeGreaterThan(one.y + one.height - 2)
+  await expect(tile(3)).toContainText("Test token")
+  await expect(dots.first()).toHaveAttribute("aria-current", "true")
+  // The second dot turns to the list, which opens a category as the tile does.
+  await dots.nth(1).click()
+  await expect.poll(scrolled).toBe(1)
+  await expect(dots.nth(1)).toHaveAttribute("aria-current", "true")
+  const row = home.locator('.wig-home-row[data-category="3"]')
+  await expect(row).toBeVisible()
+  await expect(row).toContainText("Test tool")
+  await row.click()
+  await expect(page.locator("#id-listscreen")).toHaveAttribute("data-category", "3")
+  // Back lands on the page it left from.
+  await page.locator("#id-listscreen-back").click()
+  await expect(home).toBeVisible()
+  await expect.poll(scrolled).toBe(1)
+  // A mouse drags the pages like a finger, without opening what it started on.
+  const box = await pages.boundingBox()
+  await page.mouse.move(box.x + 40, box.y + 100)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 160, box.y + 100, { steps: 6 })
+  await page.mouse.move(box.x + 300, box.y + 100, { steps: 6 })
+  await page.mouse.up()
+  await expect.poll(scrolled).toBe(0)
+  await expect(home).toBeVisible()
+  await expect(dots.first()).toHaveAttribute("aria-current", "true")
+  // A new cartridge always opens on the tiles.
+  await dots.nth(1).click()
+  await expect.poll(scrolled).toBe(1)
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await page.locator("#id-detailscreen-ok").click()
+  await page.locator("#id-listscreen-back").click()
+  await expect(home).toBeVisible()
+  await expect.poll(scrolled).toBe(0)
+  await expect(dots.first()).toHaveAttribute("aria-current", "true")
+  // Other skins keep the plain menu.
+  await page.evaluate(() => document.getElementById("id-emulator-look").click())
+  await expect(home.locator(".wig-home-list")).toBeHidden()
+  await expect(home.locator(".wig-home-dots")).toBeHidden()
+})
+
+test("Settings switches the emulator skin and remembers it", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const look = page.locator("#id-emulator-look")
+  const root = page.locator("html")
+  await expect(root).toHaveAttribute("data-emulator-look", "default")
+  await page.locator("#id-webwigo-more-menu").click()
+  await expect(look).toContainText("Default")
+  await look.click()
+  await expect(look).toContainText("Phone")
+  await expect(root).toHaveAttribute("data-emulator-look", "phone")
+  // The menu stays open so the looks can be compared.
+  await look.click()
+  await expect(look).toContainText("GPS")
+  // The GPS look shows the simulated position under its screen.
+  await expect(page.locator("#id-emulator-gps")).toBeVisible()
+  await expect(page.locator("#id-emulator-gps")).toHaveText(/^[NS]\d{2}° \d{2}\.\d{3}\s+[EW]\d{3}° \d{2}\.\d{3}$/)
+  await look.click()
+  await expect(look).toContainText("Cartographer")
+  await expect(page.locator("#emulator-panel")).toHaveCSS("color", "rgb(59, 42, 20)")
+  await expect(page.locator("#emulator-panel")).toHaveCSS("background-image", /chart\.svg/)
+
+  await page.reload({ waitUntil: "networkidle" })
+  await expect(root).toHaveAttribute("data-emulator-look", "cartographer")
+})
+
+test("the poster picture is the same size as a message picture, never stretched", async ({ page }) => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport)
+    await page.reload({ waitUntil: "networkidle" })
+    await load(page, "Curse.gwz", fixture("cartridges/Curse.gwz"))
+    const poster = page.locator("#id-splashscreen-img")
+    await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
+    // The Curse poster is 230 pixels wide, smaller than either screen.
+    const size = await poster.evaluate(image => [image.getBoundingClientRect().width, image.naturalWidth])
+    expect(Math.abs(size[0] - size[1])).toBeLessThan(1)
+  }
+})
+
+test("an archive cartridge shows its poster before Play", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" })
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64")
+  const source = String(fixture("media.lua")).replace(/return cart\s*$/, `
+poster = Wherigo.ZMedia(cart)
+poster.Resources = { { Type = "png", Filename = "poster.png", Directives = {} } }
+cart.Media = poster
+return cart
+`)
+  await load(page, "poster.gwz", await archive({ "cartridge.lua": source, "poster.png": png }))
+  const poster = page.locator("#id-splashscreen-img")
+  await expect(poster).toHaveAttribute("src", /^blob:/)
+  await expect.poll(() => poster.evaluate(image => image.naturalWidth)).toBe(1)
+})
+
+test("the vertical phone layout lists five categories and returns from the map", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  // Settings > Screen layout goes from Automatic to the sheet and then this layout.
+  const layout = page.locator("#id-mobile-layout")
+  await expect(layout).toContainText("Automatic")
+  await layout.evaluate(button => button.click())
+  await expect(layout).toContainText("Sheet")
+  await layout.evaluate(button => button.click())
+  await expect(layout).toContainText("Vertical")
+  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
+
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("border-radius", "14px")
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  // Every screen but the menu turns the blue bar into its own top bar:
+  // a round Back at the top left and the screen's name in the middle.
+  const back = page.locator("#screen-bar .screen-back")
+  const title = page.locator("#screen-bar .screen-where")
+  // Answering the last message lands on the map, not on the menu.
+  await expect(title).toHaveText("Map")
+  await expect(page.locator("#id-emul")).toBeHidden()
+  await back.click()
+  await back.click()
+  await back.click()
+
+  // Home: four cartridge categories, then the map, with the position below.
+  // The menu has nothing to go back to, so the toolbar returns.
+  await expect(page.locator("#screen-bar")).toBeHidden()
+  await expect(page.locator("#id-toolbar-reload")).toBeVisible()
+  const panel = page.locator("#emulator-panel")
+  await expect(page.locator("#id-mainscreen .wig-btn-large")).toHaveCount(4)
+  await expect(page.locator("#id-mainscreen-items-4")).toBeVisible()
+  await expect(page.getByRole("navigation", { name: "Cartridge categories" })).toBeHidden()
+  const mapRow = panel.getByRole("button", { name: "Map" })
+  const tasks = await page.locator("#id-mainscreen-items-4").boundingBox()
+  expect((await mapRow.boundingBox()).y).toBeGreaterThanOrEqual(tasks.y + tasks.height - 1)
+  const position = page.locator("#id-mobile-position")
+  await expect(position).toHaveText(/^[NS]\d{2}° \d{2}\.\d{3}\s+[EW]\d{3}° \d{2}\.\d{3}$/)
+  expect((await position.boundingBox()).y + (await position.boundingBox()).height).toBeCloseTo(760, 0)
+
+  await mapRow.click()
+  await expect(title).toHaveText("Map")
+  await expect(page.locator("#id-emul")).toBeHidden()
+  await expect(back).toHaveAttribute("aria-label", "Back to Menu")
+  await back.click()
+  await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
+
+  await page.locator("#id-mainscreen-items-3").click()
+  await expect(title).toHaveText("Inventory")
+  await expect(back).toHaveAttribute("aria-label", "Back to Menu")
+  await back.click()
+  await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
+})
+
+test("the Shortcut bar setting brings back the icon row on desktop only", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const bar = page.locator("#menu-shortcuts")
+  await expect(bar).toBeHidden()
+  await page.locator("#id-webwigo-more-menu").click()
+  const toggle = page.getByRole("button", { name: "Shortcut bar" })
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  await page.keyboard.press("Escape")
+  await expect(bar).toBeVisible()
+  await expect(page.locator("#id-builder-tools")).toBeHidden()
+  await expect(page.locator("#id-tab-btn-load")).toBeHidden()
+  await expect(bar.getByRole("button", { name: "Cartridge info" })).toBeDisabled()
+
+  await bar.getByRole("button", { name: "Load cartridge", exact: true }).click()
+  await expect(page.locator("#id-tab-load-toaster")).toBeVisible()
+  await page.locator("#id-load-loc-inp").setInputFiles({
+    name: "gameplay.lua", buffer: fixture("gameplay.lua"), mimeType: "application/octet-stream",
+  })
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  await expect(bar.getByRole("button", { name: "Cartridge info" })).toBeEnabled()
+  await bar.getByRole("button", { name: "Play cartridge" }).click()
+  await expect(bar.getByRole("button", { name: "Stop cartridge" })).toBeVisible()
+  await bar.getByRole("button", { name: "Code" }).click()
+  await expect(page.locator("#section-code")).toHaveClass(/active/)
+  await bar.getByRole("button", { name: "Map" }).click()
+  await expect(page.locator("#section-emap")).toHaveClass(/active/)
+
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(bar).toBeHidden()
+  await expect(page.locator("#id-builder-tools")).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(bar).toBeVisible()
+  await page.locator("#id-webwigo-more-menu").click()
+  await toggle.click()
+  await expect(bar).toBeHidden()
+  await expect(page.locator("#id-builder-tools")).toBeVisible()
+})
+
+test("Cartographer skin makes OK a wax seal on messages", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.evaluate(() => localStorage.setItem("webwigo-emulator-look", "atlas"))
+  await page.reload({ waitUntil: "networkidle" })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  // A long label is written under a star seal, and the second button stays a label.
+  const first = message(page).getByRole("button", { name: "Gameplay" })
+  await expect(first).toHaveAttribute("data-seal", "mark")
+  await expect(first).toHaveCSS("background-image", /wax-seal-star\.svg/)
+  await expect(message(page).getByRole("button", { name: "Timer" })).not.toHaveAttribute("data-seal")
+  await first.click()
+  const ok = message(page).getByRole("button", { name: "Ok" })
+  await expect(ok).toHaveAttribute("data-seal", "word")
+  await expect(ok).toHaveCSS("background-image", /wax-seal\.svg/)
+  await expect(ok).toHaveCSS("text-transform", "uppercase")
+  const box = await ok.boundingBox()
+  expect(Math.round(box.width)).toBe(88)
+  expect(Math.round(box.height)).toBe(88)
+  await ok.click()
+  await expect(ok).toBeHidden()
+  await page.evaluate(() => localStorage.removeItem("webwigo-emulator-look"))
+})
+
+test("Debug panel opens from Tools and every page stays reachable", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const mapTop = () => page.locator("#id-emap").evaluate(node => Math.round(node.getBoundingClientRect().top))
+  const tools = async name => {
+    await page.locator("#id-builder-tools").click()
+    await page.getByRole("button", { name, exact: true }).click()
+  }
+  const debugPanel = page.locator("#id-debug-panel")
+  await tools("Debug panel")
+  await page.keyboard.press("Escape")
+  await expect(debugPanel).toBeVisible()
+  // The map and the toolbar stay where they are.
+  expect(await mapTop()).toBe(48)
+  expect(await page.evaluate(() => document.body.scrollTop)).toBe(0)
+  const box = await debugPanel.boundingBox()
+  expect(Math.round(box.y + box.height)).toBe(800)
+
+  await tools("Code")
+  await expect(page.locator("#section-code")).toHaveClass(/active/)
+  await page.getByRole("link", { name: "Back to Map", exact: true }).click()
+  await expect(page.locator("#section-emap")).toHaveClass(/active/)
+  await expect.poll(mapTop).toBe(48)
+  await expect(debugPanel).toBeVisible()
+  await tools("Debug panel")
+  await expect(debugPanel).toBeHidden()
+  await page.evaluate(() => localStorage.removeItem("webwigo-debug-panel"))
+})
+
+test("Dark mode switches the whole site to the Midnight look and is remembered", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const root = page.locator("html")
+  await expect(root).not.toHaveAttribute("data-theme", "dark")
+  await page.locator("#id-webwigo-more-menu").click()
+  const toggle = page.getByRole("button", { name: "Dark mode" })
+  await expect(toggle).toHaveAttribute("aria-pressed", "false")
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  await expect(root).toHaveAttribute("data-theme", "dark")
+  await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(10, 47, 107)")
+  await expect(page.locator("#emulator-panel")).toHaveCSS("background-color", "rgb(18, 31, 61)")
+  // The main action is a white button; nothing in the toolbar is orange.
+  await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 255, 255)")
+  await expect(page.locator("#id-tab-btn-playstop")).not.toHaveCSS("background-color", "rgb(255, 127, 53)")
+  await expect(page.locator("#id-emap .leaflet-tile-pane")).toHaveCSS("filter", /invert/)
+  // The floating window has no block of colour hanging under it.
+  await expect(page.locator("#emulator-panel")).not.toHaveCSS("box-shadow", /120px/)
+
+  await page.reload({ waitUntil: "networkidle" })
+  await expect(root).toHaveAttribute("data-theme", "dark")
+  await page.locator("#id-webwigo-more-menu").click()
+  await page.getByRole("button", { name: "Dark mode" }).click()
+  await expect(root).not.toHaveAttribute("data-theme", "dark")
+  await expect(page.locator("#header")).not.toHaveCSS("background-color", "rgb(10, 47, 107)")
+})
+
+test("a phone opens on the welcome card under the green pin, with no Reload yet", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await page.reload()
+  const card = page.locator("#id-start-card")
+  await expect(card).toBeVisible()
+  await expect(card.locator(".start-drop-hint")).toBeHidden()
+  await expect(page.locator("#id-toolbar-reload")).toBeHidden()
+  const pin = await page.locator('.player-pin[aria-label="Player"]').boundingBox()
+  const box = await card.boundingBox()
+  expect(box.y).toBeGreaterThan(pin.y + pin.height - 12)
+  expect(box.y + box.height).toBeLessThanOrEqual(760)
+  await expect(page.locator("#id-start-choose")).toBeInViewport({ ratio: 1 })
+
+  // A short phone keeps the button on screen.
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(page.locator("#id-start-choose")).toBeInViewport({ ratio: 1 })
+
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await expect(card).toBeHidden()
+  await expect(page.locator("#id-toolbar-reload")).toBeVisible()
+})
+
+test("Escape keeps the Emulator, which is titled with the cartridge name", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#emulator-panel")
+  await expect(panel.locator(".ui-dialog-title")).toHaveText("Synthetic gameplay fixture")
+  await page.locator("#id-splashscreen-play").focus()
+  await page.keyboard.press("Escape")
+  await expect(panel).toBeVisible()
+  // The toolbar names Play as it names Load.
+  expect(await page.locator("#id-tab-btn-playstop").evaluate(button => getComputedStyle(button, "::after").content)).toBe('"Play"')
+})
+
+test("before a cartridge is loaded the phone menu opens on Settings", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await page.reload()
+  await page.locator("#id-builder-tools").click()
+  await expect(page.getByRole("button", { name: "Show hidden zones" })).toBeVisible()
+  await expect(page.locator("#id-tab-btn-info")).toBeHidden()
+})
+
+test("the Emulator steps aside on the Code page and returns with the map", async ({ page }) => {
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#emulator-panel")
+  await expect(panel).toBeVisible()
+  await page.locator("#id-builder-tools").click()
+  await page.locator("#id-tab-btn-code").click()
+  await expect(page.locator(".fp-section.active")).toHaveId("section-code")
+  await expect(panel).toBeHidden()
+  await page.getByRole("link", { name: "Back to Map" }).click()
+  await expect(page.locator(".fp-section.active")).toHaveId("section-emap")
+  await expect(panel).toBeVisible()
+})
+
+test("the vertical layout shows the poster at message size with Play along the bottom", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
+  await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
+  await load(page, "Creekside Adventure.gwz", fixture("cartridges/Creekside Adventure.gwz"))
+  const poster = page.locator("#id-splashscreen-img")
+  await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
+  const picture = await poster.boundingBox()
+  const scroller = await page.locator("#id-splashscreen-description").boundingBox()
+  // The picture sits at the top of the text, which scrolls, at its own size
+  // like a message picture.
+  expect(picture.y).toBeGreaterThanOrEqual(scroller.y)
+  expect(picture.width).toBeLessThanOrEqual(await poster.evaluate(image => image.naturalWidth) + 1)
+  const play = await page.locator("#id-splashscreen-play").boundingBox()
+  const panel = await page.locator("#emulator-panel").boundingBox()
+  expect(panel.y + panel.height - (play.y + play.height)).toBeLessThan(24)
+})
+
+test("a phone opens a loaded cartridge's poster full screen, fixed until Play", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  // No message after Play, so the map shows straight away.
+  const source = String(fixture("gameplay.lua")).replace(/function cart:OnStart\(\)/, "function cart:OnStartUnused()")
+  await load(page, "quiet.lua", Buffer.from(source))
+  const panel = page.locator("#emulator-panel")
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  // The poster fills the screen from the menu bar down.
+  await expect(panel).toHaveClass(/mobile-player-expanded/)
+  await expect(panel).toHaveClass(/mobile-message-locked/)
+  const header = await page.locator("#header").boundingBox()
+  await expect.poll(async () => Math.round((await panel.boundingBox()).y)).toBe(Math.round(header.y + header.height))
+  expect(Math.round((await panel.boundingBox()).y + (await panel.boundingBox()).height)).toBe(844)
+  await expect(page.locator("#emulator-panel .mobile-view-map")).toBeHidden()
+  await expect(page.locator("#emulator-panel .mobile-player-toggle")).toBeHidden()
+  // No swipe shrinks or hides it.
+  const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+  for (const distance of [80, 300]) {
+    await page.mouse.move(bar.x + 120, bar.y + bar.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(bar.x + 120, bar.y + bar.height / 2 + distance, { steps: 6 })
+    await page.mouse.up()
+    await expect(panel).toHaveClass(/mobile-player-expanded/)
+  }
+  // Play brings the usual sheet back, with the green pin centred above it.
+  await page.locator("#id-splashscreen-play").click()
+  await expect(panel).not.toHaveClass(/mobile-player-(expanded|hidden)/)
+  await expect.poll(async () => {
+    const sheet = await panel.boundingBox()
+    const pin = await page.locator('.player-pin[aria-label="Player"]').boundingBox()
+    return Math.abs(pin.y + pin.height / 2 - (header.y + header.height + sheet.y) / 2) <= 4
+  }).toBe(true)
+})
+
+test("a waiting message on a phone cannot be swiped down to the map", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toContainText("Choose a test")
+  const panel = page.locator(".emulator-dialog")
+  await expect(panel).toHaveClass(/mobile-message-locked/)
+  const before = await panel.boundingBox()
+  const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+  for (const distance of [80, 300]) {
+    await page.mouse.move(bar.x + 120, bar.y + bar.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(bar.x + 120, bar.y + bar.height / 2 + distance, { steps: 6 })
+    await page.mouse.up()
+    await expect(panel).not.toHaveClass(/mobile-player-hidden/)
+    expect(Math.round((await panel.boundingBox()).y)).toBe(Math.round(before.y))
+  }
+  // Once it is answered the sheet moves again.
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await expect(panel).not.toHaveClass(/mobile-message-locked/)
+})
+
+test("an iPhone-style keyboard moves nothing: the toolbar and panel stay put", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const imageFile = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement("canvas")
+    canvas.width = 400
+    canvas.height = 400
+    return canvas.toDataURL().split(",")[1]
+  }), "base64")
+  const source = [
+    'local Wherigo = require "Wherigo"',
+    'local cart = Wherigo.ZCartridge()',
+    'cart.Name = "Keyboard fixture"',
+    'local picture = Wherigo.ZMedia(cart)',
+    'picture.Resources = {{Type = "png", Filename = "cover.png"}}',
+    'local input = Wherigo.ZInput(cart)',
+    'input.Text = "What is written on the cover?"',
+    'input.InputType = "Text"',
+    'input.Media = picture',
+    'function input:OnGetInput(answer) Wherigo.MessageBox{Text = "Received: " .. tostring(answer)} end',
+    'function cart:OnStart() Wherigo.GetInput(input) end',
+    'return cart',
+  ].join("\n")
+  await load(page, "keyboard.gwz", await archive({ "cartridge.lua": source, "cover.png": imageFile }))
+  await page.locator("#id-splashscreen-play").click()
+  const input = page.getByRole("textbox", { name: "Answer" })
+  await expect(input).toBeVisible()
+  await input.focus()
+
+  // An iPhone keeps the page its full height, slides it up by offsetTop and
+  // reports only the part above the keyboard as visible.
+  const keyboard = (height, offsetTop) => page.evaluate(([height, offsetTop]) => {
+    Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => height })
+    Object.defineProperty(window.visualViewport, "offsetTop", { configurable: true, get: () => offsetTop })
+    // An iPhone also reports window.innerHeight as only the visible part.
+    Object.defineProperty(window, "innerHeight", { configurable: true, get: () => height })
+    window.visualViewport.dispatchEvent(new Event("resize"))
+  }, [height, offsetTop])
+  // The answer box is near the top, clear of the keyboard, so whatever the
+  // phone reports while the keyboard is up, nothing on the page moves.
+  const panel = page.locator(".emulator-dialog")
+  const places = async () => {
+    const box = await panel.boundingBox()
+    return [Math.round((await page.locator("#header").boundingBox()).y), Math.round(box.y), Math.round(box.y + box.height)]
+  }
+  const before = await places()
+  for (const [height, offsetTop] of [[400, 0], [400, 120], [400, 360]]) {
+    await keyboard(height, offsetTop)
+    await page.waitForTimeout(150)
+    expect(await places()).toEqual(before)
+    expect((await input.boundingBox()).y + (await input.boundingBox()).height).toBeLessThan(400)
+  }
+  await keyboard(760, 0)
+  await expect.poll(places).toEqual(before)
+  await input.fill("iron")
+  await input.press("Enter")
+  await expect(message(page)).toContainText("Received: iron")
+})
+
+test("the Load panel goes away when you press Play, click elsewhere or press Escape", async ({ page }) => {
+  await page.goto("/")
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  const panel = page.locator("#id-tab-load-toaster")
+  await page.locator("#id-tab-btn-load").click()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(panel).toBeHidden()
+  await page.locator("#id-tab-btn-load").click()
+  await expect(panel).toBeVisible()
+  await page.locator("#id-splashscreen-play").click()
+  await expect(panel).toBeHidden()
+})
+
+test("a pinch on a touch screen cannot zoom the page away from its menus", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  await page.goto("/")
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /user-scalable=no/)
+  await expect(page.locator(".leaflet-container")).toBeVisible()
+  // Safari's own pinch events and two-finger moves are refused outside the map.
+  const refused = await page.evaluate(() => {
+    const fire = (target, type, touches) => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      if (touches) event.touches = touches
+      target.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    return {
+      gesture: fire(document.body, "gesturestart"),
+      twoFingers: fire(document.querySelector("#header"), "touchmove", [{}, {}]),
+      oneFinger: fire(document.querySelector("#header"), "touchmove", [{}]),
+      map: fire(document.querySelector(".leaflet-container"), "touchmove", [{}, {}])
+    }
+  })
+  expect(refused).toEqual({ gesture: true, twoFingers: true, oneFinger: false, map: false })
+  // No part of the game asks the browser for a pinch zoom of its own.
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toContainText("Choose a test")
+  expect(await page.evaluate(() => [...document.querySelectorAll("body, body *")]
+    .filter(node => !node.closest(".leaflet-container") && /auto|pinch-zoom|manipulation/.test(getComputedStyle(node).touchAction)).length)).toBe(0)
+  await context.close()
+})
+
+test("on a phone the answer box sits near the top, above the picture, in a full height panel", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const imageFile = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement("canvas")
+    canvas.width = 400
+    canvas.height = 400
+    return canvas.toDataURL().split(",")[1]
+  }), "base64")
+  const source = [
+    'local Wherigo = require "Wherigo"',
+    'local cart = Wherigo.ZCartridge()',
+    'cart.Name = "Answer on top"',
+    'local picture = Wherigo.ZMedia(cart)',
+    'picture.Resources = {{Type = "png", Filename = "cover.png"}}',
+    'local input = Wherigo.ZInput(cart)',
+    'input.Text = "What is written on the cover?"',
+    'input.InputType = "Text"',
+    'input.Media = picture',
+    'function cart:OnStart() Wherigo.GetInput(input) end',
+    'return cart',
+  ].join("\n")
+  await load(page, "top.gwz", await archive({ "cartridge.lua": source, "cover.png": imageFile }))
+  await page.locator("#id-splashscreen-play").click()
+  const form = page.locator("#id-getinput-form")
+  await expect(form).toBeVisible()
+  const box = async locator => locator.boundingBox()
+  // Question, answer box, then picture; the panel reaches up to the toolbar.
+  await expect.poll(async () => Math.round((await box(page.locator(".emulator-dialog"))).y)).toBe(58)
+  const answer = await box(form)
+  expect((await box(page.locator("#id-getinput-prompt"))).y).toBeLessThan(answer.y)
+  expect((await box(page.locator("#id-getinput-img"))).y).toBeGreaterThanOrEqual(answer.y + answer.height)
+  // No empty title row: the question starts just under the toolbar.
+  expect((await box(page.locator("#id-getinput-prompt"))).y).toBeLessThan(58 + 30)
+  const field = await box(page.locator("#id-getinput-value"))
+  const ok = await box(page.locator("#id-getinput-submit"))
+  // OK sits inside the right end of the answer box, as one control.
+  expect(ok.y).toBeGreaterThan(field.y)
+  expect(ok.y + ok.height).toBeLessThan(field.y + field.height)
+  expect(ok.x + ok.width).toBeLessThan(field.x + field.width)
+  expect(Math.round(field.y + field.height / 2)).toBe(Math.round(ok.y + ok.height / 2))
+  // Cancel waits at the foot of the screen, below the picture.
+  const cancel = await box(page.locator("#id-getinput-back"))
+  const picture = await box(page.locator("#id-getinput-img"))
+  expect(cancel.y).toBeGreaterThanOrEqual(picture.y + picture.height)
+  expect(cancel.y + cancel.height).toBeGreaterThan(760 - 40)
+  expect(cancel.y + cancel.height).toBeLessThanOrEqual(760)
+  // High enough to clear a keyboard that covers the lower half of the screen.
+  expect(answer.y + answer.height).toBeLessThan(380)
+  expect(await page.locator("#id-getinput-value").evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)
+})
+
+test("a zone's compass sits at the bottom, just above the buttons, on every layout", async ({ page }) => {
+  const lua = fixture("gameplay.lua").toString().replace(/function cart:OnStart\(\)[\s\S]*?return cart/,
+    "function cart:OnStart() end\nreturn cart")
+  const desc = "Look beside the old gate. ".repeat(60)
+  async function openZone() {
+    await page.evaluate(description => new Promise(resolve => {
+      require(["lib/m_wig"], wig => {
+        wig.trigger("evt-wig-refresh-objects", {
+          zones: [{ idx: 1, name: "Gate", description, distance: 151, bearing: 90, commands: [] }],
+          items: [], inven: [], tasks: [],
+        })
+        resolve()
+      })
+    }), desc)
+  }
+  for (const setup of ["desktop", "sheet", "vertical"]) {
+    await page.setViewportSize(setup === "desktop" ? { width: 1280, height: 800 } : { width: 390, height: 760 })
+    await page.goto("/", { waitUntil: "networkidle" })
+    // Settings > Screen layout goes Automatic, Sheet, Vertical.
+    if (setup === "vertical") await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
+    await load(page, "compass.lua", Buffer.from(lua))
+    await page.locator("#id-splashscreen-play").click()
+    await expect(page.locator("#id-mainscreen-items-1")).toBeAttached()
+    await openZone()
+    const category = page.locator("#id-mainscreen-items-1")
+    if (await category.isVisible()) await category.click()
+    else await page.getByRole("navigation", { name: "Cartridge categories" }).getByRole("button", { name: "Locations" }).click()
+    await page.locator("#id-listscreen-items button").first().click()
+
+    const compass = page.locator("#id-detailscreen .wig-compass")
+    // The test browser's region is the US, so distances start in feet.
+    await expect(compass).toContainText("495ft")
+    await expect(compass).toContainText("East · 90°")
+    // A long description scrolls under it, so the compass stays in view.
+    await expect(compass).toBeInViewport({ ratio: 1 })
+    const panel = await page.locator("#id-emul").boundingBox()
+    const box = await compass.boundingBox()
+    const ok = page.locator("#id-detailscreen-ok")
+    if (await ok.isVisible()) {
+      const okBox = await ok.boundingBox()
+      expect(okBox.y).toBeGreaterThan(box.y + box.height)
+      expect(okBox.y + okBox.height).toBeLessThanOrEqual(panel.y + panel.height + 1)
+    } else {
+      expect(panel.y + panel.height - (box.y + box.height)).toBeLessThan(20)
+    }
+  }
+})
+
+test("Settings switches distances between feet and miles and metres and kilometres", async ({ page }) => {
+  const lua = fixture("gameplay.lua").toString().replace(/function cart:OnStart\(\)[\s\S]*?return cart/,
+    "function cart:OnStart() end\nreturn cart")
+  await load(page, "units.lua", Buffer.from(lua))
+  await page.locator("#id-splashscreen-play").click()
+  await expect(page.locator("#id-mainscreen-items-1")).toBeVisible()
+  await page.evaluate(() => new Promise(resolve => {
+    require(["lib/m_wig"], wig => {
+      wig.trigger("evt-wig-refresh-objects", {
+        zones: [{ idx: 1, name: "Far gate", description: "", distance: 2500, bearing: 0, commands: [] }],
+        items: [], inven: [], tasks: [],
+      })
+      resolve()
+    })
+  }))
+  await page.locator("#id-mainscreen-items-1").click()
+  const chip = page.locator("#id-listscreen-items-0-routing")
+  await expect(chip).toHaveText("1.5mi")
+  await page.locator("#id-listscreen-items-0").click()
+  const compass = page.locator("#id-detailscreen .wig-compass-distance")
+  await expect(compass).toHaveText("1.5mi")
+
+  const units = page.locator("#id-distance-units")
+  await expect(units).toContainText("Imperial")
+  await units.evaluate(button => button.click())
+  await expect(units).toContainText("Metric")
+  await expect(compass).toHaveText("2.5km")
+  expect(await page.evaluate(() => localStorage.getItem("webwigo-distance-units"))).toBe("metric")
+
+  await page.reload({ waitUntil: "networkidle" })
+  await expect(page.locator("#id-distance-units")).toContainText("Metric")
+})
+
+test("Automatic layout swaps between the sheet and the window as the screen turns, keeping the open screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const html = page.locator("html")
+  const layout = page.locator("#id-mobile-layout")
+  const compact = () => page.evaluate(() => window.webwigoCompactScreen.matches)
+  await expect(layout).toContainText("Automatic")
+  await load(page, "Creekside Adventure.gwz", fixture("cartridges/Creekside Adventure.gwz"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await page.locator(".mobile-category-bar button:visible").first().click()
+  await page.locator("#id-listscreen button:visible").first().click()
+  const detail = page.locator("#id-detailscreen")
+  await expect(detail).toBeVisible()
+
+  // Wider than tall: the Emulator window, with the same zone still open.
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect.poll(compact).toBe(false)
+  await expect(html).toHaveAttribute("data-desktop-layout", "window")
+  await expect(page.locator("#id-webwigo-more-menu")).toBeVisible()
+  await expect(detail).toBeVisible()
+  await expect(page.locator("#emulator-panel")).toHaveClass(/ui-draggable/)
+
+  // Taller than wide again: back to the sheet.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(compact).toBe(true)
+  await expect(html).toHaveAttribute("data-mobile-layout", "sheet")
+  await expect(detail).toBeVisible()
+
+  // A manual pick holds when the screen turns, until Automatic is picked again.
+  await layout.evaluate(button => button.click())
+  await expect(layout).toContainText("Sheet")
+  await page.setViewportSize({ width: 600, height: 400 })
+  await expect.poll(compact).toBe(true)
+  await layout.evaluate(button => { button.click(); button.click() })
+  await expect(layout).toContainText("Automatic")
+  await expect.poll(compact).toBe(false)
+  await expect(detail).toBeVisible()
+})
+
+test.describe("motion", () => {
+  test.use({ reducedMotion: "no-preference" })
+
+  test("screens say which way they arrive, and the phone sheet glides between sizes", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 760 })
+    await load(page, "gameplay.lua", fixture("gameplay.lua"))
+    // The poster and messages rise; the screen under a closed message fades in.
+    await expect(page.locator("#id-splashscreen")).toHaveAttribute("data-enter", "rise")
+    await page.locator("#id-splashscreen-play").click()
+    await message(page).getByRole("button", { name: "Gameplay" }).click()
+    await expect(page.locator("#id-messagebox")).toHaveAttribute("data-enter", "rise")
+    await message(page).getByRole("button", { name: "Ok" }).click()
+    // Leave the task and its list, so the menu is what shows.
+    await page.getByRole("button", { name: /Back/ }).first().click()
+    const closeList = page.getByRole("button", { name: "Close list" })
+    await expect(page.locator("#id-detailscreen")).toHaveCount(0)
+    if (await closeList.isVisible())
+      await closeList.click()
+    await expect(page.locator("#id-listscreen")).toHaveCount(0)
+    await expect(page.locator("#id-mainscreen")).not.toHaveAttribute("data-enter", /./)
+
+    // A list is one step deeper than the menu, so it comes in from the right,
+    // and the sheet slides to its new height instead of jumping there.
+    const categories = page.getByRole("navigation", { name: "Cartridge categories" })
+    await page.evaluate(() => {
+      window.glides = 0
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function() {
+        const animation = animate.apply(this, arguments)
+        if (this.id === "emulator-panel")
+          window.glides++
+        return animation
+      }
+    })
+    await categories.getByRole("button", { name: "Inventory" }).click()
+    await expect(page.locator("#id-listscreen")).toHaveAttribute("data-enter", "forward")
+    await page.getByRole("button", { name: "Expand" }).click()
+    await expect.poll(() => page.evaluate(() => window.glides)).toBeGreaterThan(0)
+    // The mark is taken off once the entrance has played.
+    await expect(page.locator("#id-listscreen")).not.toHaveAttribute("data-enter", /./)
+    // The fixture hands things over as it plays, and a category's number
+    // pops when it changes.
+    await expect(page.locator(".mobile-tab-count.count-pop").first()).toBeVisible()
+  })
+})
+
+test("Choose file works while WebWigo is still loading and the file opens once it is ready", async ({ page }) => {
+  // Hold back the app modules so the page stays in its loading state.
+  let release
+  const held = new Promise(resolve => { release = resolve })
+  await page.route("**/js/app/app1.js*", async route => { await held; await route.continue() })
+  const engine = []
+  page.on("request", request => { if (/lua\.vm\.js/.test(request.url())) engine.push(request.url()) })
+  await page.goto("/")
+
+  const status = page.locator("#id-player-status")
+  await expect(status).toContainText("Loading WebWigo")
+  const chooser = page.waitForEvent("filechooser")
+  await page.locator("#id-start-choose").click()
+  // The Lua engine starts downloading while the player looks for the file.
+  await expect.poll(() => engine.length).toBe(1)
+  await (await chooser).setFiles({ name: "gameplay.lua", mimeType: "text/plain", buffer: fixture("gameplay.lua") })
+  await expect(status).toContainText("gameplay.lua opens when it is ready")
+
+  release()
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  await expect(page.locator("#id-start-card")).toBeHidden()
+  await expect(status).toBeHidden()
+  await page.locator("#id-splashscreen-play").click()
+  await expect(page.locator("#id-splashscreen-play")).toBeHidden()
+  expect(engine).toHaveLength(1)
 })

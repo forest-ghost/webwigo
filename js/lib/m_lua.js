@@ -23,6 +23,7 @@ define([], function() {
   var session = 0
   var nextRequest = 0
   var requests = new Map()
+  var tracing = false
   var bridgeMethods = new Set([
     "CartridgeLoaded", "CartridgeEvent", "GetInput", "MessageBox", "PlayAudio",
     "RefreshMedia", "RefreshObjects", "RefreshZone", "ShowScreen",
@@ -49,6 +50,8 @@ define([], function() {
       runtime.trigger("evt-lua-wig", message.method, message.args)
     } else if (message.type === "print") {
       runtime.trigger("evt-lua-print", message.text)
+    } else if (message.type === "trace") {
+      runtime.trigger("evt-lua-trace", message.lines)
     } else if (message.type === "exit") {
       runtime.Stop()
       runtime.trigger("evt-luavm-info", "Cartridge stopped itself.")
@@ -87,7 +90,10 @@ define([], function() {
 
   runtime.Load = function() {
     if (!sourceDownload) {
-      sourceDownload = fetch(window.webwigoAsset("js/lib/lua.vm.js")).then(function(response) {
+      // startup.js may have started this download while WebWigo was loading.
+      var download = window.webwigoEngineDownload || fetch(window.webwigoAsset("js/lib/lua.vm.js"))
+      window.webwigoEngineDownload = undefined
+      sourceDownload = download.then(function(response) {
         if (!response.ok)
           throw new Error("Could not load lua.vm.js. Try Play again.")
         return response.text()
@@ -99,21 +105,42 @@ define([], function() {
     return sourceDownload
   }
 
+  function createWorker() {
+    if (worker)
+      return
+    worker = new Worker(window.webwigoAsset("js/lib/lua-worker.js"))
+    worker.addEventListener("message", receive)
+    worker.addEventListener("error", function(event) {
+      if (event.currentTarget !== worker)
+        return
+      var wasRunning = running
+      terminate()
+      // A worker that fails while warming up is tried again at Play.
+      if (wasRunning)
+        runtime.trigger("evt-luavm-error", "The Lua worker could not run the cartridge.")
+    })
+  }
+
+  // Starts the engine in its worker while the player is still choosing a
+  // cartridge, so Play only has to run the cartridge itself.
+  runtime.Warm = function(vm) {
+    if (worker)
+      return
+    createWorker()
+    worker.postMessage({ type: "warm", data: vm })
+  }
+
   runtime.Start = function(data) {
     session++
-    if (!worker) {
-      worker = new Worker(window.webwigoAsset("js/lib/lua-worker.js"))
-      worker.addEventListener("message", receive)
-      worker.addEventListener("error", function(event) {
-        if (event.currentTarget !== worker)
-          return
-        terminate()
-        runtime.trigger("evt-luavm-error", "The Lua worker could not run the cartridge.")
-      })
-    }
+    createWorker()
     running = true
     runtime.trigger("evt-luavm-starting")
-    return send("start", data, false)
+    return send("start", data, false).then(function(started) {
+      if (!started || !tracing)
+        return started
+      // The engine is not loaded yet, so leave a note for Loader.lua.
+      return send("exec", "WEBWIGO_TRACE = true", false).then(function() { return started })
+    })
   }
 
   runtime.Stop = function() {
@@ -127,6 +154,13 @@ define([], function() {
 
   runtime.Exec = function(source, fatal) {
     return running ? send("exec", source, fatal) : Promise.resolve(false)
+  }
+
+  // Used by the debug panel to learn which cartridge lines ran.
+  runtime.SetTrace = function(enabled) {
+    tracing = !!enabled
+    if (running)
+      send("exec", "JS2LUA_SetTrace(" + tracing + ")", false)
   }
 
   runtime.Call = function(name) {

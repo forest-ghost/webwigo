@@ -21,13 +21,32 @@ define([
   "custombutton",
   "lib/m_map",
   "lib/m_rdr",
-  "app/app0"
-], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App) {
+  "app/app0",
+  "app/prefs",
+  "app/zonepins"
+], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs, ZonePins) {
 
   var map    = undefined
   var player = undefined
   var zones  = []
+  var pins   = undefined
   var basemap
+
+  // Zones the cartridge shows are blue; hidden ones a builder chose to see are red.
+  var ZONE_BLUE = "#0f59c1"
+  var ZONE_RED  = "red"
+
+  // A zone's pin opens its details, as Locations would. A zone that
+  // Locations does not list (a hidden one) just shows its name.
+  function _openZone(entry) {
+    var result = { opened: false }
+    $(document).trigger("webwigo-open-zone", [entry.idx, result])
+    if (result.opened)
+      return
+    var label = document.createElement("span")
+    label.textContent = entry.name + (entry.hidden ? " (hidden)" : "")
+    L.popup().setLatLng(entry.anchor).setContent(label).openOn(map)
+  }
 
   function _mapOnPlayerMoveEnd(event) {
     player.setLatLng(
@@ -41,23 +60,42 @@ define([
     )
   }
 
+  // Phones show far less ground, so they start and recentre at the sharpest street map level.
+  var compactScreen = window.webwigoCompactScreen
+  function _closeZoom() {
+    return compactScreen.matches ? 19 : 16
+  }
+
+  // On a phone held sideways the game is a column over the right of the
+  // map, so "the centre" is the middle of the part that still shows.
+  function clearOfColumn() {
+    var panel = document.querySelector(".emulator-dialog")
+    if (!document.documentElement.hasAttribute("data-short-window") || !panel || !panel.offsetWidth)
+      return
+    var frame = map.getContainer().getBoundingClientRect()
+    var covered = Math.max(0, frame.right - panel.getBoundingClientRect().left)
+    var pin = map.latLngToContainerPoint(player.getLatLng())
+    var wanted = (frame.width - covered) / 2
+    if (covered && Math.abs(pin.x - wanted) > 1)
+      map.panBy([pin.x - wanted, 0], { animate: false })
+  }
   function _mapCreate(div, loc) {
     map = L.map(div, {
       minZoom    : 2,
-      maxZoom    : 18,
+      maxZoom    : 20,
     })
-    map.setView(loc, 2)
+    // Every screen opens fully zoomed out on the whole world. Loading a
+    // cartridge then zooms in close on its starting point (evt-map-start).
+    map.setView(loc, map.getMinZoom())
     map.setMaxBounds([[-85, -190], [+85, +190]])
 
     basemap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      // The street map stops at 19; closer levels enlarge those tiles.
+      maxNativeZoom: 19,
+      maxZoom: 20,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
     })
-    var basemapEnabled = true
-    try {
-      basemapEnabled = localStorage.getItem("webwigo-basemap") !== "off"
-    } catch (error) {
-      // Storage can be disabled in a browser profile.
-    }
+    var basemapEnabled = prefs.get("webwigo-basemap") !== "off"
     if (basemapEnabled)
       basemap.addTo(map)
     $("#id-tab-btn-basemap").attr("aria-pressed", basemapEnabled).on("click", function(event) {
@@ -68,11 +106,7 @@ define([
         basemap.addTo(map)
       else
         map.removeLayer(basemap)
-      try {
-        localStorage.setItem("webwigo-basemap", basemapEnabled ? "on" : "off")
-      } catch (error) {
-        // The setting still applies to this tab.
-      }
+      prefs.set("webwigo-basemap", basemapEnabled ? "on" : "off")
     })
     var hiddenZones = $("#id-tab-btn-hidden-zones")
     mRDR.on("evt-gwx-loaded", function(reader) {
@@ -93,15 +127,18 @@ define([
 
     L.control.custombutton({
       title: "Center on player",
-      icon: "fa fa-circle-o fa-lg",
+      icon: "fa fa-crosshairs fa-lg",
       callback: function() {
-        map.closePopup().setView(player.getLatLng(), 16, { animate: false })
+        map.closePopup().setView(player.getLatLng(), _closeZoom(), { animate: false })
+        clearOfColumn()
       }
     }).addTo(map)
 
+    $(document).on("webwigo-short-window", function() { setTimeout(clearOfColumn, 0) })
+
     L.control.custombutton({
       title: "Fit zones on map",
-      icon: "fa fa-square-o fa-lg",
+      icon: "fa fa-arrows-alt fa-lg",
       callback: function() {
         var bounds = L.latLngBounds([])
         zones.forEach(function(zone) {
@@ -126,6 +163,44 @@ define([
       }
     }).addTo(map)
 
+    // Desktop keeps the buttons on the right edge of the map. When the game
+    // covers that spot they sit just left of it instead.
+    var placing = false
+    var watchedPanel
+    function placeControls() {
+      placing = false
+      var corner = map.getContainer().querySelector(".leaflet-top.leaflet-left")
+      var panel = document.querySelector(".emulator-dialog")
+      var shift = 0
+      if (panel && panel !== watchedPanel && window.MutationObserver) {
+        watchedPanel = panel
+        new MutationObserver(queuePlaceControls).observe(panel, { attributes: true, attributeFilter: ["style", "class"] })
+      }
+      if (corner && panel && panel.offsetWidth && !compactScreen.matches) {
+        var frame = map.getContainer().getBoundingClientRect()
+        var rect = panel.getBoundingClientRect()
+        // The buttons are high beside the Emulator window and low beside the
+        // sheet column (css/styles.css), so compare with where they are now.
+        var spot = corner.getBoundingClientRect()
+        var covers = rect.right > frame.right - 64 && rect.left < frame.right &&
+          rect.bottom > spot.top - 12 && rect.top < spot.bottom + 12
+        if (covers && rect.left - frame.left > 120)
+          shift = Math.round(frame.right - rect.left)
+      }
+      map.getContainer().style.setProperty("--webwigo-map-controls-right", shift + "px")
+      document.documentElement.classList.toggle("webwigo-controls-shifted", shift > 0)
+    }
+    function queuePlaceControls() {
+      if (placing)
+        return
+      placing = true
+      requestAnimationFrame(placeControls)
+    }
+    $(window).on("resize", queuePlaceControls)
+    $(document).on("webwigo-mobile-layout", queuePlaceControls)
+    $(document).on("dialogopen dialogclose dialogdrag dialogresize dialogdragstop dialogresizestop", queuePlaceControls)
+    queuePlaceControls()
+
     L.control.scale({
       position: "bottomleft",
       maxWidth: 200
@@ -136,15 +211,39 @@ define([
       title       : "Player",
       draggable   : true,
       zIndexOffset: 1000,
-      icon        : L.AwesomeMarkers.icon({
-        icon       : "user" ,
-        prefix     : "fa"   ,
-        markerColor: "green"
+      // A green drop with a white border and the walker inside; the tip of
+      // the drop is the player's position.
+      icon        : L.divIcon({
+        className : "player-pin",
+        iconSize  : [48, 50],
+        iconAnchor: [24, 43.6],
+        html      : '<svg viewBox="-22 -40 44 46" width="48" height="50" aria-hidden="true" focusable="false">' +
+          '<ellipse cy="1.5" rx="7" ry="2.4" fill="#0004"/>' +
+          '<g class="player-body"><path d="M0,-34a13,13 0 0 0 -13,13c0,9.5 13,21 13,21s13,-11.5 13,-21a13,13 0 0 0 -13,-13z" fill="#58c043" stroke="#fff" stroke-width="2.4"/>' +
+          '<circle cy="-25" r="3.2" fill="#fff"/><path d="M-5.5,-14.5c0,-4 2.5,-6 5.5,-6s5.5,2 5.5,6z" fill="#fff"/></g></svg>'
       })
     })
+    pins = ZonePins(map, { open: _openZone, player: function() { return player.getLatLng() } })
+    player.on("move", function() { pins.playerMoved() })
+
     player.on("dragend", _mapOnPlayerMoveEnd)
+    // The pin lifts off the map while it is carried (css/polish.css).
+    player.on("dragstart", function() { player.getElement().classList.add("player-lifted") })
+    player.on("dragend", function() { player.getElement().classList.remove("player-lifted") })
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
     player.addTo(map)
+
+    // Leaflet drops the title while a tooltip is bound, so name the marker itself.
+    player.getElement().setAttribute("aria-label", "Player")
+
+    // First-visit tip, switched by app/start.
+    $(document).on("webwigo-player-tip", function(event, on) {
+      if (!on)
+        player.unbindTooltip()
+      else if (!player.getTooltip())
+        player.bindTooltip("Drag me to walk around", { permanent: true, direction: "top", offset: [0, -40], className: "player-tip" })
+    })
+    player.on("dragstart", function() { player.unbindTooltip() })
   }
 
   var ViewEMap = Backbone.View.extend({
@@ -153,7 +252,6 @@ define([
 
       _mapCreate($("#id-emap")[0], origin)
 
-      mMAP.Create()
       mMAP.setPlayerLocation(origin)
 
       // fullpage plugin event: redraw map when section1 (= map) is loaded
@@ -165,16 +263,114 @@ define([
       // fullpage plugin event: redraw map when window is resized
       this.listenTo(App, "evt-app-on-window-resize", function() {
         map.invalidateSize()
+        liftPinAboveStartCard()
       })
 
+      // On a phone the welcome card covers the middle of the map, so the map
+      // is nudged until the green pin stands just above the card.
+      function liftPinAboveStartCard() {
+        var card = document.getElementById("id-start-card")
+        if (!card || card.hidden || !compactScreen.matches || !card.offsetHeight)
+          return
+        var mapBox = map.getContainer().getBoundingClientRect()
+        // On a small phone the centred card would cover the lowest map
+        // button, so there it sits just below the buttons instead.
+        card.style.top = card.style.transform = ""
+        var cardBox = card.getBoundingClientRect()
+        var buttons = 0
+        map.getContainer().querySelectorAll(".leaflet-top .leaflet-control").forEach(function(control) {
+          var box = control.getBoundingClientRect()
+          if (box.height && box.right > cardBox.left && box.left < cardBox.right)
+            buttons = Math.max(buttons, box.bottom)
+        })
+        if (buttons && cardBox.top < buttons + 10) {
+          card.style.top = buttons + 10 + "px"
+          card.style.transform = "none"
+          cardBox = card.getBoundingClientRect()
+        }
+        var pin = map.latLngToContainerPoint(player.getLatLng())
+        var wantedY = Math.max(64, cardBox.top - mapBox.top - 14)
+        var wantedX = mapBox.width / 2
+        if (Math.abs(pin.y - wantedY) > 1 || Math.abs(pin.x - wantedX) > 1)
+          map.panBy([pin.x - wantedX, pin.y - wantedY], { animate: false })
+      }
+      setTimeout(liftPinAboveStartCard, 0)
+      $(window).on("load", liftPinAboveStartCard)
+      if (window.visualViewport)
+        window.visualViewport.addEventListener("resize", liftPinAboveStartCard)
+
+      // A zone's outline pulses once as the player walks into it.
+      var within = {}
+      function pulseEntered(loc) {
+        var point = L.latLng(loc)
+        zones.forEach(function(zone, id) {
+          var ring = zone && map.hasLayer(zone) && zone.getLatLngs()[0]
+          var inside = false
+          if (ring && ring.length > 2 && zone.getBounds().contains(point)) {
+            for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+              if ((ring[i].lat > point.lat) !== (ring[j].lat > point.lat) &&
+                  point.lng < (ring[j].lng - ring[i].lng) * (point.lat - ring[i].lat) / (ring[j].lat - ring[i].lat) + ring[i].lng)
+                inside = !inside
+            }
+          }
+          var path = zone && zone.getElement && zone.getElement()
+          if (inside && !within[id] && path) {
+            path.classList.remove("zone-entered")
+            void path.getBoundingClientRect()
+            path.classList.add("zone-entered")
+          }
+          within[id] = inside
+        })
+      }
       this.listenTo(mMAP, "evt-map-set-player-location", function(loc) {
         player.setLatLng(loc)
+        pulseEntered(loc)
       })
 
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
-        map.setView(loc, 16, { animate: false })
+        map.setView(loc, _closeZoom(), { animate: false })
+        centreAfterPoster = true
+        posterClosedAt = 0
+        centrePinAboveSheet()
+        setTimeout(clearOfColumn, 0)
       })
+
+      // On a phone the poster covers the map, and Play brings the sheet back
+      // to its usual size. Once the map shows again (after any message that
+      // follows Play) the green pin is centred in the part of the map above
+      // the sheet, following it for a moment while it settles;
+      // after that the map is the player's to move.
+      var centreAfterPoster = false
+      var posterClosedAt = 0
+      function centrePinAboveSheet() {
+        var panel = document.getElementById("emulator-panel")
+        var splash = document.getElementById("id-splashscreen")
+        if (!centreAfterPoster || !compactScreen.matches || !panel || !panel.offsetHeight
+            || panel.classList.contains("mobile-player-expanded") || panel.classList.contains("mobile-player-hidden")
+            || (splash && !splash.hidden)
+            || document.documentElement.getAttribute("data-mobile-layout") !== "sheet")
+          return
+        var mapBox = map.getContainer().getBoundingClientRect()
+        var bottom = Math.min(panel.getBoundingClientRect().top, mapBox.bottom)
+        // A message that follows Play still covers the map: wait for it.
+        if (bottom - mapBox.top < 120)
+          return
+        if (!posterClosedAt)
+          posterClosedAt = Date.now()
+        else if (Date.now() - posterClosedAt > 1000) {
+          centreAfterPoster = false
+          return
+        }
+        var pin = map.latLngToContainerPoint(player.getLatLng())
+        // The pin's point is its tip, so its head sits half a pin above it.
+        var wantedY = (bottom - mapBox.top) / 2 + 22
+        var wantedX = mapBox.width / 2
+        if (Math.abs(pin.y - wantedY) > 1 || Math.abs(pin.x - wantedX) > 1)
+          map.panBy([pin.x - wantedX, pin.y - wantedY], { animate: false })
+      }
+      $(document).on("webwigo-sheet-resized", centrePinAboveSheet)
+      this.listenTo(App, "evt-app-on-window-resize", centrePinAboveSheet)
 
       // mMAP.Reset() event
       this.listenTo(mMAP, "evt-map-reset", function() {
@@ -184,6 +380,8 @@ define([
             map.removeLayer(zone)
           zones[i] = null
         }
+        pins.clear()
+        within = {}
       })
 
       // mMAP.RefreshZone(zone) event (insert a zone)
@@ -191,14 +389,11 @@ define([
         var id = zone.idx
 
         if (zones[id] == null)
-          zones[id] = L.polygon([], { weight: 3 })
+          zones[id] = L.polygon([], { weight: 3, fillOpacity: 0.15 })
 
-        if (zone.visible)
-          zones[id].setStyle({ color: "green" })
-        else
-          zones[id].setStyle({ color: "red" })
-
+        zones[id].setStyle({ color: zone.visible ? ZONE_BLUE : ZONE_RED })
         zones[id].setLatLngs(zone.points)
+        // The pin or name opens the zone; a click inside a big outline only names it.
         var label = document.createElement("span")
         label.textContent = zone.name+" ("+(zone.visible ? "visible" : "not visible")+")"
         zones[id].bindPopup(label)
@@ -206,6 +401,8 @@ define([
         if (! map.hasLayer(zones[id]))
           zones[id].addTo(map)
         zones[id].redraw()
+        pins.set(zone, zones[id])
+        pulseEntered(player.getLatLng())
       })
 
       // mMAP.RefreshZone(zone) event (remove a zone)
@@ -213,6 +410,7 @@ define([
         var id = zone.idx
         if (zones[id] && map.hasLayer(zones[id]))
           map.removeLayer(zones[id])
+        pins.remove(id)
       })
     },
   })

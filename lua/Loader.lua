@@ -105,12 +105,16 @@ local Wherigo = require("Wherigo")
 WIGInternal.InitZonePopupTitles(Wherigo.Zone)
 Player = Wherigo.Player
 package.path = package.path .. ";/cartridge-modules/?.lua;/cartridge-modules/?/init.lua"
+-- Cartridges can read Env while their top-level code runs.
+EnvProtect()
 cart = dofile("cartridge.lua")
+-- The debug panel asked for line tracing before this engine was loaded. Start
+-- it here so the lines that ran while loading are not all lit up.
+JS2LUA_SetTrace(WEBWIGO_TRACE == true)
 --if _protected() then
 --  _suicide()
 --end
 --
-EnvProtect()
 if type(cart) ~= "table" or type(cart.GetAllOfType) ~= "function" then
   error("The Lua source did not return a Wherigo cartridge.")
 end

@@ -24,8 +24,26 @@ define([
 ], function(mLUA, mWIG, mGPS, mSCR, mTPL) {
 
   var _this = {}
-  var cartridgeName = ""
   var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
+
+  // The phone sheet's X closes a list, or a detail with its list, in one go.
+  $(document).on("webwigo-close-browsing", function() {
+    mSCR.Hide(mSCR.LEVEL_3RD)
+    mSCR.Hide(mSCR.LEVEL_2ND)
+  })
+
+  // A zone's pin on the map opens that zone's details, if Locations lists it.
+  $(document).on("webwigo-open-zone", function(event, objidx, result) {
+    objidx = Number(objidx)
+    // A message or question waiting for an answer stays in front.
+    if ($("#id-messagebox:visible, #id-getinput:visible").length)
+      return
+    if (__itembyobjidx(_screens[LOCATIONSCREEN].items, objidx) === undefined)
+      return
+    result.opened = true
+    mSCR.Clear(mSCR.LEVEL_3RD)
+    DetailScreen(LOCATIONSCREEN, objidx, false, false)
+  })
 
   function updateCategoryBar() {
     var panel = $("#id-emul").parent()
@@ -47,6 +65,31 @@ define([
         else ListScreen(category)
       })
     }
+  }
+
+  // Shows "Scroll for more" under a scrolling body until its end is reached.
+  function watchScrollCue(screen, body) {
+    var cue = screen.find(".wig-message-more")[0]
+    function updateCue() {
+      if (!body.isConnected) {
+        observer.disconnect()
+        return
+      }
+      // Include the cue's space when deciding whether everything fits.
+      var fits = body.scrollHeight <= body.clientHeight + cue.offsetHeight + 1
+      var atEnd = body.scrollHeight - body.scrollTop - body.clientHeight <= 2
+      cue.hidden = fits
+      // At the end the cue only fades out. Taking its space away as well
+      // would resize the body under the reader and make the screen shake.
+      cue.style.visibility = atEnd ? "hidden" : ""
+      // The text fades out at the bottom only while more of it is below.
+      body.classList.toggle("wig-more-below", !fits && !atEnd)
+    }
+    var observer = new ResizeObserver(updateCue)
+    observer.observe(body)
+    body.addEventListener("scroll", updateCue, { passive: true })
+    body.addEventListener("load", updateCue, true)
+    screen.one("remove", function() { observer.disconnect() })
   }
 
   //
@@ -74,7 +117,6 @@ define([
 
   _this.ShowSplashScreen = function(gwx) {
     var meta = gwx.getCartMetaData()
-    cartridgeName = meta.name || ""
     var data = {
       id       : "id-splashscreen",
       media    : meta.media       ,
@@ -91,14 +133,16 @@ define([
     var gobj = {
       object: $(_.template(mTPL.splash)(data)),
       level : mSCR.LEVEL_INI,
+      prepare: function() { return mTPL.preload(data.media) },
       update: null,
       onshow: function() {
+        watchScrollCue(gobj.object, gobj.object.find("#id-splashscreen-description")[0])
 
         mTPL.setimage(data)
 
-        MainScreen()
+        MainScreen(data.name)
 
-        $("#id-splashscreen-play").click(function(event) {
+        $("#id-splashscreen-play").click(function() {
           _this.trigger("evt-gui-play")
         })
       }
@@ -155,7 +199,7 @@ define([
   function GetInput(txt, media, type, choices, zoneName) {
     var data = {
       id      : "id-getinput",
-      heading : zoneName || cartridgeName,
+      heading : zoneName || "",
       media   : media        ,
       txt     : mTPL.richText(txt),
       type    : type         ,
@@ -164,9 +208,13 @@ define([
     var gobj = {
       object: $(_.template(mTPL.inpbox)(data)),
       level : mSCR.LEVEL_TOP,
+      prepare: function() { return mTPL.preload(data.media) },
       update: null,
       onshow: function() {
         mTPL.setimage(data)
+        // A question always opens at its top, whatever was scrolled before.
+        $("#id-emul").scrollTop(0)
+        gobj.object.scrollTop(0)
 
         if (type == "MultipleChoice") {
           choices.forEach(function(choice, index) {
@@ -214,7 +262,7 @@ define([
   function MessageBox(text, media, btn1, btn2, zoneName) {
     var data = {
       id    : "id-messagebox",
-      heading : zoneName || cartridgeName,
+      heading : zoneName || "",
       media : media          ,
       text  : mTPL.richText(text),
       btn1  : btn1           ,
@@ -223,25 +271,10 @@ define([
     var gobj = {
       object: $(_.template(mTPL.msgbox)(data)),
       level : mSCR.LEVEL_TOP,
+      prepare: function() { return mTPL.preload(data.media) },
       update: null,
       onshow: function() {
-        var body = gobj.object.find(".wig-message-body")[0]
-        var cue = gobj.object.find(".wig-message-more")[0]
-        function updateCue() {
-          if (!body.isConnected) {
-            observer.disconnect()
-            return
-          }
-          // Include the cue's space when deciding whether the entire message fits.
-          var fits = body.scrollHeight <= body.clientHeight + cue.offsetHeight + 1
-          var atEnd = body.scrollHeight - body.scrollTop - body.clientHeight <= 1
-          cue.hidden = fits || atEnd
-        }
-        var observer = new ResizeObserver(updateCue)
-        observer.observe(body)
-        body.addEventListener("scroll", updateCue, { passive: true })
-        body.addEventListener("load", updateCue, true)
-        gobj.object.one("remove", function() { observer.disconnect() })
+        watchScrollCue(gobj.object, gobj.object.find(".wig-message-body")[0])
         mTPL.setimage(data)
 
         var buttons = [ btn1, btn2 ]
@@ -315,20 +348,95 @@ define([
 
   var _screens = [
     { name: undefined  , if0name: undefined              , items: undefined },
-    { name: "Locations", if0name: "(Nowhere to go)"      , items: []        },
-    { name: "You see"  , if0name: "(Nothing of interest)", items: []        },
-    { name: "Inventory", if0name: "(No items)"           , items: []        },
-    { name: "Tasks"    , if0name: "(No new tasks)"       , items: []        },
+    { name: "Locations", if0name: "Nowhere to go"        , items: []        },
+    { name: "You see"  , if0name: "Nothing of interest"  , items: []        },
+    { name: "Inventory", if0name: "No items"             , items: []        },
+    { name: "Tasks"    , if0name: "No new tasks"         , items: []        },
     { name: undefined  , if0name: undefined              , items: undefined }
   ]
 
-  function MainScreen() {
+  // The Phone skin shows the main menu as a phone's home screen with two
+  // pages: app tiles, then the category list. Every cartridge starts on the
+  // tiles; after that the page in view is kept while the game runs, so
+  // coming back from a list lands on the same page.
+  function homeScreen(object) {
+    var _homePage = 0
+    var pages = object.find(".wig-home-pages")
+    var dots  = object.find(".wig-home-dots button")
+    var restoring = false
+    function current() {
+      var width = pages[0].clientWidth
+      return width ? Math.round(pages[0].scrollLeft / width) : _homePage
+    }
+    function mark(page) {
+      _homePage = page
+      dots.each(function(i) { $(this).attr("aria-current", i === page ? "true" : null) })
+    }
+    function show(page, smooth) {
+      pages[0].scrollTo({ left: page * pages[0].clientWidth, behavior: smooth ? "smooth" : "auto" })
+      mark(page)
+    }
+    // A hidden page box scrolls back to the start; that is not a page turn.
+    pages.on("scroll", function() {
+      if (pages[0].clientWidth && !restoring)
+        mark(current())
+    })
+    dots.on("click", function() { show(Number(this.dataset.page), true) })
+    // A mouse has no swipe, so dragging the page sideways turns it, as a
+    // finger would. A drag does not count as a click on the tile under it.
+    var drag = null, dragged = false
+    pages.on("pointerdown", function(event) {
+      dragged = false
+      if (event.pointerType === "mouse" && event.button === 0)
+        drag = { x: event.clientX, left: pages[0].scrollLeft }
+    })
+    pages[0].addEventListener("click", function(event) {
+      if (dragged) {
+        event.stopPropagation()
+        event.preventDefault()
+        dragged = false
+      }
+    }, true)
+    // One home screen is open at a time, so the window listeners replace
+    // those of the last one.
+    $(window).off(".wighome").on("pointermove.wighome", function(event) {
+      if (!drag) return
+      var dx = event.clientX - drag.x
+      if (Math.abs(dx) > 6 || dragged) {
+        dragged = true
+        pages.addClass("wig-home-dragging")
+        pages[0].scrollLeft = drag.left - dx
+      }
+    }).on("pointerup.wighome pointercancel.wighome", function(event) {
+      if (!drag) return
+      var dx = event.clientX - drag.x, from = Math.round(drag.left / (pages[0].clientWidth || 1))
+      drag = null
+      pages.removeClass("wig-home-dragging")
+      if (dragged)
+        show(Math.abs(dx) > 40 ? Math.max(0, Math.min(1, from + (dx < 0 ? 1 : -1))) : from, true)
+    })
+    // Back on the home screen, or after the window is resized, the page
+    // that was in view comes back.
+    function restore() {
+      if (pages[0].clientWidth && !drag) {
+        restoring = true
+        show(_homePage, false)
+        requestAnimationFrame(function() { restoring = false })
+      }
+    }
+    if (window.ResizeObserver)
+      new ResizeObserver(restore).observe(pages[0])
+    return restore
+  }
+
+  function MainScreen(name) {
     var gobj = {
-      object: $(_.template(mTPL.main_0)({ id : "id-mainscreen"})),
+      object: $(_.template(mTPL.main_0)({ id : "id-mainscreen", name: name || "" })),
       level : mSCR.LEVEL_1ST,
       update: function() {
         updateCategoryBar()
         $("#id-mainscreen-items").empty()
+        var list = $("#id-mainscreen-list").empty()
         for(var i = LOCATIONSCREEN ; i <= TASKSCREEN ; i++) {
           var lst = function(v) {
             var r = []
@@ -351,7 +459,21 @@ define([
             if (_screens[event.data.screenidx].items.length > 0)
               ListScreen(event.data.screenidx)
           })
+
+          // The second page of the Phone skin's home screen: the same
+          // category as a row of the list it had before.
+          var row = $("<button type='button' class='wig-home-row'>").attr({ "data-category": i, "data-count": data.items.length })
+          var text = $("<span class='wig-home-row-text'>").append($("<span class='wig-home-row-name'>").text(data.name))
+          var names = data.items.length ? data.items.slice(0, 4) : [data.if0name]
+          names.forEach(function(name) { text.append($("<span class='wig-home-row-item'>").text(name)) })
+          row.append(text, $("<span class='wig-home-row-count'>").text(data.items.length))
+          row.on("click", { button: "#"+data.id }, function(event) {
+            $(event.data.button).trigger("click")
+          })
+          list.append(row)
         }
+        if (!gobj.onvisible)
+          gobj.onvisible = homeScreen(gobj.object)
       },
     }
 
@@ -398,13 +520,13 @@ define([
             })
           }
         } else {
-          if (window.matchMedia("(max-width:700px), (max-height:480px) and (pointer:coarse)").matches)
+          if (window.webwigoSheetLayout())
             $("#id-listscreen-items").text(_screens[screenidx].if0name)
           else mSCR.Hide(gobj)
         }
       },
       onshow: function() {
-        $("#id-listscreen-back").click(function(event) {
+        $("#id-listscreen-back").click(function() {
           mSCR.Hide(gobj)
         })
       }
@@ -444,6 +566,7 @@ define([
     var data = {
       id          : "id-detailscreen"     ,
       category    : screenidx,
+      icon        : categoryIcons[screenidx],
       media       : undefined             ,
       name        : undefined             ,
       desc        : undefined             ,
@@ -457,6 +580,7 @@ define([
     var gobj = {
       object: $(_.template(mTPL.dtl__0)(data)),
       level : mSCR.LEVEL_3RD,
+      prepare: function() { return mTPL.preload(data.media) },
       update: function() {
         var item = __itembyobjidx(_screens[screenidx].items, objidx)
         if (item != undefined) {
@@ -470,6 +594,8 @@ define([
           $("#"+data.id+"-name").text(data.name)
           $("#"+data.id+"-task-state").text(item.complete ? "Complete" : "Incomplete")
           $("#"+data.id+"-desc").html(mTPL.richText(data.desc))
+          // Nothing to show or read: the category's icon fills the screen instead.
+          $("#"+data.id+"-empty").prop("hidden", !!(data.media || $.trim(data.desc || "")))
           mTPL.setrouting(data, mTPL.routxl)
 
           if (cmdwith) {
@@ -485,7 +611,7 @@ define([
       onshow: function() {
         mTPL.setimage(data)
 
-        $("#id-detailscreen-ok").click(function(event) {
+        $("#id-detailscreen-ok").click(function() {
           _back(gobj, screenidx, cmdwith)
         })
       }
@@ -504,6 +630,7 @@ define([
 
   function DetailScreen_updateCommands(screenidx, objidx, obj) {
     $("#id-detailscreen-items").empty()
+    $("#id-detailscreen-with").prop("hidden", true)
     var item = __itembyobjidx(_screens[screenidx].items, objidx)
     for(var i = 0 ; i < item.commands.length ; i++) {
       var cmd = item.commands[i]
@@ -534,6 +661,11 @@ define([
   function DetailScreen_updateWithCmds(screenidx, objidx, cmdidx, obj) {
     $("#id-detailscreen-items").empty()
     var cmd = __itembyobjidx(_screens[screenidx].items, objidx).commands[cmdidx-1]
+    // Say what the list of targets is for: "Use the tool on", "Give to".
+    var lead = $.trim(cmd.text || "")
+    if (lead && !/\b(on|to|with|at|in|for|from|into|onto)$/i.test(lead))
+      lead += " on"
+    $("#id-detailscreen-with").text(lead).prop("hidden", !lead)
     visibleCommandTargets(cmd).forEach(function(target, i) {
       var data = {
         id      : "id-detailscreen-items-"+i,

@@ -181,6 +181,42 @@ function JS2LUA_ExecuteCommand(objidx, cmdidx, tgtidx)
 end
 
 local _timers = {}
+-- Debug panel: remember which cartridge lines ran, in the order they first ran.
+local trace_lines, trace_seen, trace_count = {}, {}, 0
+
+local function trace_hook(event, line)
+  local info = debug.getinfo(2, "S")
+  if info and info.short_src == "cartridge.lua" and not trace_seen[line] and trace_count < 2000 then
+    trace_seen[line] = true
+    trace_count = trace_count + 1
+    trace_lines[trace_count] = line
+  end
+end
+
+function JS2LUA_DropTrace()
+  trace_lines, trace_seen, trace_count = {}, {}, 0
+end
+
+function JS2LUA_SetTrace(on)
+  if type(debug) ~= "table" or type(debug.sethook) ~= "function" then
+    return
+  end
+  JS2LUA_DropTrace()
+  if on then
+    debug.sethook(trace_hook, "l")
+  else
+    debug.sethook()
+  end
+  js.run("mDBG.on = " .. (on and "true" or "false"))
+end
+
+function JS2LUA_FlushTrace()
+  if trace_count > 0 then
+    js.run("mDBG.Trace([" .. table.concat(trace_lines, ",", 1, trace_count) .. "])")
+    JS2LUA_DropTrace()
+  end
+end
+
 function JS2LUA_TimerTick(idx)
   local obj = _timers[idx]
   if obj then
@@ -258,6 +294,14 @@ function LUA2JS_RefreshZone(zone)
     visible = zone.Visible ,
     points  = {}
   }
+  -- The author's centre point, if any: the map puts the zone's pin there.
+  local ok, lat, lng = pcall(function()
+    local centre = zone.OriginalPoint
+    return tonumber(centre.latitude), tonumber(centre.longitude)
+  end)
+  if ok and lat and lng then
+    obj.center = { lat = lat, lng = lng }
+  end
   for k,v in pairs(zone.Points) do
     obj.points[k] = {
       lat = v.latitude,
@@ -694,17 +738,3 @@ EnvProtect = function()
 end
 
 Env = {}
-
--------------------------------------------------------------------------------
--- D E B U G
--------------------------------------------------------------------------------
---[[
-function __dump(object, msg)
-  print(msg)
-  if (object ~= nil and getmetatable(object) ~= nil) then
-    for k, v in pairs(getmetatable(object)._self) do
-      print(">", k, v)
-    end
-  end
-end
-]]

@@ -12,6 +12,7 @@
     <% if (name) { %>
     <h4 class="wig-header"><%- name %></h4>
     <% } %>
+    <div class="wig-splash-about">
     <% if (activity || version || author || company) { %>
     <h5 class="wig-header">
     <%
@@ -46,7 +47,16 @@
       %>
     </p>
     <% } %>
+    </div>
+    <div class="wig-splash-apps" role="group" aria-label="Shortcuts">
+      <button type="button" data-app="map"><i class="fa fa-map-o" aria-hidden="true"></i><span>Map</span></button>
+      <button type="button" data-app="settings"><i class="fa fa-cog" aria-hidden="true"></i><span>Settings</span></button>
+      <button type="button" data-app="code"><i class="fa fa-code" aria-hidden="true"></i><span>Code</span></button>
+      <button type="button" data-app="sound"><i class="fa fa-volume-up" aria-hidden="true"></i><span>Sound</span></button>
+    </div>
+    <div class="wig-splash-dock" aria-hidden="true"><i class="fa fa-map-marker"></i><i class="fa fa-eye"></i><i class="fa fa-briefcase"></i><i class="fa fa-tasks"></i></div>
   </div>
+  <div class="wig-message-more" hidden><i class="fa fa-chevron-down" aria-hidden="true"></i> Scroll for more</div>
   <div class="wig-spacer">
     <button type="button" id="<%= id %>-play" class="btn btn-default btn-block wig-btn" aria-label="Play" title="Play"><i class="fa fa-play" aria-hidden="true"></i><span hidden>Loading</span></button>
   </div>

@@ -120,12 +120,6 @@ define([
     return (typeof _hdle == "string")
   }
 
-  _this.isLocal = function() {
-    if (_hdle == undefined)
-      throw "routine must be called after cartridge loaded event"
-    return (! _this.isRemote())
-  }
-
   // extends module with Backbone Events
   _.extend(_this, Backbone.Events)
   return _this

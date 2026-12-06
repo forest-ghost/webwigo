@@ -80,6 +80,7 @@ define([
     if (!cart)
       return undefined
 
+    var posterVariable
     for (var index = i+1; index < tokens.length; index++) {
       if (tokens[index] !== cart)
         continue
@@ -93,6 +94,8 @@ define([
             (metadata[metadataFields[property.name]] === undefined ||
              (property.name === "Name" && metadata.name === filename)))
           metadata[metadataFields[property.name]] = value
+      } else if (property.name === "Media" && !posterVariable && /^[A-Za-z_]\w*$/.test(tokens[valueIndex] || "")) {
+        posterVariable = tokens[valueIndex]
       } else if (property.name === "StartingLocation" && !metadata.location && !metadata.locless) {
         var qualified = member(tokens, valueIndex+1)
         var type = qualified.name || tokens[valueIndex]
@@ -111,7 +114,33 @@ define([
         }
       }
     }
+    if (posterVariable)
+      metadata.poster = posterFile(tokens, posterVariable)
     return metadata
+  }
+
+  // The poster is a ZMedia variable; its first image resource names the file.
+  function posterFile(tokens, variable) {
+    for (var index = 0; index < tokens.length; index++) {
+      if (tokens[index] !== variable)
+        continue
+      var property = member(tokens, index+1)
+      if (property.name !== "Resources" || tokens[property.end] !== "=" || tokens[property.end+1] !== "{")
+        continue
+      var depth = 0
+      for (var at = property.end+1; at < tokens.length; at++) {
+        if (tokens[at] === "{")
+          depth++
+        else if (tokens[at] === "}" && --depth === 0)
+          break
+        else if (tokens[at] === "Filename" && tokens[at+1] === "=") {
+          var filename = stringValue(tokens[at+2])
+          if (filename && /\.(jpe?g|png|gif|bmp)$/i.test(filename))
+            return filename
+        }
+      }
+    }
+    return undefined
   }
 
   var mSRC = mGWX.extend({

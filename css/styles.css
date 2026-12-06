@@ -15,8 +15,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-@CHARSET "ISO-8859-1";
-
 /* Disable bootstrap style */
 * {
     -webkit-box-sizing: content-box;
@@ -24,12 +22,6 @@
 }
 
 /* Custom CSS */
-.leaflet-control-layers-toggle {
-    background-size: 20px 20px;
-    width          : 26px;
-    height         : 26px;
-}
-
 body {
     color: #444;
 }
@@ -65,7 +57,7 @@ body {
     }
 }
 
-/* Header and footer */
+/* Toolbar */
 @font-face {
     font-family: Inter;
     src: url("../lib/fonts/InterVariable.woff2") format("woff2");
@@ -79,14 +71,11 @@ body {
     --webwigo-category-active: #0d4faa;
 }
 
-#header, #footer {
+#header {
     position  : fixed;
     width     : 100%;
     background: var(--webwigo-blue);
     z-index   : 9;
-}
-
-#header {
     box-sizing: border-box;
     padding-inline-end: clamp(12px, 1.5vw, 28px);
     top           : 0px;
@@ -98,17 +87,6 @@ body {
     vertical-align: middle;
     height        : var(--webwigo-toolbar-height);
     line-height   : 48px;
-}
-
-#footer {
-    min-width: 1024px;
-    display: block;
-    bottom        : 0px;
-    font-size     : 12px;
-    text-align    : center;
-    vertical-align: middle;
-    height        : 20px;
-    line-height   : 20px;
 }
 
 /* Left (emulator) and right (social/fullscreen) menus */
@@ -145,10 +123,6 @@ body {
 #header .menu > li > a > .fa,
 #header .menu > li > button > .fa {
     font-size: 20px;
-}
-
-#id-webwigo-about .modal-title {
-    font: inherit;
 }
 
 li > a {
@@ -256,22 +230,49 @@ li > a {
     text-align: left;
 }
 
-#id-tab-info-toaster {
-    width                : 512px;
-    padding              : 16px 16px 16px 16px;
-    z-index              : 5000;
+/* Settings > Shortcut bar: the first WebWigo's row of icons, on a desktop. */
+#menu-shortcuts {
+    position: relative;
+    display: flex;
+    margin: 0;
+    padding: 0 0 0 6px;
+    z-index: 5001;
+}
+#menu-shortcuts[hidden] { display: none; }
+#header #menu-shortcuts > li { padding: 0; }
+#header #menu-shortcuts > li > button { min-width: 40px; }
+#header #menu-shortcuts > li > button > .fa { font-size: 20px; }
+#header #menu-shortcuts > .shortcut-sep { padding: 0 4px; opacity: .45; font-size: 20px; }
+[data-shortcut-bar="on"] #header #menu-left > :is(.desktop-play-action, .reload-action, .load-action, .toolbar-dropdown) { display: none; }
+#menu-shortcuts > .shortcut-load { position: relative; }
+.shortcut-load > #id-tab-load-toaster {
+    position: absolute;
+    inset: 100% auto auto 0;
+    max-width: calc(100vw - 260px);
+    text-align: left;
 }
 
-.info-label {
-    display  : table-cell;
-    width    : 96px;
-    font-size: 16px;
+/* Cartridge info: a white rounded card like the Tools menu, dropping from
+   under Tools (js/app/info.js sets --info-right). Phones place it in mobile.css. */
+#header #id-tab-info-toaster {
+    left: auto;
+    right: var(--info-right, 16px);
+    top: 53px;
+    width: 400px;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 10px 30px #10204040;
+    color: #14315a;
+    font: 500 15px/1.35 Inter, Arial, sans-serif;
+    z-index: 5000;
 }
-
-.info-value {
-    display  : table-cell;
-    font-size: 16px;
-}
+#header #id-tab-info-toaster > div { display: block !important; padding: 6px 14px; border-radius: 14px; background: #f1f4f8; }
+#header #id-tab-info-toaster > div > div { display: flex !important; gap: 12px; padding: 8px 0; }
+#header #id-tab-info-toaster > div > div + div { border-top: 1px solid #e0e6ee; }
+#header #id-tab-info-toaster .info-label { display: block; flex: none; width: 92px; color: #62748c; font-size: 13px; font-weight: 600; }
+#header #id-tab-info-toaster .info-value { display: block; min-width: 0; font-size: 15px; font-weight: 600; }
 
 #id-tab-load-toaster, #id-tab-info-toaster {
     max-height: calc(100dvh - 64px);
@@ -326,12 +327,6 @@ li > a {
     text-align: left;
     width     : 100%;
     height    : 100%;
-}
-
-.std-page h1 {
-    margin    : 0 auto;
-    font-size : 4em;
-    text-align: center;
 }
 
 #header, #header .menu > li > a {
@@ -432,7 +427,8 @@ li > a {
     text-align: left;
 }
 
-#header .toolbar-dropdown .dropdown-menu button[aria-pressed] {
+#header .toolbar-dropdown .dropdown-menu button[aria-pressed],
+#header .toolbar-dropdown .dropdown-menu :is(#id-emulator-look, #id-distance-units, #id-mobile-layout) {
     justify-content: space-between;
     gap: 16px;
 }
@@ -470,7 +466,6 @@ li > a {
     pointer-events: auto;
 }
 
-#header .toolbar-dropdown .dropdown-menu .compact-menu-heading { display: none; }
 #header .menu > .desktop-play-action:has(button:disabled),
 #header .toolbar-dropdown .dropdown-menu .compact-run-action { display: none; }
 .mobile-menu-icon.fa, #header .menu > .return-to-map { display: none; }
@@ -552,58 +547,6 @@ body:has(:is(#section-code,#section-data).active) #header .menu > .return-to-map
     }
 }
 
-#id-webwigo-about,
-.console-dialog.ui-dialog {
-    position: fixed !important;
-    top: auto !important;
-    left: 0 !important;
-    bottom: var(--webwigo-bottom-inset, 0px);
-    width: 100% !important;
-    max-width: none;
-    height: var(--webwigo-visible-height, 100dvh) !important;
-    box-sizing: border-box;
-    margin: 0;
-}
-
-#id-webwigo-about { padding: 0 !important; }
-#id-webwigo-about .modal-dialog { width: 100%; height: 100%; margin: 0; }
-#id-webwigo-about .modal-content {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    height: 100%;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    border: 0;
-    border-radius: 0;
-}
-#id-webwigo-about .modal-body { overflow-y: auto; }
-.console-dialog.ui-dialog {
-    display: flex;
-    flex-direction: column;
-    border-radius: 0;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-.console-dialog .ui-dialog-titlebar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex: none;
-    padding: 0 4px 0 12px;
-}
-.console-dialog .ui-dialog-title { width: auto; }
-.console-dialog .ui-dialog-titlebar-close {
-    position: static;
-    width: auto;
-    height: auto;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 14px;
-    font-size: 16px;
-    text-indent: 0;
-}
-.console-dialog .ui-dialog-titlebar-close .ui-icon { display: none; }
-.console-dialog #id-term { flex: 1; min-height: 0 !important; max-height: none !important; overflow: auto; }
-
 .data-file {
     display: inline-block;
     width: 12%;
@@ -638,8 +581,9 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 }
 
 #id-splashscreen-play {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: 44px;
     padding: 4px;
     border: 0;
@@ -648,16 +592,11 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     color: white;
 }
 #id-splashscreen-play:hover { background: #104da2; }
-#id-splashscreen-play .fa-play {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding-left: 2px;
-    border-radius: 50%;
-    background: white;
-    color: var(--webwigo-blue);
-    font-size: 17px;
+#id-splashscreen-play .fa-play { font-size: 14px; }
+#id-splashscreen-play .fa-play::after {
+    content: "Play";
+    margin-left: 9px;
+    font: 700 16px/1 Inter, Arial, sans-serif;
 }
 
 @media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
@@ -670,6 +609,12 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
         min-width: 0;
         padding-inline: 14px;
     }
+    /* Play, Stop and Reload carry a word like Load, Tools and Settings. */
+    #header #menu-left > li > :is(#id-tab-btn-playstop, #id-toolbar-reload) { display: inline-flex; align-items: center; gap: 6px; }
+    #header #id-tab-btn-playstop > .fa { font-size: 18px; }
+    #header #id-tab-btn-playstop::after { content: "Play"; }
+    #header .cartridge-running #id-tab-btn-playstop::after { content: "Stop"; }
+    #header #id-toolbar-reload::after { content: "Reload"; }
 
     #header .tab-toaster, #header .dropdown-menu, .info-label, .info-value { font-size: 14px; }
     #header #id-tab-gpsr-toaster { font-size: 16px; }
@@ -677,4 +622,418 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 
 @media (min-width: 701px) {
     #id-builder-tools ~ .dropdown-menu { left: auto; right: 0; }
+}
+
+/* Start screen directions */
+#id-start, #id-start * { box-sizing: border-box; }
+#id-start { color: #16243a; font-size: 15px; line-height: 1.45; }
+#id-start button { font: inherit; cursor: pointer; }
+#id-start :focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+
+#id-start-card {
+    position: fixed;
+    z-index: 8;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 32, 64, .12), 0 8px 24px rgba(16, 32, 64, .16);
+    left: 12px;
+    bottom: 44px;
+    width: min(330px, calc(100vw - 24px));
+    padding: 18px;
+    border-radius: 14px;
+}
+#id-start-card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 700; color: inherit; }
+#id-start-card p { margin: 0 0 14px; color: #485b74; }
+#id-start-choose {
+    min-height: 46px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 23px;
+    background: var(--webwigo-blue);
+    color: #fff;
+    font-weight: 600;
+}
+#id-start-choose:hover { background: #104da2; }
+#id-start-card .start-types { margin: 12px 0 0; font-size: 13px; }
+.start-types span {
+    display: inline-block;
+    margin-right: 5px;
+    padding: 1px 8px;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+}
+
+#id-start-card[hidden] { display: none; }
+#id-start-card .start-drop-hint { font-style: normal; }
+
+/* A phone opens on a centred welcome card under the green pin: one button
+   and the file types. Files cannot be dropped there, so no drop hint. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+    #id-start-card {
+        left: 16px;
+        right: 16px;
+        /* Centred in the part of the screen the browser's own bars leave
+           free, a little low so the pin fits above it (emap.js lifts the
+           pin there). */
+        top: calc(var(--webwigo-toolbar-height, 58px) + (100dvh - var(--webwigo-toolbar-height, 58px)) / 2 + 28px);
+        bottom: auto;
+        transform: translateY(-50%);
+        width: auto;
+        max-width: 400px;
+        max-height: calc(100dvh - var(--webwigo-toolbar-height, 58px) - 24px);
+        margin: 0 auto;
+        padding: 22px 20px 18px;
+        border-radius: 22px;
+        overflow: auto;
+        text-align: center;
+    }
+    #id-start-card h2 { font-size: 21px; }
+    #id-start-card p { margin-bottom: 16px; }
+    #id-start-choose { display: block; width: 100%; min-height: 52px; border-radius: 26px; font-size: 17px; }
+    #id-start-card .start-types { margin-top: 14px; }
+    #id-start-card .start-types span { margin: 0 3px; }
+    #id-start-card .start-drop-hint { display: none; }
+    /* Nothing to reload until a cartridge is loaded. */
+    #header #menu-left > .reload-action:has(#id-toolbar-reload:disabled) { display: none; }
+}
+/* Short screens: a smaller card, still centred, so its button always fits. */
+@media (max-width: 700px) and (max-height: 640px), (max-height: 480px) and (pointer: coarse) {
+    #id-start-card {
+        top: calc(var(--webwigo-toolbar-height, 58px) + (100dvh - var(--webwigo-toolbar-height, 58px)) / 2 + 14px);
+        padding: 16px 18px 14px;
+    }
+    #id-start-card p { margin-bottom: 12px; }
+}
+
+#id-start-drop {
+    position: fixed;
+    z-index: 6000;
+    inset: calc(var(--webwigo-toolbar-height) + 10px) 10px 10px;
+    border: 3px dashed var(--webwigo-blue);
+    border-radius: 14px;
+    background: rgba(231, 239, 252, .9);
+    color: #0d3f8f;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+#id-start-drop[hidden] { display: none; }
+#id-start-drop .fa { display: block; font-size: 40px; margin-bottom: 10px; }
+
+/* The one tip: it sits on the player after Play until the first move. */
+.leaflet-tooltip.player-tip {
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: #16243a;
+    color: #fff;
+    font: 600 13px/1.3 Inter, system-ui, sans-serif;
+    box-shadow: 0 4px 12px rgba(16, 32, 64, .28);
+    pointer-events: none;
+}
+.leaflet-tooltip-top.player-tip::before { border-top-color: #16243a; }
+
+@media (max-width: 700px) {
+    #id-start-drop { font-size: 20px; }
+}
+
+/* "Scroll for more" over the bottom of a list, detail or input that is cut off. */
+.wig-scroll-cue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    padding: 18px 0 8px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, .92) 55%);
+    text-align: center;
+    pointer-events: none;
+}
+.wig-scroll-cue[hidden] { display: none; }
+.wig-scroll-cue span {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 32, 64, .12), 0 3px 10px rgba(16, 32, 64, .14);
+    color: #44566e;
+    font: 600 13px/20px Inter, Arial, sans-serif;
+}
+.wig-scroll-cue .fa { margin-right: 4px; font-size: 11px; }
+
+/* Desktop debug panel, docked under the map beside the emulator */
+#id-debug-panel {
+  position: absolute; left: 0; bottom: 0; right: min(412px, 45vw); height: var(--webwigo-debug-height, 220px);
+  z-index: 1001; display: flex; flex-direction: column; background: #0f1724; color: #cfd8e6;
+  border-top-right-radius: 12px; box-shadow: 0 -6px 20px #0b142240; text-align: left;
+  font: 12px/18px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+#id-debug-panel[hidden] { display: none; }
+#id-debug-panel .debug-resize { position: absolute; inset: -4px 0 auto 0; height: 9px; cursor: ns-resize; touch-action: none; }
+#id-debug-panel .debug-resize:focus-visible { outline: 2px solid #7fb0ff; outline-offset: -2px; }
+#id-debug-panel header {
+  flex: none; display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 0 6px 0 12px;
+  background: #162133; border-top-right-radius: 12px; font: 600 12px/1 Inter, system-ui, sans-serif; color: #fff;
+}
+#id-debug-panel .debug-where { color: #f2c14e; font-weight: 500; }
+#id-debug-panel header label { margin: 0 0 0 auto; display: flex; align-items: center; gap: 6px; font-weight: 500; color: #b9c6d8; cursor: pointer; }
+#id-debug-panel header input { margin: 0; }
+#id-debug-panel .debug-close { width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #b9c6d8; }
+#id-debug-panel .debug-close:hover { background: #ffffff1f; color: #fff; }
+#id-debug-panel .debug-cols { flex: 1; min-height: 0; display: flex; }
+#id-debug-panel .debug-code { flex: 1.6; min-width: 0; overflow: auto; border-right: 1px solid #23314a; }
+#id-debug-panel .debug-code-inner { position: relative; display: flex; width: max-content; min-width: 100%; padding: 6px 0; }
+#id-debug-panel .debug-code-inner[hidden], #id-debug-panel .debug-empty[hidden] { display: none; }
+#id-debug-panel pre {
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; overflow: visible;
+  font: inherit; white-space: pre; word-break: normal; word-wrap: normal; tab-size: 2; position: relative;
+}
+#id-debug-panel .debug-gutter { flex: none; min-width: 30px; padding: 0 10px 0 8px; text-align: right; color: #56677f; user-select: none; }
+#id-debug-panel .debug-source { padding-right: 16px; }
+#id-debug-panel .debug-marks { position: absolute; inset: 6px 0 0 0; pointer-events: none; }
+#id-debug-panel .debug-marks div { position: absolute; left: 0; right: 0; background: #f2a90033; box-shadow: inset 3px 0 0 #f2a900; }
+#id-debug-panel .debug-marks .debug-mark-error { background: #ff6b6b33; box-shadow: inset 3px 0 0 #ff6b6b; }
+#id-debug-panel .debug-keyword { color: #7fb0ff; }
+#id-debug-panel .debug-string { color: #9fd89f; }
+#id-debug-panel .debug-comment { color: #7186a0; }
+#id-debug-panel .debug-empty { margin: 0; padding: 18px 16px; color: #9fb0c8; font: 13px/1.5 Inter, system-ui, sans-serif; }
+#id-debug-panel .debug-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#id-debug-panel .debug-log { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 6px 10px; list-style: none; color: #9fb0c8; }
+#id-debug-panel .debug-log li { white-space: pre-wrap; overflow-wrap: anywhere; }
+#id-debug-panel .debug-log time { color: #62748c; margin-right: 8px; }
+#id-debug-panel .debug-log button { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+#id-debug-panel .debug-log button:hover { color: #fff; }
+#id-debug-panel .debug-event { color: #dfe7f2; }
+#id-debug-panel .debug-ran { color: #f2c14e; }
+#id-debug-panel .debug-ran[data-times]::after { content: " " attr(data-times); color: #9fb0c8; }
+#id-debug-panel .debug-error { color: #ff8f8f; }
+#id-debug-panel .debug-command { color: #7fb0ff; }
+#id-debug-panel .debug-run { flex: none; border-top: 1px solid #23314a; }
+#id-debug-panel .debug-run input { box-sizing: border-box; width: 100%; border: 0; background: #0b1220; color: #fff; padding: 7px 10px; font: inherit; }
+#id-debug-panel .debug-run input::placeholder { color: #62748c; }
+#id-debug-panel :is(.debug-code, .debug-log, .debug-run input):focus-visible { outline: 2px solid #7fb0ff; outline-offset: -2px; }
+.webwigo-debug-open #id-emap .leaflet-bottom.leaflet-left { bottom: var(--webwigo-debug-height, 220px); }
+
+/* Map controls on desktop: the same round white buttons as on phones, in the
+   bottom right corner of the map, and the simulated GPS readout as a white
+   pill in the top left. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  /* High beside the Emulator window, low beside the sheet column. */
+  #id-emap .leaflet-top.leaflet-left {
+    top: 2px; left: auto; bottom: auto; right: var(--webwigo-map-controls-right, 0px);
+  }
+  [data-desktop-layout="sheet"] #id-emap .leaflet-top.leaflet-left { top: auto; bottom: 22px; }
+  [data-desktop-layout="sheet"].webwigo-debug-open.webwigo-controls-shifted #id-emap .leaflet-top.leaflet-left { bottom: calc(var(--webwigo-debug-height, 220px) + 6px); }
+  #id-emap .leaflet-top.leaflet-left .leaflet-control {
+    float: right; clear: both; margin: 10px 12px 0 0; border: 0; border-radius: 22px;
+    background: white; box-shadow: 0 1px 2px #10204024, 0 4px 12px #10204029;
+  }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a {
+    display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 22px;
+    background: white; color: #14315a; font: 400 24px/1 Inter, Arial, sans-serif;
+  }
+  #id-emap .leaflet-top.leaflet-left .leaflet-control-zoom a:first-child { border-radius: 22px 22px 0 0; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-control-zoom a + a { border-radius: 0 0 22px 22px; border-top: 1px solid #e3e8ef; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a:hover { background: #eef2f8; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { color: #a9b5c5; background: white; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a .fa { font-size: 19px; }
+  #id-emap .map-action-label { left: auto; right: calc(100% + 8px); border-radius: 8px; font-size: 14px; }
+
+  #header #id-tab-gpsr-toaster {
+    left: 12px; right: auto; top: 60px; max-width: calc(100% - 24px); padding: 0; border-radius: 18px;
+    background: white; box-shadow: 0 1px 2px #10204024, 0 4px 12px #10204029;
+    color: #14315a; font: 600 14px/1 Inter, Arial, sans-serif; pointer-events: auto;
+  }
+  #header #id-tab-gpsr-toaster > div {
+    position: relative; display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px 0 12px; white-space: nowrap;
+  }
+  /* The whole pill is the on/off switch; its words stay for screen readers. */
+  #header #id-gpsr-toggle-onoff { min-height: 0; padding: 0; border: 0; background: none; font-size: 0; line-height: 0; }
+  #header #id-gpsr-toggle-onoff::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
+  #header #id-gpsr-toggle-onoff .fa { font-size: 10px; }
+  #header #id-gpsr-toggle-onoff:focus-visible { outline: 0; }
+  #header #id-tab-gpsr-toaster:has(:focus-visible) { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+  #header #id-gpsr-toggle-onoff[aria-pressed="false"] + div { color: #6a7a8f; }
+}
+
+/* Desktop: before a cartridge is loaded the start card is the one thing to do,
+   so it sits in the middle of the map, a little larger. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  #id-start-card {
+    left: 50%; bottom: auto; top: calc(50% + 24px); transform: translate(-50%, -50%);
+    width: min(420px, calc(100vw - 48px)); padding: 30px 28px 26px; border-radius: 20px; text-align: center;
+  }
+  #id-start-card h2 { font-size: 24px; }
+  #id-start-card p { font-size: 16px; }
+  #id-start-choose { min-height: 50px; padding: 0 30px; border-radius: 25px; font-size: 16px; }
+  #id-start-card .start-types { margin-top: 16px; }
+  .webwigo-debug-open #id-start-card { top: calc(50% + 24px - var(--webwigo-debug-height, 220px) / 2); }
+}
+
+/* Screen layout > Sheet on desktop: the phone's tabs and sheet as a game
+   column on the right. js/app/look.js copies the phone rules; these keep the
+   copy to a 400px column instead of the full width of the page. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  html[data-desktop-layout="sheet"] { --webwigo-toolbar-height: 48px; --webwigo-game-column: 400px; }
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel,
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel .mobile-category-bar {
+    left: auto !important; right: 0 !important; width: var(--webwigo-game-column) !important;
+  }
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel { border-radius: 18px 0 0 0; }
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded { max-height: none !important; border-radius: 0; }
+  html[data-desktop-layout="sheet"] #id-debug-panel { right: var(--webwigo-game-column); border-top-right-radius: 0; }
+  html[data-desktop-layout="sheet"] #id-debug-panel header { border-top-right-radius: 0; }
+}
+
+/* Emulator window: one steady height whatever is on screen, about three quarters of the space under the menu, or the height
+   it was last dragged to. Long content scrolls inside. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  html:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
+    height: min(var(--desktop-player-height, calc((100dvh - 48px) * .75)), calc(100dvh - 60px)) !important;
+    min-height: 0 !important;
+  }
+  html:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"] > #id-emul {
+    flex: 1 1 auto; height: auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto;
+  }
+}
+
+/* Desktop Emulator window: the poster picture is sized like a message
+   picture, at its own size up to the message width, never stretched. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  #emulator-panel #id-splashscreen .wig-image { max-height: none; height: auto; }
+}
+
+/* About: a small white card over a dimmed page, in the style of the menus. */
+#id-webwigo-about {
+  position: fixed !important; top: auto !important; left: 0 !important; bottom: var(--webwigo-bottom-inset, 0px);
+  width: 100% !important; max-width: none; height: var(--webwigo-visible-height, 100dvh) !important;
+  box-sizing: border-box; margin: 0; padding: 0 !important;
+}
+#id-webwigo-about .modal-dialog {
+  position: absolute; top: 50%; left: 50%; width: min(360px, calc(100vw - 24px)); height: auto; margin: 0;
+  transform: translate(-50%, -50%) !important;
+}
+#id-webwigo-about .modal-content {
+  display: flex; flex-direction: column; box-sizing: border-box; height: auto;
+  max-height: calc(var(--webwigo-visible-height, 100dvh) - 24px); padding: 6px; border: 0; border-radius: 18px;
+  box-shadow: 0 10px 30px #10204040; color: #14315a; font-family: Inter, Arial, sans-serif;
+}
+#id-webwigo-about .modal-header { display: flex; align-items: center; padding: 8px 6px 8px 12px; border: 0; }
+#id-webwigo-about .modal-header::before, #id-webwigo-about .modal-header::after { display: none; }
+#id-webwigo-about .modal-title { order: 0; flex: 1; font: 700 17px/1.2 Inter, Arial, sans-serif; }
+#id-webwigo-about .close {
+  order: 1; width: 34px; height: 34px; margin: 0; border-radius: 50%; background: #e2e8f0; color: #44566e;
+  opacity: 1; text-shadow: none; font-size: 22px; line-height: 1; float: none;
+}
+#id-webwigo-about .close:hover { background: #d5dde8; }
+#id-webwigo-about .modal-body { overflow-y: auto; padding: 14px 14px 6px; border-radius: 14px; background: #f1f4f8; font-size: 15px; line-height: 1.45; }
+#id-webwigo-about .modal-body a { color: var(--webwigo-blue); font-weight: 600; }
+
+/* The player marker. */
+.leaflet-marker-icon.player-pin { background: none; border: 0; cursor: grab; filter: drop-shadow(0 2px 3px #0b142255); }
+.leaflet-marker-icon.player-pin svg { display: block; overflow: visible; }
+.leaflet-marker-icon.player-pin:focus-visible { outline: 2px solid var(--webwigo-blue, #0f59c1); outline-offset: 2px; border-radius: 8px; }
+
+/* Zone pins (js/app/zonepins.js): a blue flag pin with the zone's name under
+   it, and a numbered badge where pins would overlap. Red marks a hidden zone. */
+.leaflet-marker-icon:is(.zone-pin, .zone-group) { background: none; border: 0; cursor: pointer; --zone-colour: var(--webwigo-blue, #0f59c1); }
+.leaflet-marker-icon.zone-hidden { --zone-colour: #d32f2f; }
+.zone-pin .zone-pin-svg { display: block; overflow: visible; fill: var(--zone-colour); filter: drop-shadow(0 1px 1.5px #0b142266); }
+.zone-pin .zone-name {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding: 3px 8px; border-radius: 999px; background: #fff; color: #14213d;
+    font: 600 12px/1.25 Inter, system-ui, sans-serif; box-shadow: 0 1px 3px #0b142259;
+    pointer-events: auto;
+}
+.zone-pin .zone-name { top: 40px; }
+.zone-hidden .zone-name { color: #b71c1c; }
+.zone-name.zone-name-hidden { visibility: hidden; }
+.leaflet-marker-icon.zone-group span {
+    display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; box-sizing: border-box;
+    border-radius: 50%; border: 2.5px solid #fff; background: var(--zone-colour); color: #fff;
+    font: 700 14px/1 Inter, system-ui, sans-serif; box-shadow: 0 1px 3px #0b142299;
+}
+.leaflet-marker-icon:is(.zone-pin, .zone-group):focus-visible { outline: none; }
+.leaflet-marker-icon.zone-pin:focus-visible .zone-pin-svg,
+.leaflet-marker-icon.zone-group:focus-visible span { outline: 2px solid var(--zone-colour); outline-offset: 3px; border-radius: 50%; }
+.leaflet-marker-icon.zone-pin:focus-visible .zone-name { outline: 2px solid var(--zone-colour); outline-offset: 1px; }
+.zone-group-list { display: flex; flex-direction: column; gap: 4px; }
+.zone-group-list button { padding: 6px 10px; border: 0; border-radius: 8px; background: #eef3fb; color: #14213d; font: 600 13px Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
+.zone-group-list button:hover { background: #dfe8f7; }
+
+
+/* Menus: one icon per row, quiet section labels and a rounded card, the same
+   on a desktop as in the phone menu. */
+/* One icon per row, all the same width so the labels line up. */
+#header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before {
+  content: "\f0ad";
+  flex: none;
+  width: 24px;
+  margin-right: 12px;
+  color: var(--webwigo-blue);
+  font: 18px/1 FontAwesome;
+  text-align: center;
+}
+#header #id-webwigo-audio-toggle .fa { display: none; }
+#header #id-load-another::before { content: "\f115"; content: "\f115" / ""; }
+#header #id-tab-btn-reload::before { content: "\f021"; content: "\f021" / ""; }
+#header #id-tab-btn-info::before { content: "\f05a"; content: "\f05a" / ""; }
+#header #id-tab-btn-code::before { content: "\f121"; content: "\f121" / ""; }
+#header #id-tab-btn-data::before { content: "\f03e"; content: "\f03e" / ""; }
+#header #id-stop-cartridge::before { content: "\f04d"; content: "\f04d" / ""; }
+#header #id-webwigo-audio-toggle::before { content: "\f028"; content: "\f028" / ""; }
+#header #id-tab-btn-basemap::before { content: "\f0ac"; content: "\f0ac" / ""; }
+#header #id-tab-btn-hidden-zones::before { content: "\f06e"; content: "\f06e" / ""; }
+#header #id-emulator-look::before { content: "\f108"; content: "\f108" / ""; }
+#header #id-mobile-layout::before { content: "\f0db"; content: "\f0db" / ""; }
+#header #id-distance-units::before { content: "\f07e"; content: "\f07e" / ""; }
+#header #id-fullscreen-btn::before { content: "\f065"; content: "\f065" / ""; }
+#header #id-webwigo-about-link::before { content: "\f129"; content: "\f129" / ""; }
+#header .toolbar-dropdown .dropdown-menu a[href^="classic"]::before { content: "\f08e"; content: "\f08e" / ""; }
+#header #id-debug-panel-toggle::before { content: "\f188"; content: "\f188" / ""; }
+#header #id-dark-mode-toggle::before { content: "\f186"; content: "\f186" / ""; }
+#header #id-shortcut-bar-toggle::before { content: "\f141"; content: "\f141" / ""; }
+#header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-weight: 700; }
+#header .toolbar-dropdown .dropdown-menu .menu-group-label {
+    padding: 12px 12px 4px;
+    color: #62748c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    line-height: 16px;
+    text-transform: uppercase;
+}
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+    #header .toolbar-dropdown .dropdown-menu,
+    #id-builder-tools ~ .dropdown-menu {
+        top: calc(100% + 5px);
+        width: 272px;
+        padding: 6px;
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px #10204040;
+        color: #14315a;
+        font: 500 14.5px/1.25 Inter, Arial, sans-serif;
+        max-height: calc(100dvh - var(--webwigo-toolbar-height, 48px) - 12px);
+    }
+    #header .toolbar-dropdown .dropdown-menu-right { right: 6px; }
+    #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a) {
+        justify-content: flex-start;
+        gap: 0;
+        min-height: 38px;
+        padding: 0 10px;
+        border-radius: 10px;
+        font: inherit;
+        text-decoration: none;
+    }
+    #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-distance-units, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
+    #header .toolbar-dropdown .dropdown-menu :is(.menu-action, a)::before { width: 22px; margin-right: 10px; font-size: 16px; }
+    #header .toolbar-dropdown .dropdown-menu .menu-action:disabled { opacity: .45; }
+    #header .toolbar-dropdown .dropdown-menu .compact-run-action + .menu-group-label { padding-top: 6px; }
+    #header .toolbar-dropdown .dropdown-menu .divider { height: 1px; margin: 6px 10px; background: #dde4ee; }
 }

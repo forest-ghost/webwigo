@@ -1,3 +1,16 @@
 <div id="<%= id %>">
-  <div id="<%= id %>-items" class="wig-spacer"></div>
+  <div class="wig-home-pages">
+    <div class="wig-home-page">
+      <h4 class="wig-home-title"><%- name %></h4>
+      <div id="<%= id %>-items" class="wig-spacer"></div>
+    </div>
+    <div class="wig-home-list">
+      <h4 class="wig-home-title"><%- name %></h4>
+      <div id="<%= id %>-list"></div>
+    </div>
+  </div>
+  <div class="wig-home-dots">
+    <button type="button" data-page="0" aria-label="Home screen page 1, the app tiles"></button>
+    <button type="button" data-page="1" aria-label="Home screen page 2, the category list"></button>
+  </div>
 </div>

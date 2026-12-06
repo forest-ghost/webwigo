@@ -39,20 +39,6 @@ define([
 
   var NLEVELS = (_this.LEVEL_1ST+1)
 
-  var _debugon = true
-  function dump(op, msg) {
-    if (_debugon) {
-      var s = op + ":"
-      for(var i = 0 ; i < NLEVELS ; i++) {
-        var obj = get(i)
-        s = s + " " + ((obj == null) ? "null" : gobj(obj).attr("id")+"("+gobj(obj).css("display")+")")
-      }
-      console.debug(s)
-      if (msg)
-        console.debug(msg)
-    }
-  }
-
   function get(i) {
     return _stack[i]
   }
@@ -77,16 +63,36 @@ define([
     return obj.level
   }
 
+  // A screen with a picture waits for it (up to a second) before it is
+  // shown, so its text does not flash higher up and then jump down. The
+  // screen it replaces stays in view meanwhile, and later operations wait
+  // their turn. Clear() drops a screen that is still waiting.
+  var PREPARE_LIMIT = 1000
+  var _generation = 0
   var _qexec_running = false
   function qexec() {
     if (_queue.length > 0) {
       _qexec_running = true
       _.delay(function() {
         var op = _queue.shift()
-        if (op) {
+        if (!op)
+          return qexec()
+        var obj = op.f === qshow && typeof op.p !== "number" ? op.p : null
+        if (!obj || !obj.prepare) {
           op.f(op.p)
+          return qexec()
+        }
+        var generation = _generation
+        var done = false
+        function go() {
+          if (done) return
+          done = true
+          if (generation === _generation)
+            op.f(op.p)
           qexec()
         }
+        setTimeout(go, PREPARE_LIMIT)
+        Promise.resolve().then(obj.prepare).then(go, go)
       }, 0)
     } else {
       _qexec_running = false
@@ -99,9 +105,41 @@ define([
       qexec()
   }
 
+  // How the screen that has just come into view arrived, for css/polish.css
+  // to animate: "rise" for a message, question or the poster, "forward" one
+  // step deeper (menu, list, detail), "back" the other way, and "fade" for
+  // whatever a closing message uncovers or a list that replaces another. A
+  // screen redrawn in place right after it arrived keeps the same entrance.
+  var _shownLevel = null
+  var _entered = { level: null, kind: null, at: 0 }
+  function enter(obj, from) {
+    var lvl = level(obj)
+    var kind = null
+    // One message straight after another rises as well.
+    if (lvl <= _this.LEVEL_TOP)
+      kind = "rise"
+    else if (from === lvl)
+      // Redrawn just after arriving, or one list swapped for another.
+      kind = _entered.level === lvl && Date.now() - _entered.at < 120 ? _entered.kind : "fade"
+    else if (from === null || from <= _this.LEVEL_TOP)
+      kind = "fade"
+    else
+      kind = lvl < from ? "forward" : "back"
+    if (!kind)
+      return
+    if (from !== lvl)
+      _entered = { level: lvl, kind: kind, at: Date.now() }
+    var el = gobj(obj)[0]
+    el.setAttribute("data-enter", kind)
+    // Taken off again, or the entrance would replay whenever the screen is
+    // hidden and shown.
+    setTimeout(function() { el.removeAttribute("data-enter") }, 450)
+  }
+
   function refresh() {
     var fl_show = false
     var revealed
+    var top = null
     for(var i = 0 ; i < NLEVELS ; i++) {
       var obj = get(i)
       if (obj != null) {
@@ -112,12 +150,16 @@ define([
             obj.update()
           if (gobj(obj).prop("hidden"))
             revealed = obj
+          top = i
           show(obj)
         } else {
           hide(obj)
         }
       }
     }
+    if (revealed)
+      enter(revealed, _shownLevel)
+    _shownLevel = top
     if (revealed && revealed.onvisible && gobj(revealed).is(":visible"))
       revealed.onvisible()
   }
@@ -126,7 +168,6 @@ define([
     if (typeof obj == "number")
       obj = get(obj)
     if (obj) {
-      dump("S>>>", "show ("+gobj(obj).attr("id")+")")
       var lvl = level(obj)
       var old = get(lvl)
       if (old != null)
@@ -137,7 +178,6 @@ define([
       if (obj.onshow != null)
         obj.onshow()
       refresh()
-      dump("S<<<")
     }
   }
 
@@ -145,14 +185,12 @@ define([
     if (typeof obj == "number")
       obj = get(obj)
     if (obj && get(level(obj)) === obj) {
-      dump("H>>>", "hide ("+gobj(obj).attr("id")+")")
       var ownedFocus = gobj(obj)[0].contains(document.activeElement)
       gobj(obj).remove()
       set(level(obj), null)
       refresh()
       if (ownedFocus && document.activeElement === document.body)
         $(_scrdiv).find("button:visible:enabled").first().trigger("focus")
-      dump("H<<<")
     }
   }
 
@@ -191,6 +229,7 @@ define([
       r = clear(level)
     } else {
       _queue.length = 0
+      _generation++
       for(var i = 0 ; i < NLEVELS ; i++)
         r = r | clear(i)
     }

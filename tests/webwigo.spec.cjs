@@ -1233,8 +1233,15 @@ test("desktop messages grow around their image and keep actions visible on short
   await page.setViewportSize({ width: 1280, height: 420 })
   await expect.poll(() => body.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
   await expect(skip).toBeInViewport({ ratio: 1 })
+  // The text fades out at the bottom while more of it is below, and reads
+  // clearly once the reader has reached its end.
+  const fade = () => body.evaluate(element => getComputedStyle(element).maskImage)
+  await expect.poll(fade).toContain("linear-gradient")
   await body.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await expect.poll(fade).toBe("none")
+  await body.evaluate(element => { element.scrollTop = 0 })
+  await expect.poll(fade).toContain("linear-gradient")
   await skip.click()
   await expect(message(page)).toBeHidden()
 })

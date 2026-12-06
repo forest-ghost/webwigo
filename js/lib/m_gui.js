@@ -82,6 +82,8 @@ define([
       // At the end the cue only fades out. Taking its space away as well
       // would resize the body under the reader and make the screen shake.
       cue.style.visibility = atEnd ? "hidden" : ""
+      // The text fades out at the bottom only while more of it is below.
+      body.classList.toggle("wig-more-below", !fits && !atEnd)
     }
     var observer = new ResizeObserver(updateCue)
     observer.observe(body)

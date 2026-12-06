@@ -31,7 +31,7 @@
   html[data-emulator-look="phone"] #emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden])) .mobile-title { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
   /* The icons are the way into each category, so the tab bar waits for the lists. */
   html[data-emulator-look="phone"] #emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden])) > .mobile-category-bar { display: none; }
-  html[data-emulator-look="phone"] #emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden]))::after { background-color: transparent; background-image: linear-gradient(#fff, #fff); }
+  html[data-emulator-look="phone"] #emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden]))::after { background-color: transparent; }
   html[data-emulator-look="phone"] #emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden])) > .wig-scroll-cue { display: none; }
 
   /* The two pages side by side, one in view, with the dots underneath. */
@@ -210,4 +210,10 @@
   html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-home-row:is(:hover, :focus-visible) { background: #2c2c2e; }
   html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel :is(.wig-home-row-item, .wig-home-row-count) { color: #98989f; }
   html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-home-row-count::after { color: #5a5a5e; }
+}
+
+/* No home bar line at the bottom of the Phone skin; its strip stays as the
+   gap above the screen's rounded corner. */
+@media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
+  html[data-emulator-look="phone"] #emulator-panel#emulator-panel#emulator-panel#emulator-panel::after { background-image: none; }
 }

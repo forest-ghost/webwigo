@@ -354,11 +354,11 @@ define([
   ]
 
   // The Phone skin shows the main menu as a phone's home screen with two
-  // pages: app tiles, then the category list. The page in view is kept
-  // while the game runs, so coming back from a list lands on the same page.
-  var _homePage = 0
-
+  // pages: app tiles, then the category list. Every cartridge starts on the
+  // tiles; after that the page in view is kept while the game runs, so
+  // coming back from a list lands on the same page.
   function homeScreen(object) {
+    var _homePage = 0
     var pages = object.find(".wig-home-pages")
     var dots  = object.find(".wig-home-dots button")
     var restoring = false

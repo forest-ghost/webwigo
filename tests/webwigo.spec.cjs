@@ -1486,6 +1486,18 @@ test("Phone skin's main menu is a home screen of tiles with the list on a second
   await expect.poll(scrolled).toBe(0)
   await expect(home).toBeVisible()
   await expect(dots.first()).toHaveAttribute("aria-current", "true")
+  // A new cartridge always opens on the tiles.
+  await dots.nth(1).click()
+  await expect.poll(scrolled).toBe(1)
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await page.locator("#id-detailscreen-ok").click()
+  await page.locator("#id-listscreen-back").click()
+  await expect(home).toBeVisible()
+  await expect.poll(scrolled).toBe(0)
+  await expect(dots.first()).toHaveAttribute("aria-current", "true")
   // Other skins keep the plain menu.
   await page.evaluate(() => document.getElementById("id-emulator-look").click())
   await expect(home.locator(".wig-home-list")).toBeHidden()

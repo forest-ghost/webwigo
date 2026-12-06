@@ -170,7 +170,7 @@ test("Play can recover from an engine download failure", async ({ page }) => {
   await expect(message(page)).toContainText("Choose a test")
 })
 
-test("first Play loads Lua, shows Loading, and retries a failed VM download", async ({ page }) => {
+test("Lua downloads once a cartridge is chosen, Play waits for it, and a failed download is retried", async ({ page }) => {
   const vm = "**/js/lib/lua.vm.js"
   const requests = []
   page.on("request", request => {
@@ -180,15 +180,17 @@ test("first Play loads Lua, shows Loading, and retries a failed VM download", as
   const earlier = await page.evaluate(() => performance.getEntriesByType("resource")
     .filter(entry => entry.name.endsWith("/js/lib/lua.vm.js")).length)
   expect(earlier).toBe(0)
-  await load(page, "gameplay.lua", fixture("gameplay.lua"))
-  expect(requests).toHaveLength(0)
 
+  // The engine starts downloading while the player picks a cartridge, so
+  // Play does not have to wait for all of it.
   let failDownload
   const pending = new Promise(resolve => { failDownload = resolve })
   await page.route(vm, async route => {
     await pending
     await route.fulfill({ status: 503 })
   }, { times: 1 })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  expect(requests).toHaveLength(1)
   const splashButton = page.locator("#id-splashscreen-play")
   try {
     await splashButton.click()
@@ -2174,4 +2176,31 @@ test.describe("motion", () => {
     // pops when it changes.
     await expect(page.locator(".mobile-tab-count.count-pop").first()).toBeVisible()
   })
+})
+
+test("Choose file works while WebWigo is still loading and the file opens once it is ready", async ({ page }) => {
+  // Hold back the app modules so the page stays in its loading state.
+  let release
+  const held = new Promise(resolve => { release = resolve })
+  await page.route("**/js/app/app1.js*", async route => { await held; await route.continue() })
+  const engine = []
+  page.on("request", request => { if (/lua\.vm\.js/.test(request.url())) engine.push(request.url()) })
+  await page.goto("/")
+
+  const status = page.locator("#id-player-status")
+  await expect(status).toContainText("Loading WebWigo")
+  const chooser = page.waitForEvent("filechooser")
+  await page.locator("#id-start-choose").click()
+  // The Lua engine starts downloading while the player looks for the file.
+  await expect.poll(() => engine.length).toBe(1)
+  await (await chooser).setFiles({ name: "gameplay.lua", mimeType: "text/plain", buffer: fixture("gameplay.lua") })
+  await expect(status).toContainText("gameplay.lua opens when it is ready")
+
+  release()
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  await expect(page.locator("#id-start-card")).toBeHidden()
+  await expect(status).toBeHidden()
+  await page.locator("#id-splashscreen-play").click()
+  await expect(page.locator("#id-splashscreen-play")).toBeHidden()
+  expect(engine).toHaveLength(1)
 })

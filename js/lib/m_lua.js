@@ -90,7 +90,10 @@ define([], function() {
 
   runtime.Load = function() {
     if (!sourceDownload) {
-      sourceDownload = fetch(window.webwigoAsset("js/lib/lua.vm.js")).then(function(response) {
+      // startup.js may have started this download while WebWigo was loading.
+      var download = window.webwigoEngineDownload || fetch(window.webwigoAsset("js/lib/lua.vm.js"))
+      window.webwigoEngineDownload = undefined
+      sourceDownload = download.then(function(response) {
         if (!response.ok)
           throw new Error("Could not load lua.vm.js. Try Play again.")
         return response.text()
@@ -102,18 +105,34 @@ define([], function() {
     return sourceDownload
   }
 
+  function createWorker() {
+    if (worker)
+      return
+    worker = new Worker(window.webwigoAsset("js/lib/lua-worker.js"))
+    worker.addEventListener("message", receive)
+    worker.addEventListener("error", function(event) {
+      if (event.currentTarget !== worker)
+        return
+      var wasRunning = running
+      terminate()
+      // A worker that fails while warming up is tried again at Play.
+      if (wasRunning)
+        runtime.trigger("evt-luavm-error", "The Lua worker could not run the cartridge.")
+    })
+  }
+
+  // Starts the engine in its worker while the player is still choosing a
+  // cartridge, so Play only has to run the cartridge itself.
+  runtime.Warm = function(vm) {
+    if (worker)
+      return
+    createWorker()
+    worker.postMessage({ type: "warm", data: vm })
+  }
+
   runtime.Start = function(data) {
     session++
-    if (!worker) {
-      worker = new Worker(window.webwigoAsset("js/lib/lua-worker.js"))
-      worker.addEventListener("message", receive)
-      worker.addEventListener("error", function(event) {
-        if (event.currentTarget !== worker)
-          return
-        terminate()
-        runtime.trigger("evt-luavm-error", "The Lua worker could not run the cartridge.")
-      })
-    }
+    createWorker()
     running = true
     runtime.trigger("evt-luavm-starting")
     return send("start", data, false).then(function(started) {

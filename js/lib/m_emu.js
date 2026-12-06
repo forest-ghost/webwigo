@@ -66,6 +66,15 @@ define([
     return runtimeReady
   }
 
+  // Downloads and starts the Lua engine while the player is still choosing
+  // or reading a cartridge, so Play does not have to wait for it. A failed
+  // download is tried again, and reported, when Play needs it.
+  _this.Preload = function() {
+    loadRuntime().then(function(runtime) {
+      mLUA.Warm(runtime.vm)
+    }, function() {})
+  }
+
   //
   // Prints a message on browser console and notify listeners. This method is
   // called from Emscripten.

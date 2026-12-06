@@ -19,8 +19,9 @@ define([
   "text!app/tpl/load.html",
   "lib/m_rdr",
   "lib/m_url",
+  "lib/m_emu",
   "app/app0"
-], function(T, mRDR, mURL, App) {
+], function(T, mRDR, mURL, mEMU, App) {
 
   var _handle = undefined
   var _params = undefined
@@ -89,15 +90,8 @@ define([
     },
     render: function() {
       this.$el.html(this.template())
-      // iPad Safari can identify itself as a Mac in desktop browsing mode.
-      var isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-      if (isAppleMobile) {
-        // Give iOS a recognized non-media type for its Files picker even
-        // when it cannot resolve the cartridge extensions.
-        var input = this.$("#id-load-loc-inp")[0]
-        input.accept += ",application/octet-stream"
-      }
+      // startup.js adds the type iOS needs for its Files picker.
+      this.$("#id-load-loc-inp").attr("accept", window.webwigoCartridgeTypes)
       return this
     },
     load: function(uri) {
@@ -118,6 +112,7 @@ define([
     },
     // Open the browser's file chooser without showing the load panel.
     choose: function() {
+      mEMU.Preload()
       $("#id-load-loc-inp").trigger("click")
     },
     loadFile: function(file) {
@@ -136,6 +131,7 @@ define([
         this.show(false)
     },
     show: function(remote) {
+      mEMU.Preload()
       $("#id-load-err").hide()
       if (remote) {
         $("#id-load-msg").html("Loading cartridge from online provider")
@@ -163,6 +159,7 @@ define([
     },
     _read: function() {
       if (_handle != undefined) {
+        mEMU.Preload()
         var that = this
         mRDR.read(
           _handle,

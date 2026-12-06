@@ -355,6 +355,80 @@ define([
     { name: undefined  , if0name: undefined              , items: undefined }
   ]
 
+  // The Phone skin shows the main menu as a phone's home screen with two
+  // pages: app tiles, then the category list. Every cartridge starts on the
+  // tiles; after that the page in view is kept while the game runs, so
+  // coming back from a list lands on the same page.
+  function homeScreen(object) {
+    var _homePage = 0
+    var pages = object.find(".wig-home-pages")
+    var dots  = object.find(".wig-home-dots button")
+    var restoring = false
+    function current() {
+      var width = pages[0].clientWidth
+      return width ? Math.round(pages[0].scrollLeft / width) : _homePage
+    }
+    function mark(page) {
+      _homePage = page
+      dots.each(function(i) { $(this).attr("aria-current", i === page ? "true" : null) })
+    }
+    function show(page, smooth) {
+      pages[0].scrollTo({ left: page * pages[0].clientWidth, behavior: smooth ? "smooth" : "auto" })
+      mark(page)
+    }
+    // A hidden page box scrolls back to the start; that is not a page turn.
+    pages.on("scroll", function() {
+      if (pages[0].clientWidth && !restoring)
+        mark(current())
+    })
+    dots.on("click", function() { show(Number(this.dataset.page), true) })
+    // A mouse has no swipe, so dragging the page sideways turns it, as a
+    // finger would. A drag does not count as a click on the tile under it.
+    var drag = null, dragged = false
+    pages.on("pointerdown", function(event) {
+      dragged = false
+      if (event.pointerType === "mouse" && event.button === 0)
+        drag = { x: event.clientX, left: pages[0].scrollLeft }
+    })
+    pages[0].addEventListener("click", function(event) {
+      if (dragged) {
+        event.stopPropagation()
+        event.preventDefault()
+        dragged = false
+      }
+    }, true)
+    // One home screen is open at a time, so the window listeners replace
+    // those of the last one.
+    $(window).off(".wighome").on("pointermove.wighome", function(event) {
+      if (!drag) return
+      var dx = event.clientX - drag.x
+      if (Math.abs(dx) > 6 || dragged) {
+        dragged = true
+        pages.addClass("wig-home-dragging")
+        pages[0].scrollLeft = drag.left - dx
+      }
+    }).on("pointerup.wighome pointercancel.wighome", function(event) {
+      if (!drag) return
+      var dx = event.clientX - drag.x, from = Math.round(drag.left / (pages[0].clientWidth || 1))
+      drag = null
+      pages.removeClass("wig-home-dragging")
+      if (dragged)
+        show(Math.abs(dx) > 40 ? Math.max(0, Math.min(1, from + (dx < 0 ? 1 : -1))) : from, true)
+    })
+    // Back on the home screen, or after the window is resized, the page
+    // that was in view comes back.
+    function restore() {
+      if (pages[0].clientWidth && !drag) {
+        restoring = true
+        show(_homePage, false)
+        requestAnimationFrame(function() { restoring = false })
+      }
+    }
+    if (window.ResizeObserver)
+      new ResizeObserver(restore).observe(pages[0])
+    return restore
+  }
+
   function MainScreen() {
     var gobj = {
       object: $(_.template(mTPL.main_0)({ id : "id-mainscreen"})),
@@ -362,6 +436,7 @@ define([
       update: function() {
         updateCategoryBar()
         $("#id-mainscreen-items").empty()
+        var list = $("#id-mainscreen-list").empty()
         for(var i = LOCATIONSCREEN ; i <= TASKSCREEN ; i++) {
           var lst = function(v) {
             var r = []
@@ -384,7 +459,21 @@ define([
             if (_screens[event.data.screenidx].items.length > 0)
               ListScreen(event.data.screenidx)
           })
+
+          // The second page of the Phone skin's home screen: the same
+          // category as a row of the list it had before.
+          var row = $("<button type='button' class='wig-home-row'>").attr({ "data-category": i, "data-count": data.items.length })
+          var text = $("<span class='wig-home-row-text'>").append($("<span class='wig-home-row-name'>").text(data.name))
+          var names = data.items.length ? data.items.slice(0, 4) : [data.if0name]
+          names.forEach(function(name) { text.append($("<span class='wig-home-row-item'>").text(name)) })
+          row.append(text, $("<span class='wig-home-row-count'>").text(data.items.length))
+          row.on("click", { button: "#"+data.id }, function(event) {
+            $(event.data.button).trigger("click")
+          })
+          list.append(row)
         }
+        if (!gobj.onvisible)
+          gobj.onvisible = homeScreen(gobj.object)
       },
     }
 

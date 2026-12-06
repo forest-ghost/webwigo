@@ -307,7 +307,7 @@
 }
 
 /* Shortcuts on the Phone skin's home screen; css/looks.css shows them. */
-.wig-splash-apps, .wig-splash-dock { display: none; }
+.wig-splash-apps, .wig-splash-dock, .wig-home-list, .wig-home-dots { display: none; }
 
 .mobile-category-bar, .mobile-game-heading, .mobile-task-state, .mobile-row-icon.fa { display: none; }
 

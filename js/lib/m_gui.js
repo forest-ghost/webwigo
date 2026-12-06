@@ -140,7 +140,7 @@ define([
 
         mTPL.setimage(data)
 
-        MainScreen()
+        MainScreen(data.name)
 
         $("#id-splashscreen-play").click(function() {
           _this.trigger("evt-gui-play")
@@ -429,9 +429,9 @@ define([
     return restore
   }
 
-  function MainScreen() {
+  function MainScreen(name) {
     var gobj = {
-      object: $(_.template(mTPL.main_0)({ id : "id-mainscreen"})),
+      object: $(_.template(mTPL.main_0)({ id : "id-mainscreen", name: name || "" })),
       level : mSCR.LEVEL_1ST,
       update: function() {
         updateCategoryBar()

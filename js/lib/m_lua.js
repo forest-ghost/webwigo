@@ -90,7 +90,10 @@ define([], function() {
 
   runtime.Load = function() {
     if (!sourceDownload) {
-      sourceDownload = fetch(window.webwigoAsset("js/lib/lua.vm.js")).then(function(response) {
+      // startup.js may have started this download while WebWigo was loading.
+      var download = window.webwigoEngineDownload || fetch(window.webwigoAsset("js/lib/lua.vm.js"))
+      window.webwigoEngineDownload = undefined
+      sourceDownload = download.then(function(response) {
         if (!response.ok)
           throw new Error("Could not load lua.vm.js. Try Play again.")
         return response.text()

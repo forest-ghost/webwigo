@@ -40,6 +40,10 @@ define([
       this.el.hidden = false
       this.update()
 
+      // Choose file already worked while WebWigo was loading (startup.js).
+      if (window.webwigoTakeEarlyChoice(function(file) { ViewLoad().loadFile(file) }))
+        mEMU.Preload()
+
       this.listenTo(mRDR, "evt-gwx-loaded", function() {
         this.loaded = true
         this.playing = false

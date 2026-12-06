@@ -159,9 +159,10 @@
 
   /* Page two: the Phone skin's own screen as it was, grey with the white
      list, as a window that fills the page down to the dots and leaves a
-     thin edge of wallpaper around it. */
+     thin edge of wallpaper around it. The four rows share its height. */
   [data-emulator-look="phone"] #emulator-panel .wig-home-list {
-    display: block;
+    display: flex;
+    flex-direction: column;
     box-sizing: border-box;
     margin: 6px 8px 0;
     padding: 14px 12px;
@@ -174,6 +175,7 @@
     display: grid;
     grid-template-columns: 30px minmax(0, 1fr) auto;
     column-gap: 12px;
+    flex: 1 1 0;
     align-items: center;
     box-sizing: border-box;
     width: 100%;

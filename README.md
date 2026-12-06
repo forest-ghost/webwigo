@@ -39,9 +39,11 @@ rereads the local cartridge. Refreshing the browser clears the play session.
 
 ## Deploy through GitHub
 
-Vercel builds the static player from this repository. Push a feature branch
-for a preview. Updates to the production branch deploy automatically. The
-build publishes the player assets and licenses from the dist directory.
+Cloudflare Pages builds the static player from this repository. The
+production site is https://webwigo.pages.dev, built from master, and every
+other branch gets a preview such as https://sandbox.webwigo.pages.dev. The
+build runs `node tools/package-site.cjs` and publishes the player assets and
+licenses from the dist directory.
 The **Classic WebWigo** link opens a separate page built from pinned commit
 c2bc7eb. The matching GitHub source archive is cached in tools/classic/ so
 clean builds can package Classic without downloading it again.

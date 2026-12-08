@@ -1,5 +1,51 @@
-# webwigo
-webwigo - the online Wherigo (c) cartridge emulator
+# WebWigo
+
+WebWigo is an online emulator for testing Wherigo cartridges in your browser.
+Load a cartridge, walk the player around a map with simulated GPS, and watch
+how your zones, messages, inputs and timers behave, with no device and no
+install.
+
+**Try it: [webwigo.pages.dev](https://webwigo.pages.dev)**
+
+WebWigo is made for cartridge builders. It is a testing tool, not a field
+player: it does not use your real GPS and does not work offline.
+
+## Features
+
+- Plays .gwc, .gwz and .lua cartridges, loaded from your computer or a
+  `cart_url` link. GWZ archives can include extra Lua modules.
+- Simulated GPS: drag the player on the map to move. Zones show as pins, and
+  hidden zones can be shown from **Settings**.
+- Works on phones, tablets and desktops. On a phone the map fills the screen
+  and the game sits in a sheet below it; a vertical layout is in **Settings**.
+- Emulator skins (Default, Phone, GPS and Cartographer), dark mode, and metric
+  or imperial distances.
+- Builder tools in the **Tools** menu: a **Debug panel** with the Lua log
+  and errors, the cartridge **Code** view, **Reload file** to reread a
+  cartridge after an edit, and **Stop cartridge** to reset the run while
+  keeping the cartridge loaded.
+- Cartridge sounds and Garmin FDL tones play in the browser.
+- **Classic WebWigo**, the original interface, is still linked from the
+  **Settings** menu.
+
+## Using WebWigo
+
+Open the site, choose a cartridge file or drop one anywhere on the page, then
+press **Play**. The Lua engine loads in the background while you choose.
+**Simulated GPS** is on by default and sends your position to the cartridge
+when you drag the player marker.
+
+Supported cartridge audio plays from the loaded file. Use the sound button to
+mute or unmute it. If the browser blocks automatic playback, the same button
+starts the sound.
+
+When a GWZ archive holds several Lua files, WebWigo prefers a root
+`cartridge.lua` or `_cartridge.lua`. For a loose Lua source file that uses
+other Lua files, load the complete GWZ archive.
+
+OpenStreetMap tiles need internet access. Turn off **Basemap** in **Settings**
+before loading a cartridge if you want to test with a blank map and no tile
+requests. Refreshing the browser clears the play session.
 
 ## Run locally
 
@@ -14,33 +60,16 @@ python3 -m http.server 8000 --bind 127.0.0.1
 On Windows, use `py -3` in place of `python3` if you use the Python launcher.
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
 
-Select **Load** to open a .gwc, .gwz, or .lua cartridge, then press **Play**.
-The Lua engine downloads on first Play. **Simulated GPS** is on by default
-and sends your position to the cartridge when you drag the green marker.
-You can turn it off from the GPS readout.
-Supported cartridge audio plays from the loaded file in your browser. Use the
-speaker button in the toolbar to mute or unmute it. If the browser blocks
-automatic playback, the same button starts the sound.
-WebWigo also renders Garmin FDL tones locally.
-
-GWZ archives can include Lua modules alongside the main cartridge. When
-multiple Lua files are present, WebWigo prefers a root `cartridge.lua` or
-`_cartridge.lua`. For a loose Lua source file that uses other Lua files, load
-the complete GWZ archive.
+## How it is built
 
 The app runs in the browser without a build step. The page starts at
 `index.html`. Browser code is in `js/`, bundled libraries are in `lib/`, and the
-Wherigo runtime and its Lua bridge are in `lua/`. The UI uses Backbone, Leaflet 1.9.4, RequireJS 2.3.8, and JSZip 3.10.2. OpenStreetMap
-tiles require internet access. Turn off **Basemap** in **Tools** before loading
-a cartridge if you want to test with a blank map and no tile requests.
+Wherigo runtime and its Lua bridge are in `lua/`. The UI uses Backbone, Leaflet 1.9.4, RequireJS 2.3.8, and JSZip 3.10.2.
 
-**Stop** resets the current run and keeps the cartridge loaded. **Reload file**
-rereads the local cartridge. Refreshing the browser clears the play session.
+## Hosting
 
-## Deploy through GitHub
-
-Cloudflare Pages builds the static player from this repository. The
-production site is https://webwigo.pages.dev, built from master, and every
+The site is hosted on Cloudflare Pages, which builds the static player from
+this repository on every push. The production site is https://webwigo.pages.dev, built from master, and every
 other branch gets a preview such as https://sandbox.webwigo.pages.dev. The
 build runs `node tools/package-site.cjs` and publishes the player assets and
 licenses from the dist directory.
@@ -81,3 +110,9 @@ To rebuild the compiled fixtures, use both a 32-bit and a 64-bit Lua 5.1 compile
 luac -s -o tests/fixtures/media.luac tests/fixtures/media.lua
 luac64 -s -o tests/fixtures/media-64.luac tests/fixtures/media.lua
 ```
+
+## Credits and license
+
+WebWigo was created by Nicolas Bertin and is maintained and redesigned here
+by forest-ghost. Wherigo is a trademark of Groundspeak Inc. WebWigo is
+released under the GNU General Public License v3; see [LICENSE](LICENSE).

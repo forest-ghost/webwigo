@@ -516,3 +516,16 @@ html:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel > #id-emul
 html:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen .wig-splash-about > h5.wig-header:first-child { margin-top: 0; }
 html[data-emulator-look="cartographer"] #emulator-panel#emulator-panel #id-emul > #id-splashscreen:not([hidden]) { margin-top: 6px; padding-top: 8px; }
 html[data-emulator-look="gps"] #emulator-panel#emulator-panel > #id-emul:has(> #id-splashscreen:not([hidden])) { padding-top: 6px; }
+/* The cartridge's name is the start screen's heading, so it is larger there
+   and wraps rather than being cut short. */
+#emulator-panel#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar > :is(.ui-dialog-title, .mobile-title) {
+  font-size: 21px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-emulator-look="cartographer"] #emulator-panel#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar > .ui-dialog-title { font-size: 24px; }
+html[data-emulator-look="gps"] #emulator-panel#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar > .mobile-title { font-size: 18px; }
+@media (max-width: 700px) {
+  #emulator-panel#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar > .mobile-title { font-size: 23px; }
+}

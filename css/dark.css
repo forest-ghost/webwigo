@@ -39,7 +39,7 @@ html[data-theme="dark"] {
 html[data-theme="dark"], html[data-theme="dark"] body { background: var(--dk-bg); color: var(--dk-ink); }
 
 /* Toolbar and its menus. */
-html[data-theme="dark"] #header { background: #0a2f6b linear-gradient(#0a2f6b, #0b3a86); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .16); }
+html[data-theme="dark"] #header { background: #0b3a86 linear-gradient(#0b3a86, #082a63); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .16); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu {
   background: var(--dk-surface);
   border: 1px solid var(--dk-line);
@@ -72,7 +72,7 @@ html[data-theme="dark"] #id-emap .leaflet-control:not(.leaflet-control-attributi
 }
 html[data-theme="dark"] #id-emap .leaflet-bar { box-shadow: 0 0 0 1px var(--dk-line), 0 4px 12px rgba(0, 0, 0, .6); }
 html[data-theme="dark"] #id-emap .leaflet-bar a:hover { background-color: var(--dk-raise); }
-html[data-theme="dark"] #id-emap .leaflet-bar a.leaflet-disabled { color: #5a626d; }
+html[data-theme="dark"] #id-emap .leaflet-bar a.leaflet-disabled { background-color: #0d1730; color: #3a4763; }
 html[data-theme="dark"] #id-emap .leaflet-control-attribution { background: rgba(0, 0, 0, .7); color: var(--dk-muted); }
 html[data-theme="dark"] #id-emap .leaflet-control-attribution a { color: var(--dk-accent); }
 html[data-theme="dark"] #id-emap .leaflet-control-scale-line { background: rgba(0, 0, 0, .6); border-color: var(--dk-muted); color: var(--dk-ink); text-shadow: none; }
@@ -174,7 +174,7 @@ html[data-theme="dark"] #id-debug-panel { background: var(--dk-bg); box-shadow: 
 html[data-theme="dark"] #id-debug-panel header { background: var(--dk-surface); }
 
 /* Odds and ends that carry their own light colours. */
-html[data-theme="dark"] #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { background: var(--dk-surface); color: #5a626d; }
+html[data-theme="dark"] #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { background: #0d1730; color: #3a4763; }
 html[data-theme="dark"] #id-webwigo-about .modal-body { background: var(--dk-bg); }
 html[data-theme="dark"] #id-webwigo-about .close { background: var(--dk-raise); }
 html[data-theme="dark"] #id-data .thumbnail { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-ink); }

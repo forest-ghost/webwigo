@@ -831,7 +831,6 @@ for (const attribute of ["Active", "Visible"]) {
     const playerLocation = () => page.evaluate(() => new Promise(resolve => {
       require(["lib/m_gps"], gps => resolve(gps.getPlayerLocation()))
     }))
-    const start = await playerLocation()
     const locations = page.getByRole("navigation", { name: "Cartridge categories" })
       .getByRole("button", { name: "Locations" })
     const list = page.locator("#id-listscreen-items")
@@ -839,6 +838,8 @@ for (const attribute of ["Active", "Visible"]) {
     await expect(list).toContainText("Test zone")
     await expect(list).not.toContainText("Next zone")
     await expect(list).not.toContainText("Nearby only")
+    // Read the pin once the cartridge has placed it near the first zone.
+    const start = await playerLocation()
 
     // Change the next zone after the simulated GPS accuracy has settled.
     await expect(message(page)).toContainText("Continue route", { timeout: 9000 })
@@ -913,7 +914,9 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await expect(page.locator("#id-stop-cartridge")).toBeHidden()
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Stop cartridge" }).click()
-  await expect(page.getByRole("button", { name: "Play cartridge" })).toBeVisible()
+  // Play is on the start card only, not in the toolbar.
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  await expect(page.locator("#id-tab-btn-playstop")).toBeHidden()
 })
 
 test("a popup triggered by a hidden zone shows no heading", async ({ page }) => {
@@ -1643,7 +1646,9 @@ test("the Shortcut bar setting brings back the icon row on desktop only", async 
   })
   await expect(page.locator("#id-splashscreen-play")).toBeVisible()
   await expect(bar.getByRole("button", { name: "Cartridge info" })).toBeEnabled()
-  await bar.getByRole("button", { name: "Play cartridge" }).click()
+  // The bar has no Play: the start card starts the cartridge, then the bar shows Stop.
+  await expect(bar.getByRole("button", { name: "Play cartridge" })).toBeHidden()
+  await page.locator("#id-splashscreen-play").click()
   await expect(bar.getByRole("button", { name: "Stop cartridge" })).toBeVisible()
   await bar.getByRole("button", { name: "Code" }).click()
   await expect(page.locator("#section-code")).toHaveClass(/active/)
@@ -1725,7 +1730,7 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await toggle.click()
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
   await expect(root).toHaveAttribute("data-theme", "dark")
-  await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(10, 47, 107)")
+  await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(11, 58, 134)")
   await expect(page.locator("#emulator-panel")).toHaveCSS("background-color", "rgb(18, 31, 61)")
   // The main action is a white button; nothing in the toolbar is orange.
   await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 255, 255)")
@@ -1772,8 +1777,8 @@ test("Escape keeps the Emulator, which is titled with the cartridge name", async
   await page.locator("#id-splashscreen-play").focus()
   await page.keyboard.press("Escape")
   await expect(panel).toBeVisible()
-  // The toolbar names Play as it names Load.
-  expect(await page.locator("#id-tab-btn-playstop").evaluate(button => getComputedStyle(button, "::after").content)).toBe('"Play"')
+  // Play is on the start card only; the toolbar shows no Play button.
+  await expect(page.locator("#id-tab-btn-playstop")).toBeHidden()
 })
 
 test("before a cartridge is loaded the phone menu opens on Settings", async ({ page }) => {
@@ -2218,4 +2223,26 @@ test("Choose file works while WebWigo is still loading and the file opens once i
   await page.locator("#id-splashscreen-play").click()
   await expect(page.locator("#id-splashscreen-play")).toBeHidden()
   expect(engine).toHaveLength(1)
+})
+
+test("the green pin lifted by a drag stays inside its picture, so its top is not cut off", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  const player = page.locator('.player-pin[aria-label="Player"]')
+  await page.waitForTimeout(1100)
+  const box = await player.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2 + 30, { steps: 5 })
+  await expect(player).toHaveClass(/player-lifted/)
+  await page.waitForTimeout(300)
+  const room = await player.evaluate(el => {
+    const svg = el.querySelector("svg").getBoundingClientRect()
+    const body = el.querySelector(".player-body").getBoundingClientRect()
+    return { top: body.top - svg.top, bottom: svg.bottom - body.bottom }
+  })
+  await page.mouse.up()
+  expect(room.top).toBeGreaterThan(3)
+  expect(room.bottom).toBeGreaterThan(3)
 })

@@ -74,7 +74,8 @@ body {
 #header {
     position  : fixed;
     width     : 100%;
-    background: var(--webwigo-blue);
+    /* Cobalt gradient, the same blues as the app icon. */
+    background: #1a6ee0 linear-gradient(#1a6ee0, #0b4aa6);
     z-index   : 9;
     box-sizing: border-box;
     padding-inline-end: clamp(12px, 1.5vw, 28px);
@@ -195,15 +196,20 @@ li > a {
 
 .toolbar-brand {
     font-family: Inter, Arial, sans-serif;
-    font-weight: 500;
+    font-weight: 900;
     display: flex;
     align-items: center;
-    gap: 2px;
-    /* Center the 30px pin above the map zoom control at x = 28.5px. */
-    margin: 0 8px 0 13.5px;
+    gap: 8px;
+    /* Center the pin (its point, not its shadow) above the map zoom control at x = 28.5px. */
+    margin: 0 8px 0 17px;
     color: white;
-    font-size: 18px;
+    font-size: 20px;
+    letter-spacing: -0.2px;
     white-space: nowrap;
+    /* Same outline and offset shadow as the pin, so the logo reads on light and dark bars. */
+    -webkit-text-stroke: 1.5px #062b66;
+    paint-order: stroke fill;
+    text-shadow: 1.2px 1.2px 0 #062b66;
 }
 
 #id-tab-load-toaster {
@@ -466,6 +472,10 @@ li > a {
     pointer-events: auto;
 }
 
+/* Play is on the cartridge's start card only. The toolbar (and the shortcut
+   bar) shows the button just while a cartridge runs, as Stop. */
+#header #menu-left:not(.cartridge-running) > .desktop-play-action,
+#header:not(:has(#menu-left.cartridge-running)) #menu-shortcuts > li:has(> [data-shortcut="#id-tab-btn-playstop"]) { display: none !important; }
 #header .menu > .desktop-play-action:has(button:disabled),
 #header .toolbar-dropdown .dropdown-menu .compact-run-action { display: none; }
 .mobile-menu-icon.fa, #header .menu > .return-to-map { display: none; }
@@ -839,7 +849,8 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   #id-emap .leaflet-top.leaflet-left .leaflet-control-zoom a + a { border-radius: 0 0 22px 22px; border-top: 1px solid #e3e8ef; }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a:hover { background: #eef2f8; }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
-  #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { color: #a9b5c5; background: white; }
+  /* At the closest or farthest zoom the button that can go no further is greyed out. */
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { color: #c3ccd8; background: #eef1f5; cursor: not-allowed; }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a .fa { font-size: 19px; }
   #id-emap .map-action-label { left: auto; right: calc(100% + 8px); border-radius: 8px; font-size: 14px; }
 
@@ -934,8 +945,12 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-webwigo-about .modal-body a { color: var(--webwigo-blue); font-weight: 600; }
 
 /* The player marker. */
-.leaflet-marker-icon.player-pin { background: none; border: 0; cursor: grab; filter: drop-shadow(0 2px 3px #0b142255); }
-.leaflet-marker-icon.player-pin svg { display: block; overflow: visible; }
+.leaflet-marker-icon.player-pin { background: none; border: 0; cursor: grab; }
+/* The picture reaches 17px above and below the marker (js/app/emap.js),
+   so the lifted pin and its shadow stay inside it. Only the marker's own box
+   and the drop itself take clicks, not the spare room. */
+.leaflet-marker-icon.player-pin svg { display: block; margin-top: -17.45px; filter: drop-shadow(0 2px 3px #0b142255); pointer-events: none; }
+.leaflet-marker-icon.player-pin .player-body { pointer-events: visiblePainted; }
 .leaflet-marker-icon.player-pin:focus-visible { outline: 2px solid var(--webwigo-blue, #0f59c1); outline-offset: 2px; border-radius: 8px; }
 
 /* Zone pins (js/app/zonepins.js): a blue flag pin with the zone's name under

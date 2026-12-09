@@ -212,12 +212,14 @@ define([
       draggable   : true,
       zIndexOffset: 1000,
       // A green drop with a white border and the walker inside; the tip of
-      // the drop is the player's position.
+      // the drop is the player's position. The picture is taller than the
+      // marker, with room above for the pin to lift while it is dragged, so
+      // nothing is drawn outside the picture and its top is never cut off.
       icon        : L.divIcon({
         className : "player-pin",
         iconSize  : [48, 50],
         iconAnchor: [24, 43.6],
-        html      : '<svg viewBox="-22 -40 44 46" width="48" height="50" aria-hidden="true" focusable="false">' +
+        html      : '<svg viewBox="-22 -56 44 78" width="48" height="85.09" aria-hidden="true" focusable="false">' +
           '<ellipse cy="1.5" rx="7" ry="2.4" fill="#0004"/>' +
           '<g class="player-body"><path d="M0,-34a13,13 0 0 0 -13,13c0,9.5 13,21 13,21s13,-11.5 13,-21a13,13 0 0 0 -13,-13z" fill="#58c043" stroke="#fff" stroke-width="2.4"/>' +
           '<circle cy="-25" r="3.2" fill="#fff"/><path d="M-5.5,-14.5c0,-4 2.5,-6 5.5,-6s5.5,2 5.5,6z" fill="#fff"/></g></svg>'

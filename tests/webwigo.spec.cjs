@@ -1541,16 +1541,21 @@ test("Settings switches the emulator skin and remembers it", async ({ page }) =>
   await expect(root).toHaveAttribute("data-emulator-look", "cartographer")
 })
 
-test("the poster picture is the same size as a message picture, never stretched", async ({ page }) => {
+test("the poster picture fills the width even when it is smaller", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await page.reload({ waitUntil: "networkidle" })
     await load(page, "Curse.gwz", fixture("cartridges/Curse.gwz"))
     const poster = page.locator("#id-splashscreen-img")
     await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
-    // The Curse poster is 230 pixels wide, smaller than either screen.
-    const size = await poster.evaluate(image => [image.getBoundingClientRect().width, image.naturalWidth])
-    expect(Math.abs(size[0] - size[1])).toBeLessThan(1)
+    // The Curse poster is 230 pixels wide, smaller than either screen, and
+    // still runs across the whole poster screen at its own shape.
+    const [width, height, natural, naturalHeight, across] = await poster.evaluate(image => [
+      image.getBoundingClientRect().width, image.getBoundingClientRect().height,
+      image.naturalWidth, image.naturalHeight, image.parentElement.clientWidth])
+    expect(natural).toBeLessThan(width)
+    expect(Math.abs(width - across)).toBeLessThan(2)
+    expect(Math.abs(height / width - naturalHeight / natural)).toBeLessThan(0.02)
   }
 })
 
@@ -1802,7 +1807,7 @@ test("the Emulator steps aside on the Code page and returns with the map", async
   await expect(panel).toBeVisible()
 })
 
-test("the vertical layout shows the poster at message size with Play along the bottom", async ({ page }) => {
+test("the vertical layout shows the poster full width with Play along the bottom", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 })
   await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
@@ -1811,10 +1816,12 @@ test("the vertical layout shows the poster at message size with Play along the b
   await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
   const picture = await poster.boundingBox()
   const scroller = await page.locator("#id-splashscreen-description").boundingBox()
-  // The picture sits at the top of the text, which scrolls, at its own size
-  // like a message picture.
   expect(picture.y).toBeGreaterThanOrEqual(scroller.y)
-  expect(picture.width).toBeLessThanOrEqual(await poster.evaluate(image => image.naturalWidth) + 1)
+  // It comes after the description and scrolls with it, at most half the
+  // screen tall.
+  expect(picture.height).toBeLessThanOrEqual(664 * 0.45 + 1)
+  // The picture fills the width, as in the official player.
+  expect(Math.abs(picture.width - await poster.evaluate(image => image.parentElement.clientWidth))).toBeLessThan(2)
   const play = await page.locator("#id-splashscreen-play").boundingBox()
   const panel = await page.locator("#emulator-panel").boundingBox()
   expect(panel.y + panel.height - (play.y + play.height)).toBeLessThan(24)

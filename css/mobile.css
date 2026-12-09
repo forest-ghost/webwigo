@@ -226,15 +226,10 @@
   #emulator-panel :is(.wig-list-item, .wig-btn-large):focus-visible { box-shadow: var(--phone-card-shadow), 0 0 0 3px var(--webwigo-blue-ring); }
   #emulator-panel .wig-btn + .wig-btn { margin-top: 9px; }
 
-  /* Rows: a bold name, a soft second line and a distance chip. */
+  /* Rows: a bold name, and a soft second line. */
   #emulator-panel .wig-list-item { min-height: 62px; gap: 12px; text-decoration: none !important; }
   #emulator-panel .wig-list-name { color: #14315a; font-size: 16px; font-weight: 600; }
   #emulator-panel .wig-list-description { color: #6a7a8f; font-size: 13.5px; }
-  #emulator-panel .wig-list-routing { flex: none; padding: 3px 9px; border-radius: 12px; background: var(--webwigo-blue-tint); color: var(--webwigo-blue-text); font-size: 12px; font-weight: 700; }
-  #emulator-panel .wig-list-routing img { display: none; }
-  #emulator-panel .wig-list-routing p { font-size: 12px !important; }
-  #emulator-panel .wig-list-routing:has(.wig-arrived) { background: #e6f5eb; color: #1b7a3d; }
-  #emulator-panel .wig-list-routing .wig-arrived { display: none; }
   #emulator-panel .mobile-task-state { padding: 4px 11px; background: #e6f5eb; color: #1b7a3d; font-size: 13px; font-weight: 700; }
   /* An empty list is a quiet line, not a row. */
   #emulator-panel #id-listscreen-items:not(:has(*)) { padding: 28px 12px; color: #6a7a8f; font-size: 15px; text-align: center; }

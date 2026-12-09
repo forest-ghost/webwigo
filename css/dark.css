@@ -153,7 +153,7 @@ html[data-theme="dark"] #emulator-panel > .wig-scroll-cue { background: linear-g
 html[data-theme="dark"] #emulator-panel > .wig-scroll-cue span { background: var(--dk-raise); color: var(--dk-ink); box-shadow: 0 0 0 1px var(--dk-line); }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-category-bar { background: var(--dk-surface); border-color: var(--dk-line); box-shadow: none; }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-category-bar button { background: none; color: var(--dk-muted); }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.mobile-row-icon.fa, .wig-list-routing) { background: rgba(134, 184, 255, .16); color: var(--dk-accent); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-row-icon.fa { background: rgba(134, 184, 255, .16); color: var(--dk-accent); }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-player-toggle { background: var(--dk-surface); color: var(--dk-ink); }
 html[data-theme="dark"] .emulator-dialog.ui-dialog { border-color: var(--dk-line); }
 

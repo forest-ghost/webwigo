@@ -342,6 +342,78 @@ test("a zone's proximity fires on the way in, before OnEnter, not only on the wa
   await expect(popup(page)).toHaveCount(0)
 })
 
+test("Locations rows show the distance and an arrow that turns toward the zone as the player moves", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("webwigo-distance-units", "metric"))
+  await page.reload({ waitUntil: "networkidle" })
+  await open(page, "arrow.lua", [
+    'require "Wherigo"',
+    "local cart = Wherigo.ZCartridge()",
+    "cart.Name = 'Arrow'",
+    "cart.StartingLocation = Wherigo.ZonePoint(-0.0003, 0.0002, 0)",
+    "local zone = Wherigo.Zone(cart)",
+    "zone.Name = 'Wide zone'",
+    "zone.Active = true",
+    "zone.Visible = true",
+    "zone.ProximityRange = Wherigo.Distance(8, 'm')",
+    "zone.DistanceRange = Wherigo.Distance(-1, 'm')",
+    "zone.OriginalPoint = Wherigo.ZonePoint(0.00005, 0.0002, 0)",
+    "zone.Points = {",
+    "  Wherigo.ZonePoint(0, 0, 0), Wherigo.ZonePoint(0, 0.0004, 0),",
+    "  Wherigo.ZonePoint(0.0001, 0.0004, 0), Wherigo.ZonePoint(0.0001, 0, 0)",
+    "}",
+    "return cart",
+  ].join("\n"))
+  await play(page).click()
+  await expect(page.locator("#id-tab-btn-playstop")).toHaveAttribute("aria-label", "Stop cartridge")
+  const walk = position => page.evaluate(position => new Promise(resolve => {
+    window.require(["lib/m_map"], map => {
+      map.setPlayerLocation(position)
+      resolve()
+    })
+  }), position)
+  const row = page.locator("#id-listscreen-items-0")
+  const route = row.locator(".wig-route")
+  const arrow = route.locator(".wig-route-arrow")
+  // The angle the arrow is drawn at, clockwise from straight up (north).
+  const angle = () => arrow.evaluate(svg => {
+    const m = new DOMMatrix(getComputedStyle(svg).transform)
+    return Math.round((Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360)
+  })
+
+  // South of the zone: the arrow points up, and sits right of the name.
+  await page.locator("#id-mainscreen-items-1").click()
+  await expect(route).toBeVisible()
+  await walk({ lat: -0.0004, lng: 0.0002 })
+  await expect(route).toBeVisible()
+  await expect(route.locator(".wig-route-distance")).toHaveText("44m")
+  await expect(route).toHaveAttribute("aria-label", "44m to the north")
+  expect(await angle()).toBe(0)
+  const name = await row.locator(".wig-list-name").boundingBox()
+  const box = await route.boundingBox()
+  expect(box.x).toBeGreaterThanOrEqual(name.x + name.width)
+  expect(await arrow.evaluate(svg => getComputedStyle(svg).fill)).toBe("rgb(17, 17, 17)")
+
+  // West of it: the open list follows, and the arrow now points right.
+  await walk({ lat: 0.00005, lng: -0.0003 })
+  await expect(route.locator(".wig-route-distance")).toHaveText("33m")
+  expect(await angle()).toBe(90)
+
+  // Inside: a tick in place of the arrow.
+  await walk({ lat: 0.00005, lng: 0.0002 })
+  await expect(route).toHaveAttribute("aria-label", "You are here")
+  await expect(route.locator(".wig-arrived")).toBeVisible()
+  await expect(arrow).toHaveCount(0)
+
+  // A phone shows the same, and light ink on dark rows.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await walk({ lat: -0.0004, lng: 0.0002 })
+  await expect(route.locator(".wig-route-distance")).toHaveText("44m")
+  await expect(route).toBeVisible()
+  expect(await angle()).toBe(0)
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"))
+  expect(await arrow.evaluate(svg => getComputedStyle(svg).fill)).toBe("rgb(242, 245, 250)")
+})
+
 test("the player starts 100 feet outside the first active zone, on the side of the starting location", async ({ page }) => {
   // The first zone is inactive, so the pin goes by the second. The starting
   // location is far to the east of it.

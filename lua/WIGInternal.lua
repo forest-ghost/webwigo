@@ -319,9 +319,18 @@ function toObject(item, routing)
   }
   if routing then -- Zones and Objects
     local src = Player.ObjectLocation
-    local dst = item:GetObjectLocation()
-    if dst then
-      d, b = Wherigo.VectorToPoint(src, dst)
+    local d, b
+    if item.ClassName == "Zone" and item.Points and #item.Points > 0 then
+      -- Measured from where the player is now to the nearest edge. The
+      -- zone's own nearest point is one move behind when this runs.
+      d, b = Wherigo.VectorToZone(src, item)
+    else
+      local dst = item:GetObjectLocation()
+      if dst then
+        d, b = Wherigo.VectorToPoint(src, dst)
+      end
+    end
+    if d then
       obj.distance = d:GetValue("m")
       obj.bearing  = b
     end

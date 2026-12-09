@@ -64,24 +64,9 @@ html[data-theme="dark"] .zone-hidden .zone-name { color: #ff9a8f; }
 #id-detailscreen > .wig-text { margin-bottom: 20px; }
 
 @media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
-  /* List rows in the window: icon, name, and the distance as a small pill
-     on the right, as the phone has them. */
+  /* List rows in the window: icon and name; the arrow and distance on
+     the right are styled at the end of this file. */
   #emulator-panel .wig-list-item { gap: 12px; padding: 10px 14px; min-height: 62px; }
-  #emulator-panel .wig-list-routing {
-    order: 3;
-    flex: none;
-    margin-left: auto;
-    padding: 3px 10px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--emu-chip-bg, var(--webwigo-blue)) 12%, transparent);
-    color: var(--emu-block-ink);
-    font-size: 12px;
-    font-weight: 700;
-  }
-  #emulator-panel .wig-list-routing > div { display: flex; align-items: center; gap: 5px; }
-  #emulator-panel .wig-list-routing img { width: 12px; height: 12px; }
-  #emulator-panel .wig-list-routing p { font-size: 12px !important; }
-  #emulator-panel .wig-list-routing .wig-arrived { font-size: 12px; }
   #emulator-panel .wig-list-name { font-weight: 600; }
 
   /* Default skin: round blue icons, the phone's type sizes, and Back in the
@@ -89,7 +74,6 @@ html[data-theme="dark"] .zone-hidden .zone-name { color: #ff9a8f; }
   [data-emulator-look="default"] #emulator-panel .mobile-row-icon.fa { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--emu-chip-bg); color: var(--emu-chip-ink); font-size: 17px; }
   [data-emulator-look="default"] #emulator-panel .wig-list-item + .wig-list-item { margin-top: 9px; }
   [data-emulator-look="default"] #emulator-panel .wig-list-name { font-size: 15.5px; }
-  [data-emulator-look="default"] #emulator-panel .wig-list-routing:has(.wig-arrived) { background: #e6f5eb; color: #1b7a3d; }
   [data-emulator-look="default"]:not([data-desktop-layout="sheet"]) #emulator-panel .window-back:not([hidden]) {
     display: grid;
     place-items: center;
@@ -170,8 +154,6 @@ html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-pan
 html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel#emulator-panel #id-getinput .wig-input-actions button { background: var(--webwigo-blue) !important; border-color: var(--webwigo-blue) !important; color: #fff !important; }
 html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-item:is(:hover, :focus-visible) { background: #2c2c2e !important; }
 html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-item :is(p, span) { color: inherit; }
-html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-routing { background: rgba(26, 110, 224, .24); color: var(--webwigo-blue-light); }
-html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-list-routing:has(.wig-arrived) { background: rgba(48, 209, 88, .18); color: #5ee08a; }
 html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .mobile-task-state { background: rgba(48, 209, 88, .18); color: #5ee08a; }
 html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel #id-detailscreen-items .wig-btn { background: #1c1c1e; border-color: #38383a; color: var(--webwigo-blue-light); }
 html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel .wig-input { background: #1c1c1e; border-color: #38383a; color: #f5f5f7; }
@@ -197,7 +179,6 @@ html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.mobile-ti
 html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-btn-large .wig-cell:last-child { color: #93a1b3; }
 html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.wig-list-item, #id-listscreen-back, #id-messagebox button + button, #id-detailscreen-items .wig-btn):not(.gps-sel) { background: #161d27 !important; border-color: #2a3442 !important; color: #e6edf5 !important; }
 html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-list-item :is(p, span) { color: inherit; }
-html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-list-item:not(.gps-sel) .wig-list-routing { background: rgba(134, 184, 255, .16); color: var(--webwigo-blue-light); }
 html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel .wig-input { background: #161d27; border-color: #2a3442; color: #e6edf5; }
 html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel :is(.wig-message-more, .wig-message-actions) { background: #0e141b; border-color: #2a3442; color: #93a1b3; }
 html[data-theme="dark"][data-emulator-look="gps"] #emulator-panel > .wig-scroll-cue { background: linear-gradient(to bottom, transparent, rgba(14, 20, 27, .94) 55%); }
@@ -528,4 +509,31 @@ html[data-emulator-look="cartographer"] #emulator-panel#emulator-panel:has(#id-s
 html[data-emulator-look="gps"] #emulator-panel#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar > .mobile-title { font-size: 18px; }
 @media (max-width: 700px) {
   #emulator-panel#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar > .mobile-title { font-size: 23px; }
+}
+
+/* Locations rows: on the right, a plain arrow that points from the player
+   toward the zone (up is north) over the distance, as Wherigo players list
+   them. Black on light rows, near white on dark ones. */
+#emulator-panel .wig-list-item .wig-list-routing {
+  --route-ink: #111;
+  order: 3;
+  flex: none;
+  min-width: 46px;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--route-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+#emulator-panel .wig-route { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+#emulator-panel .wig-route-arrow { display: block; width: 24px; height: 24px; fill: var(--route-ink); }
+#emulator-panel .wig-route-distance { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#emulator-panel .wig-route .wig-arrived { display: block; height: 24px; color: #1b7a3d; font-size: 22px; line-height: 24px; }
+html[data-theme="dark"]:not([data-emulator-look="cartographer"]) #emulator-panel .wig-list-item:not(.gps-sel) .wig-list-routing { --route-ink: #f2f5fa; }
+html[data-theme="dark"]:not([data-emulator-look="cartographer"]) #emulator-panel .wig-list-item:not(.gps-sel) .wig-route .wig-arrived { color: #7fd99c; }
+@media (prefers-reduced-motion: no-preference) {
+  #emulator-panel .wig-route-arrow { transition: transform .2s ease; }
 }

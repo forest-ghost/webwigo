@@ -1,8 +1,8 @@
-<div>
+<span class="wig-route<% if (here) { %> wig-route-here<% } %>" role="img" aria-label="<%- here ? "You are here" : distance + " to the " + direction.toLowerCase() %>">
 <% if (!here) { %>
-  <img style="<%= bearing %>;" src="js/lib/bearing.png"/>
+  <svg class="wig-route-arrow" viewBox="0 0 24 24" aria-hidden="true" style="<%= bearing %>"><path d="M12 2.5 19.5 11.5H14.6V21.5H9.4V11.5H4.5Z"/></svg>
 <% } else { %>
-  <i class="fa fa-check wig-arrived" role="img" aria-label="You are here"></i>
+  <i class="fa fa-check wig-arrived" aria-hidden="true"></i>
 <% } %>
-	<p style="font-size: 1em;" class="text-center"><%= distance %></p>
-</div>
+  <span class="wig-route-distance" aria-hidden="true"><%= distance %></span>
+</span>

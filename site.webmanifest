@@ -7,12 +7,12 @@
   "background_color": "#ffffff",
   "icons": [
     {
-      "src": "img/webwigo-192.png",
+      "src": "img/webwigo-app-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "img/webwigo-512.png",
+      "src": "img/webwigo-app-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

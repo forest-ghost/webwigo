@@ -1730,7 +1730,7 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await toggle.click()
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
   await expect(root).toHaveAttribute("data-theme", "dark")
-  await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(10, 47, 107)")
+  await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(11, 58, 134)")
   await expect(page.locator("#emulator-panel")).toHaveCSS("background-color", "rgb(18, 31, 61)")
   // The main action is a white button; nothing in the toolbar is orange.
   await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 255, 255)")

@@ -58,6 +58,14 @@ body {
 }
 
 /* Toolbar */
+/* Nunito Black for the WebWigo wordmark only: a tiny file holding just the letters W, e, b, i, g, o. */
+@font-face {
+    font-family: "Nunito Wordmark";
+    src: url("../lib/fonts/nunito-black-webwigo.woff2") format("woff2");
+    font-weight: 900;
+    font-display: block;
+}
+
 @font-face {
     font-family: Inter;
     src: url("../lib/fonts/InterVariable.woff2") format("woff2");
@@ -219,7 +227,7 @@ li > a {
 #id-tab-gpsr-toaster { font-variant-numeric: tabular-nums; }
 
 .toolbar-brand {
-    font-family: Inter, Arial, sans-serif;
+    font-family: "Nunito Wordmark", Inter, Arial, sans-serif;
     font-weight: 900;
     display: flex;
     align-items: center;
@@ -227,13 +235,12 @@ li > a {
     /* Center the pin (its point, not its shadow) above the map zoom control at x = 28.5px. */
     margin: 0 8px 0 17px;
     color: white;
-    font-size: 20px;
-    letter-spacing: -0.2px;
+    font-size: 21px;
     white-space: nowrap;
-    /* Same outline and offset shadow as the pin, so the logo reads on light and dark bars. */
-    -webkit-text-stroke: 1.5px var(--webwigo-navy);
+    /* Same outline and offset shadow as the pin, so the word and pin read as one mark on light and dark bars. */
+    -webkit-text-stroke: 1px var(--webwigo-navy);
     paint-order: stroke fill;
-    text-shadow: 1.2px 1.2px 0 var(--webwigo-navy);
+    text-shadow: 1.3px 1.3px 0 var(--webwigo-navy);
 }
 
 #id-tab-load-toaster {

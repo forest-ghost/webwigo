@@ -492,3 +492,9 @@ html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-
 @media (prefers-reduced-motion: no-preference) {
   #id-splashscreen-play:disabled span:not([hidden])::before { animation: polish-spin .7s linear infinite; }
 }
+
+/* The start screen centres the cartridge's name in its title bar. */
+#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar > :is(.ui-dialog-title, .mobile-title) {
+  margin-inline: auto;
+  text-align: center;
+}

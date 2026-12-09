@@ -277,3 +277,37 @@ test("a zone's proximity fires on the way in, before OnEnter, not only on the wa
   await popup(page).getByRole("button", { name: "Ok" }).click()
   await expect(popup(page)).toContainText("Approaching the zone")
 })
+
+test("the player starts 100 feet outside the first active zone, on the side of the starting location", async ({ page }) => {
+  // The first zone is inactive, so the pin goes by the second. The starting
+  // location is far to the east of it.
+  await open(page, "first-zone.lua", [
+    'require "Wherigo"',
+    "local cart = Wherigo.ZCartridge()",
+    "cart.Name = 'First zone'",
+    "cart.StartingLocation = Wherigo.ZonePoint(0.00005, 0.01, 0)",
+    "local function box(name, active, lat, lng)",
+    "  local zone = Wherigo.Zone(cart)",
+    "  zone.Name = name",
+    "  zone.Active = active",
+    "  zone.Visible = true",
+    "  zone.Points = {",
+    "    Wherigo.ZonePoint(lat, lng, 0), Wherigo.ZonePoint(lat, lng + 0.0004, 0),",
+    "    Wherigo.ZonePoint(lat + 0.0001, lng + 0.0004, 0), Wherigo.ZonePoint(lat + 0.0001, lng, 0)",
+    "  }",
+    "end",
+    "box('Not yet', false, 0.01, 0.01)",
+    "box('First stage', true, 0, 0)",
+    "function cart:OnStart() Wherigo.MessageBox{Text = 'Cartridge started'} end",
+    "return cart",
+  ].join("\n"))
+  await play(page).click()
+  await expect(popup(page)).toContainText("Cartridge started")
+  const pin = await page.evaluate(() => new Promise(resolve => {
+    window.require(["lib/m_gps"], gps => resolve({ ...gps.getPlayerLocation() }))
+  }))
+  // East edge at lng 0.0004; 30.48 m further east is about 0.000274 degrees.
+  expect(pin.lat).toBeCloseTo(0.00005, 6)
+  expect((pin.lng - 0.0004) * 111320).toBeGreaterThan(30.4)
+  expect((pin.lng - 0.0004) * 111320).toBeLessThan(31.5)
+})

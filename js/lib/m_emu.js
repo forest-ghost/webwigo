@@ -198,7 +198,7 @@ define([
           !Number.isFinite(lat) || !Number.isFinite(lng))
         mLUA.Call("JS2LUA_SetStartingLocation", loc.lat, loc.lng)
       else
-        loc = { lat: lat, lng: lng }
+        loc = mMAP.StartNearFirstZone({ lat: lat, lng: lng }) || { lat: lat, lng: lng }
 
       mMAP.Start(loc)
 

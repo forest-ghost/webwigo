@@ -831,7 +831,6 @@ for (const attribute of ["Active", "Visible"]) {
     const playerLocation = () => page.evaluate(() => new Promise(resolve => {
       require(["lib/m_gps"], gps => resolve(gps.getPlayerLocation()))
     }))
-    const start = await playerLocation()
     const locations = page.getByRole("navigation", { name: "Cartridge categories" })
       .getByRole("button", { name: "Locations" })
     const list = page.locator("#id-listscreen-items")
@@ -839,6 +838,8 @@ for (const attribute of ["Active", "Visible"]) {
     await expect(list).toContainText("Test zone")
     await expect(list).not.toContainText("Next zone")
     await expect(list).not.toContainText("Nearby only")
+    // Read the pin once the cartridge has placed it near the first zone.
+    const start = await playerLocation()
 
     // Change the next zone after the simulated GPS accuracy has settled.
     await expect(message(page)).toContainText("Continue route", { timeout: 9000 })

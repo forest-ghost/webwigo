@@ -21,7 +21,7 @@
      under a message or the tabs while the browser bars settle. */
   :root:not([data-mobile-layout="vertical"]) #emulator-panel { box-shadow: 0 -4px 18px #16324c26, 0 120px 0 0 #f1f4f8; }
   :root:not([data-mobile-layout="vertical"]) #emulator-panel:has(#id-emul > :is(#id-mainscreen,#id-listscreen,#id-detailscreen):not([hidden])) {
-    box-shadow: 0 -4px 18px #16324c26, 0 120px 0 0 var(--webwigo-blue);
+    box-shadow: 0 -4px 18px #16324c26, 0 120px 0 0 var(--webwigo-bar-bottom);
   }
 
   /* Title bar: handle on its own row, then Back, the screen name and Map. */
@@ -64,7 +64,7 @@
     padding: 0 6px 0 0;
     border: 0;
     background: transparent;
-    color: var(--webwigo-blue);
+    color: var(--webwigo-blue-text);
     font: 16px/22px Arial, sans-serif;
     white-space: nowrap;
   }
@@ -105,10 +105,10 @@
     min-height: 34px;
     margin-left: auto;
     padding: 0 10px;
-    border: 1px solid #c3d3e6;
+    border: 1px solid var(--webwigo-blue-line);
     border-radius: 17px;
     background: white;
-    color: var(--webwigo-blue);
+    color: var(--webwigo-blue-text);
     font: 700 14px/20px Arial, sans-serif;
   }
 
@@ -139,7 +139,7 @@
     padding: 0 4px;
     border-radius: 9px;
     background: white;
-    color: var(--webwigo-blue);
+    color: var(--webwigo-blue-text);
     font: 700 11px/18px Arial, sans-serif;
   }
 
@@ -153,12 +153,12 @@
     background: white;
     box-shadow: var(--phone-card-shadow);
   }
-  #emulator-panel .wig-list-item:is(:focus-visible, :active) { background: #e7f0fd; }
+  #emulator-panel .wig-list-item:is(:focus-visible, :active) { background: var(--webwigo-blue-tint); }
   #emulator-panel :is(#id-detailscreen-items, #id-getinput) .wig-btn,
   #emulator-panel #id-messagebox button + button {
     border: 0;
     background: white;
-    color: var(--webwigo-blue);
+    color: var(--webwigo-blue-text);
     box-shadow: var(--phone-card-shadow);
   }
 
@@ -222,15 +222,15 @@
     text-decoration: none !important;
   }
   #emulator-panel .wig-btn:focus { outline: 0; text-decoration: none !important; }
-  #emulator-panel .wig-btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px #0f59c140; }
-  #emulator-panel :is(.wig-list-item, .wig-btn-large):focus-visible { box-shadow: var(--phone-card-shadow), 0 0 0 3px #0f59c140; }
+  #emulator-panel .wig-btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--webwigo-blue-ring); }
+  #emulator-panel :is(.wig-list-item, .wig-btn-large):focus-visible { box-shadow: var(--phone-card-shadow), 0 0 0 3px var(--webwigo-blue-ring); }
   #emulator-panel .wig-btn + .wig-btn { margin-top: 9px; }
 
   /* Rows: a bold name, a soft second line and a distance chip. */
   #emulator-panel .wig-list-item { min-height: 62px; gap: 12px; text-decoration: none !important; }
   #emulator-panel .wig-list-name { color: #14315a; font-size: 16px; font-weight: 600; }
   #emulator-panel .wig-list-description { color: #6a7a8f; font-size: 13.5px; }
-  #emulator-panel .wig-list-routing { flex: none; padding: 3px 9px; border-radius: 12px; background: #e7f0fd; color: var(--webwigo-blue); font-size: 12px; font-weight: 700; }
+  #emulator-panel .wig-list-routing { flex: none; padding: 3px 9px; border-radius: 12px; background: var(--webwigo-blue-tint); color: var(--webwigo-blue-text); font-size: 12px; font-weight: 700; }
   #emulator-panel .wig-list-routing img { display: none; }
   #emulator-panel .wig-list-routing p { font-size: 12px !important; }
   #emulator-panel .wig-list-routing:has(.wig-arrived) { background: #e6f5eb; color: #1b7a3d; }
@@ -313,7 +313,7 @@
     text-align: left;
     text-decoration: none !important;
   }
-  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-btn-large, .mobile-map-row):is(:hover, :focus-visible, :active) { background: #e3edfa !important; }
+  [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-btn-large, .mobile-map-row):is(:hover, :focus-visible, :active) { background: var(--webwigo-blue-tint) !important; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-btn-large > .wig-table { display: block; width: 100%; }
   [data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel .wig-btn-large .wig-row {
     display: grid;
@@ -373,8 +373,8 @@
     margin: 0;
     padding: 0 8px;
     border-radius: 13px;
-    background: #e7f0fd;
-    color: var(--webwigo-blue);
+    background: var(--webwigo-blue-tint);
+    color: var(--webwigo-blue-text);
     font: 700 14px/26px Arial, sans-serif;
     text-align: center;
   }
@@ -539,7 +539,7 @@
     text-decoration: none;
   }
   #header .toolbar-dropdown .dropdown-menu :is(button[aria-pressed], #id-emulator-look, #id-distance-units, #id-mobile-layout) { justify-content: flex-start; gap: 0; }
-  #header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-size: 14px; font-weight: 700; }
+  #header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue-text); font-size: 14px; font-weight: 700; }
 
 }
 
@@ -741,7 +741,7 @@
     padding: 0 22px;
     border: 0;
     border-radius: 23px;
-    background: var(--webwigo-blue);
+    background: var(--webwigo-blue) var(--webwigo-bar);
     color: white;
     font: 600 16px/1 Inter, Arial, sans-serif;
     box-shadow: none;
@@ -830,7 +830,7 @@
     padding: 0 14px;
     border-radius: 19px;
     background: white;
-    color: var(--webwigo-blue);
+    color: var(--webwigo-blue-text);
     font: 600 14px/1 Inter, Arial, sans-serif;
     text-decoration: none;
     white-space: nowrap;
@@ -998,8 +998,8 @@
   /* A detail's name: centred in a light bar of its own, wrapping. */
   :root[data-screen-bar="detail"] #emulator-panel#emulator-panel > .ui-dialog-titlebar {
     /* The dialog writes a transparent background inline. */
-    background: #dfe8f6 !important;
-    border-bottom: 1px solid #c9d6ea !important;
+    background: var(--webwigo-blue-tint-strong) !important;
+    border-bottom: 1px solid var(--webwigo-blue-line) !important;
   }
   :root[data-screen-bar="detail"] #emulator-panel#emulator-panel .mobile-title {
     flex: 1 1 100%;
@@ -1061,11 +1061,11 @@ html:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emula
   padding: 0 16px;
   border: 0;
   border-radius: 10px;
-  background: var(--webwigo-blue, #1158c0);
+  background: var(--webwigo-blue) var(--webwigo-bar);
   color: #fff;
   font-weight: 700;
 }
-html:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emulator-panel #id-getinput .wig-input-actions button:is(:hover, :focus, :active) { background: #0d489f; color: #fff; }
+html:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emulator-panel #id-getinput .wig-input-actions button:is(:hover, :focus, :active) { background: var(--webwigo-blue-deep); color: #fff; }
 
 /* GPS skin: OK stays beside the box, the same height and level with it. */
 [data-emulator-look="gps"] #emulator-panel #id-getinput .wig-input-actions .wig-input { height: 44px; min-height: 44px; margin: 0; }

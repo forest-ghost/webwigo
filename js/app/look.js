@@ -366,6 +366,8 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
     function apply(on) {
       if (on) document.documentElement.setAttribute("data-theme", "dark")
       else document.documentElement.removeAttribute("data-theme")
+      // The browser's own bar follows the toolbar's top colour.
+      $("meta[name=theme-color]").attr("content", on ? "#0b3a86" : "#1a6ee0")
       toggle.attr("aria-pressed", String(on))
     }
     toggle.on("click", function(event) {

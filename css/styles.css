@@ -35,7 +35,7 @@ body {
     max-width: calc(100vw - 64px);
     padding: 4px 8px;
     border-radius: 4px;
-    background: #17385f;
+    background: var(--webwigo-navy);
     color: #fff;
     font-size: 16px;
     opacity: 0;
@@ -67,15 +67,38 @@ body {
 
 :root {
     --webwigo-toolbar-height: 48px;
-    --webwigo-blue: #0f59c1;
-    --webwigo-category-active: #0d4faa;
+    /* One blue family, taken from the toolbar's cobalt gradient (and the app
+       icon). Everything blue on the site uses these. Dark mode re-points
+       them in css/dark.css. */
+    --webwigo-bar-top: #1a6ee0;
+    --webwigo-bar-bottom: #0b4aa6;
+    --webwigo-bar: linear-gradient(var(--webwigo-bar-top), var(--webwigo-bar-bottom));
+    /* Fills, icons, outlines, zones and focus rings: the bar's top colour. */
+    --webwigo-blue: #1a6ee0;
+    /* Hover and pressed: the bar's bottom colour. */
+    --webwigo-blue-deep: #0b4aa6;
+    /* Small blue text: a step down the same gradient, so it stays readable
+       on white, the light grey ground and the pale tint (4.9:1 or more). */
+    --webwigo-blue-text: #1663cf;
+    /* The navy outline of the logo: tooltips and text on pale blue. */
+    --webwigo-navy: #062b66;
+    /* Pale backgrounds and lines in the same hue. */
+    --webwigo-blue-tint: #e8f1fd;
+    --webwigo-blue-tint-strong: #d6e6fc;
+    --webwigo-blue-line: #c4dafa;
+    --webwigo-blue-ring: rgba(26, 110, 224, .3);
+    /* Blue on dark grounds (dark mode, the debug panel): the same hue, light. */
+    --webwigo-blue-light: #86b8ff;
+    --webwigo-category-active: var(--webwigo-blue-deep);
+    /* The open tab on the blue category bar: a navy pill over the gradient. */
+    --webwigo-tab-active: rgba(6, 43, 102, .42);
 }
 
 #header {
     position  : fixed;
     width     : 100%;
     /* Cobalt gradient, the same blues as the app icon. */
-    background: #1a6ee0 linear-gradient(#1a6ee0, #0b4aa6);
+    background: var(--webwigo-bar-top) var(--webwigo-bar);
     z-index   : 9;
     box-sizing: border-box;
     padding-inline-end: clamp(12px, 1.5vw, 28px);
@@ -143,7 +166,7 @@ li > a {
 }
 
 .menu-action.disabled {
-    color: #3083ca;
+    color: var(--webwigo-blue);
 }
 
 .menu li {
@@ -153,7 +176,7 @@ li > a {
 .disabled {
    pointer-events: none;
    cursor        : default;
-   color         : #3083ca;
+   color         : var(--webwigo-blue);
 }
 
 .menu li a {
@@ -173,7 +196,8 @@ li > a {
     color                : #fff;
     font-size            : 16px;
     line-height          : initial;
-    background-color     : var(--webwigo-blue);
+    /* Hangs from the toolbar, so it carries on in the bar's bottom colour. */
+    background-color     : var(--webwigo-bar-bottom);
     -webkit-border-radius: 0 0 16px 16px;
     border-radius        : 0 0 16px 16px;
     display              : none;
@@ -207,9 +231,9 @@ li > a {
     letter-spacing: -0.2px;
     white-space: nowrap;
     /* Same outline and offset shadow as the pin, so the logo reads on light and dark bars. */
-    -webkit-text-stroke: 1.5px #062b66;
+    -webkit-text-stroke: 1.5px var(--webwigo-navy);
     paint-order: stroke fill;
-    text-shadow: 1.2px 1.2px 0 #062b66;
+    text-shadow: 1.2px 1.2px 0 var(--webwigo-navy);
 }
 
 #id-tab-load-toaster {
@@ -219,7 +243,7 @@ li > a {
 }
 
 #id-tab-load-toaster .panel-heading {
-    background-color: var(--webwigo-blue);
+    background-color: var(--webwigo-bar-bottom);
     color: white;
 }
 
@@ -388,7 +412,7 @@ li > a {
     max-width: min(242px, calc(100vw - 24px));
     padding: 9px 11px;
     border-radius: 6px;
-    background: #17385f;
+    background: var(--webwigo-navy);
     color: white;
     font-size: 14px;
     line-height: 1.35;
@@ -446,8 +470,8 @@ li > a {
 
 #header .toolbar-dropdown .dropdown-menu .menu-action:hover:not(:disabled),
 #header .toolbar-dropdown .dropdown-menu a:hover {
-    color: #163c63;
-    background: #e8f1fa;
+    color: var(--webwigo-navy);
+    background: var(--webwigo-blue-tint);
 }
 
 #header .toolbar-dropdown .dropdown-menu :is(button, a, summary):focus-visible {
@@ -598,10 +622,11 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     padding: 4px;
     border: 0;
     border-radius: 8px;
-    background: var(--webwigo-blue);
+    /* The main buttons wear the toolbar's gradient. */
+    background: var(--webwigo-blue) var(--webwigo-bar);
     color: white;
 }
-#id-splashscreen-play:hover { background: #104da2; }
+#id-splashscreen-play:hover { background: var(--webwigo-blue-deep); }
 #id-splashscreen-play .fa-play { font-size: 14px; }
 #id-splashscreen-play .fa-play::after {
     content: "Play";
@@ -658,11 +683,11 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     padding: 0 22px;
     border: 0;
     border-radius: 23px;
-    background: var(--webwigo-blue);
+    background: var(--webwigo-blue) var(--webwigo-bar);
     color: #fff;
     font-weight: 600;
 }
-#id-start-choose:hover { background: #104da2; }
+#id-start-choose:hover { background: var(--webwigo-blue-deep); }
 #id-start-card .start-types { margin: 12px 0 0; font-size: 13px; }
 .start-types span {
     display: inline-block;
@@ -722,8 +747,8 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     inset: calc(var(--webwigo-toolbar-height) + 10px) 10px 10px;
     border: 3px dashed var(--webwigo-blue);
     border-radius: 14px;
-    background: rgba(231, 239, 252, .9);
-    color: #0d3f8f;
+    background: rgba(232, 241, 253, .9);
+    color: var(--webwigo-blue-deep);
     font-size: 24px;
     font-weight: 700;
     text-align: center;
@@ -783,7 +808,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 }
 #id-debug-panel[hidden] { display: none; }
 #id-debug-panel .debug-resize { position: absolute; inset: -4px 0 auto 0; height: 9px; cursor: ns-resize; touch-action: none; }
-#id-debug-panel .debug-resize:focus-visible { outline: 2px solid #7fb0ff; outline-offset: -2px; }
+#id-debug-panel .debug-resize:focus-visible { outline: 2px solid var(--webwigo-blue-light); outline-offset: -2px; }
 #id-debug-panel header {
   flex: none; display: flex; align-items: center; gap: 12px; min-height: 34px; padding: 0 6px 0 12px;
   background: #162133; border-top-right-radius: 12px; font: 600 12px/1 Inter, system-ui, sans-serif; color: #fff;
@@ -806,7 +831,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-debug-panel .debug-marks { position: absolute; inset: 6px 0 0 0; pointer-events: none; }
 #id-debug-panel .debug-marks div { position: absolute; left: 0; right: 0; background: #f2a90033; box-shadow: inset 3px 0 0 #f2a900; }
 #id-debug-panel .debug-marks .debug-mark-error { background: #ff6b6b33; box-shadow: inset 3px 0 0 #ff6b6b; }
-#id-debug-panel .debug-keyword { color: #7fb0ff; }
+#id-debug-panel .debug-keyword { color: var(--webwigo-blue-light); }
 #id-debug-panel .debug-string { color: #9fd89f; }
 #id-debug-panel .debug-comment { color: #7186a0; }
 #id-debug-panel .debug-empty { margin: 0; padding: 18px 16px; color: #9fb0c8; font: 13px/1.5 Inter, system-ui, sans-serif; }
@@ -820,11 +845,11 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-debug-panel .debug-ran { color: #f2c14e; }
 #id-debug-panel .debug-ran[data-times]::after { content: " " attr(data-times); color: #9fb0c8; }
 #id-debug-panel .debug-error { color: #ff8f8f; }
-#id-debug-panel .debug-command { color: #7fb0ff; }
+#id-debug-panel .debug-command { color: var(--webwigo-blue-light); }
 #id-debug-panel .debug-run { flex: none; border-top: 1px solid #23314a; }
 #id-debug-panel .debug-run input { box-sizing: border-box; width: 100%; border: 0; background: #0b1220; color: #fff; padding: 7px 10px; font: inherit; }
 #id-debug-panel .debug-run input::placeholder { color: #62748c; }
-#id-debug-panel :is(.debug-code, .debug-log, .debug-run input):focus-visible { outline: 2px solid #7fb0ff; outline-offset: -2px; }
+#id-debug-panel :is(.debug-code, .debug-log, .debug-run input):focus-visible { outline: 2px solid var(--webwigo-blue-light); outline-offset: -2px; }
 .webwigo-debug-open #id-emap .leaflet-bottom.leaflet-left { bottom: var(--webwigo-debug-height, 220px); }
 
 /* Map controls on desktop: the same round white buttons as on phones, in the
@@ -941,7 +966,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 }
 #id-webwigo-about .close:hover { background: #d5dde8; }
 #id-webwigo-about .modal-body { overflow-y: auto; padding: 14px 14px 6px; border-radius: 14px; background: #f1f4f8; font-size: 15px; line-height: 1.45; }
-#id-webwigo-about .modal-body a { color: var(--webwigo-blue); font-weight: 600; }
+#id-webwigo-about .modal-body a { color: var(--webwigo-blue-text); font-weight: 600; }
 
 /* The player marker. */
 .leaflet-marker-icon.player-pin { background: none; border: 0; cursor: grab; }
@@ -950,11 +975,11 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
    and the drop itself take clicks, not the spare room. */
 .leaflet-marker-icon.player-pin svg { display: block; margin-top: -17.45px; filter: drop-shadow(0 2px 3px #0b142255); pointer-events: none; }
 .leaflet-marker-icon.player-pin .player-body { pointer-events: visiblePainted; }
-.leaflet-marker-icon.player-pin:focus-visible { outline: 2px solid var(--webwigo-blue, #0f59c1); outline-offset: 2px; border-radius: 8px; }
+.leaflet-marker-icon.player-pin:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; border-radius: 8px; }
 
 /* Zone pins (js/app/zonepins.js): a blue flag pin with the zone's name under
    it, and a numbered badge where pins would overlap. Red marks a hidden zone. */
-.leaflet-marker-icon:is(.zone-pin, .zone-group) { background: none; border: 0; cursor: pointer; --zone-colour: var(--webwigo-blue, #0f59c1); }
+.leaflet-marker-icon:is(.zone-pin, .zone-group) { background: none; border: 0; cursor: pointer; --zone-colour: var(--webwigo-blue); }
 .leaflet-marker-icon.zone-hidden { --zone-colour: #d32f2f; }
 .zone-pin .zone-pin-svg { display: block; overflow: visible; fill: var(--zone-colour); filter: drop-shadow(0 1px 1.5px #0b142266); }
 .zone-pin .zone-name {
@@ -977,8 +1002,8 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 .leaflet-marker-icon.zone-group:focus-visible span { outline: 2px solid var(--zone-colour); outline-offset: 3px; border-radius: 50%; }
 .leaflet-marker-icon.zone-pin:focus-visible .zone-name { outline: 2px solid var(--zone-colour); outline-offset: 1px; }
 .zone-group-list { display: flex; flex-direction: column; gap: 4px; }
-.zone-group-list button { padding: 6px 10px; border: 0; border-radius: 8px; background: #eef3fb; color: #14213d; font: 600 13px Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
-.zone-group-list button:hover { background: #dfe8f7; }
+.zone-group-list button { padding: 6px 10px; border: 0; border-radius: 8px; background: var(--webwigo-blue-tint); color: #14213d; font: 600 13px Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
+.zone-group-list button:hover { background: var(--webwigo-blue-tint-strong); }
 
 
 /* Menus: one icon per row, quiet section labels and a rounded card, the same
@@ -1012,7 +1037,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #header #id-debug-panel-toggle::before { content: "\f188"; content: "\f188" / ""; }
 #header #id-dark-mode-toggle::before { content: "\f186"; content: "\f186" / ""; }
 #header #id-shortcut-bar-toggle::before { content: "\f141"; content: "\f141" / ""; }
-#header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue); font-weight: 700; }
+#header .toolbar-dropdown .dropdown-menu .toggle-state { margin-left: auto; color: var(--webwigo-blue-text); font-weight: 700; }
 #header .toolbar-dropdown .dropdown-menu .menu-group-label {
     padding: 12px 12px 4px;
     color: #62748c;
@@ -1051,3 +1076,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     #header .toolbar-dropdown .dropdown-menu .compact-run-action + .menu-group-label { padding-top: 6px; }
     #header .toolbar-dropdown .dropdown-menu .divider { height: 1px; margin: 6px 10px; background: #dde4ee; }
 }
+
+/* The map credit links in the site's blue, not Leaflet's teal. */
+#id-emap .leaflet-control-attribution a { color: var(--webwigo-blue-text); }

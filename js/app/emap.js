@@ -33,7 +33,7 @@ define([
   var basemap
 
   // Zones the cartridge shows are blue; hidden ones a builder chose to see are red.
-  var ZONE_BLUE = "#0f59c1"
+  var ZONE_BLUE = "#1a6ee0"  // --webwigo-blue in css/styles.css
   var ZONE_RED  = "red"
 
   // A zone's pin opens its details, as Locations would. A zone that

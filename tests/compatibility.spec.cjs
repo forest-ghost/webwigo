@@ -164,42 +164,105 @@ test("uses the map marker as a missing cartridge start location", async ({ page 
   await expect(popup(page)).toContainText("Map start used")
 })
 
-test("keeps consecutive messages, inputs, and their callbacks in order", async ({ page }) => {
+test("a new message or input replaces the open one, and only the last one's callback runs", async ({ page }) => {
+  // Real players show one message at a time: a new one takes the place of
+  // the one still open, whose callback then never runs.
   const actions = [
     'local input = wig.ZInput(cart)',
     'input.Text = "Enter a reply"',
     'input.InputType = "Text"',
     'function input:OnGetInput(value)',
-    '  wig.MessageBox{Text = value == "Reply" and "Input callback ran" or "Wrong answer"}',
+    '  wig.MessageBox{Text = value == "Reply" and "Input callback ran" or "Wrong answer",',
+    '    Callback = function() wig.MessageBox{Text = cart.Name} end}',
     'end',
     'wig.ShowStatusText("Synthetic status")',
     'wig.MessageBox{Text = "First message", Callback = function() cart.Name = "First callback ran" end}',
     'wig.GetInput(input)',
-    'wig.MessageBox{Text = "Third message", Callback = function() wig.MessageBox{Text = cart.Name} end}',
+    'wig.MessageBox{Text = "Third message", Callback = function() wig.GetInput(input) end}',
   ]
   const cartridge = source.replace('wig.MessageBox{Text = "Cartridge started"}', actions.join("\n"))
   await open(page, "popups.lua", cartridge)
   await play(page).click()
   await expect(page.locator("#id-emul-status")).toHaveText("Synthetic status")
-  await expect(popup(page)).toContainText("First message")
-  await popup(page).getByRole("button").click()
+  await expect(popup(page)).toContainText("Third message")
+  await expect(page.locator("#id-getinput")).toHaveCount(0)
+  // A double click answers the message once.
+  await popup(page).getByRole("button").evaluate(element => {
+    element.click()
+    element.click()
+  })
   await expect(page.locator("#id-getinput")).toContainText("Enter a reply")
+  await expect(popup(page)).toHaveCount(0)
   await page.locator("#id-getinput-value").fill("Reply")
   await page.locator("#id-getinput-submit").click()
-  for (const text of ["Third message", "Input callback ran", "First callback ran"]) {
-    await expect(popup(page)).toContainText(text)
-    const button = popup(page).getByRole("button")
-    if (text === "Third message") {
-      await button.evaluate(element => {
-        element.click()
-        element.click()
-      })
-    } else {
-      await button.click()
-    }
-  }
+  await expect(popup(page)).toContainText("Input callback ran")
+  await popup(page).getByRole("button").click()
+  // The first message was replaced before anyone answered it.
+  await expect(popup(page)).toContainText("Fixture 'title'")
+  await popup(page).getByRole("button").click()
+  await expect(popup(page)).toHaveCount(0)
   await page.getByRole("button", { name: "Stop cartridge" }).click()
   await expect(page.locator("#id-emul-status")).toBeHidden()
+})
+
+test("entering a zone while another zone's message is still open shows the new message", async ({ page }) => {
+  await open(page, "two-zones.lua", [
+    'require "Wherigo"',
+    "local cart = Wherigo.ZCartridge()",
+    "cart.Name = 'Two zones'",
+    "cart.StartingLocation = Wherigo.ZonePoint(-0.001, 0.0002, 0)",
+    "local log = {}",
+    "local function box(name, lat)",
+    "  local zone = Wherigo.Zone(cart)",
+    "  zone.Name = name",
+    "  zone.Active = true",
+    "  zone.Visible = true",
+    "  zone.OriginalPoint = Wherigo.ZonePoint(lat + 0.00005, 0.0002, 0)",
+    "  zone.Points = {",
+    "    Wherigo.ZonePoint(lat, 0, 0), Wherigo.ZonePoint(lat, 0.0004, 0),",
+    "    Wherigo.ZonePoint(lat + 0.0001, 0.0004, 0), Wherigo.ZonePoint(lat + 0.0001, 0, 0)",
+    "  }",
+    "  function zone:OnEnter()",
+    "    log[#log+1] = 'enter ' .. name",
+    "    Wherigo.MessageBox{Text = 'Entered ' .. name, Callback = function()",
+    "      log[#log+1] = 'read ' .. name",
+    "      Wherigo.MessageBox{Text = 'More about ' .. name, Callback = function()",
+    "        Wherigo.MessageBox{Text = table.concat(log, ', ')}",
+    "      end}",
+    "    end}",
+    "  end",
+    "  function zone:OnExit() log[#log+1] = 'exit ' .. name end",
+    "end",
+    "box('North', 0.001)",
+    "box('South', 0)",
+    "return cart",
+  ].join("\n"))
+  await play(page).click()
+  await expect(page.locator("#id-tab-btn-playstop")).toHaveAttribute("aria-label", "Stop cartridge")
+  await page.waitForTimeout(500)
+  const walk = position => page.evaluate(position => new Promise(resolve => {
+    window.require(["lib/m_map"], map => {
+      map.setPlayerLocation(position)
+      resolve()
+    })
+  }), position)
+  await walk({ lat: 0.00005, lng: 0.0002 })
+  await expect(popup(page)).toContainText("Entered South")
+
+  // South's message is left open. North's takes its place and names its zone.
+  await walk({ lat: 0.00105, lng: 0.0002 })
+  await expect(popup(page)).toContainText("Entered North")
+  await expect(popup(page)).not.toContainText("South")
+  await expect(popup(page)).toHaveCount(1)
+
+  // North's messages follow each other and its callbacks run. South's
+  // callback and second message are gone with the message it replaced.
+  await popup(page).getByRole("button").click()
+  await expect(popup(page)).toContainText("More about North")
+  await popup(page).getByRole("button").click()
+  await expect(popup(page)).toContainText("enter South, enter North, exit South, read North")
+  await popup(page).getByRole("button").click()
+  await expect(popup(page)).toHaveCount(0)
 })
 
 for (const [phase, failure] of [
@@ -273,9 +336,10 @@ test("a zone's proximity fires on the way in, before OnEnter, not only on the wa
 
   // Stepping back out lands in the proximity ring again.
   await walk({ lat: -0.00005, lng: 0.0002 })
-  await expect(popup(page)).toContainText("Left the zone")
-  await popup(page).getByRole("button", { name: "Ok" }).click()
+  // OnExit's message is replaced at once by OnProximity's, as on a player.
   await expect(popup(page)).toContainText("Approaching the zone")
+  await popup(page).getByRole("button", { name: "Ok" }).click()
+  await expect(popup(page)).toHaveCount(0)
 })
 
 test("the player starts 100 feet outside the first active zone, on the side of the starting location", async ({ page }) => {

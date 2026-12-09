@@ -73,8 +73,11 @@ end
 -----------------------------------------------------------------------------
 -- J S --> L U A
 -----------------------------------------------------------------------------
-local popups = {}
-local respondingToPopup = false
+-- The message or question on screen. As on real players, a new one takes the
+-- place of one that is still open, and the one it replaced never runs its
+-- callback. Each has an id so a late answer to a replaced one is ignored.
+local popup
+local popupId = 0
 local popupZoneName
 
 local function withPopupZone(zoneName, callback, ...)
@@ -87,41 +90,31 @@ local function withPopupZone(zoneName, callback, ...)
   end
 end
 
-local function showPopup()
-  local popup = popups[1]
-  if popup then
-    js.run("mWIG." .. popup.method .. "(" .. jsonencode(popup.data) .. ")")
-  end
-end
-
-local function queuePopup(method, data, callback)
+local function showPopup(method, data, callback)
+  popupId = popupId + 1
+  data.id = popupId
   data.zoneName = popupZoneName
-  popups[#popups+1] = { method = method, data = data, callback = callback }
-  if #popups == 1 and not respondingToPopup then
-    showPopup()
-  end
+  popup = { method = method, data = data, callback = callback }
+  js.run("mWIG." .. method .. "(" .. jsonencode(data) .. ")")
 end
 
-local function respondToPopup(method, value)
-  local popup = popups[1]
-  if not popup or popup.method ~= method then
+local function respondToPopup(method, id, value)
+  local answered = popup
+  if not answered or answered.method ~= method or answered.data.id ~= id then
     return
   end
-  table.remove(popups, 1)
-  respondingToPopup = true
-  if popup.callback then
-    withPopupZone(popup.data.zoneName, popup.callback, value)
+  popup = nil
+  if answered.callback then
+    withPopupZone(answered.data.zoneName, answered.callback, value)
   end
-  respondingToPopup = false
-  showPopup()
 end
 
-function JS2LUA_GetInput(arg)
-  respondToPopup("GetInput", arg)
+function JS2LUA_GetInput(id, arg)
+  respondToPopup("GetInput", id, arg)
 end
 
-function JS2LUA_MessageBox(arg)
-  respondToPopup("MessageBox", arg)
+function JS2LUA_MessageBox(id, arg)
+  respondToPopup("MessageBox", id, arg)
 end
 
 function JS2LUA_SetPlayerName(name)
@@ -265,7 +258,7 @@ function LUA2JS_GetInput(item)
     type    = item.InputType      ,
     choices = item.Choices
   }
-  queuePopup("GetInput", obj, function(value) item:GetInput(value) end)
+  showPopup("GetInput", obj, function(value) item:GetInput(value) end)
 end
 
 function LUA2JS_MessageBox(Text, Media, Btn1, Btn2, wrapper)
@@ -275,7 +268,7 @@ function LUA2JS_MessageBox(Text, Media, Btn1, Btn2, wrapper)
     btn1  = Btn1          ,
     btn2  = Btn2
   }
-  queuePopup("MessageBox", obj, wrapper)
+  showPopup("MessageBox", obj, wrapper)
 end
 
 function LUA2JS_ShowScreen(idxScreen, idxObject)

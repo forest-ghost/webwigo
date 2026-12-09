@@ -1544,16 +1544,21 @@ test("Settings switches the emulator skin and remembers it", async ({ page }) =>
   await expect(root).toHaveAttribute("data-emulator-look", "cartographer")
 })
 
-test("the poster picture is the same size as a message picture, never stretched", async ({ page }) => {
+test("the poster picture fills the width even when it is smaller", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await page.reload({ waitUntil: "networkidle" })
     await load(page, "Curse.gwz", fixture("cartridges/Curse.gwz"))
     const poster = page.locator("#id-splashscreen-img")
     await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
-    // The Curse poster is 230 pixels wide, smaller than either screen.
-    const size = await poster.evaluate(image => [image.getBoundingClientRect().width, image.naturalWidth])
-    expect(Math.abs(size[0] - size[1])).toBeLessThan(1)
+    // The Curse poster is 230 pixels wide, smaller than either screen, and
+    // still runs across the whole poster screen at its own shape.
+    const [width, height, natural, naturalHeight, across] = await poster.evaluate(image => [
+      image.getBoundingClientRect().width, image.getBoundingClientRect().height,
+      image.naturalWidth, image.naturalHeight, image.parentElement.clientWidth])
+    expect(natural).toBeLessThan(width)
+    expect(Math.abs(width - across)).toBeLessThan(2)
+    expect(Math.abs(height / width - naturalHeight / natural)).toBeLessThan(0.02)
   }
 })
 
@@ -1808,7 +1813,7 @@ test("the Emulator steps aside on the Code page and returns with the map", async
   await expect(panel).toBeVisible()
 })
 
-test("the vertical layout shows the poster at message size with Play along the bottom", async ({ page }) => {
+test("the vertical layout shows the poster full width with Play along the bottom", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 })
   await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
@@ -1817,10 +1822,12 @@ test("the vertical layout shows the poster at message size with Play along the b
   await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
   const picture = await poster.boundingBox()
   const scroller = await page.locator("#id-splashscreen-description").boundingBox()
-  // The picture sits at the top of the text, which scrolls, at its own size
-  // like a message picture.
   expect(picture.y).toBeGreaterThanOrEqual(scroller.y)
-  expect(picture.width).toBeLessThanOrEqual(await poster.evaluate(image => image.naturalWidth) + 1)
+  // It comes after the description and scrolls with it, at most half the
+  // screen tall.
+  expect(picture.height).toBeLessThanOrEqual(664 * 0.45 + 1)
+  // The picture fills the width, as in the official player.
+  expect(Math.abs(picture.width - await poster.evaluate(image => image.parentElement.clientWidth))).toBeLessThan(2)
   const play = await page.locator("#id-splashscreen-play").boundingBox()
   const panel = await page.locator("#emulator-panel").boundingBox()
   expect(panel.y + panel.height - (play.y + play.height)).toBeLessThan(24)
@@ -2164,11 +2171,23 @@ test.describe("motion", () => {
   test("screens say which way they arrive, and the phone sheet glides between sizes", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 760 })
     await load(page, "gameplay.lua", fixture("gameplay.lua"))
-    // The poster and messages rise; the screen under a closed message fades in.
+    // The poster and messages fade in; the screen under a closed message fades in.
     await expect(page.locator("#id-splashscreen")).toHaveAttribute("data-enter", "rise")
     await page.locator("#id-splashscreen-play").click()
     await message(page).getByRole("button", { name: "Gameplay" }).click()
     await expect(page.locator("#id-messagebox")).toHaveAttribute("data-enter", "rise")
+    // A message only fades in: it does not slide, and its picture does not
+    // shrink into place, so nothing shifts as one message follows another.
+    // A stand-in, since the real message drops its entrance after a moment.
+    expect(await page.locator("#id-emul").evaluate(emul => {
+      const screen = document.createElement("div")
+      screen.setAttribute("data-enter", "rise")
+      screen.innerHTML = '<img class="wig-image" alt="">'
+      emul.append(screen)
+      const names = [screen, screen.firstChild].map(element => getComputedStyle(element).animationName)
+      screen.remove()
+      return names
+    })).toEqual(["polish-fade", "none"])
     await message(page).getByRole("button", { name: "Ok" }).click()
     // Leave the task and its list, so the menu is what shows.
     await page.getByRole("button", { name: /Back/ }).first().click()

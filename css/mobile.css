@@ -565,18 +565,18 @@
   }
   #emulator-panel.mobile-player-expanded #id-splashscreen:not([hidden]) { flex: 1 1 auto; min-height: 0; max-height: none; }
   #emulator-panel.mobile-player-expanded #id-splashscreen-description { flex: 1 1 auto; }
-  /* The poster picture is sized like a message picture: its own size, never
-     stretched, at most the screen width. The text scrolls below it. */
+  /* The poster fills the width at its own shape, as in the official player,
+     even when the picture is smaller than the screen. */
   #emulator-panel.mobile-player-expanded #id-splashscreen .wig-image {
-    width: auto;
-    max-width: 100%;
+    width: 100%;
+    max-width: none;
     max-height: none;
     height: auto;
   }
 
   /* Vertical layout: the poster screen fills the space down to the
-     coordinates, with Play along the bottom. The picture shows at the top,
-     sized like a message picture, and scrolls with the text under it. */
+     coordinates, with Play along the bottom. The picture fills the width at
+     its own shape, at most half the screen tall, and scrolls with the text. */
   [data-mobile-layout="vertical"] #emulator-panel > #id-emul:has(> #id-splashscreen:not([hidden])) {
     display: flex;
     flex-direction: column;
@@ -585,10 +585,11 @@
   [data-mobile-layout="vertical"] #emulator-panel #id-splashscreen-description { flex: 1 1 auto; }
   [data-mobile-layout="vertical"] #emulator-panel #id-splashscreen .wig-image {
     display: block;
-    width: auto;
-    max-width: 100%;
+    width: 100%;
+    max-width: none;
     height: auto;
-    max-height: none;
+    max-height: 45dvh;
+    object-fit: contain;
     margin: 0 auto;
   }
 }

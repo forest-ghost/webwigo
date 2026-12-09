@@ -501,3 +501,8 @@ html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-
 /* Its heading lines are centred under the name too, in every layout. */
 #emulator-panel#emulator-panel #id-splashscreen .wig-splash-about h5.wig-header,
 [data-emulator-look="phone"] #emulator-panel#emulator-panel .wig-splash-about::before { text-align: center; }
+/* A scroll bar takes room on one side only, which pushes centred lines off
+   the middle of the title above; an equal gutter on the other side keeps
+   them under it. Phones' overlay scroll bars take no room either way. */
+#emulator-panel #id-splashscreen-description,
+[data-emulator-look="phone"] #emulator-panel .wig-splash-about { scrollbar-gutter: stable both-edges; }

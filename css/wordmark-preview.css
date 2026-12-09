@@ -1,0 +1,20 @@
+/* TEMPORARY: wordmark font preview (1/2/3). Remove once a font is picked. */
+@font-face { font-family: "WW Barlow Condensed"; font-weight: 700; src: url(fonts/barlow-condensed-700.woff2) format("woff2"); }
+@font-face { font-family: "WW Nunito"; font-weight: 900; src: url(fonts/nunito-900.woff2) format("woff2"); }
+
+/* All three: outline and shadow matched to the pin (about 0.5px of navy edge, 1.3px offset shadow). */
+html[data-word] #header .toolbar-brand { -webkit-text-stroke: 1px #062b66; text-shadow: 1.3px 1.3px 0 #062b66; }
+html[data-word="1"] #header .toolbar-brand { font-family: "WW Barlow Condensed", Inter, Arial, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: .2px; }
+html[data-word="2"] #header .toolbar-brand { font-family: "WW Nunito", Inter, Arial, sans-serif; font-weight: 900; font-size: 21px; letter-spacing: 0; }
+html[data-word="3"] #header .toolbar-brand { font-family: Inter, Arial, sans-serif; font-weight: 900; font-size: 20px; letter-spacing: -.7px; }
+@media (max-width: 370px) { html[data-word] #header .toolbar-brand { font-size: 0; } }
+
+#word-preview {
+  position: fixed; left: 50%; top: calc(var(--webwigo-toolbar-height, 48px) + 10px); transform: translateX(-50%); z-index: 100000;
+  display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: rgba(10, 18, 34, .88); box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  font: 600 14px Inter, Arial, sans-serif;
+}
+#word-preview button { border: 0; border-radius: 999px; padding: 7px 13px; background: transparent; color: #d3dcf0; cursor: pointer; }
+#word-preview button[aria-pressed="true"] { background: #fff; color: #0a1222; }
+#word-preview .x { padding: 7px 10px; color: #9db0d6; }

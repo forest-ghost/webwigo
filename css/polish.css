@@ -413,7 +413,7 @@ html[data-theme="dark"] #id-tab-info-toaster .info-title { color: var(--dk-ink);
 html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-raise); color: var(--dk-ink); }
 
 /* ---- Motion ----
-   Short and quiet: screens slide the way they are going, messages rise,
+   Short and quiet: screens slide the way they are going, messages fade in,
    things that are pressed give a little, and new things arrive rather than
    appear. None of it runs for someone who has asked their device for less
    motion; the sheet glide (js/app/emul.js) and the theme cross-fade
@@ -435,9 +435,10 @@ html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-
   #id-emul > [data-enter="forward"] { animation: polish-forward .24s cubic-bezier(.2, .8, .2, 1); }
   #id-emul > [data-enter="back"] { animation: polish-back .24s cubic-bezier(.2, .8, .2, 1); }
   #id-emul > [data-enter="fade"] { animation: polish-fade .2s ease-out; }
-  /* Messages, questions and the poster rise into place; their picture eases in after. */
-  #id-emul > [data-enter="rise"] { animation: polish-rise .3s cubic-bezier(.2, .8, .2, 1); }
-  #id-emul > [data-enter="rise"] .wig-image { animation: polish-picture .5s .06s cubic-bezier(.2, .8, .2, 1) backwards; }
+  /* Messages, questions and the poster fade in where they will stay: no
+     slide and no settling picture, so nothing shifts or resizes as one
+     message follows another. */
+  #id-emul > [data-enter="rise"] { animation: polish-fade .2s ease-out; }
 
   /* Buttons and rows give a little under a press. */
   #emulator-panel :is(.wig-btn, .mobile-category-bar button, .mobile-back, .mobile-close, .window-back, .wig-splash-apps button),

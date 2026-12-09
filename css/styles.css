@@ -912,10 +912,9 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   }
 }
 
-/* Desktop Emulator window: the poster picture is sized like a message
-   picture, at its own size up to the message width, never stretched. */
+/* Desktop Emulator window: the poster runs the full width, as on phones. */
 @media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
-  #emulator-panel #id-splashscreen .wig-image { max-height: none; height: auto; }
+  #emulator-panel #id-splashscreen .wig-image { width: 100%; max-width: none; max-height: none; height: auto; }
 }
 
 /* About: a small white card over a dimmed page, in the style of the menus. */

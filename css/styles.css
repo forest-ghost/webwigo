@@ -848,7 +848,8 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   #id-emap .leaflet-top.leaflet-left .leaflet-control-zoom a + a { border-radius: 0 0 22px 22px; border-top: 1px solid #e3e8ef; }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a:hover { background: #eef2f8; }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
-  #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { color: #a9b5c5; background: white; }
+  /* At the closest or farthest zoom the button that can go no further is greyed out. */
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { color: #c3ccd8; background: #eef1f5; cursor: not-allowed; }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a .fa { font-size: 19px; }
   #id-emap .map-action-label { left: auto; right: calc(100% + 8px); border-radius: 8px; font-size: 14px; }
 

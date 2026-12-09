@@ -656,7 +656,7 @@
   }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a + a { border-top: 1px solid #e3e8ef; }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a:active { background: #eef2f8; }
-  #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { color: #a9b5c5; }
+  #id-emap .leaflet-top.leaflet-left .leaflet-bar a.leaflet-disabled { color: #c3ccd8; background: #eef1f5; }
   #id-emap .leaflet-top.leaflet-left .leaflet-bar a .fa { font-size: 19px; }
   #id-emap .map-action-label { display: none; }
 

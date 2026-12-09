@@ -486,7 +486,7 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
   await load(page, "zones.lua", Buffer.from(source))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
-  await expect(page.locator("#id-emap path[stroke='#0f59c1']")).toHaveCount(0)
+  await expect(page.locator("#id-emap path[stroke='#1a6ee0']")).toHaveCount(0)
   await page.getByRole("button", { name: "Settings" }).click()
   const hiddenZones = page.getByRole("button", { name: "Show hidden zones" })
   await expect(hiddenZones.getByText("Off", { exact: true })).toBeVisible()
@@ -1045,8 +1045,11 @@ test("mobile cartridge categories stay available between lists and task details"
   const categories = page.getByRole("navigation", { name: "Cartridge categories" })
   await categories.getByRole("button", { name: "You see" }).click()
   await expect(page.locator("#id-listscreen-items")).toContainText("Nothing of interest")
-  await expect(categories).toHaveCSS("background-color", "rgb(15, 89, 193)")
-  await expect(categories.getByRole("button", { name: "You see" }).locator("i")).toHaveCSS("background-color", "rgb(13, 79, 170)")
+  // The tab bar wears the toolbar's gradient; the open tab is a navy pill on it.
+  const toolbarGradient = await page.locator("#header").evaluate(element => getComputedStyle(element).backgroundImage)
+  expect(toolbarGradient).toContain("rgb(26, 110, 224)")
+  await expect(categories).toHaveCSS("background-image", toolbarGradient)
+  await expect(categories.getByRole("button", { name: "You see" }).locator("i")).toHaveCSS("background-color", "rgba(6, 43, 102, 0.42)")
   await expect(page.locator("#emulator-panel .mobile-title")).toHaveText("You see")
   await expect(page.locator("#id-listscreen-back")).toBeHidden()
   expect((await categories.boundingBox()).y + (await categories.boundingBox()).height).toBeCloseTo(760, 0)
@@ -1731,6 +1734,8 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
   await expect(root).toHaveAttribute("data-theme", "dark")
   await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(11, 58, 134)")
+  // The phone browser's own bar follows the toolbar.
+  await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#0b3a86")
   await expect(page.locator("#emulator-panel")).toHaveCSS("background-color", "rgb(18, 31, 61)")
   // The main action is a white button; nothing in the toolbar is orange.
   await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 255, 255)")
@@ -1745,6 +1750,7 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await page.getByRole("button", { name: "Dark mode" }).click()
   await expect(root).not.toHaveAttribute("data-theme", "dark")
   await expect(page.locator("#header")).not.toHaveCSS("background-color", "rgb(10, 47, 107)")
+  await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#1a6ee0")
 })
 
 test("a phone opens on the welcome card under the green pin, with no Reload yet", async ({ page }) => {

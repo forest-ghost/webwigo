@@ -27,19 +27,23 @@ html[data-theme="dark"] {
   --dk-line: #263c6a;
   --dk-ink: #f2f6ff;
   --dk-muted: #9db0d6;
-  --dk-accent: #86b8ff;
-  --dk-outline: #86b8ff;
-  --dk-panel: #12357a;
-  --dk-card: radial-gradient(at 12% 24%, #0b3a86, #071e42 74%);
+  /* The toolbar's darker cobalt; the site's blues follow it. */
+  --webwigo-bar-top: #0b3a86;
+  --webwigo-bar-bottom: #082a63;
+  --dk-accent: var(--webwigo-blue-light);
+  --dk-outline: var(--webwigo-blue-light);
+  --dk-panel: var(--webwigo-bar-top);
+  --dk-panel-line: #1d55ad;
+  --dk-card: radial-gradient(at 12% 24%, var(--webwigo-bar-top), #071e42 74%);
   --dk-warm: #ff7f35;
   --dk-warm-ink: #0a1222;
   --dk-count: #ffbf8f;
-  --webwigo-category-active: #12357a;
+  --webwigo-category-active: var(--dk-panel);
 }
 html[data-theme="dark"], html[data-theme="dark"] body { background: var(--dk-bg); color: var(--dk-ink); }
 
 /* Toolbar and its menus. */
-html[data-theme="dark"] #header { background: #0b3a86 linear-gradient(#0b3a86, #082a63); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .16); }
+html[data-theme="dark"] #header { background: var(--webwigo-bar-top) var(--webwigo-bar); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .16); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu {
   background: var(--dk-surface);
   border: 1px solid var(--dk-line);
@@ -56,7 +60,7 @@ html[data-theme="dark"] .tab-toaster { background-color: var(--dk-surface); colo
 html[data-theme="dark"] #id-tab-load-toaster .panel { background: var(--dk-bg); border-color: var(--dk-line); color: var(--dk-ink); }
 html[data-theme="dark"] #id-tab-load-toaster .panel-heading { background: var(--dk-raise); border-color: var(--dk-line); color: var(--dk-ink); }
 html[data-theme="dark"] #id-tab-load-toaster :is(.btn, .help-block, p, span) { color: var(--dk-ink); }
-html[data-theme="dark"] #id-tab-load-toaster .btn { background: var(--dk-panel); border-color: #1d4690; color: #f5f9ff; }
+html[data-theme="dark"] #id-tab-load-toaster .btn { background: var(--dk-panel); border-color: var(--dk-panel-line); color: #f5f9ff; }
 html[data-theme="dark"] :is(.info-label, .info-value) { color: var(--dk-ink); }
 
 /* The map: the same tiles, darkened. Zones and markers keep their colours. */
@@ -84,8 +88,8 @@ html[data-theme="dark"] #id-start { color: var(--dk-ink); }
 html[data-theme="dark"] #id-start-card { background: var(--dk-surface); box-shadow: 0 0 0 1px var(--dk-line), 0 16px 40px rgba(0, 0, 0, .7); }
 html[data-theme="dark"] #id-start-card p { color: var(--dk-muted); }
 html[data-theme="dark"] #id-start-card .start-types :is(code, span, kbd) { background: var(--dk-raise); color: var(--dk-ink); border-color: var(--dk-line); }
-html[data-theme="dark"] #id-start-choose { background: #fff; box-shadow: none; color: #0a2f6b; }
-html[data-theme="dark"] #id-start-choose:hover { background: #dbe8ff; }
+html[data-theme="dark"] #id-start-choose { background: #fff; box-shadow: none; color: var(--webwigo-navy); }
+html[data-theme="dark"] #id-start-choose:hover { background: var(--webwigo-blue-tint-strong); }
 html[data-theme="dark"] #id-start-drop { background: rgba(10, 18, 34, .9); border-color: var(--dk-outline); color: var(--dk-accent); }
 html[data-theme="dark"] #id-player-status { background: var(--dk-surface); color: var(--dk-ink); }
 
@@ -97,16 +101,16 @@ html[data-theme="dark"][data-emulator-look="default"] #emulator-panel {
   --emu-head-ink: #f2f6ff;
   --emu-head-line: #263c6a;
   --emu-block: var(--dk-card);
-  --emu-block-hover: #12357a;
+  --emu-block-hover: var(--dk-panel);
   --emu-block-ink: #f5f9ff;
   --emu-block-hover-ink: #fff;
-  --emu-block-line: #1d4690;
+  --emu-block-line: var(--dk-panel-line);
   --emu-block-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8);
   --emu-chip-bg: rgba(255, 255, 255, .12);
   --emu-chip-line: transparent;
   --emu-chip-ink: #f5f9ff;
   --emu-count-ink: #ffbf8f;
-  --emu-accent: #12357a;
+  --emu-accent: var(--dk-panel);
   --emu-accent-ink: #f5f9ff;
 }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel { box-shadow: 0 0 0 1px var(--dk-line), 0 14px 34px rgba(0, 0, 0, .8); }
@@ -121,13 +125,13 @@ html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > :is(#id-
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > .ui-dialog-titlebar { background: var(--dk-raise) !important; }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn-info, .btn-success, .btn-default, .wig-btn, .mobile-back, .mobile-close, .mobile-view-map):not(.gps-key) {
   background: var(--dk-panel) !important;
-  border: 1px solid #1d4690 !important;
+  border: 1px solid var(--dk-panel-line) !important;
   box-shadow: none !important;
   color: #f5f9ff !important;
 }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-list-item, .wig-btn-large) {
   background: var(--dk-card) !important;
-  border: 1px solid #1d4690 !important;
+  border: 1px solid var(--dk-panel-line) !important;
   box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8) !important;
   color: #f5f9ff !important;
 }
@@ -136,11 +140,11 @@ html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splash
   background: #fff !important;
   border: 0 !important;
   box-shadow: none !important;
-  color: #0a2f6b !important;
+  color: var(--webwigo-navy) !important;
 }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splashscreen-play:is(:hover, :focus-visible) { background: #dbe8ff !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splashscreen-play:is(:hover, :focus-visible) { background: var(--webwigo-blue-tint-strong) !important; }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large .wig-category-count { color: var(--dk-count) !important; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn:not(#id-splashscreen-play), .wig-list-item, .wig-btn-large):is(:hover, :focus-visible) { background: #164291 !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn:not(#id-splashscreen-play), .wig-list-item, .wig-btn-large):is(:hover, :focus-visible) { background: var(--webwigo-blue-deep) !important; }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn-default:not(#id-splashscreen-play), #id-messagebox button + button, .mobile-back, .mobile-close) { background: var(--dk-raise) !important; border-color: var(--dk-line) !important; color: var(--dk-ink) !important; }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-btn-large, .wig-list-item) :is(p, span, .wig-cell, .wig-text-item) { color: inherit; }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .wig-input { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-ink); }
@@ -157,7 +161,7 @@ html[data-theme="dark"] .emulator-dialog.ui-dialog { border-color: var(--dk-line
 html[data-theme="dark"] .std-page, html[data-theme="dark"] .std-page :is(p, span) { color: var(--dk-ink); }
 html[data-theme="dark"] #id-code :is(pre, code) { background: var(--dk-bg) !important; border-color: var(--dk-line); color: #d7dde6; text-shadow: none !important; }
 html[data-theme="dark"] #id-code .token.comment { color: #7d8794; }
-html[data-theme="dark"] #id-code .token.keyword { color: #86b8ff; }
+html[data-theme="dark"] #id-code .token.keyword { color: var(--dk-accent); }
 html[data-theme="dark"] #id-code .token.string { color: #9bd17a; }
 html[data-theme="dark"] #id-code .token:is(.number, .boolean, .property) { color: #f2a56b; }
 html[data-theme="dark"] #id-code .token:is(.function, .class-name) { color: #f0d06a; }
@@ -193,7 +197,7 @@ html[data-theme="dark"] #header .mobile-menu-section summary { color: var(--dk-m
 html[data-theme="dark"] #header .toolbar-dropdown.open::after { background: var(--dk-surface); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu .fa { color: var(--dk-accent); }
 html[data-theme="dark"] #header :is(#id-tab-info-toaster, #id-tab-load-toaster, #id-tab-gpsr-toaster) { background: var(--dk-surface); color: var(--dk-ink); box-shadow: 0 0 0 1px var(--dk-line), 0 10px 26px rgba(0, 0, 0, .7); }
-html[data-theme="dark"] #header #id-load-loc .btn-file { background: var(--dk-panel); border: 1px solid #1d4690; color: #f5f9ff; }
+html[data-theme="dark"] #header #id-load-loc .btn-file { background: var(--dk-panel); border: 1px solid var(--dk-panel-line); color: #f5f9ff; }
 html[data-theme="dark"] #id-mobile-position span { background: var(--dk-surface); color: var(--dk-ink); }
 html[data-theme="dark"] #id-emap .leaflet-top.leaflet-left :is(.leaflet-control, .leaflet-bar a) { background: var(--dk-surface); color: var(--dk-ink); }
 html[data-theme="dark"][data-emulator-look="default"] .emulator-dialog:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) .mobile-category-bar { background: var(--dk-surface); box-shadow: inset 0 1px 0 var(--dk-line); }
@@ -202,7 +206,7 @@ html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-ca
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .mobile-tab-count:not(:empty) { background: var(--dk-count); color: var(--dk-warm-ink); }
 html[data-theme="dark"][data-emulator-look="default"]:root #emulator-panel,
 html[data-theme="dark"][data-emulator-look="default"]:root #emulator-panel:has(#id-emul > :is(#id-mainscreen, #id-listscreen, #id-detailscreen):not([hidden])) { box-shadow: 0 0 0 1px var(--dk-line), 0 120px 0 0 var(--dk-surface); }
-html[data-theme="dark"][data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-btn-large, .mobile-map-row) { background: var(--dk-card) !important; border: 1px solid #1d4690; color: #f5f9ff; }
+html[data-theme="dark"][data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-btn-large, .mobile-map-row) { background: var(--dk-card) !important; border: 1px solid var(--dk-panel-line); color: #f5f9ff; }
 html[data-theme="dark"][data-mobile-layout="vertical"] #emulator-panel#emulator-panel#emulator-panel :is(.wig-row::before, .mobile-map-row > .fa-map-o) { background: rgba(255, 255, 255, .12); box-shadow: none; color: #f5f9ff; }
 html[data-theme="dark"] #header #id-tab-info-toaster > div { background: var(--dk-bg); }
 html[data-theme="dark"] #header #id-tab-info-toaster > div > div + div { border-color: var(--dk-line); }
@@ -232,4 +236,4 @@ html[data-theme="dark"] .wig-compass-here .wig-compass-distance, html[data-theme
 
 /* Joined answer box. */
 html[data-theme="dark"]:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emulator-panel #id-getinput .wig-input-actions .wig-input { background: #0f1a34; border-color: var(--dk-line); color: var(--dk-ink); }
-html[data-theme="dark"]:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emulator-panel#emulator-panel #id-getinput .wig-input-actions button { background: var(--dk-panel) !important; border: 1px solid #1d4690 !important; color: #f5f9ff !important; }
+html[data-theme="dark"]:not([data-emulator-look="cartographer"], [data-emulator-look="gps"]) #emulator-panel#emulator-panel #id-getinput .wig-input-actions button { background: var(--dk-panel) !important; border: 1px solid var(--dk-panel-line) !important; color: #f5f9ff !important; }

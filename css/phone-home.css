@@ -21,7 +21,7 @@
    Emulator window, so this sits in the same query as css/looks.css. */
 @media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
   html[data-emulator-look="phone"] #emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden])) {
-    --emu-bg: radial-gradient(120% 60% at 10% 0%, #3fb6a8, transparent 60%), radial-gradient(110% 60% at 100% 40%, #2f6fd0, transparent 60%), linear-gradient(#14506b, #0c2440);
+    --emu-bg: radial-gradient(120% 60% at 10% 0%, #3fb6a8, transparent 60%), radial-gradient(110% 60% at 100% 40%, var(--webwigo-blue), transparent 60%), linear-gradient(#14506b, #0c2440);
     --emu-ink: #fff;
     --emu-head-bg: transparent;
     --emu-head-ink: #fff;
@@ -226,7 +226,7 @@
   /* Dark mode: the wallpaper dims, the tiles keep their colours and the
      list turns graphite. */
   html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden])) {
-    --emu-bg: radial-gradient(120% 60% at 10% 0%, #1d5c55, transparent 60%), radial-gradient(110% 60% at 100% 40%, #1a3f78, transparent 60%), linear-gradient(#0b2a39, #050d18);
+    --emu-bg: radial-gradient(120% 60% at 10% 0%, #1d5c55, transparent 60%), radial-gradient(110% 60% at 100% 40%, var(--webwigo-bar-top), transparent 60%), linear-gradient(#0b2a39, #050d18);
   }
   html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel:has(#id-mainscreen:not([hidden]))::after { background-color: transparent; }
   html[data-theme="dark"][data-emulator-look="phone"] #emulator-panel#emulator-panel #id-mainscreen .wig-btn-large { box-shadow: 0 8px 18px rgba(0, 0, 0, .45); }

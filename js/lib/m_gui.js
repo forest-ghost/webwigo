@@ -180,8 +180,10 @@ define([
     action().then(function() { mSCR.Hide(screen) })
   }
 
-  function respondToPopup(popup, callback, value) {
-    closeAfterAction(popup, function() { return mLUA.Call(callback, value) })
+  // The id says which message or question is answered, so the engine can
+  // ignore an answer to one that another has already replaced.
+  function respondToPopup(popup, callback, id, value) {
+    closeAfterAction(popup, function() { return mLUA.Call(callback, id, value) })
   }
 
   /**
@@ -195,8 +197,9 @@ define([
     * @param    {string} type    - InputBox type (MultipleChoice or Text)
     * @param    {array } choices - list of choices
     * @param    {string} [zoneName] - name of the zone that prompted the input
+    * @param    {number} id      - the engine's number for this question
     */
-  function GetInput(txt, media, type, choices, zoneName) {
+  function GetInput(txt, media, type, choices, zoneName, id) {
     var data = {
       id      : "id-getinput",
       heading : zoneName || "",
@@ -219,23 +222,23 @@ define([
         if (type == "MultipleChoice") {
           choices.forEach(function(choice, index) {
             $("#id-getinput-choice-"+(index+1)).click(function() {
-              respondToPopup(gobj, "JS2LUA_GetInput", choice)
+              respondToPopup(gobj, "JS2LUA_GetInput", id, choice)
             })
           })
         } else {
           $("#id-getinput-form").on("submit", function(event) {
             event.preventDefault()
-            respondToPopup(gobj, "JS2LUA_GetInput", $("#id-getinput-value").val())
+            respondToPopup(gobj, "JS2LUA_GetInput", id, $("#id-getinput-value").val())
           })
         }
 
         $("#id-getinput-back").click(function() {
-          respondToPopup(gobj, "JS2LUA_GetInput", "<cancelled>")
+          respondToPopup(gobj, "JS2LUA_GetInput", id, "<cancelled>")
         })
         gobj.object.on("keydown", function(event) {
           if (event.key === "Escape") {
             event.stopPropagation()
-            respondToPopup(gobj, "JS2LUA_GetInput", "<cancelled>")
+            respondToPopup(gobj, "JS2LUA_GetInput", id, "<cancelled>")
           }
         })
       },
@@ -258,8 +261,9 @@ define([
     * @param    {string} btn1  - button1 text
     * @param    {string} btn2  - button2 text
     * @param    {string} [zoneName] - name of the zone that showed the message
+    * @param    {number} id    - the engine's number for this message
     */
-  function MessageBox(text, media, btn1, btn2, zoneName) {
+  function MessageBox(text, media, btn1, btn2, zoneName, id) {
     var data = {
       id    : "id-messagebox",
       heading : zoneName || "",
@@ -282,7 +286,7 @@ define([
           if (buttons[i]) {
             var button = i+1
             $("#id-messagebox-button-"+button).on("click", { id: button }, function(event) {
-              respondToPopup(gobj, "JS2LUA_MessageBox", "Button"+event.data.id)
+              respondToPopup(gobj, "JS2LUA_MessageBox", id, "Button"+event.data.id)
             })
           }
         }

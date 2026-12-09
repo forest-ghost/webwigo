@@ -913,7 +913,9 @@ test("phone player enters a zone using simulated GPS", async ({ page }) => {
   await expect(page.locator("#id-stop-cartridge")).toBeHidden()
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Stop cartridge" }).click()
-  await expect(page.getByRole("button", { name: "Play cartridge" })).toBeVisible()
+  // Play is on the start card only, not in the toolbar.
+  await expect(page.locator("#id-splashscreen-play")).toBeVisible()
+  await expect(page.locator("#id-tab-btn-playstop")).toBeHidden()
 })
 
 test("a popup triggered by a hidden zone shows no heading", async ({ page }) => {
@@ -1643,7 +1645,9 @@ test("the Shortcut bar setting brings back the icon row on desktop only", async 
   })
   await expect(page.locator("#id-splashscreen-play")).toBeVisible()
   await expect(bar.getByRole("button", { name: "Cartridge info" })).toBeEnabled()
-  await bar.getByRole("button", { name: "Play cartridge" }).click()
+  // The bar has no Play: the start card starts the cartridge, then the bar shows Stop.
+  await expect(bar.getByRole("button", { name: "Play cartridge" })).toBeHidden()
+  await page.locator("#id-splashscreen-play").click()
   await expect(bar.getByRole("button", { name: "Stop cartridge" })).toBeVisible()
   await bar.getByRole("button", { name: "Code" }).click()
   await expect(page.locator("#section-code")).toHaveClass(/active/)
@@ -1772,8 +1776,8 @@ test("Escape keeps the Emulator, which is titled with the cartridge name", async
   await page.locator("#id-splashscreen-play").focus()
   await page.keyboard.press("Escape")
   await expect(panel).toBeVisible()
-  // The toolbar names Play as it names Load.
-  expect(await page.locator("#id-tab-btn-playstop").evaluate(button => getComputedStyle(button, "::after").content)).toBe('"Play"')
+  // Play is on the start card only; the toolbar shows no Play button.
+  await expect(page.locator("#id-tab-btn-playstop")).toBeHidden()
 })
 
 test("before a cartridge is loaded the phone menu opens on Settings", async ({ page }) => {

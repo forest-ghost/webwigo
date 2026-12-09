@@ -206,14 +206,14 @@ for (const [phase, failure] of [
   ["startup", 'error("Fixture failure")'],
   ["callback", 'wig.MessageBox{Text = "Ready", Callback = function() error("Fixture failure") end}'],
 ]) {
-  test(phase + " errors return the toolbar to Play and allow retry", async ({ page }) => {
+  test(phase + " errors stop the run, hide the toolbar Stop and allow retry", async ({ page }) => {
     const cartridge = source.replace('wig.MessageBox{Text = "Cartridge started"}', failure)
     await open(page, "failure.lua", cartridge)
     await play(page).click()
     if (phase === "callback")
       await popup(page).getByRole("button").click()
     await expect(page.locator("#id-emul")).toContainText("Fixture failure")
-    await expect(page.getByRole("button", { name: "Play cartridge" })).toBeEnabled()
+    await expect(page.locator("#id-tab-btn-playstop")).toBeHidden()
     await page.locator("#id-lua-notice-ok").click()
     await expect(play(page)).toBeVisible()
     await open(page, "valid.lua", source)

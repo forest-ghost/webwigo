@@ -471,6 +471,10 @@ li > a {
     pointer-events: auto;
 }
 
+/* Play is on the cartridge's start card only. The toolbar (and the shortcut
+   bar) shows the button just while a cartridge runs, as Stop. */
+#header #menu-left:not(.cartridge-running) > .desktop-play-action,
+#header:not(:has(#menu-left.cartridge-running)) #menu-shortcuts > li:has(> [data-shortcut="#id-tab-btn-playstop"]) { display: none !important; }
 #header .menu > .desktop-play-action:has(button:disabled),
 #header .toolbar-dropdown .dropdown-menu .compact-run-action { display: none; }
 .mobile-menu-icon.fa, #header .menu > .return-to-map { display: none; }

@@ -486,7 +486,7 @@ test("hidden zones disappear and can be shown explicitly by a builder", async ({
   await load(page, "zones.lua", Buffer.from(source))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
-  await expect(page.locator("#id-emap path[stroke='#0f59c1']")).toHaveCount(0)
+  await expect(page.locator("#id-emap path[stroke='#1a6ee0']")).toHaveCount(0)
   await page.getByRole("button", { name: "Settings" }).click()
   const hiddenZones = page.getByRole("button", { name: "Show hidden zones" })
   await expect(hiddenZones.getByText("Off", { exact: true })).toBeVisible()
@@ -1045,8 +1045,11 @@ test("mobile cartridge categories stay available between lists and task details"
   const categories = page.getByRole("navigation", { name: "Cartridge categories" })
   await categories.getByRole("button", { name: "You see" }).click()
   await expect(page.locator("#id-listscreen-items")).toContainText("Nothing of interest")
-  await expect(categories).toHaveCSS("background-color", "rgb(15, 89, 193)")
-  await expect(categories.getByRole("button", { name: "You see" }).locator("i")).toHaveCSS("background-color", "rgb(13, 79, 170)")
+  // The tab bar wears the toolbar's gradient; the open tab is a navy pill on it.
+  const toolbarGradient = await page.locator("#header").evaluate(element => getComputedStyle(element).backgroundImage)
+  expect(toolbarGradient).toContain("rgb(26, 110, 224)")
+  await expect(categories).toHaveCSS("background-image", toolbarGradient)
+  await expect(categories.getByRole("button", { name: "You see" }).locator("i")).toHaveCSS("background-color", "rgba(6, 43, 102, 0.42)")
   await expect(page.locator("#emulator-panel .mobile-title")).toHaveText("You see")
   await expect(page.locator("#id-listscreen-back")).toBeHidden()
   expect((await categories.boundingBox()).y + (await categories.boundingBox()).height).toBeCloseTo(760, 0)
@@ -1541,16 +1544,21 @@ test("Settings switches the emulator skin and remembers it", async ({ page }) =>
   await expect(root).toHaveAttribute("data-emulator-look", "cartographer")
 })
 
-test("the poster picture is the same size as a message picture, never stretched", async ({ page }) => {
+test("the poster picture fills the width even when it is smaller", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await page.reload({ waitUntil: "networkidle" })
     await load(page, "Curse.gwz", fixture("cartridges/Curse.gwz"))
     const poster = page.locator("#id-splashscreen-img")
     await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
-    // The Curse poster is 230 pixels wide, smaller than either screen.
-    const size = await poster.evaluate(image => [image.getBoundingClientRect().width, image.naturalWidth])
-    expect(Math.abs(size[0] - size[1])).toBeLessThan(1)
+    // The Curse poster is 230 pixels wide, smaller than either screen, and
+    // still runs across the whole poster screen at its own shape.
+    const [width, height, natural, naturalHeight, across] = await poster.evaluate(image => [
+      image.getBoundingClientRect().width, image.getBoundingClientRect().height,
+      image.naturalWidth, image.naturalHeight, image.parentElement.clientWidth])
+    expect(natural).toBeLessThan(width)
+    expect(Math.abs(width - across)).toBeLessThan(2)
+    expect(Math.abs(height / width - naturalHeight / natural)).toBeLessThan(0.02)
   }
 })
 
@@ -1731,6 +1739,8 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
   await expect(root).toHaveAttribute("data-theme", "dark")
   await expect(page.locator("#header")).toHaveCSS("background-color", "rgb(11, 58, 134)")
+  // The phone browser's own bar follows the toolbar.
+  await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#0b3a86")
   await expect(page.locator("#emulator-panel")).toHaveCSS("background-color", "rgb(18, 31, 61)")
   // The main action is a white button; nothing in the toolbar is orange.
   await expect(page.locator("#id-splashscreen-play")).toHaveCSS("background-color", "rgb(255, 255, 255)")
@@ -1745,6 +1755,7 @@ test("Dark mode switches the whole site to the Midnight look and is remembered",
   await page.getByRole("button", { name: "Dark mode" }).click()
   await expect(root).not.toHaveAttribute("data-theme", "dark")
   await expect(page.locator("#header")).not.toHaveCSS("background-color", "rgb(10, 47, 107)")
+  await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#1a6ee0")
 })
 
 test("a phone opens on the welcome card under the green pin, with no Reload yet", async ({ page }) => {
@@ -1802,7 +1813,7 @@ test("the Emulator steps aside on the Code page and returns with the map", async
   await expect(panel).toBeVisible()
 })
 
-test("the vertical layout shows the poster at message size with Play along the bottom", async ({ page }) => {
+test("the vertical layout shows the poster full width with Play along the bottom", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 })
   await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "vertical")
@@ -1811,10 +1822,12 @@ test("the vertical layout shows the poster at message size with Play along the b
   await expect.poll(() => poster.evaluate(image => image.complete && image.naturalWidth)).toBeGreaterThan(1)
   const picture = await poster.boundingBox()
   const scroller = await page.locator("#id-splashscreen-description").boundingBox()
-  // The picture sits at the top of the text, which scrolls, at its own size
-  // like a message picture.
   expect(picture.y).toBeGreaterThanOrEqual(scroller.y)
-  expect(picture.width).toBeLessThanOrEqual(await poster.evaluate(image => image.naturalWidth) + 1)
+  // It comes after the description and scrolls with it, at most half the
+  // screen tall.
+  expect(picture.height).toBeLessThanOrEqual(664 * 0.45 + 1)
+  // The picture fills the width, as in the official player.
+  expect(Math.abs(picture.width - await poster.evaluate(image => image.parentElement.clientWidth))).toBeLessThan(2)
   const play = await page.locator("#id-splashscreen-play").boundingBox()
   const panel = await page.locator("#emulator-panel").boundingBox()
   expect(panel.y + panel.height - (play.y + play.height)).toBeLessThan(24)
@@ -2158,11 +2171,23 @@ test.describe("motion", () => {
   test("screens say which way they arrive, and the phone sheet glides between sizes", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 760 })
     await load(page, "gameplay.lua", fixture("gameplay.lua"))
-    // The poster and messages rise; the screen under a closed message fades in.
+    // The poster and messages fade in; the screen under a closed message fades in.
     await expect(page.locator("#id-splashscreen")).toHaveAttribute("data-enter", "rise")
     await page.locator("#id-splashscreen-play").click()
     await message(page).getByRole("button", { name: "Gameplay" }).click()
     await expect(page.locator("#id-messagebox")).toHaveAttribute("data-enter", "rise")
+    // A message only fades in: it does not slide, and its picture does not
+    // shrink into place, so nothing shifts as one message follows another.
+    // A stand-in, since the real message drops its entrance after a moment.
+    expect(await page.locator("#id-emul").evaluate(emul => {
+      const screen = document.createElement("div")
+      screen.setAttribute("data-enter", "rise")
+      screen.innerHTML = '<img class="wig-image" alt="">'
+      emul.append(screen)
+      const names = [screen, screen.firstChild].map(element => getComputedStyle(element).animationName)
+      screen.remove()
+      return names
+    })).toEqual(["polish-fade", "none"])
     await message(page).getByRole("button", { name: "Ok" }).click()
     // Leave the task and its list, so the menu is what shows.
     await page.getByRole("button", { name: /Back/ }).first().click()

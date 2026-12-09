@@ -2158,11 +2158,23 @@ test.describe("motion", () => {
   test("screens say which way they arrive, and the phone sheet glides between sizes", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 760 })
     await load(page, "gameplay.lua", fixture("gameplay.lua"))
-    // The poster and messages rise; the screen under a closed message fades in.
+    // The poster and messages fade in; the screen under a closed message fades in.
     await expect(page.locator("#id-splashscreen")).toHaveAttribute("data-enter", "rise")
     await page.locator("#id-splashscreen-play").click()
     await message(page).getByRole("button", { name: "Gameplay" }).click()
     await expect(page.locator("#id-messagebox")).toHaveAttribute("data-enter", "rise")
+    // A message only fades in: it does not slide, and its picture does not
+    // shrink into place, so nothing shifts as one message follows another.
+    // A stand-in, since the real message drops its entrance after a moment.
+    expect(await page.locator("#id-emul").evaluate(emul => {
+      const screen = document.createElement("div")
+      screen.setAttribute("data-enter", "rise")
+      screen.innerHTML = '<img class="wig-image" alt="">'
+      emul.append(screen)
+      const names = [screen, screen.firstChild].map(element => getComputedStyle(element).animationName)
+      screen.remove()
+      return names
+    })).toEqual(["polish-fade", "none"])
     await message(page).getByRole("button", { name: "Ok" }).click()
     // Leave the task and its list, so the menu is what shows.
     await page.getByRole("button", { name: /Back/ }).first().click()

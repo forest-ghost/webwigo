@@ -39,7 +39,7 @@ html[data-theme="dark"] {
 html[data-theme="dark"], html[data-theme="dark"] body { background: var(--dk-bg); color: var(--dk-ink); }
 
 /* Toolbar and its menus. */
-html[data-theme="dark"] #header { background: #0a2f6b linear-gradient(#0a2f6b, #0b3a86); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .16); }
+html[data-theme="dark"] #header { background: #0b3a86 linear-gradient(#0b3a86, #082a63); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .16); }
 html[data-theme="dark"] #header .toolbar-dropdown .dropdown-menu {
   background: var(--dk-surface);
   border: 1px solid var(--dk-line);

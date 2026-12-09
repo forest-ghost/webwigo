@@ -74,7 +74,8 @@ body {
 #header {
     position  : fixed;
     width     : 100%;
-    background: var(--webwigo-blue);
+    /* Cobalt gradient, the same blues as the app icon. */
+    background: #1a6ee0 linear-gradient(#1a6ee0, #0b4aa6);
     z-index   : 9;
     box-sizing: border-box;
     padding-inline-end: clamp(12px, 1.5vw, 28px);

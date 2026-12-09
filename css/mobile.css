@@ -426,7 +426,7 @@
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
   :root { --webwigo-toolbar-height: 58px; }
   #header { line-height: 1.2; }
-  #header .toolbar-brand { font-size: 18px; font-weight: 700; }
+  #header .toolbar-brand { font-size: 20px; }
   #header #menu-left { gap: 2px; padding: 0 6px 0 0; }
   #header #menu-left > .desktop-play-action:not(:has(button:disabled)) { display: block; }
   #header #menu-left > li > button.menu-action {

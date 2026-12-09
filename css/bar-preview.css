@@ -1,0 +1,19 @@
+/* TEMPORARY: top bar shade preview (A/B/C). Remove once a shade is picked. */
+html[data-bar="a"] #header { background: #1a6ee0; }
+html[data-bar="b"] #header { background: #1a6ee0 linear-gradient(#1a6ee0, #0b4aa6); }
+html[data-bar="c"] #header { background: #0b4aa6; }
+html[data-theme="dark"][data-bar="a"] #header { background: #0d3f8f; }
+html[data-theme="dark"][data-bar="b"] #header { background: #0b3a86 linear-gradient(#0b3a86, #082a63); }
+html[data-theme="dark"][data-bar="c"] #header { background: #082a63; }
+
+#bar-preview {
+  position: fixed; left: 50%; top: calc(var(--webwigo-toolbar-height, 48px) + 10px); transform: translateX(-50%); z-index: 100000;
+  display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: rgba(10, 18, 34, .88); box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  font: 600 14px Inter, Arial, sans-serif;
+}
+#bar-preview button {
+  border: 0; border-radius: 999px; padding: 7px 13px; background: transparent; color: #d3dcf0; cursor: pointer;
+}
+#bar-preview button[aria-pressed="true"] { background: #fff; color: #0a1222; }
+#bar-preview .x { padding: 7px 10px; color: #9db0d6; }

@@ -232,7 +232,7 @@ html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulat
   padding: 0;
 }
 html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen .wig-image { width: 100%; max-height: 150px; object-fit: cover; }
-html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen :is(.wig-header, .wig-text) { text-align: left; }
+html[data-short-window]:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen .wig-text { text-align: left; }
 html[data-short-window] #emulator-panel :is(#id-messagebox, #id-getinput, #id-detailscreen) .wig-image { max-height: 30dvh !important; width: auto; }
 html[data-short-window][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large { min-height: 62px; height: auto; padding-block: 8px; }
 html[data-short-window][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large + .wig-btn-large { margin-top: 8px; }
@@ -498,3 +498,6 @@ html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-
   margin-inline: auto;
   text-align: center;
 }
+/* Its heading lines are centred under the name too, in every layout. */
+#emulator-panel#emulator-panel #id-splashscreen .wig-splash-about h5.wig-header,
+[data-emulator-look="phone"] #emulator-panel#emulator-panel .wig-splash-about::before { text-align: center; }

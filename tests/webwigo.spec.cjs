@@ -2219,3 +2219,25 @@ test("Choose file works while WebWigo is still loading and the file opens once i
   await expect(page.locator("#id-splashscreen-play")).toBeHidden()
   expect(engine).toHaveLength(1)
 })
+
+test("the green pin lifted by a drag stays inside its picture, so its top is not cut off", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await load(page, "gameplay.lua", fixture("gameplay.lua"))
+  await page.locator("#id-splashscreen-play").click()
+  const player = page.locator('.player-pin[aria-label="Player"]')
+  await page.waitForTimeout(1100)
+  const box = await player.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2 + 30, { steps: 5 })
+  await expect(player).toHaveClass(/player-lifted/)
+  await page.waitForTimeout(300)
+  const room = await player.evaluate(el => {
+    const svg = el.querySelector("svg").getBoundingClientRect()
+    const body = el.querySelector(".player-body").getBoundingClientRect()
+    return { top: body.top - svg.top, bottom: svg.bottom - body.bottom }
+  })
+  await page.mouse.up()
+  expect(room.top).toBeGreaterThan(3)
+  expect(room.bottom).toBeGreaterThan(3)
+})

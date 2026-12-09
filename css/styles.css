@@ -934,8 +934,12 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-webwigo-about .modal-body a { color: var(--webwigo-blue); font-weight: 600; }
 
 /* The player marker. */
-.leaflet-marker-icon.player-pin { background: none; border: 0; cursor: grab; filter: drop-shadow(0 2px 3px #0b142255); }
-.leaflet-marker-icon.player-pin svg { display: block; overflow: visible; }
+.leaflet-marker-icon.player-pin { background: none; border: 0; cursor: grab; }
+/* The picture reaches 11px above and below the marker (js/app/emap.js),
+   so the lifted pin and its shadow stay inside it. Only the marker's own box
+   and the drop itself take clicks, not the spare room. */
+.leaflet-marker-icon.player-pin svg { display: block; margin-top: -10.9px; filter: drop-shadow(0 2px 3px #0b142255); pointer-events: none; }
+.leaflet-marker-icon.player-pin .player-body { pointer-events: visiblePainted; }
 .leaflet-marker-icon.player-pin:focus-visible { outline: 2px solid var(--webwigo-blue, #0f59c1); outline-offset: 2px; border-radius: 8px; }
 
 /* Zone pins (js/app/zonepins.js): a blue flag pin with the zone's name under

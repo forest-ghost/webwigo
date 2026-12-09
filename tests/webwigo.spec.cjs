@@ -940,7 +940,7 @@ test("a popup triggered by a hidden zone shows no heading", async ({ page }) => 
 test("toolbar menus and the player sheet fit at responsive boundaries", async ({ page }) => {
   test.setTimeout(150000)
   const longName = "LongCartridgeName".repeat(7) + ".gwz"
-  await load(page, longName, await archive({ "cartridge.lua": fixture("gameplay.lua"), "marker.png": fixture("../../img/webwigo-192.png") }))
+  await load(page, longName, await archive({ "cartridge.lua": fixture("gameplay.lua"), "marker.png": fixture("../../img/webwigo-app-192.png") }))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
   const tools = page.locator("#id-builder-tools")

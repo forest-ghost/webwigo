@@ -507,3 +507,12 @@ html[data-theme="dark"] #id-tab-info-toaster .info-close { background: var(--dk-
    them under it. Phones' overlay scroll bars take no room either way. */
 #emulator-panel #id-splashscreen-description,
 [data-emulator-look="phone"] #emulator-panel .wig-splash-about { scrollbar-gutter: stable both-edges; }
+/* The version and author line sits right under the name, so the two read as
+   one heading: no gap below the title bar, none above the line. The Phone
+   skin's About card keeps its own spacing. */
+html:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar { padding-bottom: 0; }
+html:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel:has(#id-splashscreen:not([hidden])) > .ui-dialog-titlebar > .mobile-title { padding-bottom: 0; }
+html:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel > #id-emul:has(> #id-splashscreen:not([hidden])) { padding-top: 2px; }
+html:not([data-emulator-look="phone"]) #emulator-panel#emulator-panel #id-splashscreen .wig-splash-about > h5.wig-header:first-child { margin-top: 0; }
+html[data-emulator-look="cartographer"] #emulator-panel#emulator-panel #id-emul > #id-splashscreen:not([hidden]) { margin-top: 6px; padding-top: 8px; }
+html[data-emulator-look="gps"] #emulator-panel#emulator-panel > #id-emul:has(> #id-splashscreen:not([hidden])) { padding-top: 6px; }

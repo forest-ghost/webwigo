@@ -5,6 +5,10 @@ Load a cartridge, walk the player around a map with simulated GPS, and watch
 how your zones, messages, inputs and timers behave, with no device and no
 install.
 
+**kikinoot** created the [original WebWigo](https://webwigo.net/).
+Forest-Ghost redesigned and maintains this independent version based on
+the [original source code](https://github.com/nbertin/webwigo).
+
 **Try it: [webwigo.pages.dev](https://webwigo.pages.dev)**
 
 WebWigo is made for cartridge builders. It is a testing tool, not a field
@@ -154,8 +158,7 @@ luac -s -o tests/fixtures/media.luac tests/fixtures/media.lua
 luac64 -s -o tests/fixtures/media-64.luac tests/fixtures/media.lua
 ```
 
-## Credits and license
+## License and trademark
 
-WebWigo was created by Nicolas Bertin and is maintained and redesigned here
-by forest-ghost. Wherigo is a trademark of Groundspeak Inc. WebWigo is
-released under the GNU General Public License v3; see [LICENSE](LICENSE).
+WebWigo is released under the [GNU General Public License v3](LICENSE).
+Wherigo is a trademark of Groundspeak Inc.

@@ -5,6 +5,26 @@
   }
   window.webwigoAssetVersion = assetVersion
 
+  // A same-origin frame can opt in once. Standalone visits load no adapter.
+  var complete
+  var ready = new Promise(function(resolve) { complete = resolve })
+  var connected = false
+  if (window.parent !== window) {
+    window.WebWigo = {
+      apiVersion: 1,
+      assets: assetVersion,
+      connect: async function(options) {
+        if (connected) throw Error("Already connected")
+        connected = true
+        if (!await ready) throw Error("WebWigo could not start.")
+        var connect = await new Promise(function(resolve, reject) {
+          require(["app/embed"], resolve, reject)
+        })
+        return connect(options || {})
+      }
+    }
+  }
+
   var status = document.getElementById("id-player-status")
   var retry = document.getElementById("id-player-retry")
   var load = document.getElementById("id-tab-btn-load")
@@ -16,12 +36,14 @@
     status.hidden = false
     status.firstElementChild.textContent = "WebWigo could not start. Check your connection and reload."
     retry.hidden = false
+    complete(false)
   }, 25000)
   retry.addEventListener("click", function() { window.location.reload() })
   window.webwigoStartupReady = function() {
     clearTimeout(timeout)
     status.hidden = true
     load.disabled = false
+    complete(true)
   }
 
   // The cartridge types the file chooser offers. iPad Safari can identify

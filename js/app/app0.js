@@ -45,6 +45,20 @@ define([
       heading.remove()
       return { menu: menu, entries: menu.children(), details: details, list: list, wrapper: wrapper }
     })
+    var labels = {}
+    var controls = {}
+    _this.configureMenu = function(options, visibility) {
+      controls = visibility
+      groups[0].wrapper.toggleClass("embed-hidden", controls.tools === false)
+      groups[1].wrapper.toggleClass("embed-hidden", controls.settings === false)
+      $("#menu-right").toggleClass("embed-hidden", controls.settings === false)
+      labels = options
+      groups[0].details.children("summary").text(labels.tools || "Tools")
+      groups[1].details.children("summary").text(labels.settings || "Settings")
+      if (labels.settings)
+        $("#id-webwigo-more-menu")[0].firstChild.nodeValue = labels.settings + " "
+      arrangeMenus()
+    }
     function arrangeMenus() {
       $("#header .toolbar-dropdown.open > button").trigger("click")
       groups.forEach(function(group) {
@@ -58,11 +72,11 @@ define([
         }
       })
       $("#id-tab-load-toaster").appendTo(compact.matches ? "#header" : "#menu-left > .load-action")
-      var menuLabel = compact.matches ? "Menu" : "Tools"
+      var menuLabel = compact.matches ? "Menu" : labels.tools || "Tools"
       $("#tools-label").text(menuLabel)
       $("#id-builder-tools").attr("aria-label", menuLabel)
-      $("#load-label").text("Load")
-      $("#id-tab-btn-load").attr("aria-label", compact.matches ? "Load file" : "Load cartridge")
+      $("#load-label").text(labels.load || "Load")
+      $("#id-tab-btn-load").attr("aria-label", labels.load || (compact.matches ? "Load file" : "Load cartridge"))
     }
     toolsMenu.on("click", "summary", function(event) {
       event.stopPropagation()
@@ -73,7 +87,7 @@ define([
       if (!compact.matches) return
       // Until a cartridge is loaded every Tools item is disabled, so the menu
       // opens on Settings instead.
-      var loaded = !$("#id-tab-btn-info").prop("disabled")
+      var loaded = controls.settings === false || (controls.tools !== false && !$("#id-tab-btn-info").prop("disabled"))
       groups.forEach(function(group) {
         group.details.prop("open", (group.menu === toolsMenu) === loaded)
       })

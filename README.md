@@ -60,6 +60,49 @@ python3 -m http.server 8000 --bind 127.0.0.1
 On Windows, use `py -3` in place of `python3` if you use the Python launcher.
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
 
+## Embedding a local copy
+
+Serve the complete packaged directory alongside a trusted application on
+the same origin. Keep the frame and worker response policies in `_headers`
+and adjust their paths for the mount point. Use a plain iframe URL without a
+query string and set `referrerpolicy="no-referrer"`. A same-origin frame
+shares the application's trust boundary and browser storage.
+
+After the iframe loads, connect once per document. Handle missing APIs,
+timeouts and rejected promises in the enclosing application.
+
+```js
+const api = frame.contentWindow.WebWigo
+if (api?.apiVersion !== 1) throw Error("Unsupported player")
+const player = await api.connect({
+  title: "Field notes", color: "#174675",
+  controls: { restart: true },
+  labels: { exit: "Close" },
+  onExit() { frame.remove() }
+})
+await player.load(file, true)
+```
+
+- `api.assets` is the packaged asset ID. `connect()` waits for startup.
+  Omit it for the regular player. The API is only installed in frames.
+- `title` is plain text. Use short button labels and a six-digit hex
+  background color with sufficient contrast for white text.
+- `controls` accepts booleans. The defaults enable `files`, `reload`,
+  `playStop`, `tools`, `settings` and `classic`. Set `restart` to enable
+  a separate restart button. Disabling files also hides reload and
+  blocks drops. Embedded menus ignore the saved shortcut bar preference.
+- Set `onExit` for a persistent navigation button or `onAction` for an
+  extra action. The host handles both callbacks and decides when to
+  remove the frame. Available `labels` are `exit`, `action`, `restart`,
+  `load`, `tools` and `settings`. Compact layouts group secondary actions
+  under Menu.
+- `load(file, autoplay = false)` accepts a local GWC, GWZ or Lua File.
+  It resolves after reading the file and optionally requesting Play.
+  Read failures reject. Runtime failures use the player's usual retry UI.
+  `restart()` starts the loaded cartridge again from the beginning.
+  Confirm any loss of progress before calling either method directly.
+  The interactive Restart button asks before discarding a running game.
+
 ## How it is built
 
 The app runs in the browser without a build step. The page starts at

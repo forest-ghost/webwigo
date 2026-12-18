@@ -1,0 +1,45 @@
+/* Opt-in toolbar. Leave room for navigation even with a long title. */
+[data-embedded] .embed-hidden { display: none !important; }
+[data-embedded] #header .toolbar-brand {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+[data-embedded] #header .embed-title {
+  display: block;
+  text-overflow: ellipsis;
+  font: 700 17px/1.4 Inter, Arial, sans-serif;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  margin-inline: 10px;
+}
+[data-embedded] #header .embed-exit {
+  flex: none;
+  max-width: 48%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: white;
+  font: 600 15px/1.25 Inter, Arial, sans-serif;
+}
+.embed-exit::before {
+  content: "";
+  display: inline-block;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  margin-right: 8px;
+  vertical-align: 1px;
+}
+.embed-exit:hover { background: #ffffff29; }
+#header .toolbar-dropdown .dropdown-menu .embed-action > button::before { content: none; }
+@media (max-width: 700px) {
+  [data-embedded] #header .embed-exit { padding-inline: 8px; font-size: 14px; }
+  [data-embedded] #header .embed-title { font-size: 14px; margin-inline: 4px; }
+  [data-embedded] #header #menu-left .return-to-map a { font-size: 0; width: 42px; }
+}

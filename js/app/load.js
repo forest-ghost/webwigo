@@ -82,6 +82,9 @@ define([
 
       // cartridge reader event: loaded
       this.listenTo(mRDR, "evt-gwx-loaded", function() {
+        var done = this.pending
+        this.pending = null
+        if (done) done()
         var that = this
         _.delay(function() {
           that.hide()
@@ -115,10 +118,10 @@ define([
       mEMU.Preload()
       $("#id-load-loc-inp").trigger("click")
     },
-    loadFile: function(file) {
+    loadFile: function(file, done) {
       $("#id-load-err").hide()
       _handle = file
-      this._read()
+      this._read(done)
     },
     reload: function() {
       $("#id-load-err").hide()
@@ -157,7 +160,9 @@ define([
     hide: function() {
       this.$el.hide()
     },
-    _read: function() {
+    _read: function(done) {
+      if (this.pending) this.pending("Load superseded")
+      this.pending = done
       if (_handle != undefined) {
         mEMU.Preload()
         var that = this
@@ -183,10 +188,15 @@ define([
               $("#id-load-inf").hide()
             }
             _handle = mRDR.getHandle()
+            var code = String(msg).split("(")[0]
+            if (done) {
+              that.pending = null
+              done(loadErrors[code] || String(msg))
+              return
+            }
             // A file chosen from the start card or dropped on the map has no open panel.
             if (!that.$el.is(":visible"))
               that.show(false)
-            var code = String(msg).split("(")[0]
             $("#id-load-err-msg").text(loadErrors[code] || msg)
             $("#id-load-err"    ).show()
           }

@@ -331,7 +331,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
     }
 
     function apply() {
-      var shown = on && !compact.matches
+      var shown = on && !compact.matches && !document.documentElement.hasAttribute("data-embedded")
       document.documentElement.setAttribute("data-shortcut-bar", shown ? "on" : "off")
       bar.prop("hidden", !shown)
       toggle.attr("aria-pressed", String(on))
@@ -347,6 +347,7 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
       else
         $(target).trigger("click")
     })
+    $(document).on("webwigo-embedded", apply)
     toggle.on("click", function(event) {
       // Keep the Settings menu open so the change can be seen.
       event.stopPropagation()

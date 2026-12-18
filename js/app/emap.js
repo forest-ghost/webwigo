@@ -90,6 +90,8 @@ define([
     map.setMaxBounds([[-85, -190], [+85, +190]])
 
     basemap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      // Identify the site to OpenStreetMap without sending page paths or queries.
+      referrerPolicy: 'strict-origin',
       // The street map stops at 19; closer levels enlarge those tiles.
       maxNativeZoom: 19,
       maxZoom: 20,

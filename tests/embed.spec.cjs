@@ -1,6 +1,28 @@
 const { test, expect } = require("@playwright/test")
 const { fixture } = require("./fixtures/cartridges.cjs")
 
+test("street tiles identify the site without sharing the page URL", async ({ page, baseURL }) => {
+  const tiles = []
+  await page.route("**/*", async route => {
+    const request = route.request()
+    if (request.url().startsWith("https://tile.openstreetmap.org/")) {
+      tiles.push(request.headers().referer)
+      return route.abort()
+    }
+    if (!request.url().startsWith(baseURL)) return route.abort()
+    if (request.resourceType() === "document") {
+      // A restrictive document default must not strip identification from tiles.
+      const response = await route.fetch()
+      return route.fulfill({ response, headers: { ...response.headers(), "referrer-policy": "no-referrer" } })
+    }
+    return route.continue()
+  })
+  await page.goto("/?example=private")
+  await expect(page.locator(".leaflet-control-attribution")).toContainText("OpenStreetMap contributors")
+  await expect.poll(() => tiles.length).toBeGreaterThan(0)
+  expect([...new Set(tiles)]).toEqual([baseURL])
+})
+
 test("a local frame can load, restart and exit with a compact custom toolbar", async ({ page, baseURL }) => {
   await page.route("**/*", route => {
     if (route.request().url() === baseURL + "frame")

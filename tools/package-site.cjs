@@ -59,7 +59,7 @@ fs.writeFileSync(player, html
 fs.writeFileSync(path.join(output, "_headers"), [
     "/*",
     "  X-Content-Type-Options: nosniff",
-    "  Referrer-Policy: strict-origin-when-cross-origin",
+    "  Referrer-Policy: strict-origin",
     "  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
     "/js/lib/lua-worker.js",
     "  Content-Security-Policy: default-src 'none'; script-src 'unsafe-eval'",

@@ -72,6 +72,12 @@ and adjust their paths for the mount point. Use a plain iframe URL without a
 query string and set `referrerpolicy="no-referrer"`. A same-origin frame
 shares the application's trust boundary and browser storage.
 
+The iframe setting keeps the parent URL out of the navigation request.
+Serve the player with `Referrer-Policy: strict-origin`. With Basemap on,
+the browser sends the site origin and requests tiles for the visible area
+under the [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/).
+Turn Basemap off to stop tile requests.
+
 After the iframe loads, connect once per document. Handle missing APIs,
 timeouts and rejected promises in the enclosing application.
 

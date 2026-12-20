@@ -18,8 +18,9 @@
 define([
   "require",
   "lib/m_src",
-  "lib/m_fdl"
-], function(require, mSRC, fdlToWav) {
+  "lib/m_fdl",
+  "lib/m_field"
+], function(require, mSRC, fdlToWav, readField) {
 
   var _wURL = window.webkitURL || window.mozURL || window.URL
   var mimeTypes = {
@@ -72,7 +73,7 @@ define([
     _zip : null,
 
     init: function() {
-      this._mediaURLs = Object.create(null)
+      this._media = Object.create(null)
     },
 
     _read: function(blob, name, cb_onSuccess, cb_onError) {
@@ -183,29 +184,32 @@ define([
         cb_onSuccess("")
         return
       }
-      if (!this._mediaURLs[filename]) {
+      if (!this._media[filename]) {
         var extension = filename.split(".").pop().toLowerCase()
         var that = this
-        this._mediaURLs[filename] = readEntry(entry).then(function(bytes) {
+        this._media[filename] = readEntry(entry).then(function(bytes) {
+          if (that._disposed) return
           var blob = extension === "fdl" ? fdlToWav(bytes) :
             new Blob([bytes], { type: mimeTypes[extension] || "application/octet-stream" })
-          return !that._disposed && blob ? _wURL.createObjectURL(blob) : ""
-        }).catch(function() { return "" })
+          if (blob)
+            return { url: _wURL.createObjectURL(blob), field: extension === "png" ? readField(bytes) : undefined }
+        }).catch(function() { return null })
       }
-      this._mediaURLs[filename].then(function(url) {
-        cb_onSuccess(this._disposed ? "" : url)
+      this._media[filename].then(function(media) {
+        if (!media || this._disposed) cb_onSuccess("")
+        else cb_onSuccess(media.url, media.field)
       }.bind(this))
     },
 
     dispose: function() {
       this._disposed = true
-      var urls = this._mediaURLs
-      Object.keys(urls).forEach(function(filename) {
-        urls[filename].then(function(url) {
-          if (url)
-            _wURL.revokeObjectURL(url)
+      var entries = this._media
+      Object.keys(entries).forEach(function(filename) {
+        entries[filename].then(function(media) {
+          if (media)
+            _wURL.revokeObjectURL(media.url)
         })
-        delete urls[filename]
+        delete entries[filename]
       })
     },
 

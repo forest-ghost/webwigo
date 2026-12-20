@@ -56,13 +56,23 @@ define([
   _this.dtl__0 = dtl__0
   _this.dtl__i = dtl__i
 
-  function __setmedia(id, media) {
+  function __setmedia(id, media, present) {
     var target = $(id)
+    // An archived resource can finish loading after the item has changed.
+    target.data("media", media ?? null)
+    if (!media) {
+      target.removeAttr("src")
+      if (target[0] && present) present(target[0])
+      return
+    }
     var alt = mWIG.getMediaName(media)
     target.attr("alt", alt)
     target.attr("title", alt)
-    mWIG.getImage(media, function(src) {
+    mWIG.getImage(media, function(src, field) {
+      if (target.data("media") !== media) return
       target.attr("src", src)
+      if (present && target[0]?.isConnected)
+        present(target[0], field)
     })
   }
 
@@ -92,9 +102,9 @@ define([
     })
   }
 
-  _this.setimage = function(data) {
-    if (data.media)
-      __setmedia("#"+data.id+"-img", data.media)
+  _this.setimage = function(data, present) {
+    if (data.media || present)
+      __setmedia("#"+data.id+"-img", data.media, present)
   }
 
   _this.seticon = function(data) {

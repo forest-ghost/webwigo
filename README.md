@@ -64,6 +64,19 @@ python3 -m http.server 8000 --bind 127.0.0.1
 On Windows, use `py -3` in place of `python3` if you use the Python launcher.
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
 
+## Video clues and inventory instruments
+
+Cartridges can mark a PNG with a version 1 `wrVP` chunk immediately after
+`IHDR`. A linked video in a message opens in a separate tab only when
+selected. The original message buttons still control the game. No video
+or preview is fetched by the player.
+
+In Inventory, the distance meter, hot and cold dial and compass (four
+directions, eight directions or degrees) show the cartridge's own readings.
+Selecting an instrument activates its enabled **Check position** command.
+Regular images, embedded clips and unsupported markers keep their still
+image and text fallback.
+
 ## Embedding a local copy
 
 Serve the complete packaged directory alongside a trusted application on
@@ -98,7 +111,9 @@ await player.load(file, true)
 - `title` is plain text. Use short button labels and a six-digit hex
   background color with sufficient contrast for white text.
 - `controls` accepts booleans. The defaults enable `files`, `reload`,
-  `playStop`, `tools`, `settings` and `classic`. Set `restart` to enable
+  `playStop`, `tools`, `settings`, `classic` and `fieldMedia`. Hosts that
+  supply their own video and instrument UI can set `fieldMedia: false`
+  to keep the original PNGs. Set `restart` to enable
   a separate restart button. Disabling files also hides reload and
   blocks drops. Embedded menus ignore the saved shortcut bar preference.
 - Set `onExit` for a persistent navigation button or `onAction` for an

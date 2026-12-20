@@ -21,7 +21,8 @@ define([
   "lib/m_gps",
   "lib/m_scr",
   "lib/m_tpl",
-], function(mLUA, mWIG, mGPS, mSCR, mTPL) {
+  "lib/m_field_view",
+], function(mLUA, mWIG, mGPS, mSCR, mTPL, fieldView) {
 
   var _this = {}
   var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
@@ -279,7 +280,7 @@ define([
       update: null,
       onshow: function() {
         watchScrollCue(gobj.object, gobj.object.find(".wig-message-body")[0])
-        mTPL.setimage(data)
+        mTPL.setimage(data, fieldView.message)
 
         var buttons = [ btn1, btn2 ]
         for(var i = 0 ; i < buttons.length ; i++) {
@@ -518,6 +519,11 @@ define([
             }
             $("#id-listscreen-items").append(_.template(mTPL.list_i)(data))
             mTPL.seticon(data)
+            if (screenidx === INVENTORYSCREEN && !item.icon && item.media &&
+                item.commands.some(fieldView.isCheck)) {
+              const row = document.getElementById(data.id)
+              mWIG.getImage(item.media, (src, field) => fieldView.icon(row, src, field))
+            }
             mTPL.setrouting(data, mTPL.routxs)
             $("#"+data.id).on("click", { objidx: item.idx }, function(event) {
               DetailScreen(screenidx, event.data.objidx, false, false)
@@ -594,7 +600,6 @@ define([
           data.distance = item.distance
           data.bearing  = item.bearing
 
-          mTPL.setimage(data)
           $("#"+data.id+"-name").text(data.name)
           $("#"+data.id+"-task-state").text(item.complete ? "Complete" : "Incomplete")
           $("#"+data.id+"-desc").html(mTPL.richText(data.desc))
@@ -607,14 +612,13 @@ define([
           } else {
             DetailScreen_updateCommands(screenidx, objidx, gobj)
           }
+          mTPL.setimage(data, screenidx === INVENTORYSCREEN && !cmdwith && fieldView.detail)
         } else {
           console.log("DetailScreen.update = item is undefined -> back")
           _back(gobj, screenidx, cmdwith)
         }
       },
       onshow: function() {
-        mTPL.setimage(data)
-
         $("#id-detailscreen-ok").click(function() {
           _back(gobj, screenidx, cmdwith)
         })
@@ -654,6 +658,8 @@ define([
             })
           }
         } else {
+          if (fieldView.isCheck(cmd))
+            $("#"+data.id).attr("data-check-position", "")
           $("#"+data.id).on("click", { objidx: objidx, cmdidx: cmd.idx }, function(event) {
             ExecuteCommand(obj, event.data.objidx, event.data.cmdidx, false)
           })

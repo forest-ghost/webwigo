@@ -1,0 +1,105 @@
+/* Enhanced PNGs only. Leave the original image available as the fallback. */
+.wig-image-container:has(> :is(.wig-instrument, .wig-video-link)) > .wig-image { display: none !important; }
+#id-messagebox a.wig-video-link {
+  display: inline-block;
+  margin: 5px;
+  padding: 12px 18px;
+  max-width: calc(100% - 10px);
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+  background: #103967;
+  color: white;
+  font: 650 16px/1.3 "Segoe UI", sans-serif;
+  text-decoration: none;
+}
+#id-messagebox a.wig-video-link:hover { text-decoration: underline; }
+[data-theme="dark"] #id-messagebox a.wig-video-link { background: #c2e2ff; color: #112e50; }
+#id-emul :is(.wig-instrument, .wig-video-link):focus-visible { outline: 3px solid #2389eb; outline-offset: 2px; }
+
+#emulator-panel #id-emul:has(> #id-detailscreen:not([hidden]) .wig-instrument) {
+  --field-ink: #10345a;
+  --field-paper: #e5eff8;
+  --field-line: #b5cfdf66;
+  --field-glow: #f8fcff;
+  background: radial-gradient(ellipse at center, var(--field-glow) 10%, transparent 82%),
+    repeating-radial-gradient(ellipse at 0 0, transparent 0 15px, var(--field-line) 16px 17px, transparent 18px 25px),
+    var(--field-paper) !important;
+}
+[data-theme="dark"] #emulator-panel #id-emul:has(> #id-detailscreen:not([hidden]) .wig-instrument) {
+  --field-ink: #e5f2ff;
+  --field-paper: #112237;
+  --field-line: #52749542;
+  --field-glow: #244261;
+}
+#id-emul > #id-detailscreen:not([hidden]):has(.wig-instrument) {
+  justify-content: safe center;
+  background: transparent !important;
+  text-align: center;
+}
+#id-detailscreen:has(.wig-instrument) > .wig-spacer { padding-top: 0; }
+#emulator-panel #id-detailscreen:has(.wig-instrument) .wig-image-container { margin: 0; }
+#id-emul #id-detailscreen:has(.wig-instrument) #id-detailscreen-name {
+  order: -1;
+  margin: 4px auto;
+  color: var(--field-ink);
+  text-align: center;
+  font: 650 16px/1.25 "Segoe UI", sans-serif;
+}
+#id-emul .wig-instrument {
+  display: block;
+  position: relative;
+  width: min(75%, clamp(98px, 32dvh, 244px));
+  aspect-ratio: 1;
+  margin: 6px auto 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 5px 4px #123e6426);
+}
+#id-emul .wig-instrument:active { filter: brightness(1.1); }
+.wig-instrument > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wig-instrument[data-reading] .wig-needle { transform-origin: 93.4px 135px; }
+.wig-instrument[data-reading="Warmer"] .wig-needle { transform: rotate(36deg); }
+.wig-instrument[data-reading="Colder"] .wig-needle { transform: rotate(-36deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .wig-instrument[data-reading] .wig-needle { transition: transform .5s ease-out; }
+}
+#emulator-panel #id-emul #id-detailscreen:has(.wig-instrument) #id-detailscreen-desc {
+  font: 700 22px/1.3 "Segoe UI", sans-serif;
+  color: var(--field-ink);
+  text-align: center;
+  margin: 3px auto 5px;
+}
+#id-emul #id-detailscreen:has(.wig-instrument) .wig-detail-foot {
+  position: static;
+  background: transparent;
+  width: min(100%, 310px);
+  margin: 0 auto;
+}
+#emulator-panel #id-emul #id-detailscreen:has(.wig-instrument) [data-check-position] {
+  background: #ff9140;
+  color: #102b4d;
+  border: 1px solid #de7529;
+  min-height: 46px;
+  font: 700 16px/1.2 "Segoe UI", sans-serif;
+  border-radius: 12px;
+  box-shadow: 0 2px 0 #b55819;
+}
+#emulator-panel #id-emul #id-detailscreen:has(.wig-instrument) [data-check-position]:hover { background: #ffab65; }
+@media (max-height: 600px) {
+  #id-emul .wig-instrument { width: min(50%, 28dvh); margin-bottom: 4px; }
+}
+@media (max-height: 480px) {
+  #id-emul > #id-detailscreen:not([hidden]):has(.wig-instrument) {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    column-gap: 8px;
+    align-content: safe center;
+  }
+  #id-detailscreen:has(.wig-instrument) > .wig-spacer { grid-area: 1 / 1 / 4 / 2; align-self: center; }
+  #id-emul .wig-instrument { width: calc(100% - 12px); max-width: 40dvh; }
+  #emulator-panel #id-emul #id-detailscreen:has(.wig-instrument) #id-detailscreen-desc { font-size: 18px; }
+  #id-emul #id-detailscreen:has(.wig-instrument) .wig-detail-foot { padding: 0 0 6px; }
+}

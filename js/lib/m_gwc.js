@@ -19,8 +19,9 @@ define([
   "lib/m_gwx",
   "lib/m_text",
   "lib/m_luachunk",
-  "lib/m_fdl"
-], function(mGWX, decodeByteString, normalizeChunk, fdlToWav) {
+  "lib/m_fdl",
+  "lib/m_field"
+], function(mGWX, decodeByteString, normalizeChunk, fdlToWav, readField) {
 
   var _wURL = window.webkitURL || window.mozURL || window.URL
 
@@ -163,6 +164,8 @@ define([
           obj.typ = _read(hdlr, "u32")
           obj.siz = _read(hdlr, "u32")
           var bytes = _read(hdlr, "buf", obj.siz)
+          if (obj.typ === OBJTYP_PNG)
+            obj.field = readField(bytes)
           obj.buf = obj.typ === OBJTYP_FDL ? bytes :
             _wURL.createObjectURL(new Blob([bytes], { type: _typ2mim(obj.typ) }))
         }
@@ -276,7 +279,7 @@ define([
             var audio = fdlToWav(obj.buf)
             obj.buf = audio ? _wURL.createObjectURL(audio) : ""
           }
-          cb_onSuccess(obj.buf)
+          cb_onSuccess(obj.buf, obj.field)
           return
         }
       }

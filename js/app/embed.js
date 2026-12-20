@@ -9,6 +9,8 @@ define(["app/app0", "app/load", "lib/m_rdr", "lib/m_emu"], function(app, ViewLoa
     var loader = ViewLoad()
 
     document.documentElement.setAttribute("data-embedded", "")
+    if (controls.fieldMedia === false)
+      document.documentElement.setAttribute("data-host-field-media", "")
     if (/^#[0-9a-f]{6}$/i.test(options.color))
       header.css("background", options.color)
     if (options.title)

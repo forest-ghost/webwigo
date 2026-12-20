@@ -1727,6 +1727,36 @@ test("Debug panel opens from Tools and every page stays reachable", async ({ pag
   await page.evaluate(() => localStorage.removeItem("webwigo-debug-panel"))
 })
 
+test("only the light desktop category window gets the blue tint and outline", async ({ page }) => {
+  await load(page, "categories.lua", Buffer.from([
+    'local Wherigo = require "Wherigo"',
+    'local cart = Wherigo.ZCartridge()',
+    'cart.Name = "Categories"',
+    'function cart:OnStart() end',
+    'return cart',
+  ].join("\n")))
+  const panel = page.locator("#emulator-panel")
+  const tint = "rgb(228, 236, 245)"
+  const edge = /rgb\(112, 142, 178\) 0px 0px 0px 2px/
+  await expect(panel).not.toHaveCSS("background-color", tint)
+  await page.locator("#id-splashscreen-play").click()
+  await expect(page.locator("#id-mainscreen")).toBeVisible()
+  await expect(panel).toHaveCSS("background-color", tint)
+  await expect(panel.locator(".ui-dialog-titlebar")).toHaveCSS("background-color", tint)
+  await expect(panel).toHaveCSS("box-shadow", edge)
+
+  await page.locator("#id-webwigo-more-menu").click()
+  const dark = page.getByRole("button", { name: "Dark mode" })
+  await dark.click()
+  await expect(panel).toHaveCSS("background-color", "rgb(18, 31, 61)")
+  await expect(panel).not.toHaveCSS("box-shadow", edge)
+  await dark.click()
+  await expect(panel).toHaveCSS("box-shadow", edge)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(panel).not.toHaveCSS("background-color", tint)
+  await expect(panel).not.toHaveCSS("box-shadow", edge)
+})
+
 test("Dark mode switches the whole site to the Midnight look and is remembered", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))

@@ -126,8 +126,15 @@
   }
   #emulator-panel {
     border-radius: 16px;
-    box-shadow: 0 0 0 1px #dbe3ef, 0 14px 34px rgba(16, 32, 64, .18);
+    box-shadow: 0 0 0 var(--emu-window-edge, 1px #dbe3ef), 0 14px 34px rgba(16, 32, 64, .18);
     overflow: hidden;
+  }
+  /* Keep the floating category window distinct from pale map tiles. */
+  html[data-emulator-look="default"][data-desktop-layout="window"]:not([data-theme="dark"], [data-short-window])
+    #emulator-panel:has(#id-mainscreen:not([hidden])) {
+    --emu-bg: #e4ecf5;
+    --emu-head-bg: var(--emu-bg);
+    --emu-window-edge: 2px #708eb2;
   }
   #emulator-panel > .ui-dialog-titlebar {
     background: var(--emu-head-bg) !important;

@@ -127,6 +127,12 @@ await player.load(file, true)
   `restart()` starts the loaded cartridge again from the beginning.
   Confirm any loss of progress before calling either method directly.
   The interactive Restart button asks before discarding a running game.
+- A host with file controls disabled can pass a third argument to `load`,
+  e.g. `{testTarget: {lat: 48.1, lng: 11.5, radius: 15, label: "Test target"}}`.
+  The host supplies its own coordinates and radius in meters. This dashed
+  map reference has no effect on the cartridge, zone events or inventory.
+  It survives restart and is cleared on the next load. The player never
+  derives the reference from a file or a hidden zone.
 
 ## How it is built
 

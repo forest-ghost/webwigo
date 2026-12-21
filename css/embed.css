@@ -1,5 +1,10 @@
 /* Opt-in toolbar. Leave room for navigation even with a long title. */
 [data-embedded] .embed-hidden { display: none !important; }
+[data-embedded] .leaflet-tooltip.test-target-label {
+  background: #853306; color: white; border: 1px solid white; border-radius: 8px;
+  padding: 4px 9px; font: 700 13px/1.3 system-ui,sans-serif; pointer-events: none;
+}
+[data-embedded] .test-target-label.leaflet-tooltip-top::before { border-top-color: #853306; }
 [data-embedded] #header .toolbar-brand {
   flex: 1 1 0;
   min-width: 0;

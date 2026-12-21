@@ -185,6 +185,50 @@ test("thermometer shows only the reported band, with motion optional", async ({ 
   expect(await gauge.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
 })
 
+for (const [kind, prompt, reading] of [
+  [5, "Check position to take your first reading.", "Warm!\\nFirst reading. Walk 15 steps and check again."],
+  [6, "Check position for a direction from true north.", "South"]
+]) {
+  test("desktop sheet keeps the " + (kind === 5 ? "thermometer" : "compass") + " and commands in view", async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 703 })
+    await page.addInitScript(() => {
+      localStorage.setItem("webwigo-layout-mode", "manual")
+      localStorage.setItem("webwigo-desktop-layout", "sheet")
+    })
+    let code = tool.replace("item.Visible = true", 'item.Visible = true\nitem.Description = "' + prompt + '"')
+      .replace("25.4 ft from the final", reading)
+    if (kind === 5) {
+      code = code.replace("Check = W.ZCommand", 'Hint = W.ZCommand{Text="Get a hint", Enabled=false}, Check = W.ZCommand')
+        .replace("function item:OnCheck()", "function item:OnCheck()\n  self.Commands.Hint.Enabled = true")
+    }
+    await play(page, poster(kind), code)
+    await page.locator('.mobile-category-bar button[data-category="3"]').click()
+    await page.locator("#id-listscreen .wig-list-item").click()
+    const check = page.locator("#id-detailscreen-items [data-check-position]")
+    await expect(page.locator(".wig-instrument")).toBeVisible()
+    const fits = () => page.locator("#emulator-panel").evaluate(panel => {
+      const box = s => panel.querySelector(s).getBoundingClientRect()
+      const art = box(".wig-instrument")
+      const value = box("#id-detailscreen-desc")
+      const tabs = box(".mobile-category-bar")
+      const body = panel.querySelector("#id-emul")
+      return art.right <= value.left && body.scrollHeight <= body.clientHeight + 1 &&
+        !!document.elementFromPoint(tabs.left + 120, panel.getBoundingClientRect().top - 20)?.closest("#id-emap") &&
+        [...panel.querySelectorAll("#id-detailscreen-items button")].every(button => {
+          const r = button.getBoundingClientRect()
+          return r.height >= 44 && r.bottom <= tabs.top && r.left >= tabs.left && r.right <= tabs.right
+        })
+    })
+    await expect.poll(fits).toBe(true)
+    await check.click()
+    await expect(page.locator("#id-detailscreen-desc")).toHaveText(reading.replace("\\n", " "), { useInnerText: true })
+    if (kind === 5) await expect(page.getByRole("button", { name: "Get a hint" })).toBeVisible()
+    await expect.poll(fits).toBe(true)
+    await page.setViewportSize({ width: 1050, height: 402 })
+    await expect.poll(fits).toBe(true)
+  })
+}
+
 test("a disabled position command never becomes tappable", async ({ page }) => {
   await play(page, poster(4), tool.replace("Enabled = true", "Enabled = false"))
   await page.locator("#id-mainscreen-items-3").click()

@@ -159,6 +159,32 @@ test("an ordinary item with the same command keeps its picture", async ({ page }
   await expect(page.locator(".wig-instrument")).toHaveCount(0)
 })
 
+test("thermometer shows only the reported band, with motion optional", async ({ page }) => {
+  const code = tool.replace('item.Visible = true', 'item.Visible = true\nitem.Description = "Check position to take your first reading."')
+    .replace("25.4 ft from the final", "Hot!\\nGetting warmer! Keep going.")
+  await play(page, poster(5), code)
+  await page.locator("#id-mainscreen-items-3").click()
+  await page.locator("#id-listscreen .wig-list-item").click()
+  const gauge = page.locator("[data-thermometer]")
+  await expect(gauge).toHaveAttribute("data-reading", "")
+  const column = gauge.locator(".wig-column")
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await gauge.click()
+  await page.waitForFunction(() => {
+    const column = document.querySelector(".wig-column")
+    if (!column) return false
+    const current = new DOMMatrix(getComputedStyle(column).transform).d
+    return current > 0 && current < .82
+  })
+  await expect(gauge).toHaveAttribute("data-reading", "Hot")
+  await expect(page.locator("#id-detailscreen-desc")).toHaveText("Hot! Getting warmer! Keep going.", { useInnerText: true })
+  await expect.poll(() => column.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).d)).toBeCloseTo(108 / 130)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.locator("[data-check-position]").click()
+  await expect(gauge).toHaveAttribute("data-reading", "Hot")
+  expect(await gauge.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
+})
+
 test("a disabled position command never becomes tappable", async ({ page }) => {
   await play(page, poster(4), tool.replace("Enabled = true", "Enabled = false"))
   await page.locator("#id-mainscreen-items-3").click()

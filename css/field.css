@@ -63,6 +63,7 @@
 .wig-instrument[data-reading] .wig-needle { transform-origin: 93.4px 135px; }
 .wig-instrument[data-reading="Warmer"] .wig-needle { transform: rotate(36deg); }
 .wig-instrument[data-reading="Colder"] .wig-needle { transform: rotate(-36deg); }
+.wig-column { transform-origin: 53px 160px; transform: scaleY(0); }
 @media (prefers-reduced-motion: no-preference) {
   .wig-instrument[data-reading] .wig-needle { transition: transform .5s ease-out; }
 }
@@ -77,6 +78,15 @@
   background: transparent;
   width: min(100%, 310px);
   margin: 0 auto;
+}
+#emulator-panel #id-emul #id-detailscreen:has([data-thermometer]) #id-detailscreen-desc {
+  white-space: pre-line;
+  font: 600 16px/1.35 "Segoe UI", sans-serif;
+  max-width: 32ch;
+}
+#emulator-panel #id-emul #id-detailscreen:has([data-thermometer]:not([data-reading=""])) #id-detailscreen-desc::first-line {
+  font-size: 23px;
+  font-weight: 750;
 }
 #emulator-panel #id-emul #id-detailscreen:has(.wig-instrument) [data-check-position] {
   background: #ff9140;

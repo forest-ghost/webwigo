@@ -692,13 +692,27 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   await expect(layout).toContainText("Sheet")
   await page.keyboard.press("Escape")
 
-  // The poster fills the column from the menu bar to the bottom of the page.
-  await expect.poll(async () => (await sheet.boundingBox()).x).toBe(880)
-  await expect.poll(async () => { const box = await sheet.boundingBox(); return [Math.round(box.y), Math.round(box.height)] }).toEqual([48, 752])
+  // A phone-shaped column below the toolbar, up to the usual 400px width.
+  const column = async () => {
+    const { x, y, width, height } = await sheet.boundingBox()
+    return [x, y, width, height].map(Math.round)
+  }
+  await expect.poll(column).toEqual([904, 48, 376, 752])
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect.poll(column).toEqual([880, 48, 400, 852])
+  await page.setViewportSize({ width: 1280, height: 800 })
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
-  expect((await sheet.boundingBox()).width).toBe(400)
+  // Short prompts leave roughly 72% of the playable height for the map.
+  await expect.poll(column).toEqual([904, 589, 376, 211])
+  expect(await page.evaluate(() => !!document.elementFromPoint(1080, 550).closest("#id-emap"))).toBe(true)
+  await expect(message(page).getByRole("button", { name: "Gameplay" })).toBeInViewport({ ratio: 1 })
   expect(await sheet.evaluate(panel => panel.classList.contains("ui-draggable-disabled") || !panel.classList.contains("ui-draggable"))).toBe(true)
+
+  await message(page).getByRole("button", { name: "Gameplay" }).click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
+  await expect.poll(column).toEqual([904, 440, 376, 360])
 
   // The menus stay as they are on desktop.
   await expect(page.locator("#id-webwigo-more-menu")).toBeVisible()

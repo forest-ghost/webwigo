@@ -29,6 +29,7 @@ define([
   var map    = undefined
   var player = undefined
   var zones  = []
+  var testTarget
   var pins   = undefined
   var basemap
 
@@ -78,6 +79,23 @@ define([
     var wanted = (frame.width - covered) / 2
     if (covered && Math.abs(pin.x - wanted) > 1)
       map.panBy([pin.x - wanted, 0], { animate: false })
+  }
+  // Frame the host's reference and the simulated player in the usable map.
+  // Never move the player or add the reference to the game's zone list.
+  function fitTestTarget() {
+    var bounds = testTarget.getBounds().extend(player.getLatLng())
+    var frame = map.getContainer().getBoundingClientRect()
+    var panel = document.querySelector(".emulator-dialog")
+    var right = 0, bottom = 0
+    if (panel && panel.offsetWidth) {
+      var rect = panel.getBoundingClientRect()
+      if (rect.width >= frame.width - 4 && rect.top - frame.top > 140)
+        bottom = Math.max(0, frame.bottom - rect.top)
+      else if (rect.right >= frame.right - 24 && rect.left - frame.left > 160)
+        right = Math.max(0, frame.right - rect.left)
+    }
+    map.fitBounds(bounds, { paddingTopLeft: [64, 64], paddingBottomRight: [right + 64, bottom + 40],
+      maxZoom: 19, animate: false })
   }
   function _mapCreate(div, loc) {
     map = L.map(div, {
@@ -143,6 +161,8 @@ define([
       icon: "fa fa-arrows-alt fa-lg",
       callback: function() {
         var bounds = L.latLngBounds([])
+        if (testTarget && map.hasLayer(testTarget))
+          bounds.extend(testTarget.getBounds()).extend(player.getLatLng())
         zones.forEach(function(zone) {
           if (zone && map.hasLayer(zone) && zone.getBounds().isValid())
             bounds.extend(zone.getBounds())
@@ -251,6 +271,18 @@ define([
   }
 
   var ViewEMap = Backbone.View.extend({
+    setTestTarget: function(target) {
+      if (testTarget) testTarget.remove()
+      testTarget = null
+      if (!target) return
+      var label = document.createElement("span")
+      label.textContent = typeof target.label === "string" ? target.label : "Test target"
+      testTarget = L.circle([target.lat, target.lng], {
+        radius: target.radius, interactive: false, color: "#b94607", dashArray: "7 5",
+        weight: 3, fillColor: "#ffac38", fillOpacity: 0.18, className: "test-target"
+      }).bindTooltip(label, { permanent: true, direction: "top", offset: [0, -10],
+        opacity: 1, className: "test-target-label" })
+    },
     initialize: function() {
       var origin = { lat: 0, lng: 0 }
 
@@ -333,11 +365,16 @@ define([
 
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
-        map.setView(loc, _closeZoom(), { animate: false })
+        if (testTarget) {
+          testTarget.addTo(map)
+          fitTestTarget()
+        } else {
+          map.setView(loc, _closeZoom(), { animate: false })
+        }
         centreAfterPoster = true
         posterClosedAt = 0
         centrePinAboveSheet()
-        setTimeout(clearOfColumn, 0)
+        if (!testTarget) setTimeout(clearOfColumn, 0)
       })
 
       // On a phone the poster covers the map, and Play brings the sheet back
@@ -366,6 +403,7 @@ define([
           centreAfterPoster = false
           return
         }
+        if (testTarget && map.hasLayer(testTarget)) return fitTestTarget()
         var pin = map.latLngToContainerPoint(player.getLatLng())
         // The pin's point is its tip, so its head sits half a pin above it.
         var wantedY = (bottom - mapBox.top) / 2 + 22
@@ -378,6 +416,7 @@ define([
 
       // mMAP.Reset() event
       this.listenTo(mMAP, "evt-map-reset", function() {
+        if (testTarget) testTarget.remove()
         for(var i = 0 ; i < zones.length ; i++) {
           var zone = zones[i]
           if (zone && map.hasLayer(zone))

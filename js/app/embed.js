@@ -1,5 +1,5 @@
 // Trusted, same-origin frames only. Keep all reader and emulator details here.
-define(["app/app0", "app/load", "lib/m_rdr", "lib/m_emu"], function(app, ViewLoad, reader, emulator) {
+define(["app/app0", "app/load", "lib/m_rdr", "lib/m_emu", "app/emap"], function(app, ViewLoad, reader, emulator, ViewEMap) {
   return function connect(options) {
     var labels = options.labels || {}
     var controls = options.controls || {}
@@ -90,16 +90,25 @@ define(["app/app0", "app/load", "lib/m_rdr", "lib/m_emu"], function(app, ViewLoa
 
     return {
       restart: restart,
-      load: async function(file, autoplay) {
+      load: async function(file, autoplay, preview) {
         // Accept Files across realms, never URL strings or arbitrary handles.
         Blob.prototype.slice.call(file, 0, 0)
         if (typeof file.name !== "string") throw TypeError("Expected a local File")
+        // A host testing its own draft may supply a map reference. No file
+        // or player preference can request it or supply its coordinates.
+        var target = controls.files === false && preview && preview.testTarget
+        if (target && (!Number.isFinite(target.lat) || Math.abs(target.lat) > 85.0511287 ||
+                       !Number.isFinite(target.lng) || Math.abs(target.lng) > 180 ||
+                       !Number.isFinite(target.radius) || target.radius <= 0 || target.radius > 500))
+          throw TypeError("Invalid test target")
+        if (target) target = { lat: target.lat, lng: target.lng, radius: target.radius, label: target.label }
         await new Promise(function(resolve, reject) {
           loader.loadFile(file, function(error) {
             if (error) reject(Error(error))
             else resolve()
           })
         })
+        ViewEMap().setTestTarget(target)
         if (autoplay) emulator.Play()
       }
     }

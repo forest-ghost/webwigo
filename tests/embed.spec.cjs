@@ -71,3 +71,30 @@ test("a local frame can load, restart and exit with a compact custom toolbar", a
   await button("Back").click()
   expect(await page.evaluate(() => window.exited && window.details)).toBe(true)
 })
+
+test("a test reference uses only host data and stays with one load", async ({ page, baseURL }) => {
+  await page.route("**/*", route => {
+    if (route.request().url() === baseURL + "frame")
+      return route.fulfill({ contentType: "text/html", body: '<iframe src="/" width="900" height="650"></iframe>' })
+    return route.request().url().startsWith(baseURL) ? route.continue() : route.abort()
+  })
+  await page.goto("/frame")
+  const frame = page.frameLocator("iframe")
+  const label = frame.locator(".test-target-label")
+  await page.evaluate(async code => {
+    const api = document.querySelector("iframe").contentWindow.WebWigo
+    window.host = await api.connect({ controls: { files: false } })
+    window.file = new File([code], "test.lua")
+  }, fixture("gameplay.lua").toString())
+  await expect(page.evaluate(() => host.load(file, true, {testTarget: {lat: 999, lng: 0, radius: 10}}))).rejects.toThrow()
+  await page.evaluate(() => host.load(file, true, {testTarget: {lat: 0.05, lng: 0.048, radius: 12, label: "<b>Guide</b>"}}))
+  await expect(label).toHaveText("<b>Guide</b>")
+  await expect(label.locator("b")).toHaveCount(0)
+  await expect(frame.locator("#id-messagebox")).toContainText("Choose a test")
+  await page.evaluate(() => host.restart())
+  await expect(frame.locator("#id-messagebox")).toContainText("Choose a test")
+  await expect(label).toHaveCount(1)
+  await page.evaluate(() => host.load(file, true))
+  await expect(frame.locator("#id-messagebox")).toContainText("Choose a test")
+  await expect(label).toHaveCount(0)
+})

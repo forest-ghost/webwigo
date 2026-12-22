@@ -152,6 +152,16 @@ html[data-desktop-layout="sheet"] #emulator-panel:not(.mobile-player-hidden, .mo
     &:has(#id-detailscreen-items > button + button) {
       grid-template-areas: "face value" "buttons buttons";
     }
+    &:has(> .wig-heading-toggle) {
+      grid-template-areas: "face value" "face buttons" "heading heading";
+      row-gap: 6px;
+    }
+    & > .wig-heading-toggle {
+      grid-area: heading;
+      justify-self: center;
+      margin: 0;
+      height: auto;
+    }
     /* The built-in face is inside the image wrapper. An embed can provide
        its own instrument button as a direct child of the detail screen. */
     & > .wig-spacer, & > button[data-instrument] { grid-area: face; }

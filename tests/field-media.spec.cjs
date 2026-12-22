@@ -185,12 +185,19 @@ test("thermometer shows only the reported band, with motion optional", async ({ 
   expect(await gauge.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
 })
 
-for (const [kind, prompt, reading] of [
+for (const [kind, prompt, reading, touch] of [
   [5, "Check position to take your first reading.", "Warm!\\nFirst reading. Walk 15 steps and check again."],
-  [6, "Check position for a direction from true north.", "South"]
+  [6, "Check position for a direction from true north.", "South"],
+  [6, "Check position for a direction from true north.", "South", true]
 ]) {
-  test("desktop sheet keeps the " + (kind === 5 ? "thermometer" : "compass") + " and commands in view", async ({ page }) => {
+  const instrument = kind === 5 ? "thermometer" : touch ? "touch compass" : "compass"
+  test("desktop sheet keeps the " + instrument + " and commands in view", async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 703 })
+    // Desktop Chromium can inherit the host's touch hardware.
+    if (kind === 6) await page.addInitScript(enabled => {
+      Object.defineProperty(navigator, "maxTouchPoints", { value: enabled ? 5 : 0 })
+      Object.defineProperty(window, "DeviceOrientationEvent", { value: { requestPermission() {} } })
+    }, Boolean(touch))
     await page.addInitScript(() => {
       localStorage.setItem("webwigo-layout-mode", "manual")
       localStorage.setItem("webwigo-desktop-layout", "sheet")
@@ -206,6 +213,7 @@ for (const [kind, prompt, reading] of [
     await page.locator("#id-listscreen .wig-list-item").click()
     const check = page.locator("#id-detailscreen-items [data-check-position]")
     await expect(page.locator(".wig-instrument")).toBeVisible()
+    await expect(page.locator(".wig-heading-toggle")).toHaveCount(touch ? 1 : 0)
     const fits = () => page.locator("#emulator-panel").evaluate(panel => {
       const box = s => panel.querySelector(s).getBoundingClientRect()
       const art = box(".wig-instrument")
@@ -214,7 +222,7 @@ for (const [kind, prompt, reading] of [
       const body = panel.querySelector("#id-emul")
       return art.right <= value.left && body.scrollHeight <= body.clientHeight + 1 &&
         !!document.elementFromPoint(tabs.left + 120, panel.getBoundingClientRect().top - 20)?.closest("#id-emap") &&
-        [...panel.querySelectorAll("#id-detailscreen-items button")].every(button => {
+        [...panel.querySelectorAll("#id-detailscreen-items button, .wig-heading-toggle")].every(button => {
           const r = button.getBoundingClientRect()
           return r.height >= 44 && r.bottom <= tabs.top && r.left >= tabs.left && r.right <= tabs.right
         })
@@ -244,6 +252,7 @@ for (const [kind, mode, value, angle] of [
   test(mode + " follows the inventory reading on a phone", async ({ page }) => {
     await page.addInitScript(() => {
       window.headingRequests = []
+      Object.defineProperty(navigator, "maxTouchPoints", { value: 5 })
       Object.defineProperty(window, "DeviceOrientationEvent", { configurable: true, value: {
         requestPermission: async absolute => {
           window.headingRequests.push(absolute)

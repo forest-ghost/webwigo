@@ -19,7 +19,7 @@ define([], function() {
 
   function attach(dial) {
     const sensor = window.DeviceOrientationEvent
-    if (!window.isSecureContext || !sensor || (!navigator.maxTouchPoints && !sensor.requestPermission)) return
+    if (!window.isSecureContext || !sensor || !navigator.maxTouchPoints) return
     const detail = dial.closest("#id-detailscreen")
     if (!detail || detail.hidden || current?.dial === dial) return
     current?.remove()

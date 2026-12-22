@@ -167,6 +167,7 @@ test("thermometer shows only the reported band, with motion optional", async ({ 
   await page.locator("#id-listscreen .wig-list-item").click()
   const gauge = page.locator("[data-thermometer]")
   await expect(gauge).toHaveAttribute("data-reading", "")
+  await expect(page.locator("#id-emul")).not.toHaveCSS("background-image", /repeating-radial-gradient/)
   const column = gauge.locator(".wig-column")
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await gauge.click()

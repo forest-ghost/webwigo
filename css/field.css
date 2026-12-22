@@ -19,16 +19,13 @@
 #emulator-panel #id-emul:has(> #id-detailscreen:not([hidden]) .wig-instrument) {
   --field-ink: #10345a;
   --field-paper: #e5eff8;
-  --field-line: #b5cfdf66;
   --field-glow: #f8fcff;
   background: radial-gradient(ellipse at center, var(--field-glow) 10%, transparent 82%),
-    repeating-radial-gradient(ellipse at 0 0, transparent 0 15px, var(--field-line) 16px 17px, transparent 18px 25px),
     var(--field-paper) !important;
 }
 [data-theme="dark"] #emulator-panel #id-emul:has(> #id-detailscreen:not([hidden]) .wig-instrument) {
   --field-ink: #e5f2ff;
   --field-paper: #112237;
-  --field-line: #52749542;
   --field-glow: #244261;
 }
 #id-emul > #id-detailscreen:not([hidden]):has(.wig-instrument) {

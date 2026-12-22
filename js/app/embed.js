@@ -108,7 +108,7 @@ define(["app/app0", "app/load", "lib/m_rdr", "lib/m_emu", "app/emap"], function(
             else resolve()
           })
         })
-        ViewEMap().setTestTarget(target)
+        ViewEMap().setTestTarget(target, labels.testTarget)
         if (autoplay) emulator.Play()
       }
     }

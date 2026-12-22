@@ -60,6 +60,18 @@
 }
 #id-emul .wig-instrument:active { filter: brightness(1.1); }
 .wig-instrument > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wig-compass-dial > :is(img, svg) { rotate: var(--phone-turn, 0deg); transform-origin: center; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .wig-compass-dial[style*="--phone-turn"] > :is(img, svg) { transition: rotate 90ms linear; }
+}
+#id-emul .wig-heading-toggle {
+  display: block; margin: 0 auto 4px; padding: 6px 13px; min-height: 44px; flex: none;
+  background: #edf4fc; color: #103d79; border: 1px solid #aec6e2; border-radius: 12px;
+  font: 600 14px/1.25 "Segoe UI", sans-serif;
+}
+#id-emul .wig-heading-toggle::before { content: "\f14e"; content: "\f14e" / ""; font: 17px FontAwesome; margin-right: 7px; }
+#id-emul .wig-heading-toggle[aria-pressed="true"] { background: #103d79; color: white; }
+#id-emul .wig-heading-toggle:focus-visible { outline: 3px solid #fa8d34; outline-offset: 2px; }
 .wig-instrument[data-reading] .wig-needle { transform-origin: 93.4px 135px; }
 .wig-instrument[data-reading="Warmer"] .wig-needle { transform: rotate(36deg); }
 .wig-instrument[data-reading="Colder"] .wig-needle { transform: rotate(-36deg); }
@@ -109,6 +121,7 @@
     align-content: safe center;
   }
   #id-detailscreen:has(.wig-instrument) > .wig-spacer { grid-area: 1 / 1 / 4 / 2; align-self: center; }
+  #id-detailscreen:has(.wig-heading-toggle) > .wig-spacer { grid-row-end: 5; }
   #id-emul .wig-instrument { width: calc(100% - 12px); max-width: 40dvh; }
   #emulator-panel #id-emul #id-detailscreen:has(.wig-instrument) #id-detailscreen-desc { font-size: 18px; }
   #id-emul #id-detailscreen:has(.wig-instrument) .wig-detail-foot { padding: 0 0 6px; }

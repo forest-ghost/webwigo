@@ -133,6 +133,12 @@ await player.load(file, true)
   map reference has no effect on the cartridge, zone events or inventory.
   It survives restart and is cleared on the next load. The player never
   derives the reference from a file or a hidden zone.
+  For a compiled test, pass `labels.testTarget` to `connect` to display
+  a Settings switch in the disabled hidden-zones slot while the reference
+  is present. The reference starts visible on each load. Hiding it also
+  excludes it from Fit zones. The switch never changes game visibility.
+
+On supported touch devices, open a compass instrument and tap **Use phone compass** to orient the dial. Hold the device flat. If access is denied or there is no absolute heading, the dial stays north up. The cartridge supplies the displayed bearing. Closing the instrument stops the sensor.
 
 ## How it is built
 

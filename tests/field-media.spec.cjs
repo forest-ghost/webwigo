@@ -242,6 +242,16 @@ for (const [kind, mode, value, angle] of [
   [7, "eight", "Northeast", 45], [8, "degrees", "303°", 303]
 ]) {
   test(mode + " follows the inventory reading on a phone", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.headingRequests = []
+      Object.defineProperty(window, "DeviceOrientationEvent", { configurable: true, value: {
+        requestPermission: async absolute => {
+          window.headingRequests.push(absolute)
+          return window.headingRequests.length === 1 ? "denied" : "granted"
+        }
+      } })
+      Object.defineProperty(screen, "orientation", { value: { angle: 0 }, configurable: true })
+    })
     await page.setViewportSize({ width: 390, height: 844 })
     await play(page, poster(kind), tool.replace("25.4 ft from the final", value))
     await page.getByText("Inventory", { exact: true }).filter({ visible: true }).first().click()
@@ -257,6 +267,33 @@ for (const [kind, mode, value, angle] of [
     await expect(needle).toBeVisible()
     if (angle !== undefined) await expect(needle).toHaveAttribute("transform", "rotate(" + angle + " 96 96)")
     else await expect(button).toHaveAttribute("data-reading", value)
+    const heading = page.locator(".wig-heading-toggle")
+    if (angle !== undefined) {
+      expect(await page.evaluate(() => window.headingRequests)).toEqual([])
+      await heading.click()
+      await expect(heading).toHaveText("North up · Retry")
+      await heading.click()
+      expect(await page.evaluate(() => window.headingRequests)).toEqual([true, true])
+      const send = data => page.evaluate(data => window.dispatchEvent(Object.assign(new Event("deviceorientation"), data)), data)
+      const rotation = () => button.evaluate(e => e.style.getPropertyValue("--phone-turn"))
+      await send({ absolute: false, alpha: 270 })
+      expect(await rotation()).toBe("")
+      await send({ absolute: true, alpha: 270 })
+      expect(await rotation()).toBe("-90deg")
+      await expect(heading).toHaveText("Phone compass on")
+      await send({ webkitCompassHeading: 20, webkitCompassAccuracy: -1 })
+      expect(await rotation()).toBe("-90deg")
+      await send({ webkitCompassHeading: 20, webkitCompassAccuracy: 8 })
+      expect(await rotation()).toBe("-20deg")
+      await page.evaluate(() => { screen.orientation.angle = 90 })
+      await send({ absolute: true, alpha: 0 })
+      expect(await rotation()).toBe("-90deg")
+      await expect(needle).toHaveAttribute("transform", "rotate(" + angle + " 96 96)")
+      await expect(page.locator("#id-detailscreen-desc")).toHaveText(value)
+      await heading.click()
+      await send({ absolute: true, alpha: 42 })
+      expect(await rotation()).toBe("")
+    } else await expect(heading).toHaveCount(0)
     await page.setViewportSize({ width: 704, height: 360 })
     await expect(page.locator("#id-detailscreen-items button")).toBeInViewport({ ratio: 1 })
   })

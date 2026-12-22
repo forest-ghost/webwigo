@@ -139,7 +139,9 @@ define(["lib/m_heading"], function(heading) {
       const needle = button.querySelector(".wig-needle")
       needle.style.display = angle === null ? "none" : ""
       if (angle !== null) needle.setAttribute("transform", "rotate(" + angle + " 96 96)")
-      heading.attach(button)
+      // The first update paints a preloaded instrument just before Show
+      // removes the detail screen's hidden attribute.
+      queueMicrotask(() => { if (button.isConnected) heading.attach(button) })
     }
   }
 

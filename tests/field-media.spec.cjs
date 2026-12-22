@@ -261,7 +261,12 @@ for (const [kind, mode, value, angle] of [
     const button = page.locator(".wig-instrument")
     await expect(button).toHaveAttribute("data-instrument", mode)
     const needle = button.locator(".wig-needle")
-    if (angle !== undefined) await expect(needle).toBeHidden()
+    if (angle !== undefined) {
+      await expect(needle).toBeHidden()
+      await expect(page.locator(".wig-heading-toggle")).toBeVisible()
+      const {width, height} = await button.boundingBox()
+      expect(Math.abs(width - height)).toBeLessThan(1)
+    }
     await button.click()
     await expect(page.locator("#id-detailscreen-desc")).toHaveText(value)
     await expect(needle).toBeVisible()

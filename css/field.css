@@ -58,6 +58,8 @@
   cursor: pointer;
   filter: drop-shadow(0 5px 4px #123e6426);
 }
+/* Let the poster determine the height even in layouts with fixed button heights. */
+#emulator-panel #id-emul #id-detailscreen .wig-instrument { height: auto; box-shadow: none; }
 #id-emul .wig-instrument:active { filter: brightness(1.1); }
 .wig-instrument > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wig-compass-dial > :is(img, svg) { rotate: var(--phone-turn, 0deg); transform-origin: center; pointer-events: none; }

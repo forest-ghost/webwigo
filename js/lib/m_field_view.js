@@ -1,5 +1,5 @@
 // Optional field media presentation. See lib/field-media.LICENSE.
-define([], function() {
+define(["lib/m_heading"], function(heading) {
   const directions = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"]
   const meter = '<svg viewBox="0 0 192 192" aria-hidden="true">' +
     '<path fill="#043d3a" d="M59 67Q60 62 66 62H128Q135 62 136 67L138 79Q139 85 131 85H62Q54 85 56 79Z"/>' +
@@ -139,6 +139,7 @@ define([], function() {
       const needle = button.querySelector(".wig-needle")
       needle.style.display = angle === null ? "none" : ""
       if (angle !== null) needle.setAttribute("transform", "rotate(" + angle + " 96 96)")
+      heading.attach(button)
     }
   }
 

@@ -30,6 +30,8 @@ define([
   var player = undefined
   var zones  = []
   var testTarget
+  var showTestTarget = true
+  var mapStarted = false
   var pins   = undefined
   var basemap
 
@@ -271,9 +273,12 @@ define([
   }
 
   var ViewEMap = Backbone.View.extend({
-    setTestTarget: function(target) {
+    setTestTarget: function(target, toggleLabel) {
       if (testTarget) testTarget.remove()
       testTarget = null
+      showTestTarget = true
+      var hiddenZones = $("#id-tab-btn-hidden-zones").removeClass("embed-hidden")
+      $("#id-test-target-toggle").remove()
       if (!target) return
       var label = document.createElement("span")
       label.textContent = typeof target.label === "string" ? target.label : "Test target"
@@ -282,6 +287,31 @@ define([
         weight: 3, fillColor: "#ffac38", fillOpacity: 0.18, className: "test-target"
       }).bindTooltip(label, { permanent: true, direction: "top", offset: [0, -10],
         opacity: 1, className: "test-target-label" })
+
+      // Reuse the disabled menu slot, never its hidden-zone handler. Keeping
+      // both buttons in one row lets the mobile menu move them together.
+      if (typeof toggleLabel === "string" && toggleLabel && hiddenZones.prop("disabled")) {
+        var toggle = hiddenZones.clone(false).attr({ id: "id-test-target-toggle", "aria-pressed": "true" })
+          .removeAttr("title").prop("disabled", false)
+        toggle.children("span").first().text(toggleLabel)
+        toggle.on("keydown", function(event) {
+          // Keep the dropdown from swallowing native Space activation.
+          if (event.key === " ") event.stopPropagation()
+        })
+        toggle.on("click", function(event) {
+          event.stopPropagation()
+          showTestTarget = !showTestTarget
+          this.setAttribute("aria-pressed", showTestTarget)
+          if (showTestTarget && mapStarted) {
+            map.closePopup()
+            testTarget.addTo(map)
+            fitTestTarget()
+          } else {
+            testTarget.remove()
+          }
+        })
+        hiddenZones.addClass("embed-hidden").after(toggle)
+      }
     },
     initialize: function() {
       var origin = { lat: 0, lng: 0 }
@@ -365,7 +395,8 @@ define([
 
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
-        if (testTarget) {
+        mapStarted = true
+        if (testTarget && showTestTarget) {
           testTarget.addTo(map)
           fitTestTarget()
         } else {
@@ -374,7 +405,7 @@ define([
         centreAfterPoster = true
         posterClosedAt = 0
         centrePinAboveSheet()
-        if (!testTarget) setTimeout(clearOfColumn, 0)
+        if (!testTarget || !showTestTarget) setTimeout(clearOfColumn, 0)
       })
 
       // On a phone the poster covers the map, and Play brings the sheet back
@@ -416,6 +447,7 @@ define([
 
       // mMAP.Reset() event
       this.listenTo(mMAP, "evt-map-reset", function() {
+        mapStarted = false
         if (testTarget) testTarget.remove()
         for(var i = 0 ; i < zones.length ; i++) {
           var zone = zones[i]

@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test")
-const { fixture } = require("./fixtures/cartridges.cjs")
+const { fixture, compiled } = require("./fixtures/cartridges.cjs")
 
 test("street tiles identify the site without sharing the page URL", async ({ page, baseURL }) => {
   const tiles = []
@@ -98,3 +98,51 @@ test("a test reference uses only host data and stays with one load", async ({ pa
   await expect(frame.locator("#id-messagebox")).toContainText("Choose a test")
   await expect(label).toHaveCount(0)
 })
+
+for (const files of [false, true]) {
+  test("test target switch stays separate from hidden zones with file controls " + (files ? "on" : "off"), async ({ page, baseURL }) => {
+    await page.route("**/*", route => {
+      if (route.request().url() === baseURL + "frame")
+        return route.fulfill({ contentType: "text/html", body: '<iframe src="/" width="1000" height="700"></iframe>' })
+      return route.request().url().startsWith(baseURL) ? route.continue() : route.abort()
+    })
+    await page.goto("/frame")
+    const frame = page.frameLocator("iframe")
+    await frame.locator("#id-tab-btn-hidden-zones").waitFor({ state: "attached" })
+    const label = frame.locator(".test-target-label")
+    const toggle = frame.locator("#id-test-target-toggle")
+    const hidden = frame.locator("#id-tab-btn-hidden-zones")
+    await page.evaluate(async ({ files, bytes }) => {
+      const api = document.querySelector("iframe").contentWindow.WebWigo
+      window.host = await api.connect({ controls: { files }, labels: { testTarget: "Show test target" } })
+      window.file = new File([new Uint8Array(bytes)], "test.gwc")
+      window.preview = { testTarget: { lat: 0.05, lng: 0.048, radius: 12 } }
+      await host.load(file, true, preview)
+    }, { files, bytes: Array.from(compiled()) })
+    await expect(frame.locator("#id-messagebox")).toContainText("Audio requested")
+    await expect(hidden).toBeDisabled()
+    if (!files) {
+      await frame.getByRole("button", { name: "Settings", exact: true }).click()
+      await expect(hidden).toBeHidden()
+      await expect(toggle).toHaveAccessibleName("Show test target")
+      await expect(toggle).toHaveAttribute("aria-pressed", "true")
+      await expect(label).toHaveCount(1)
+      await toggle.click()
+      await expect(toggle).toHaveAttribute("aria-pressed", "false")
+      await expect(label).toHaveCount(0)
+      await expect(frame.locator(".test-target")).toHaveCount(0)
+      await page.evaluate(() => host.restart())
+      await expect(frame.locator("#id-messagebox")).toContainText("Audio requested")
+      await expect(label).toHaveCount(0)
+      await page.evaluate(() => host.load(file, true, preview))
+      await expect(label).toHaveCount(1)
+      await expect(toggle).toHaveAttribute("aria-pressed", "true")
+      await page.evaluate(() => host.load(file, true))
+    }
+    await expect(frame.locator("#id-messagebox")).toContainText("Audio requested")
+    await expect(label).toHaveCount(0)
+    await expect(toggle).toHaveCount(0)
+    await expect(hidden).toBeDisabled()
+    await expect(hidden).toHaveAttribute("aria-pressed", "false")
+  })
+}

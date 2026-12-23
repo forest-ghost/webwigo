@@ -23,7 +23,8 @@ define([
   "lib/m_tpl",
   "lib/m_field_view",
   "lib/m_progress",
-], function(mLUA, mWIG, mGPS, mSCR, mTPL, fieldView, progress) {
+  "lib/m_fleet",
+], function(mLUA, mWIG, mGPS, mSCR, mTPL, fieldView, progress, fleet) {
 
   var _this = {}
   var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
@@ -614,6 +615,8 @@ define([
             DetailScreen_updateCommands(screenidx, objidx, gobj)
           }
           mTPL.setimage(data, screenidx === INVENTORYSCREEN && !cmdwith && fieldView.detail)
+          if (screenidx === INVENTORYSCREEN && !cmdwith)
+            fleet.render(document.getElementById(data.id), item)
         } else {
           console.log("DetailScreen.update = item is undefined -> back")
           _back(gobj, screenidx, cmdwith)

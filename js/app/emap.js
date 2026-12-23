@@ -24,8 +24,9 @@ define([
   "app/app0",
   "app/prefs",
   "app/zonepins",
-  "app/startpoint"
-], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs, ZonePins, setupStartPoint) {
+  "app/startpoint",
+  "app/fleetmap"
+], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs, ZonePins, setupStartPoint, createFleetMap) {
 
   var map    = undefined
   var player = undefined
@@ -481,11 +482,13 @@ define([
           map.panBy([pin.x - wantedX, pin.y - wantedY], { animate: false })
       }
       $(document).on("webwigo-sheet-resized", centrePinAboveSheet)
+      var fleetMap = createFleetMap(map, function() { centreAfterPoster = false })
       this.listenTo(App, "evt-app-on-window-resize", centrePinAboveSheet)
 
       // mMAP.Reset() event
       this.listenTo(mMAP, "evt-map-reset", function() {
         mapStarted = false
+        fleetMap.reset()
         if (testTarget) testTarget.remove()
         for(var i = 0 ; i < zones.length ; i++) {
           var zone = zones[i]
@@ -515,6 +518,7 @@ define([
           zones[id].addTo(map)
         zones[id].redraw()
         pins.set(zone, zones[id])
+        fleetMap.inserted(zone, zones[id])
         pulseEntered(player.getLatLng())
       })
 
@@ -523,6 +527,7 @@ define([
         var id = zone.idx
         if (zones[id] && map.hasLayer(zones[id]))
           map.removeLayer(zones[id])
+        fleetMap.removed(zone)
         pins.remove(id)
       })
     },

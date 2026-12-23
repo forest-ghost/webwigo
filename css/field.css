@@ -232,3 +232,182 @@ html[data-desktop-layout="sheet"] #emulator-panel:not(.mobile-player-hidden, .mo
   #map-progress:not([hidden]) { left:10px; top:54px; font-size:16px }
 }
 html[data-theme="dark"] #map-progress { background:#112849; box-shadow:0 0 0 1px #aecbfa55,0 3px 10px #0003 }
+/* The cartridge's north-up chart and the compact, tap-to-fire variant. */
+#id-emul .fleet-active {
+  --sea-ink:#113457; --sea-label:#3c5e78; --sea-card:#fff; --sea-edge:#bfd2e0;
+  text-align:center; font-family:"Segoe UI",sans-serif;
+}
+[data-theme="dark"] #id-emul .fleet-active {
+  --sea-ink:#eff8ff; --sea-label:#b8d9ed; --sea-card:#1e3953; --sea-edge:#426781;
+}
+#id-emul .fleet-active :is(#id-detailscreen-desc,#id-detailscreen-name),
+#id-emul .fleet-quick #id-detailscreen-items { display:none !important; }
+#id-emul .fleet-active > .wig-spacer, #id-emul .fleet-active .wig-image-container {
+  margin:0 !important; padding:0 !important; max-height:none;
+}
+#id-emul .fleet-active #id-detailscreen-img {
+  width:100% !important; max-width:100% !important; height:clamp(65px,11vh,110px) !important;
+  object-fit:cover; border-radius:12px; margin:0 auto;
+}
+.fleet-log { width:100%; margin:auto; max-width:390px; color:var(--sea-ink); }
+.fleet-summary,.fleet-key { display:flex; justify-content:space-between; align-items:center; }
+.fleet-summary { padding:8px 2px; font-size:16px; line-height:1.25; }
+.fleet-summary span { color:var(--sea-label); font-size:14px; font-weight:650; }
+.fleet-sea {
+  display:grid; grid-template-columns: .62fr repeat(9,1fr); grid-template-rows:.62fr repeat(9,1fr);
+  width:min(100%,37vh); margin:auto; aspect-ratio:1; box-sizing:border-box;
+  padding:6px 10px 10px 6px; gap:3px; border-radius:14px; background:#0a334e;
+}
+.fleet-sea > * { display:flex; align-items:center; justify-content:center; min-width:0; min-height:0; line-height:1; }
+.fleet-axis { color:#bedde8; font-size:12px; font-weight:600; }
+.fleet-cell {
+  color:#fff; background:#195777; border-radius:4px; font-size:20px; font-weight:800;
+  box-shadow:inset 0 0 0 1px #8cd6ef24;
+}
+.fleet-cell[data-mark="-"] { background:transparent; box-shadow:none; }
+.fleet-cell[data-mark="o"] { background:#258098; color:#e1fcff; }
+.fleet-cell[data-mark="X"] { background:#ffb553; color:#522500; }
+.fleet-cell[data-mark="S"] { background:#e05b36; color:white; font-size:14px; }
+.fleet-cell[data-mark="?"] { color:#ffe49b; }
+.fleet-here { outline:2px solid #fff3a8; outline-offset:-1px; position:relative; }
+.fleet-here::after {
+  position:absolute; content:""; width:57%; height:57%; background:#58d286;
+  border-radius:50%; border:2px solid white; box-shadow:0 1px 3px #061b35;
+}
+.fleet-here:not([data-mark="."])::after { right:-3px; bottom:-3px; width:33%; height:33%; }
+.fleet-key { justify-content:center; gap:20px; font-size:13px; color:var(--sea-label); padding:4px 0 5px; }
+.fleet-key b { color:#19889d; font-size:17px; margin-right:5px; vertical-align:middle; }
+.fleet-key span:nth-child(2) b { color:#db8311; }
+.fleet-key span:nth-child(3) b { color:#dc5633; font-size:13px; }
+.fleet-result { font-size:15px; font-weight:650; line-height:1.3; }
+.fleet-hint { margin-top:7px; font-size:13px; color:var(--sea-label); }
+#id-emul .fleet-active .wig-detail-foot { padding:5px 0; margin-top:0; position:static; }
+#id-emul .fleet-active #id-detailscreen-items:not(:empty) {
+  display:flex; flex-wrap:nowrap; padding:2px 0; margin:0; gap:6px; overflow:visible; max-height:none;
+}
+#id-emul .fleet-active .wig-detail-foot .wig-spacer { margin-top:6px; }
+#id-emul .fleet-active #id-detailscreen-items button.fleet-fire {
+  display:flex; flex:1 1 0; justify-content:center; align-items:center; gap:6px;
+  min-height:59px; min-width:0; margin:0; padding:6px 3px; border-radius:11px;
+  font:700 13px/1.25 "Segoe UI",sans-serif; white-space:nowrap; background:var(--sea-card);
+  color:var(--sea-ink); border:1px solid var(--sea-edge); box-shadow:0 2px 2px #0019350b;
+}
+#id-emul .fleet-active #id-detailscreen-items button.fleet-fire:active { transform:translateY(1px); border-color:#de7f1a; }
+.fleet-caliber small { display:block; font-weight:500; color:var(--sea-label); margin-top:3px; font-size:12px; }
+.fleet-count { padding:3px 4px; min-width:18px; border-radius:6px; background:#d7ecff; color:#0a375b; }
+.fleet-shell {
+  height:26px; width:10px; flex:none; border-radius:60% 60% 2px 2px / 38% 38% 3px 3px;
+  border:1px solid #102d45; background:linear-gradient(to bottom,#38afbf 0 40%,#103852 40% 48%,#ffd07d 48% 82%,#a05f24 82% 89%,#ffc673 89%);
+}
+.fleet-shell.shell-1 { height:31px; width:12px; background:linear-gradient(to bottom,#ffb143 0 41%,#103852 41% 48%,#ffd07d 48% 82%,#a05f24 82% 89%,#ffc673 89%); }
+.fleet-shell.shell-2 { height:35px; width:14px; background:linear-gradient(to bottom,#f36d45 0 42%,#103852 42% 49%,#ffd07d 49% 82%,#a05f24 82% 89%,#ffc673 89%); }
+.fleet-quick .fleet-sea { grid-template:repeat(4,1fr) / repeat(4,1fr); gap:6px; padding:9px; min-width:205px; }
+.fleet-quick .fleet-cell { border:none; font-size:17px; border-radius:8px; }
+.fleet-quick .fleet-cell:enabled:hover { background:#246f95; }
+.fleet-quick .fleet-cell:focus-visible { outline:3px solid #ffde91; }
+@media(max-width:767px),(max-height:670px) {
+  #id-emul .fleet-active #id-detailscreen-img { height:58px !important; object-position:center 56%; }
+  .fleet-sea { width:min(100%,27vh,246px); gap:2px; }
+  .fleet-summary { padding:4px; font-size:14px; }
+  .fleet-key { padding:1px; }
+  .fleet-hint { margin-top:2px; }
+  #id-emul .fleet-active #id-detailscreen-items button.fleet-fire { min-height:51px; gap:4px; }
+}
+@media(max-width:364px) {
+  .fleet-shell { display:none; }
+}
+
+/* Leave room to move the pin while aiming. A deliberately expanded sheet,
+   short landscape window and vertical layout keep their normal sizing. */
+@media (max-width:700px) and (min-height:570px) {
+  html[data-mobile-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden,.mobile-player-expanded):has(> #id-emul > .fleet-active:not(.fleet-quick,[hidden])) {
+    height:min(544px, max(434px, 65dvh)) !important;
+    max-height:calc(100dvh - var(--webwigo-toolbar-height)) !important;
+    border-radius:18px 18px 0 0;
+    & > #id-emul { flex:1 1 0; min-height:0 !important; height:auto !important; max-height:none !important; }
+    & .fleet-sea { width:clamp(170px,calc(65dvh - 334px),210px); }
+    & .fleet-caliber small { font-size:12px; }
+    & .fleet-summary { width:min(100%,280px); margin:auto; }
+    & .fleet-hint { font-size:12px; }
+    & .fleet-result { font-size:14px; }
+  }
+}
+@media (max-width:700px) and (max-height:760px) {
+  #id-emul .fleet-active:not(.fleet-quick) > .wig-spacer { display:none; }
+}
+@media (max-width:700px) {
+  html[data-mobile-layout="sheet"]:has(.fleet-active:not(.fleet-quick,[hidden])) #section-emap { padding-top:0 !important; }
+  #id-emul .fleet-quick .fleet-sea { width:min(100%,39vh,320px); }
+}
+
+/* Keep ground features readable through the chart and the normal Leaflet
+   player pin above it. The chart never swallows map gestures. */
+#id-emap .fleet-map { pointer-events:none; user-select:none; }
+#id-emap .fleet-boundary { fill-opacity:.045; stroke:#145684; stroke-width:2; }
+.fleet-map text {
+  text-anchor:middle; font:800 3.7px "Segoe UI",sans-serif;
+  fill:#11375a; paint-order:stroke; stroke:white; stroke-width:1.1; stroke-linejoin:round;
+}
+.fleet-map rect { fill:#edfaff; fill-opacity:.13; stroke:#143d60aa; stroke-width:.32; }
+.fleet-map [data-mark="o"] rect { fill:#195583; fill-opacity:.32; }
+.fleet-map [data-mark="o"] path { fill:#0d4364; stroke:white; stroke-width:.55; }
+.fleet-map [data-mark="X"] rect { fill:#ff942e; fill-opacity:.56; }
+.fleet-map [data-mark="X"] path,.fleet-map [data-mark="?"] path {
+  stroke:#a13506; stroke-width:1.55; stroke-linecap:round; fill:none;
+}
+.fleet-map [data-mark="S"] rect { fill:#d54431; fill-opacity:.64; }
+.fleet-map [data-mark="S"] path { fill:#8e1d10; stroke:#fff5e5; stroke-width:.65; }
+.fleet-map .fleet-position rect { stroke:#fff; stroke-width:1; }
+.fleet-map .fleet-position { filter:drop-shadow(0 0 .45px #143d61); }
+html[data-fleet-map] #id-emap :is(.player-tip,.start-flag,.zone-pin[title="Battle grid"]) { display:none; }
+/* Center the existing draggable marker on its GPS point. Keep the touch
+   target large and leave the shot symbol underneath the ring visible. */
+html[data-fleet-map] #id-emap .player-pin {
+  margin-top:-24px !important; height:48px !important; display:grid; place-items:center;
+}
+html[data-fleet-map] #id-emap .player-pin svg { display:none; }
+html[data-fleet-map] #id-emap .player-pin::after {
+  content:""; width:clamp(17px,var(--fleet-ring,25px),48px); aspect-ratio:1; box-sizing:border-box;
+  border:clamp(3px,calc(var(--fleet-ring,25px) / 6),5px) solid #00824b; border-radius:50%;
+  box-shadow:0 0 0 2px white,0 1px 5px 2px #0a2c4777,inset 0 0 0 1.5px white;
+}
+html[data-fleet-map] #id-emap .player-pin.player-lifted::after { border-color:#00a367; transform:scale(1.16); }
+html[data-fleet-map] .fleet-summary span::before {
+  content:""; display:inline-block; width:8px; height:8px; margin-right:5px;
+  border-radius:50%; border:3px solid #00824b; vertical-align:middle;
+}
+#id-emul .fleet-summary .fleet-map-toggle {
+  min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  margin:0; padding:4px 9px; border:1px solid var(--sea-edge); border-radius:20px;
+  font:650 13px/1.2 "Segoe UI",sans-serif; background:var(--sea-card); color:var(--sea-ink);
+  white-space:nowrap; cursor:pointer; width:auto;
+}
+#id-emul .fleet-map-toggle::after {
+  content:""; width:28px; height:16px; border-radius:10px;
+  background:radial-gradient(circle at 8px 8px,white 5px,transparent 6px) #607487;
+}
+#id-emul .fleet-map-toggle[aria-checked=true]::after {
+  background:radial-gradient(circle at 20px 8px,white 5px,transparent 6px) #1266be;
+}
+#id-emul .fleet-map-toggle:focus-visible { outline:3px solid #347bc7; outline-offset:1px; }
+#id-emul .fleet-active .fleet-summary:has(.fleet-map-toggle) { width:100%; gap:4px; padding:5px 0; }
+html[data-fleet-map] #id-emap .leaflet-bottom.leaflet-right { right:var(--webwigo-map-controls-right,0px); }
+@media (max-width:700px) and (min-height:570px) {
+  html[data-mobile-layout="sheet"][data-fleet-map] { --fleet-height:367px; }
+  html[data-mobile-layout="sheet"][data-fleet-map] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden,.mobile-player-expanded):has(> #id-emul > .fleet-active:not(.fleet-quick,[hidden])) {
+    height:var(--fleet-height) !important;
+    & .fleet-sea { display:none; }
+  }
+  html[data-mobile-layout="sheet"][data-fleet-map]:has(#emulator-panel:not(.mobile-player-hidden,.mobile-player-expanded) .fleet-active:not([hidden])) #id-emap .leaflet-bottom.leaflet-right {
+    bottom:calc(var(--fleet-height) + var(--webwigo-toolbar-height,64px) + 2px);
+    right:62px;
+  }
+}
+@media (max-width:700px) and (min-height:570px) and (max-height:725px) {
+  html[data-mobile-layout="sheet"][data-fleet-map] { --fleet-height:312px; }
+  html[data-mobile-layout="sheet"][data-fleet-map] #id-emul .fleet-active #id-detailscreen-img { display:none; }
+}
+@media (max-width:355px) {
+  #id-emul .fleet-active .fleet-summary:has(.fleet-map-toggle) { font-size:12px; }
+  #id-emul .fleet-summary .fleet-map-toggle { padding-inline:5px; font-size:12px; }
+}

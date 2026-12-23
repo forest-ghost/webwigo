@@ -60,7 +60,13 @@ define([
           "</div>" +
           '<div class="debug-side">' +
             '<ol class="debug-log" role="log" aria-label="Cartridge log" tabindex="0"></ol>' +
-            '<form class="debug-run"><input type="text" aria-label="Run a Lua command" placeholder="Run a Lua command" autocomplete="off" spellcheck="false"></form>' +
+            '<form class="debug-run">' +
+              '<input type="text" aria-label="Run a Lua command" aria-keyshortcuts="ArrowUp ArrowDown" placeholder="Run a Lua command" autocomplete="off" spellcheck="false">' +
+              '<div class="recall" hidden><span>History</span>' +
+                '<button type="button" title="Previous command (↑)" aria-label="Previous command">↑</button>' +
+                '<button type="button" title="Next command (↓)" aria-label="Next command">↓</button>' +
+              '</div>' +
+            '</form>' +
           "</div>" +
         "</div>" +
       "</section>"
@@ -218,12 +224,54 @@ define([
       }
     })
 
-    panel.find(".debug-run").on("submit", function(event) {
+    // Keep commands only in memory for this cartridge. The slot after the
+    // newest entry holds the unfinished line while browsing older commands.
+    var form = panel.find(".debug-run")
+    var input = form.find("input")
+    var recall = form.find(".recall")
+    var previous = recall.find("button").first()
+    var next = recall.find("button").last()
+    var commands = []
+    var index = 0
+    var draft = ""
+
+    function updateHistory() {
+      previous.prop("disabled", index === 0)
+      next.prop("disabled", index === commands.length)
+      recall.prop("hidden", !commands.length)
+    }
+
+    function browse(step) {
+      if (index === commands.length) draft = input.val()
+      index = Math.max(0, Math.min(commands.length, index + step))
+      var text = index === commands.length ? draft : commands[index]
+      input.val(text)
+      input[0].focus({ preventScroll: true })
+      input[0].setSelectionRange(text.length, text.length)
+      updateHistory()
+    }
+
+    previous.on("click", function() { browse(-1) })
+    next.on("click", function() { browse(1) })
+    input[0].addEventListener("keydown", function(event) {
+      if (!commands.length || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey)
+        return
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return
       event.preventDefault()
-      var input = $(this).find("input")
+      event.stopPropagation()
+      browse(event.key === "ArrowUp" ? -1 : 1)
+    })
+
+    form.on("submit", function(event) {
+      event.preventDefault()
       var command = input.val().trim()
       if (!command)
         return
+      if (commands[commands.length - 1] !== command) commands.push(command)
+      if (commands.length > 60) commands.shift()
+      index = commands.length
+      draft = ""
+      updateHistory()
       addLog("> " + command, "debug-command")
       if (playing)
         mLUA.Exec(command, false)
@@ -254,6 +302,11 @@ define([
     })
 
     mRDR.on("evt-gwx-loaded", function(gwx) {
+      commands = []
+      index = 0
+      draft = ""
+      input.val("")
+      updateHistory()
       reader = gwx.canSeeCode() ? gwx : null
       rendered = false
       log.empty()

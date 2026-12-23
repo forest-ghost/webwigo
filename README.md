@@ -28,6 +28,14 @@ player: it does not use your real GPS and does not work offline.
   and errors, the cartridge **Code** view, **Reload file** to reread a
   cartridge after an edit, and **Stop cartridge** to reset the run while
   keeping the cartridge loaded.
+- **Starting point** on the map shows the distance back to the initial pin.
+  **Center map on start** moves only the view. **Move player to start**
+  moves the simulated GPS pin without restarting. Normal zone events still apply.
+  The crosshairs center the player in the visible part of the map.
+- In the desktop debug panel, use ↑ and ↓ or the history buttons to recall
+  Lua commands. Press Enter to run the displayed command. Down past the newest
+  entry restores your draft. The last 60 commands stay in memory until you
+  load a cartridge or refresh the page.
 - Cartridge sounds and Garmin FDL tones play in the browser.
 - **Classic WebWigo**, the original interface, is still linked from the
   **Settings** menu.

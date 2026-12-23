@@ -842,7 +842,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-debug-panel .debug-string { color: #9fd89f; }
 #id-debug-panel .debug-comment { color: #7186a0; }
 #id-debug-panel .debug-empty { margin: 0; padding: 18px 16px; color: #9fb0c8; font: 13px/1.5 Inter, system-ui, sans-serif; }
-#id-debug-panel .debug-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#id-debug-panel .debug-side { container-type: inline-size; flex: 1.21; min-width: 0; display: flex; flex-direction: column; }
 #id-debug-panel .debug-log { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 6px 10px; list-style: none; color: #9fb0c8; }
 #id-debug-panel .debug-log li { white-space: pre-wrap; overflow-wrap: anywhere; }
 #id-debug-panel .debug-log time { color: #62748c; margin-right: 8px; }
@@ -853,11 +853,86 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-debug-panel .debug-ran[data-times]::after { content: " " attr(data-times); color: #9fb0c8; }
 #id-debug-panel .debug-error { color: #ff8f8f; }
 #id-debug-panel .debug-command { color: var(--webwigo-blue-light); }
-#id-debug-panel .debug-run { flex: none; border-top: 1px solid #23314a; }
-#id-debug-panel .debug-run input { box-sizing: border-box; width: 100%; border: 0; background: #0b1220; color: #fff; padding: 7px 10px; font: inherit; }
-#id-debug-panel .debug-run input::placeholder { color: #62748c; }
+#id-debug-panel .debug-run {
+  flex: none; display: flex; align-items: center; gap: 4px; box-sizing: border-box;
+  border-top: 1px solid #23314a; background: #0b1220; padding: 5px 8px 5px 11px; min-height: 46px;
+}
+#id-debug-panel .debug-run::before { content: "›"; font: bold 21px/1 Arial; color: #79b7ff; }
+#id-debug-panel .debug-run input {
+  flex: 1; min-width: 15px; box-sizing: border-box; border: 0; background: transparent;
+  color: #fff; padding: 8px 5px; font: inherit; font-size: 13px;
+}
+#id-debug-panel .debug-run input::placeholder { color: #9baec6; }
+#id-debug-panel .recall { display: flex; align-items: center; gap: 5px; }
+#id-debug-panel .recall[hidden] { display: none; }
+#id-debug-panel .recall span { font: 500 13px/1 "Segoe UI", Arial, sans-serif; color: #bccbe1; margin-right: 3px; }
+#id-debug-panel .recall button {
+  box-sizing: border-box; width: 32px; height: 32px; padding: 0; border: 1px solid #4d6687;
+  background: #223652; border-radius: 6px; box-shadow: 0 1px 0 #0007;
+  color: #ebf4ff; font: 600 17px/1 Arial; cursor: pointer;
+}
+#id-debug-panel .recall button:hover { background: #29568c; }
+#id-debug-panel .recall button:disabled { background: #162236; color: #8192a8; border-color: #314059; cursor: default; }
+#id-debug-panel .recall button:focus-visible { outline: 2px solid #408bf2; outline-offset: -2px; }
+@container (max-width: 320px) {
+  #id-debug-panel .recall span { display: none; }
+}
+@container (max-width: 205px) {
+  #id-debug-panel .debug-run { flex-wrap: wrap; }
+  #id-debug-panel .debug-run input { min-width: 75%; }
+  #id-debug-panel .recall { margin-left: auto; }
+}
 #id-debug-panel :is(.debug-code, .debug-log, .debug-run input):focus-visible { outline: 2px solid var(--webwigo-blue-light); outline-offset: -2px; }
 .webwigo-debug-open #id-emap .leaflet-bottom.leaflet-left { bottom: var(--webwigo-debug-height, 220px); }
+
+/* Map navigation uses the same circular controls as the player. */
+#id-emap .start-control[hidden], #start-menu[hidden], .start-status[hidden] { display: none !important; }
+#id-emap .leaflet-left #start-actions[aria-expanded=true] { background: #1564cf !important; color: white !important; }
+#id-emap #start-actions[aria-expanded=true]+.map-action-label { display: none; }
+#start-menu, .start-status, .start-flag b { font-family: Inter,"Segoe UI",Arial,sans-serif; }
+#start-menu {
+ --paper: #fff; --label: #142e52; --muted: #556b85; --line: #dfe7f0; --over: #eff5fe;
+ position: fixed; z-index: 1800; box-sizing: border-box; width: min(296px,calc(100vw - 82px)); padding: 0 6px 6px;
+ background: var(--paper); color: var(--label); border-radius: 17px;
+ box-shadow: 0 0 0 1px #14315a17,0 2px 5px #10275219,0 12px 28px #1527432f;
+ animation: flag-in .14s ease-out; line-height: 1.2; text-align: left
+}
+[data-theme=dark] #start-menu { --paper: #15284a; --label: #f4f8ff; --muted: #b6c9e8; --line: #354d71; --over: #24446b; }
+#start-menu header { margin: 0 9px; padding: 15px 2px 12px; display: flex; gap: 5px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+#start-menu header strong { font-size: 15px; font-weight: 700; }
+#start-menu header span { font-size: 12px; font-weight: 500; color: var(--muted); }
+#start-menu button { box-sizing: border-box; display: flex; align-items: center; gap: 12px; background: none; color: inherit; min-height: 61px; width: 100%; padding: 10px; border: 0; text-align: left; font: 650 15px/1.25 Inter,"Segoe UI",Arial,sans-serif; border-radius: 11px; cursor: pointer; }
+#start-menu header+button { margin-top: 5px; }
+#start-menu button:not(:disabled):is(:hover, :focus-visible) { background: var(--over); }
+#start-menu button:focus-visible { outline: 2px solid #408bf2; outline-offset: -2px; }
+#start-menu button:disabled { opacity: .58; cursor: default; }
+#start-menu .symbol { flex: none; background: #eaf2ff; color: #1666d5; display: grid; place-items: center; border-radius: 50%; width: 34px; height: 34px; font-size: 19px; }
+#start-menu #move-start .symbol { background: #e4f5e3; color: #28793e; }
+#start-menu small { display: block; color: var(--muted); font-size: 12px; font-weight: 450; margin-top: 4px; }
+@keyframes flag-in {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: none; }
+}
+.start-status { position: fixed; z-index: 1400; transform: translateX(-50%); max-width: 84%; background: #152c4aee; color: #fff; font-size: 14px; line-height: 1.2; padding: 9px 15px; box-shadow: 0 3px 9px #192d532d; border-radius: 20px; animation: flag-in .15s ease-out; pointer-events: none; white-space: nowrap; }
+.start-flag { overflow: visible; }
+.start-flag span { position: absolute; inset: 0 0 8px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid white; box-shadow: -1px 2px 5px #16365755; background: #175abe; display: grid; place-items: center; }
+.start-flag span i { color: white; transform: rotate(45deg); font-size: 15px; }
+.start-flag b { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); color: #12345d; background: white; padding: 4px 9px; border-radius: 13px; font-size: 12px; font-weight: 700; line-height: 1.1; box-shadow: 0 1px 5px #26446255; }
+.start-flag.at-start { pointer-events: none !important; }
+.start-flag.at-start span { visibility: hidden; }
+.start-flag.at-start b { pointer-events: auto; top: 48px; }
+@media (max-width: 700px) {
+  #start-menu button { min-height: 58px; padding: 8px 10px; }
+}
+@media (max-width: 370px) {
+  #start-menu button { font-size: 14px; padding: 8px; gap: 8px; }
+  #start-menu header strong { font-size: 14px; }
+  #start-menu header { margin: 0 6px; }
+  #start-menu .symbol { width: 29px; height: 29px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-status, #start-menu { animation: none; }
+}
 
 /* Map controls on desktop: the same round white buttons as on phones, in the
    bottom right corner of the map, and the simulated GPS readout as a white
@@ -868,7 +943,10 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
     top: 2px; left: auto; bottom: auto; right: var(--webwigo-map-controls-right, 0px);
   }
   [data-desktop-layout="sheet"] #id-emap .leaflet-top.leaflet-left { top: auto; bottom: 22px; }
-  [data-desktop-layout="sheet"].webwigo-debug-open.webwigo-controls-shifted #id-emap .leaflet-top.leaflet-left { bottom: calc(var(--webwigo-debug-height, 220px) + 6px); }
+  [data-desktop-layout="sheet"].webwigo-debug-open #id-emap .leaflet-top.leaflet-left {
+    bottom: calc(var(--webwigo-debug-height, 220px) + 6px);
+    right: max(var(--webwigo-map-controls-right, 0px), min(424px, 45vw));
+  }
   #id-emap .leaflet-top.leaflet-left .leaflet-control {
     float: right; clear: both; margin: 10px 12px 0 0; border: 0; border-radius: 22px;
     background: white; box-shadow: 0 1px 2px #10204024, 0 4px 12px #10204029;

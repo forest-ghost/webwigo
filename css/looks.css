@@ -125,16 +125,20 @@
     color: var(--emu-ink);
   }
   #emulator-panel {
+    --emu-window-shadow: 0 0 0 var(--emu-window-edge, 1px #dbe3ef), 0 14px 34px rgba(16, 32, 64, .18);
     border-radius: 16px;
-    box-shadow: 0 0 0 var(--emu-window-edge, 1px #dbe3ef), 0 14px 34px rgba(16, 32, 64, .18);
+    box-shadow: var(--emu-window-shadow);
     overflow: hidden;
   }
-  /* Keep the floating category window distinct from pale map tiles. */
-  html[data-emulator-look="default"][data-desktop-layout="window"]:not([data-theme="dark"], [data-short-window])
-    #emulator-panel:has(#id-mainscreen:not([hidden])) {
+  /* Keep both floating desktop layouts distinct from pale map tiles. */
+  html[data-emulator-look="default"]:not([data-theme="dark"], [data-short-window]) #emulator-panel {
     --emu-bg: #e4ecf5;
     --emu-head-bg: var(--emu-bg);
+    --phone-ground: var(--emu-bg);
     --emu-window-edge: 2px #708eb2;
+    & > .wig-scroll-cue {
+      background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--emu-bg) 92%, transparent) 55%);
+    }
   }
   #emulator-panel > .ui-dialog-titlebar {
     background: var(--emu-head-bg) !important;
@@ -538,9 +542,9 @@
      dragged shorter, with the same gap above, below and to the right.
      emul.js places them by the same numbers; the GPS antenna stands in
      part of the gap above its casing. */
-  html { --skin-top: 60px; }
+  html { --skin-top: 60px; --skin-bottom: 14px; }
   html:not([data-desktop-layout="sheet"]) #emulator-panel[data-view="steady"]:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
-    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - var(--skin-top) - 14px)) !important;
+    height: min(var(--desktop-player-height, 100dvh), calc(100dvh - var(--skin-top) - var(--skin-bottom))) !important;
   }
   [data-emulator-look="gps"] #emulator-panel > #id-emul:has(> #id-mainscreen:not([hidden])) { padding: 0; }
   [data-emulator-look="gps"] #emulator-panel :is(#id-mainscreen, #id-mainscreen-items) { margin: 0; padding: 0; }

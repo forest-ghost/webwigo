@@ -917,34 +917,38 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   .webwigo-debug-open #id-start-card { top: calc(50% + 24px - var(--webwigo-debug-height, 220px) / 2); }
 }
 
-/* Desktop Sheet uses the phone's proportions below the toolbar. Limit the
-   width so the tabs stay readable and tall windows still leave room for the map. */
+/* Desktop Sheet shares the floating window's width and margins. Only its
+   height changes with the current screen, keeping the map visible. */
 @media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
   html[data-desktop-layout="sheet"] {
     --webwigo-toolbar-height: 48px;
     --webwigo-game-height: calc(100dvh - var(--webwigo-toolbar-height));
-    --webwigo-game-column: clamp(320px, calc(var(--webwigo-game-height) / 2), 400px);
+    --webwigo-sheet-gap: 12px;
+    --webwigo-sheet-space: calc(100dvh - var(--skin-top) - var(--skin-bottom));
     --webwigo-sheet-height: clamp(172px, calc(var(--webwigo-game-height) * .28), 260px);
   }
-  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel,
-  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel .mobile-category-bar {
-    left: auto !important; right: 0 !important; width: var(--webwigo-game-column) !important;
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel {
+    left: auto !important;
+    right: var(--webwigo-sheet-gap) !important;
+    bottom: var(--skin-bottom);
+    width: var(--webwigo-game-column) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--emu-window-shadow) !important;
   }
-  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel { border-radius: 18px 0 0 0; }
-  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded { max-height: none !important; border-radius: 0; }
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel.mobile-player-expanded {
+    max-height: var(--webwigo-sheet-space) !important;
+  }
   /* Let short messages grow only when the text wraps. Forms, pictures and
      detail screens use the phone's normal sheet limit, with scrolling inside. */
   html[data-desktop-layout="sheet"] #emulator-panel:not(.mobile-player-hidden, .mobile-player-expanded):has(> #id-emul > :is(#id-messagebox, #id-getinput, #id-detailscreen, .alert):not([hidden])) {
-    --sheet-limit: clamp(min(66dvh, 340px), 45dvh, 460px);
+    --sheet-limit: min(var(--webwigo-sheet-space), clamp(min(66dvh, 340px), 45dvh, 460px));
     min-height: var(--sheet-limit);
     max-height: var(--sheet-limit) !important;
-    border-top-left-radius: 18px !important;
     &:has(#id-messagebox:not([hidden]) .wig-message-short) { min-height: var(--webwigo-sheet-height); }
     & .wig-message-short { margin-inline: -10px; padding: 8px 10px; }
     & .wig-message-short > .wig-text { padding: 12px 14px; }
   }
-  html[data-desktop-layout="sheet"] #id-debug-panel { right: var(--webwigo-game-column); border-top-right-radius: 0; }
-  html[data-desktop-layout="sheet"] #id-debug-panel header { border-top-right-radius: 0; }
+  html[data-desktop-layout="sheet"] #id-debug-panel { right: calc(var(--webwigo-game-column) + 2 * var(--webwigo-sheet-gap)); }
 }
 
 /* Emulator window: one steady height whatever is on screen, about three quarters of the space under the menu, or the height

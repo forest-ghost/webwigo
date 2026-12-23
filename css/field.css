@@ -319,7 +319,7 @@ html[data-theme="dark"] #map-progress { background:#112849; box-shadow:0 0 0 1px
 
 /* Leave room to move the pin while aiming. A deliberately expanded sheet,
    short landscape window and vertical layout keep their normal sizing. */
-@media (max-width:700px) and (min-height:570px) {
+@media (max-width:700px) and (min-height:530px) {
   html[data-mobile-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden,.mobile-player-expanded):has(> #id-emul > .fleet-active:not(.fleet-quick,[hidden])) {
     height:min(544px, max(434px, 65dvh)) !important;
     max-height:calc(100dvh - var(--webwigo-toolbar-height)) !important;
@@ -392,22 +392,37 @@ html[data-fleet-map] .fleet-summary span::before {
 #id-emul .fleet-map-toggle:focus-visible { outline:3px solid #347bc7; outline-offset:1px; }
 #id-emul .fleet-active .fleet-summary:has(.fleet-map-toggle) { width:100%; gap:4px; padding:5px 0; }
 html[data-fleet-map] #id-emap .leaflet-bottom.leaflet-right { right:var(--webwigo-map-controls-right,0px); }
-@media (max-width:700px) and (min-height:570px) {
-  html[data-mobile-layout="sheet"][data-fleet-map] { --fleet-height:367px; }
+/* Keep the full chart when the map overlay is off or the player is expanded. */
+@media (min-width:701px) {
+  html[data-mobile-layout="sheet"][data-fleet-map] #emulator-panel .fleet-active:not(.fleet-quick) .fleet-sea { display:none; }
+}
+@media (max-width:700px) and (min-height:530px) {
+  html[data-mobile-layout="sheet"][data-fleet-map] { --fleet-height:186px; }
   html[data-mobile-layout="sheet"][data-fleet-map] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden,.mobile-player-expanded):has(> #id-emul > .fleet-active:not(.fleet-quick,[hidden])) {
     height:var(--fleet-height) !important;
-    & .fleet-sea { display:none; }
+    & .fleet-sea, & .fleet-key, & .wig-image-container, & .fleet-active > .wig-spacer { display:none; }
+    &:has(.fleet-fire) .fleet-hint { display:none; }
+    & .fleet-log {
+      position:fixed; bottom:calc(var(--fleet-height) + 28px); left:50%; transform:translateX(-50%);
+      background:var(--sea-card); color:var(--sea-ink); width:calc(100vw - 24px); max-width:360px;
+      box-sizing:border-box; padding:2px 12px 9px; border-radius:15px; box-shadow:0 2px 10px #071b3330;
+    }
+    & .fleet-summary { max-width:none; }
+    & .fleet-result { font-size:14px; }
+    & .fleet-hint { margin-top:2px; }
   }
   html[data-mobile-layout="sheet"][data-fleet-map]:has(#emulator-panel:not(.mobile-player-hidden,.mobile-player-expanded) .fleet-active:not([hidden])) #id-emap .leaflet-bottom.leaflet-right {
     bottom:calc(var(--fleet-height) + var(--webwigo-toolbar-height,64px) + 2px);
     right:62px;
   }
 }
-@media (max-width:700px) and (min-height:570px) and (max-height:725px) {
-  html[data-mobile-layout="sheet"][data-fleet-map] { --fleet-height:312px; }
-  html[data-mobile-layout="sheet"][data-fleet-map] #id-emul .fleet-active #id-detailscreen-img { display:none; }
-}
 @media (max-width:355px) {
   #id-emul .fleet-active .fleet-summary:has(.fleet-map-toggle) { font-size:12px; }
   #id-emul .fleet-summary .fleet-map-toggle { padding-inline:5px; font-size:12px; }
+}
+/* Leave the right-hand map controls reachable on short phones. */
+@media (max-width:700px) and (min-height:530px) and (max-height:685px) {
+  html[data-mobile-layout="sheet"][data-fleet-map] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden,.mobile-player-expanded):has(> #id-emul > .fleet-active:not(.fleet-quick,[hidden])) .fleet-log {
+    left:8px; transform:none; width:calc(100vw - 78px); padding-inline:6px;
+  }
 }

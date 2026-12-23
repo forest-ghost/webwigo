@@ -53,7 +53,9 @@ define(["leaflet"], function(L) {
       const frame=map.getContainer().getBoundingClientRect();
       const panel=doc.getElementById("emulator-panel").getBoundingClientRect();
       const sheet=panel.width>=frame.width-4;
-      const bottom=sheet?Math.max(0,frame.bottom-panel.top):0;
+      const report=board?.parentElement;
+      const top=report&&getComputedStyle(report).position==="fixed"?report.getBoundingClientRect().top:panel.top;
+      const bottom=sheet?Math.max(0,frame.bottom-Math.min(top,panel.top)):0;
       const right=!sheet&&panel.right>frame.right-40?panel.width:0;
       if(frame.height-bottom<110||frame.width-right<200)return;
       // Fit once per field, including the row labels and map controls. Never

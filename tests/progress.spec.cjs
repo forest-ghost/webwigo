@@ -22,6 +22,12 @@ test("only visible score and time reports show counters and controls",async({pag
     await expect(timerButton.locator("..")).toHaveJSProperty("hidden",true)
     await expect(scoreButton.locator("..")).toHaveJSProperty("hidden",true)
   }
+  const settings=page.locator("#id-webwigo-more-menu")
+  await settings.click()
+  await expect(page.locator("#id-tab-btn-basemap")).toBeVisible()
+  await expect(scoreButton).toBeHidden()
+  await expect(timerButton).toBeHidden()
+  await settings.click()
   await show("Score: 88","Unrelated message")
   await expect(bar).toBeHidden()
   await show("Score: 0")

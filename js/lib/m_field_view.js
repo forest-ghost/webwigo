@@ -47,6 +47,15 @@ define(["lib/m_heading"], function(heading) {
     return cmd.enabled && !cmd.cmdwith && cmd.text === "Check position" && enabled()
   }
 
+  // Only a known, enabled inventory command can opt in. Never interpret
+  // a cartridge string as a path or infer an instrument from its title.
+  const instruments = new Map(["reverse", "temperature", "cardinal", "eight", "degrees"].map(type =>
+    ["Use_wr1_" + type, { type, src: new URL("img/instruments/" + type + ".png", document.baseURI).href }]))
+  function instrument(item) {
+    const checks = item.commands.filter(isCheck)
+    return checks.length === 1 ? instruments.get(checks[0].keyword) : undefined
+  }
+
   function icon(row, src, field) {
     if (!row?.isConnected || !field || field.type === "link") return
     const image = new Image()
@@ -94,8 +103,12 @@ define(["lib/m_heading"], function(heading) {
     }
   }
 
-  function detail(img, field) {
-    const screen = img.closest("#id-detailscreen")
+  function detail(screen, item, src, field) {
+    // A device build can contain the Lua command and an empty media slot.
+    if (!field) {
+      field = instrument(item)
+      src = field?.src
+    }
     const check = () => screen.querySelector("#id-detailscreen-items [data-check-position]")
     let button = screen.querySelector(".wig-instrument")
     if (!field || field.type === "link" || !check()) {
@@ -106,7 +119,7 @@ define(["lib/m_heading"], function(heading) {
     const text = screen.querySelector("#id-detailscreen-desc").textContent.trim()
     const level = type === "temperature" ? temperatures.findIndex(t => text.startsWith(t + "!")) : -1
     const gauge = type === "temperature" && (level >= 0 || text === "Check position to take your first reading.")
-    if (!button || button.dataset.instrument !== type || button.firstChild.src !== img.src ||
+    if (!button || button.dataset.instrument !== type || button.firstChild.src !== src ||
         gauge !== button.hasAttribute("data-thermometer")) {
       button?.remove()
       button = document.createElement("button")
@@ -117,12 +130,12 @@ define(["lib/m_heading"], function(heading) {
       button.innerHTML = type === "reverse" ? meter : gauge ? thermometer : type === "temperature" ? dial : compass
       const art = new Image()
       art.alt = ""
-      art.src = img.src
+      art.src = src
       button.prepend(art)
       // The command buttons can be rebuilt on every position update.
       button.onclick = () => check()?.click()
       button.setAttribute("aria-describedby", "id-detailscreen-desc")
-      img.after(button)
+      screen.querySelector(".wig-image-container").append(button)
     }
     button.setAttribute("aria-label", screen.querySelector("#id-detailscreen-name").textContent + " · Check position")
     if (type === "reverse") {
@@ -145,5 +158,5 @@ define(["lib/m_heading"], function(heading) {
     }
   }
 
-  return { message, isCheck, icon, detail }
+  return { message, isCheck, instrument, icon, detail }
 })

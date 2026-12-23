@@ -521,10 +521,11 @@ define([
             }
             $("#id-listscreen-items").append(_.template(mTPL.list_i)(data))
             mTPL.seticon(data)
-            if (screenidx === INVENTORYSCREEN && !item.icon && item.media &&
-                item.commands.some(fieldView.isCheck)) {
+            if (screenidx === INVENTORYSCREEN && !item.icon && item.commands.some(fieldView.isCheck)) {
               const row = document.getElementById(data.id)
-              mWIG.getImage(item.media, (src, field) => fieldView.icon(row, src, field))
+              const tool = fieldView.instrument(item)
+              if (tool) fieldView.icon(row, tool.src, tool)
+              else if (item.media) mWIG.getImage(item.media, (src, field) => fieldView.icon(row, src, field))
             }
             mTPL.setrouting(data, mTPL.routxs)
             $("#"+data.id).on("click", { objidx: item.idx }, function(event) {
@@ -614,7 +615,13 @@ define([
           } else {
             DetailScreen_updateCommands(screenidx, objidx, gobj)
           }
-          mTPL.setimage(data, screenidx === INVENTORYSCREEN && !cmdwith && fieldView.detail)
+          const inventory = screenidx === INVENTORYSCREEN && !cmdwith
+          if (inventory && !data.media) {
+            fieldView.detail(document.getElementById(data.id), item)
+          } else {
+            mTPL.setimage(data, inventory &&
+              ((img, field) => fieldView.detail(img.closest("#id-detailscreen"), item, img.src, field)))
+          }
           if (screenidx === INVENTORYSCREEN && !cmdwith)
             fleet.render(document.getElementById(data.id), item)
         } else {

@@ -678,7 +678,7 @@ test("the desktop debug panel follows the code that runs and stays off phones", 
   await expect(panel).toBeHidden()
 })
 
-test("desktop can show the game as a sheet column on the right", async ({ page }) => {
+test("desktop Sheet floats at the same width and inset as Window", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const sheet = page.locator(".emulator-dialog")
@@ -688,23 +688,26 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   await expect(layout).toContainText("Automatic")
   await layout.click()
   await expect(layout).toContainText("Window")
-  await layout.click()
-  await expect(layout).toContainText("Sheet")
-  await page.keyboard.press("Escape")
-
-  // A phone-shaped column below the toolbar, up to the usual 400px width.
   const column = async () => {
     const { x, y, width, height } = await sheet.boundingBox()
     return [x, y, width, height].map(Math.round)
   }
-  await expect.poll(column).toEqual([904, 48, 376, 752])
+  const windowBounds = [868, 60, 400, 726]
+  await expect.poll(column).toEqual(windowBounds)
+  await layout.click()
+  await expect(layout).toContainText("Sheet")
+  await page.keyboard.press("Escape")
+
+  await expect.poll(column).toEqual(windowBounds)
+  await expect(sheet).toHaveCSS("border-radius", "16px")
+  await expect(sheet).not.toHaveCSS("box-shadow", /120px/)
   await page.setViewportSize({ width: 1280, height: 900 })
-  await expect.poll(column).toEqual([880, 48, 400, 852])
+  await expect.poll(column).toEqual([868, 60, 400, 826])
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
-  // Short prompts leave roughly 72% of the playable height for the map.
-  await expect.poll(column).toEqual([904, 589, 376, 211])
+  // Short prompts still use only 28% of the playable height.
+  await expect.poll(column).toEqual([868, 575, 400, 211])
   expect(await page.evaluate(() => !!document.elementFromPoint(1080, 550).closest("#id-emap"))).toBe(true)
   await expect(message(page).getByRole("button", { name: "Gameplay" })).toBeInViewport({ ratio: 1 })
   expect(await sheet.evaluate(panel => panel.classList.contains("ui-draggable-disabled") || !panel.classList.contains("ui-draggable"))).toBe(true)
@@ -712,7 +715,8 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   await message(page).getByRole("button", { name: "Gameplay" }).click()
   await message(page).getByRole("button", { name: "Ok" }).click()
   await expect(page.locator("#id-detailscreen-desc")).toHaveText("The requested task details")
-  await expect.poll(column).toEqual([904, 440, 376, 360])
+  await expect.poll(column).toEqual([868, 426, 400, 360])
+  await expect(sheet).toHaveCSS("border-radius", "16px")
 
   // The menus stay as they are on desktop.
   await expect(page.locator("#id-webwigo-more-menu")).toBeVisible()
@@ -728,6 +732,50 @@ test("desktop can show the game as a sheet column on the right", async ({ page }
   await page.setViewportSize({ width: 390, height: 760 })
   await expect(page.locator("html")).toHaveAttribute("data-mobile-layout", "sheet")
   await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "window")
+})
+
+test("desktop Sheet keeps a resized Window's width through tabs, lists and expansion", async ({ page }) => {
+  await load(page, "Creekside Adventure.gwz", fixture("cartridges/Creekside Adventure.gwz"))
+  const panel = page.locator("#emulator-panel")
+  const handle = await panel.locator(".ui-resizable-w").boundingBox()
+  // Only the inner edge of the resize handle is inside the rounded panel.
+  const x = handle.x + handle.width - 1
+  const y = handle.y + handle.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 80, y, { steps: 10 })
+  await page.mouse.up()
+  const resized = await panel.boundingBox()
+  expect(resized.width).toBeGreaterThan(460)
+  const layout = page.locator("#id-mobile-layout")
+  await layout.evaluate(button => { button.click(); button.click() })
+  await expect(layout).toContainText("Sheet")
+  await page.locator("#id-splashscreen-play").click()
+  await message(page).getByRole("button", { name: "Ok" }).click()
+  const tabs = panel.locator(".mobile-category-bar")
+  await expect(tabs).toBeVisible()
+  const bounds = async () => {
+    const { x, y, width, height } = await panel.boundingBox()
+    return [x + width, y + height, width].map(Math.round)
+  }
+  const expected = [1268, 786, resized.width]
+  await expect.poll(bounds).toEqual(expected)
+  expect(await tabs.boundingBox()).toEqual(await panel.boundingBox())
+  await tabs.locator("button").first().click()
+  await expect(page.locator("#id-listscreen")).toBeVisible()
+  await expect.poll(bounds).toEqual(expected)
+  const bar = await panel.locator(".ui-dialog-titlebar").boundingBox()
+  await page.mouse.move(bar.x + bar.width / 2, bar.y + 15)
+  await page.mouse.down()
+  await page.mouse.move(bar.x + bar.width / 2, bar.y - 60, { steps: 5 })
+  await page.mouse.up()
+  await expect(panel).toHaveClass(/mobile-player-expanded/)
+  await expect.poll(bounds).toEqual(expected)
+  expect((await panel.boundingBox()).y).toBe(60)
+  await layout.evaluate(button => button.click())
+  await expect(layout).toContainText("Automatic")
+  await expect(page.locator("#id-listscreen")).toBeVisible()
+  await expect.poll(bounds).toEqual(expected)
 })
 
 test("the map starts at world zoom and the location and cartridge controls work", async ({ page }) => {
@@ -1741,31 +1789,43 @@ test("Debug panel opens from Tools and every page stays reachable", async ({ pag
   await page.evaluate(() => localStorage.removeItem("webwigo-debug-panel"))
 })
 
-test("only the light desktop category window gets the blue tint and outline", async ({ page }) => {
-  await load(page, "categories.lua", Buffer.from([
-    'local Wherigo = require "Wherigo"',
-    'local cart = Wherigo.ZCartridge()',
-    'cart.Name = "Categories"',
-    'function cart:OnStart() end',
-    'return cart',
-  ].join("\n")))
+test("the light Default skin keeps its blue tint and outline throughout desktop Window and Sheet", async ({ page }) => {
+  await load(page, "Creekside Adventure.gwz", fixture("cartridges/Creekside Adventure.gwz"))
   const panel = page.locator("#emulator-panel")
   const tint = "rgb(228, 236, 245)"
   const edge = /rgb\(112, 142, 178\) 0px 0px 0px 2px/
-  await expect(panel).not.toHaveCSS("background-color", tint)
+  async function checkFrame() {
+    await expect(panel).toHaveCSS("background-color", tint)
+    await expect(panel.locator(".ui-dialog-titlebar")).toHaveCSS("background-color", tint)
+    await expect(panel).toHaveCSS("box-shadow", edge)
+  }
+  await checkFrame()
   await page.locator("#id-splashscreen-play").click()
+  await expect(message(page)).toBeVisible()
+  await checkFrame()
+  await message(page).getByRole("button", { name: "Ok" }).click()
   await expect(page.locator("#id-mainscreen")).toBeVisible()
-  await expect(panel).toHaveCSS("background-color", tint)
-  await expect(panel.locator(".ui-dialog-titlebar")).toHaveCSS("background-color", tint)
-  await expect(panel).toHaveCSS("box-shadow", edge)
+  await checkFrame()
+  await page.locator("#id-mainscreen-items-1").click()
+  await expect(page.locator("#id-listscreen")).toBeVisible()
+  await checkFrame()
+
+  await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
+  await expect(page.locator("html")).toHaveAttribute("data-desktop-layout", "sheet")
+  await checkFrame()
+  await expect(panel.locator("#id-emul")).toHaveCSS("background-color", tint)
+  await page.locator("#id-listscreen button:visible").first().click()
+  await expect(page.locator("#id-detailscreen")).toBeVisible()
+  await checkFrame()
 
   await page.locator("#id-webwigo-more-menu").click()
   const dark = page.getByRole("button", { name: "Dark mode" })
   await dark.click()
   await expect(panel).toHaveCSS("background-color", "rgb(18, 31, 61)")
   await expect(panel).not.toHaveCSS("box-shadow", edge)
+  await expect(panel).not.toHaveCSS("box-shadow", /120px/)
   await dark.click()
-  await expect(panel).toHaveCSS("box-shadow", edge)
+  await checkFrame()
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(panel).not.toHaveCSS("background-color", tint)
   await expect(panel).not.toHaveCSS("box-shadow", edge)

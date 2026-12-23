@@ -32,6 +32,10 @@ define([
   var desktopSize = { width: 400, height: null }
   var lastViewport
 
+  function desktopWidth() {
+    return Math.min(desktopSize.width, Math.max(0, window.innerWidth - 24))
+  }
+
   // A newly loaded cartridge brings the sheet back to its middle size.
   function resetPanel() {
     _emulvdlg.removeClass("mobile-player-hidden mobile-player-expanded")
@@ -69,11 +73,16 @@ define([
       $(document).trigger("webwigo-short-window")
       return
     }
-    var height = desktopSize.height ? Math.min(desktopSize.height, window.innerHeight - 60) : "auto"
+    var width = desktopWidth()
+    // The desktop sheet overrides the phone's full width in CSS. Keep it
+    // aligned with the window even after the user has resized the window.
+    if (document.documentElement.getAttribute("data-desktop-layout") === "sheet")
+      document.documentElement.style.setProperty("--webwigo-game-column", width + "px")
+    var height = wide && desktopSize.height ? Math.min(desktopSize.height, window.innerHeight - 60) : "auto"
     _emulvdlg.css("--desktop-player-height", height === "auto" ? "" : height + "px")
     $("#id-emul").dialog("option", {
-      width: Math.min(desktopSize.width, Math.max(0, window.innerWidth - 24)),
-      height: wide ? height : "auto",
+      width: width,
+      height: height,
       maxHeight: Math.max(120, window.innerHeight - 60),
       draggable: wide,
       resizable: wide,
@@ -193,7 +202,7 @@ define([
             // Escape belongs to the game's own lists and dialogs; it must not
             // close the Emulator, which has no way back short of a reload.
             closeOnEscape: false,
-            width      : Math.min(400, Math.max(0, window.innerWidth - 24)),
+            width      : desktopWidth(),
             maxHeight  : Math.max(120, window.innerHeight - 60),
             dragStop: function() {
               requestAnimationFrame(function() { keepDesktopDialogInView(_emulvdlg[0].getBoundingClientRect()) })

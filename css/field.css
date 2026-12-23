@@ -132,15 +132,20 @@ html[data-desktop-layout="sheet"] #emulator-panel:not(.mobile-player-hidden, .mo
   > #id-emul > #id-detailscreen:not([hidden]) button[data-instrument]:not([data-instrument="reverse"])
 ) {
   min-height: var(--webwigo-sheet-height);
-  max-height: calc(var(--webwigo-game-height) - 54px) !important;
+  /* Leave map space above the floating panel even in a short window. */
+  max-height: calc(var(--webwigo-game-height) - 40px) !important;
   height: auto !important;
   & > #id-emul {
     padding: 12px 12px 14px !important;
     flex: 1 1 auto;
   }
+  @media (max-height: 389px) {
+    & > #id-emul { padding-block: 5px !important; }
+    & #id-detailscreen > .wig-heading-toggle { box-sizing: border-box; }
+  }
   & #id-detailscreen {
     display: grid;
-    grid-template-columns: clamp(94px, 34%, 126px) minmax(0, 1fr);
+    grid-template-columns: clamp(94px, min(34%, 25dvh), 126px) minmax(0, 1fr);
     grid-template-areas: "face value" "face buttons";
     gap: 10px;
     align-content: safe center;

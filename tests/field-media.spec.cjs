@@ -233,8 +233,10 @@ for (const [kind, prompt, reading, touch] of [
     await expect(page.locator("#id-detailscreen-desc")).toHaveText(reading.replace("\\n", " "), { useInnerText: true })
     if (kind === 5) await expect(page.getByRole("button", { name: "Get a hint" })).toBeVisible()
     await expect.poll(fits).toBe(true)
-    await page.setViewportSize({ width: 1050, height: 402 })
-    await expect.poll(fits).toBe(true)
+    for (const height of [402, 390, 360]) {
+      await page.setViewportSize({ width: 1050, height })
+      await expect.poll(fits).toBe(true)
+    }
   })
 }
 

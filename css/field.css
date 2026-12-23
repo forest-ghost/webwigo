@@ -210,6 +210,7 @@ html[data-desktop-layout="sheet"] #emulator-panel:not(.mobile-player-hidden, .mo
   box-shadow:0 1px 2px #10204024,0 4px 12px #10204029;
   font:700 17px/1.2 Inter,Arial,sans-serif; font-variant-numeric:tabular-nums;
 }
+#header .toolbar-dropdown .dropdown-menu li[hidden],
 #map-progress[hidden], #map-progress [hidden] { display:none !important }
 #map-progress > span:not([hidden]) {
   display:inline-flex; align-items:center; min-width:0; gap:8px; padding:0 13px;

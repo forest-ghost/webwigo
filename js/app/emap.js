@@ -23,8 +23,9 @@ define([
   "lib/m_rdr",
   "app/app0",
   "app/prefs",
-  "app/zonepins"
-], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs, ZonePins) {
+  "app/zonepins",
+  "app/startpoint"
+], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs, ZonePins, setupStartPoint) {
 
   var map    = undefined
   var player = undefined
@@ -67,6 +68,42 @@ define([
   var compactScreen = window.webwigoCompactScreen
   function _closeZoom() {
     return compactScreen.matches ? 19 : 16
+  }
+
+  // Leaflet fills the whole frame, including the area behind the panels.
+  // Measure at click time so resizing or closing the console also works.
+  function visibleMapArea() {
+    var frame = map.getContainer().getBoundingClientRect()
+    var right = frame.right, bottom = frame.bottom
+    var panel = document.getElementById("emulator-panel")
+    var debug = document.getElementById("id-debug-panel")
+    if (debug && debug.offsetHeight)
+      bottom = Math.min(bottom, debug.getBoundingClientRect().top)
+    if (panel && panel.offsetHeight && panel.offsetWidth) {
+      var rect = panel.getBoundingClientRect()
+      if (rect.top < bottom && rect.bottom > frame.top && rect.left < right) {
+        // Use the larger clear rectangle. A collapsed Sheet leaves the
+        // entire width above it available, a tall window leaves the left.
+        var above = Math.max(0, rect.top - frame.top) * frame.width
+        var beside = Math.max(0, rect.left - frame.left) * (bottom - frame.top)
+        if (beside > above) right = rect.left
+        else if (above > 0) bottom = rect.top
+      }
+    }
+    return { left: frame.left, top: frame.top, right: right, bottom: bottom,
+      width: right - frame.left, height: bottom - frame.top }
+  }
+
+  function centerInView(location, zoom, animate) {
+    var room = visibleMapArea()
+    map.closePopup()
+    if (zoom != null)
+      map.setView(location, zoom, { animate: false })
+    var pin = map.latLngToContainerPoint(location)
+    var offset = pin.subtract([room.width / 2, room.height / 2])
+    if (Math.abs(offset.x) > 0.5 || Math.abs(offset.y) > 0.5)
+      map.panBy(offset, { animate: animate, duration: 0.36 })
+    return room
   }
 
   // On a phone held sideways the game is a column over the right of the
@@ -151,8 +188,7 @@ define([
       title: "Center on player",
       icon: "fa fa-crosshairs fa-lg",
       callback: function() {
-        map.closePopup().setView(player.getLatLng(), _closeZoom(), { animate: false })
-        clearOfColumn()
+        centerInView(player.getLatLng(), _closeZoom(), false)
       }
     }).addTo(map)
 
@@ -220,6 +256,7 @@ define([
       placing = true
       requestAnimationFrame(placeControls)
     }
+    new ResizeObserver(queuePlaceControls).observe(map.getContainer().querySelector(".leaflet-top.leaflet-left"))
     $(window).on("resize", queuePlaceControls)
     $(document).on("webwigo-mobile-layout", queuePlaceControls)
     $(document).on("dialogopen dialogclose dialogdrag dialogresize dialogdragstop dialogresizestop", queuePlaceControls)
@@ -249,6 +286,7 @@ define([
           '<circle cy="-25" r="3.2" fill="#fff"/><path d="M-5.5,-14.5c0,-4 2.5,-6 5.5,-6s5.5,2 5.5,6z" fill="#fff"/></g></svg>'
       })
     })
+    setupStartPoint(L, map, player, visibleMapArea, centerInView)
     pins = ZonePins(map, { open: _openZone, player: function() { return player.getLatLng() } })
     player.on("move", function() { pins.playerMoved() })
 

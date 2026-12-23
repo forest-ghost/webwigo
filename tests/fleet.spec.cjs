@@ -60,7 +60,14 @@ test("visible field follows the inventory report and resets with the map",async 
     const view=makeMap(map,()=>{})
     const screen=document.createElement("section")
     screen.innerHTML='<p id="id-detailscreen-desc"></p><div id="id-detailscreen-items"><button>Fire 37 mm</button></div>'
-    document.getElementById("id-emul").prepend(screen)
+    // The normal emulator panel is mounted on Play. This parser fixture
+    // supplies its sheet container without opening a real cartridge.
+    const emulator=document.getElementById("id-emul")
+    const panel=document.createElement("div")
+    panel.id="emulator-panel"
+    emulator.before(panel)
+    panel.append(emulator)
+    emulator.prepend(screen)
     const points=Array.from({length:48},(_,i)=>[Math.cos(i*Math.PI/24)*38.1/111195,Math.sin(i*Math.PI/24)*38.1/111195])
     const zone={idx:3,visible:true,center:[0,0],points}
     const polygon=L.polygon(points).addTo(map)
@@ -76,8 +83,18 @@ test("visible field follows the inventory report and resets with the map",async 
   await page.evaluate(()=>{const {view,zone,polygon}=window.gridFixture;view.inserted(zone,polygon)})
   await expect(grid.locator('[data-square="E5"].fleet-position')).toHaveAttribute("data-mark","X")
   await expect(grid.locator('[data-square="D4"]')).toHaveAttribute("data-mark",".")
+  await page.setViewportSize({width:390,height:844})
+  await page.evaluate(()=>{
+    document.documentElement.dataset.mobileLayout="sheet"
+  })
+  const style=(selector,property)=>page.locator(selector).first().evaluate((el,k)=>getComputedStyle(el)[k],property)
+  await expect.poll(()=>style(".fleet-log","position")).toBe("fixed")
+  expect(await style(".fleet-sea","display")).toBe("none")
+  expect(await style(".fleet-fire","display")).not.toBe("none")
+  expect(await style(".fleet-key","display")).toBe("none")
   await page.evaluate(()=>document.querySelector(".fleet-map-toggle").click())
   await expect(grid).toHaveCount(0)
+  expect(await style(".fleet-sea","display")).toBe("grid")
   await page.evaluate(()=>document.querySelector(".fleet-map-toggle").click())
   await expect(grid).toHaveCount(1)
   await page.evaluate(()=>window.gridFixture.view.reset())

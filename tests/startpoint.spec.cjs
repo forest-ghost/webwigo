@@ -64,6 +64,21 @@ test("center on player uses the visible map with and without the console", async
   expect(await position(page)).toEqual(gps)
 })
 
+test("a short window keeps all map controls clear of the open debug panel", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await load(page)
+  await expect(page.locator("#id-debug-panel")).toBeVisible()
+  for (const selector of [".leaflet-control-zoom-in", ".leaflet-control-zoom-out", ".map-action a"]) {
+    for (const control of await page.locator("#id-emap " + selector).all())
+      await control.click({ trial: true })
+  }
+  await page.getByLabel("Center on player", { exact: true }).click()
+  await centered(page, ".player-pin", true)
+  await page.locator("#start-actions").click()
+  await page.locator("#center-start").click()
+  await centered(page, ".start-flag", true)
+})
+
 test("a flag can center the map or move the player without resetting Lua", async ({ page }) => {
   const flag = page.locator("#start-actions")
   await expect(flag).toBeHidden()

@@ -22,7 +22,8 @@ define([
   "lib/m_scr",
   "lib/m_tpl",
   "lib/m_field_view",
-], function(mLUA, mWIG, mGPS, mSCR, mTPL, fieldView) {
+  "lib/m_progress",
+], function(mLUA, mWIG, mGPS, mSCR, mTPL, fieldView, progress) {
 
   var _this = {}
   var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
@@ -697,6 +698,7 @@ define([
   }
 
   _this.Reset = function() {
+    progress.update([])
     for(var i = LOCATIONSCREEN ; i <= TASKSCREEN ; i++)
       _screens[i].items = []
     mSCR.Clear()
@@ -710,6 +712,7 @@ define([
 
   _this.Create = function(emudiv) {
     mSCR.Create(emudiv)
+    progress.create()
     $(emudiv).append('<p id="id-emul-completion" role="status" hidden>Cartridge completed in the emulator.</p>')
     $(emudiv).append('<p id="id-emul-status" class="wig-text" role="status" hidden></p>')
 
@@ -718,6 +721,7 @@ define([
       _screens[ITEMSCREEN     ].items = obj.items
       _screens[INVENTORYSCREEN].items = obj.inven
       _screens[TASKSCREEN     ].items = obj.tasks
+      progress.update(obj.inven)
 
       mSCR.Update()
     })

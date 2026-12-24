@@ -1,0 +1,13 @@
+<% if (add === "row") { %>
+<div class="row" id="<%= id %>">
+</div>
+<% } else { %>
+<div class="data-file">
+    <div class="thumbnail" title="<%- filename %>">
+        <img src="<%- imagesrc %>"/>
+        <p class="text-center">
+        <%- filename %>
+        </p>
+    </div>
+</div>
+<% } %>

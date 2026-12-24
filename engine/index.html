@@ -1,0 +1,559 @@
+<!--
+    Copyright (C) 2019 Nicolas Bertin
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+
+<!DOCTYPE html>
+<html data-skin-return="Back to map" data-emulator-look="default" lang="en">
+
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta name="webwigo-assets" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"/>
+    <title>WebWigo</title>
+    <meta name="description" content="Play wherigo cartridges in your browser">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" type="image/png" sizes="192x192" href="img/explorer-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/explorer-180.png">
+    <meta name="theme-color" content="#1a6ee0">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="WebWigo">
+    <meta property="og:description" content="Play wherigo cartridges in your browser">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="WebWigo — Play wherigo cartridges in your browser">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="WebWigo">
+    <meta name="twitter:description" content="Play wherigo cartridges in your browser">
+    <meta name="twitter:image:alt" content="WebWigo — Play wherigo cartridges in your browser">
+    <meta name="apple-mobile-web-app-title" content="WebWigo">
+    <meta name="application-name" content="WebWigo">
+    <meta name="keywords" content="geocaching,geocache,groundspeak,game,gps,wherigo,cartridge,emulator,player,development,web, online"/>
+
+    <link rel="preload" as="image" href="img/splash-wordmark.svg">
+    <link rel="preload" as="image" href="img/explorer-world.svg">
+    <style>
+      /* The splash is styled here so that it paints before the stylesheets below arrive. */
+      #id-splash {
+        position:fixed; inset:0; z-index:2147483647; overflow:hidden;
+        display:grid; place-items:center;
+        background:linear-gradient(#155abc, #0848a5 45%, #062d6c);
+        --c:min(51vw, 30vh, 220px);
+        --word:min(84vw, calc(var(--c) * 1.65));
+        transition:opacity .4s ease-out, visibility 0s .4s;
+      }
+      #id-update-status {
+        position:fixed; z-index:2147483647; left:50%; bottom:max(8%,env(safe-area-inset-bottom));
+        transform:translateX(-50%); padding:8px 14px; border-radius:16px;
+        color:white; background:#062d6ce6; white-space:nowrap; font:500 14px/20px system-ui,sans-serif;
+      }
+      /* Keep the map centered while the foreground artwork moves to the welcome screen. */
+      #id-splash > div {
+        display:grid; place-items:center;
+        grid-template:var(--c) calc(var(--word) * 189 / 1212) / var(--word);
+        gap:calc(var(--c) * .14);
+      }
+      #id-splash-world, #id-splash #id-splash-compass {
+        grid-area:1 / 1; position:relative; width:var(--c); height:var(--c);
+      }
+      #id-splash-world::before {
+        content:""; position:absolute; inset:-120%;
+        background:radial-gradient(closest-side, #4698ffe6, #1c78ec77 56%, #166ade00);
+      }
+      .splash-atlas { position:absolute; inset:-10% -60%; }
+      .splash-atlas img {
+        width:100%; height:100%; display:block; opacity:.26;
+        mask-image:linear-gradient(transparent,black 19%,black 73%,transparent);
+      }
+      #id-splash-world svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+      #id-splash-world g { transform-box:fill-box; transform-origin:center; opacity:0; }
+      #id-splash-world .sc-halo { opacity:.75; }
+      #id-splash #id-splash-compass {
+        overflow:visible; filter:drop-shadow(0 4px 6px #00285e61);
+      }
+      #id-splash #id-splash-wordmark {
+        grid-area:2 / 1; position:relative; width:var(--word); height:auto; aspect-ratio:1212 / 189;
+      }
+      #id-splash[data-status]::after {
+        content:attr(data-status); position:absolute; bottom:12%; color:white;
+        font:500 16px/1.5 system-ui,sans-serif;
+      }
+      #id-splash.splash-wait > div { opacity:0; }
+      #id-splash.splash-out { opacity:0; visibility:hidden; pointer-events:none; }
+      @media (prefers-reduced-motion:no-preference) {
+        #id-splash.splash-intro .splash-atlas { animation:splash-reveal 1.57s both; }
+        #id-splash.splash-intro .splash-atlas img { animation:splash-pan 1.57s both; }
+        #id-splash.splash-intro .sc-globe { animation:splash-globe 1.23s both; }
+        #id-splash.splash-intro .sc-trace { animation:splash-trace .88s ease-out .49s both; }
+        #id-splash.splash-intro .sc-wave { animation:splash-wave .9s ease-out .62s both; }
+        #id-splash.splash-intro .sc-halo { animation:splash-halo .7s ease .85s both; }
+        #id-splash.splash-intro .sc-ring { animation:splash-ring .82s cubic-bezier(.23,.8,.3,1) .5s both; }
+        #id-splash.splash-intro .sc-minor { animation:splash-minor .5s ease-out .7s both; }
+        #id-splash.splash-intro .sc-star { animation:splash-star .89s .53s both; }
+        #id-splash.splash-intro #id-splash-wordmark { animation:splash-wordmark .55s ease-in-out .81s both; }
+      }
+      @keyframes splash-reveal {
+        0% { clip-path:circle(0); animation-timing-function:cubic-bezier(.22,.75,.36,1); }
+        31%, 42% { clip-path:circle(calc(var(--c) * .505)); animation-timing-function:ease-in-out; }
+        100% { clip-path:circle(calc(var(--c) * 1.3)); }
+      }
+      @keyframes splash-pan {
+        0% { opacity:0; transform:translateX(12%) scale(1.32); animation-timing-function:ease-out; }
+        41% { opacity:.64; transform:translateX(3%) scale(1.08); }
+        100% { opacity:.26; transform:none; }
+      }
+      @keyframes splash-globe {
+        0% { opacity:0; transform:scale(0); animation-timing-function:cubic-bezier(.22,.75,.36,1); }
+        40%, 50% { opacity:.76; transform:scale(1); }
+        100% { opacity:0; transform:scale(1.6); }
+      }
+      @keyframes splash-wave {
+        0% { opacity:0; transform:scale(.15); }
+        24% { opacity:.7; }
+        100% { opacity:0; transform:scale(1.62); }
+      }
+      @keyframes splash-trace {
+        0% { opacity:0; stroke-dashoffset:52; }
+        15% { opacity:.8; }
+        100% { opacity:0; stroke-dashoffset:-488; }
+      }
+      @keyframes splash-halo { from { opacity:0; } }
+      @keyframes splash-ring { from { opacity:0; transform:rotate(-20deg) scale(.58); } }
+      @keyframes splash-minor { from { opacity:0; transform:scale(.32); } }
+      @keyframes splash-star {
+        0% { opacity:0; transform:rotate(40deg) scale(.26); animation-timing-function:cubic-bezier(.22,.75,.36,1); }
+        70% { opacity:1; transform:rotate(-3.5deg) scale(1); }
+        100% { transform:none; }
+      }
+      @keyframes splash-wordmark { from { opacity:0; transform:translateY(12px); } }
+      #id-splash.splash-calm > div { animation:splash-calm .6s ease-out both; }
+      @keyframes splash-calm { from { opacity:0; } }
+      @media (prefers-reduced-motion:reduce) {
+        #id-splash-world { display:none; }
+      }
+    </style>
+    <link rel="stylesheet" href="css/field.css">
+    <link rel="stylesheet" href="css/skins.css">
+    <link rel="stylesheet" href="css/roundup.css">
+    <link rel="stylesheet" href="css/orbit.css">
+    <script src="builder/recipe-art.js"></script>
+    <script src="js/skin-menu.js"></script>
+    <script src="recipes/experimental/pursuit/themes.js"></script>
+    <script src="js/wild-art.js"></script>
+    <script src="js/roundup.js"></script>
+    <script src="js/orbit.js"></script>
+    <script src="js/skin-trails.js"></script>
+    <script src="js/skins.js"></script>
+  </head>
+
+  <body data-welcome="first">
+    <div id="id-splash" class="splash-wait" aria-hidden="true">
+      <div>
+        <div id="id-splash-world">
+          <div class="splash-atlas"><img src="img/explorer-world.svg" width="380" height="208" alt=""></div>
+          <svg viewBox="-100 -100 200 200" fill="none" stroke="#9cd7ff">
+            <g class="sc-globe">
+              <circle r="101"/><ellipse rx="56" ry="101"/>
+              <path d="M0-101V101M-101 0H101M-88-49Q0-26 88-49M-88 49Q0 26 88 49"/>
+            </g>
+            <g class="sc-wave" stroke="#ade3ff"><circle r="102"/><circle r="111" opacity=".35"/></g>
+            <circle class="sc-trace" r="86" transform="rotate(-90)" opacity="0" stroke="#ffe29c" stroke-width="3" stroke-linecap="round" stroke-dasharray="52 488"/>
+            <g class="sc-halo" stroke="white">
+              <circle r="102" opacity=".35"/><circle r="112" opacity=".16"/>
+              <circle r="114" opacity=".23" stroke-dasharray="1 9.4"/>
+            </g>
+          </svg>
+        </div>
+        <svg id="id-splash-compass" viewBox="-100 -100 200 200" width="240" height="240"><g class="sc-ring"><circle r="86" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-dasharray="1.5 6.005"/><circle r="71" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="75.5 36.03" stroke-dashoffset="-18"/><circle r="50" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></g><g class="sc-minor"><g transform="rotate(45)"><path d="M0-60 -11-21 0 0Z" fill="#9cc6fb"/><path d="M0-60 11-21 0 0Z" fill="#6ea9f4"/></g><g transform="rotate(135)"><path d="M0-60 -11-21 0 0Z" fill="#9cc6fb"/><path d="M0-60 11-21 0 0Z" fill="#6ea9f4"/></g><g transform="rotate(225)"><path d="M0-60 -11-21 0 0Z" fill="#9cc6fb"/><path d="M0-60 11-21 0 0Z" fill="#6ea9f4"/></g><g transform="rotate(315)"><path d="M0-60 -11-21 0 0Z" fill="#9cc6fb"/><path d="M0-60 11-21 0 0Z" fill="#6ea9f4"/></g></g><g class="sc-star"><g transform="rotate(90)"><path d="M0-92 -15-15 0 0Z" fill="#ffffff"/><path d="M0-92 15-15 0 0Z" fill="#b5d4fc"/></g><g transform="rotate(180)"><path d="M0-92 -15-15 0 0Z" fill="#b5d4fc"/><path d="M0-92 15-15 0 0Z" fill="#ffffff"/></g><g transform="rotate(270)"><path d="M0-92 -15-15 0 0Z" fill="#b5d4fc"/><path d="M0-92 15-15 0 0Z" fill="#ffffff"/></g><g transform="rotate(0)"><path d="M0-92 -15-15 0 0Z" fill="#ffd76a"/><path d="M0-92 15-15 0 0Z" fill="#ffab1f"/></g><circle r="7.5" fill="#1a6ee0" stroke="#fff" stroke-width="3"/></g></svg>
+        <img id="id-splash-wordmark" src="img/splash-wordmark.svg" width="1212" height="189" alt="">
+      </div>
+    </div>
+    <script>
+      // Play the entrance on each visit, even when a link reuses an existing tab.
+      // A refresh should return directly to the player.
+      (function() {
+        var splash = document.getElementById("id-splash")
+        var world = document.getElementById("id-splash-world")
+        var wordmark = document.getElementById("id-splash-wordmark")
+        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches
+        var started = 0
+        var ready = null
+        // Marks for timing the splash: performance.getEntriesByType("mark").
+        function mark(name) { try { performance.mark("splash-" + name) } catch (error) {} }
+        mark("script")
+        var navigation = performance.getEntriesByType("navigation")[0]
+        // The controller consumes ?play before the player signals readiness.
+        var website = new URLSearchParams(location.search).has("play")
+        var refresh = navigation ? navigation.type === "reload" : performance.navigation?.type === 1
+        if (refresh && !website) {
+          mark("skipped")
+          splash.remove()
+          window.explorerSplashDone = function() {}
+          return
+        }
+        // The entrance and the clock start when the logo is on screen, not when the page
+        // began to load, so a slow connection does not eat into the time the logo shows.
+        var begun = false
+        function begin() {
+          if (begun || done) return
+          begun = true
+          // Reduced motion uses a plain fade without the globe or the moving handoff.
+          splash.className = refresh ? "" : calm ? "splash-calm" : "splash-intro"
+          function shown() {
+            if (started) return
+            started = Date.now()
+            mark("shown")
+            if (ready) ready()
+          }
+          requestAnimationFrame(shown)
+          setTimeout(shown, 250) // A background tab draws no frames.
+        }
+        var done = false
+        // Measure before and after moving the same artwork. The welcome screen
+        // owns the final size and position, including after a rotation.
+        function joinWelcome() {
+          var target = document.querySelector('body[data-welcome="first"] .welcome-logo')
+          if (calm || !target || !target.offsetWidth || !wordmark.animate || !wordmark.naturalWidth) return false
+          var compass = document.getElementById("id-splash-compass")
+          var marks = [compass, wordmark]
+          var start = marks.map(function(el) { return el.getBoundingClientRect() })
+          wordmark.alt = "WebWigo"
+          compass.setAttribute("aria-hidden", "true")
+          target.replaceChildren(compass, wordmark)
+          var timing = { duration:900, easing:"cubic-bezier(.42,0,.58,1)" }
+          marks.forEach(function(el, index) {
+            var from = start[index]
+            var to = el.getBoundingClientRect()
+            if (!to.width) return
+            var x = from.left - to.left + (from.width - to.width) / 2
+            var y = from.top - to.top + (from.height - to.height) / 2
+            // The map remains behind the logo as the welcome screen fades in.
+            if (el === compass) {
+              world.animate([
+                { transform:"none" },
+                { transform:"translate(" + -x + "px," + -y + "px)" }
+              ], timing)
+            }
+            el.animate([
+              { transform: "translate(" + x + "px," + y + "px) scale(" + from.width / to.width + ")" },
+              { transform: "none" }
+            ], timing)
+          })
+          return true
+        }
+        function hide(allowMotion) {
+          if (done) return
+          done = true
+          mark("hidden")
+          var joining = false
+          // A missing animation API must never leave the splash covering the player.
+          try { joining = allowMotion && joinWelcome() }
+          catch (error) { console.warn("Welcome animation unavailable", error) }
+          if (website) splash.classList.add("splash-out")
+          else splash.className = joining ? "splash-joining" : "splash-out"
+          setTimeout(function() { splash.remove() }, joining ? 1050 : 450)
+        }
+        // A website launch can finish after the intro. Keep the compass still
+        // until the poster and its cover are ready for the same paint.
+        function reveal() {
+          if (done) return
+          if (!website) return hide(true)
+          var opening = document.body.classList.contains("website-opening")
+          var selected = document.body.dataset.welcome === "selected"
+          var cover = document.getElementById("welcome-cover")
+          if (opening || (selected && (!document.getElementById("id-splashscreen-play") ||
+              !cover.complete || (cover.naturalWidth && cover.hidden)))) {
+            if (opening && !splash.hasAttribute("data-status") && Date.now() - started > 2100)
+              splash.dataset.status = document.getElementById("id-start-link-status").textContent
+            // The existing startup watchdog also bounds this wait.
+            requestAnimationFrame(reveal)
+            return
+          }
+          hide(false)
+        }
+        // Start the handoff once the globe has opened and the lettering has settled.
+        window.explorerSplashDone = function(now) {
+          mark("player-ready")
+          if (now) return hide()
+          ready = function() {
+            var duration = refresh ? 0 : calm ? 600 : 1570
+            setTimeout(reveal, Math.max(0, duration - (Date.now() - started)))
+          }
+          if (started) ready()
+        }
+        var artwork = calm ? [wordmark] : [wordmark, world.querySelector("img")]
+        function checkArtwork() {
+          if (artwork.every(function(image) { return image.complete })) begin()
+        }
+        artwork.forEach(function(image) {
+          image.addEventListener("load", checkArtwork, {once:true})
+          image.addEventListener("error", checkArtwork, {once:true})
+        })
+        checkArtwork()
+        setTimeout(begin, 600)
+        // The splash never holds the page for longer than this, even if startup stalls.
+        setTimeout(hide, 7000)
+      })()
+    </script>
+
+    <link rel="stylesheet" href="lib/css/bootstrap-3.4.1.min.css">
+    <link rel="stylesheet" href="lib/jasny-bootstrap.min.css">
+    <link rel="stylesheet" href="lib/jquery-ui.min.css">
+    <link rel="stylesheet" href="lib/jquery.fullPage.css">
+    <link rel="stylesheet" href="lib/css/font-awesome.min.css">
+    <link rel="stylesheet" href="lib/leaflet.css">
+    <link rel="stylesheet" href="lib/leaflet.awesome-markers.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="js/lib/m_gui.css">
+    <link rel="stylesheet" href="css/panel.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/dark.css">
+    <link rel="stylesheet" href="css/polish.css">
+    <link rel="stylesheet" href="css/explorer.css">
+    <link rel="stylesheet" href="css/welcome.css">
+    <link rel="stylesheet" href="css/completion.css">
+    <script src="js/layout.js"></script>
+
+    <!-- project libraries used by (nearly) all modules -->
+    <script src="lib/jquery-3.7.1.min.js"></script>
+    <script src="lib/dompurify.min.js"></script>
+    <script src="lib/underscore-min.js"></script>
+    <script src="lib/backbone-min.js"></script>
+    <script src="lib/js/bootstrap-3.4.1.min.js"></script>
+    <script src="lib/jasny-bootstrap.min.js"></script>
+    <script src="lib/jquery-ui-1.14.2.min.js"></script>
+    <script src="lib/jquery.dialogextend.min.js"></script>
+    <script src="lib/jquery.slimscroll.min.js"></script>
+    <script src="lib/jquery.fullPage.min.js"></script>
+
+    <script>
+
+      window.addEventListener("DOMContentLoaded", async function() {
+        if (await window.explorerLaunchUpdate) {
+          // Reload before creating the player so its UI and engine come from one build.
+          window.location.reload()
+          return
+        }
+        if (!window.jQuery || !$.fn.fullpage || typeof require !== "function") {
+          window.webwigoStartupFailed()
+          return
+        }
+        $("#id-fullpage").fullpage({
+          sectionsColor       :
+            ["whitesmoke"],
+          anchors             :
+            ["map"],
+          menu                : "#menu-left",
+          paddingTop          : "48px",
+          scrollingSpeed      : 500,
+          autoScrolling       : true,
+          scrollOverflow      : true,
+          keyboardScrolling   : false,
+          afterRender: function() {
+            require(["app/app1"], function(app) {
+              app.init1()
+              window.webwigoStartupReady()
+            }, window.webwigoStartupFailed)
+          },
+          onLeave: function(srcidx, dstidx, direction) {
+            require(["app/app0"], function(app) {
+              app.onSectionLeave(srcidx, dstidx, direction)
+            })
+          },
+          afterLoad: function(anchor, index) {
+            require(["app/app0"], function(app) {
+              app.onSectionLoaded(anchor, index)
+            })
+          },
+          afterResize: function() {
+            require(["app/app0"], function(app) {
+              app.onWindowResize()
+            })
+          }
+        })
+        // The toolbar changes sections. The wheel and touch gestures belong to the current view.
+        $.fn.fullpage.setAllowScrolling(false)
+      })
+    </script>
+
+    <div id="header">
+      <div class="toolbar-brand"><img id="id-brand-compass" src="img/compass.svg" width="30" height="30" alt=""><span>WebWigo</span></div>
+      <div id="id-save-status" role="status" hidden>
+        <span tabindex="0"></span>
+        <button type="button" aria-label="Dismiss notification"><i class="fa fa-times" aria-hidden="true"></i></button>
+      </div>
+      <ul id="menu-left" class="menu">
+        <li data-menuanchor="map" class="return-to-map">
+          <a href="#map"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back to Map</a>
+        </li>
+        <li class="load-action">
+          <button type="button" id="id-tab-btn-load" class="menu-action" aria-label="Load cartridge" autocomplete="off" disabled>
+            <i class="fa fa-folder-open-o" aria-hidden="true"></i> <span id="load-label">Load</span>
+          </button>
+        </li>
+        <li hidden id="id-resume-action"><button type="button" class="menu-action" id="id-resume-game" aria-label="Resume" disabled>Resume</button></li>
+        <li class="dropdown toolbar-dropdown">
+          <button type="button" id="id-builder-tools" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><i class="fa fa-bars mobile-menu-icon" aria-hidden="true"></i><span id="tools-label">Menu</span></button>
+          <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="id-builder-tools">
+            <li class="compact-menu-heading">Cartridge</li>
+            <li><button type="button" id="id-save-game" class="menu-action" disabled>Save progress</button></li>
+            <li><button type="button" id="id-tab-btn-info" class="menu-action" disabled>Cartridge info</button></li>
+            <li class="compact-run-action"><button type="button" id="id-load-another" class="menu-action">Load another cartridge</button></li>
+            <li><a id="id-menu-wherigo" class="wherigo-link" href="https://www.wherigo.com/login/default.aspx?ReturnUrl=%2fcartridge%2fdefault.aspx" target="_blank" rel="noopener">Find cartridges on Wherigo.com</a></li>
+            <li class="menu-end-action"><button type="button" id="id-tab-btn-reload" class="menu-action" disabled>Restart cartridge</button></li>
+            <li class="menu-end-action"><button type="button" id="id-stop-cartridge" class="menu-action">Stop cartridge</button></li>
+          </ul>
+        </li>
+      </ul>
+      <ul id="menu-right" class="menu">
+        <li class="dropdown toolbar-dropdown">
+          <button type="button" id="id-webwigo-more-menu" class="menu-action dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Settings <span class="caret" aria-hidden="true"></span></button>
+          <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="id-webwigo-more-menu">
+            <li class="compact-menu-heading">Settings</li>
+            <li><button type="button" class="menu-action" id="id-webwigo-audio-toggle" aria-label="Cartridge sound" aria-pressed="true" title="Turn sound off"><span><i class="fa fa-volume-up" aria-hidden="true"></i> Sound</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="id-arrival-buzz" class="menu-action" aria-pressed="true" title="Buzz when you arrive at a zone"><span>Arrival buzz</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="id-gps-override" class="menu-action" aria-pressed="false"><span>GPS override</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li><button type="button" id="id-tab-btn-basemap" class="menu-action" aria-pressed="true"><span>Basemap</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li style="display: none;"><button type="button" id="id-fullscreen-btn" class="menu-action">Enter fullscreen</button></li>
+            <li><label class="menu-action" id="completion-setting"><span>Completion style</span>
+              <select id="id-completion-style">
+                <option value="simple">Simple</option>
+                <option value="confetti" selected>Confetti</option>
+                <option value="fireworks">Fireworks</option>
+              </select>
+            </label></li>
+            <li><button type="button" id="id-mobile-layout" class="menu-action">Screen layout <span class="toggle-state">Automatic</span></button></li>
+            <li><button type="button" class="menu-action" id="id-dark-mode-toggle" aria-pressed="false">Dark mode <span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
+            <li class="divider" role="separator"></li>
+            <li><a id="id-webwigo-about-link" href="#id-webwigo-about" data-toggle="modal" aria-haspopup="dialog" aria-controls="id-webwigo-about">About</a></li>
+          </ul>
+        </li>
+<!-- [20190128/nbertin] removed
+        <li>
+          <a href="http://twitter.com/__webwigo__" title="twitter"><i class="fa fa-twitter"></i></a>
+        </li>
+        <li>
+          <a href="https://github.com/nbertin/webwigo" title="github"><i class="fa fa-github"></i></a>
+        </li>
+-->
+      </ul>
+
+      <div id="id-tab-info-toaster" class="tab-toaster"></div>
+      <div id="id-tab-load-toaster" class="tab-toaster"></div>
+
+    </div>
+
+    <div id="id-update-status" role="status" hidden>Updating Explorer…</div>
+    <div id="id-player-status" role="status">
+      <span>Loading WebWigo…</span>
+      <button type="button" id="id-player-retry" hidden>Reload page</button>
+    </div>
+
+    <div id="id-main" inert>
+      <div id="id-fullpage">
+        <div class="section" id="section-emap">
+          <div class="map-page container" id="id-emap">
+            <div class="map-status">
+              <i class="fa fa-crosshairs" aria-hidden="true"></i>
+              <span id="id-gps-status">Locating…</span>
+              <span id="id-offline-status" role="status" aria-label="Offline player status"></span>
+            </div>
+          </div>
+        </div>
+
+<!-- [20190128/nbertin] removed
+        <div class="section" id="section-help">
+          <div class="std-page container" id="id-help">
+            <h1>Help</h1>
+          </div>
+        </div>
+        <div class="section" id="section-about">
+          <div class="std-page container" id="id-about">
+            <h1>About</h1>
+          </div>
+        </div>
+-->
+      </div>
+    </div>
+
+    <div id="welcome-backdrop" aria-hidden="true"><img id="welcome-cover" alt="" hidden></div>
+    <div id="id-start" hidden>
+      <section id="id-start-card" aria-labelledby="id-start-title">
+        <div class="welcome-logo">
+          <img src="img/compass.svg" alt="">
+          <img src="img/splash-wordmark.svg" alt="WebWigo">
+        </div>
+        <div class="start-tray">
+          <p id="welcome-saved" hidden><i class="fa fa-mobile" aria-hidden="true"></i> Saved on this device</p>
+          <h2 id="id-start-title">Wherigo Engine</h2>
+          <p id="id-start-file-types">Open a compiled .gwc from Wherigo.com. Your progress stays in this player.</p>
+          <button type="button" id="id-start-resume" aria-label="Resume" hidden><i class="fa fa-play" aria-hidden="true"></i> Resume adventure</button>
+          <a class="wherigo-link" href="../">Return to WebWigo</a><p id="id-start-link-status" role="status" hidden></p>
+          <button type="button" id="id-start-linked" hidden><i class="fa fa-link" aria-hidden="true"></i> Open linked cartridge</button>
+          <button type="button" id="id-start-choose" aria-describedby="id-start-file-types"><i class="fa fa-folder-open-o" aria-hidden="true"></i> <span>Choose file</span></button>
+          <a id="id-start-wherigo" class="wherigo-link" href="https://www.wherigo.com/login/default.aspx?ReturnUrl=%2fcartridge%2fdefault.aspx" target="_blank" rel="noopener">Browse Wherigo.com <i class="fa fa-external-link" aria-hidden="true"></i></a>
+        </div>
+        <footer class="welcome-footer"><p class="explorer-version">Local build</p></footer>
+      </section>
+    </div>
+    <div id="id-emul"></div>
+
+    <div class="modal fade" id="id-webwigo-about" tabindex="-1" role="dialog"
+         aria-labelledby="id-webwigo-about-title">
+      <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+            <h2 class="modal-title" id="id-webwigo-about-title">About WebWigo</h2>
+          </div>
+          <div class="modal-body">
+            <p><img src="img/favicon.svg" width="56" height="56" alt=""></p>
+            <p>A browser-based Wherigo player</p>
+            <p class="explorer-version">Local build</p>
+            <p>Maintained by Forest-Ghost.</p>
+            <p class="about-credits">Game engine: WF.Player Foundation by Dirk Weltz,
+               Brice Clocher and contributors, used under the GNU LGPL version 3 or later.<br>
+               Player screens and map adapted from WebWigo by Nicolas Bertin.</p>
+            <p>WebWigo is free software under the GNU GPL version 3 or later.
+               It is provided without warranty.</p>
+            <p>
+              <a href="https://github.com/forest-ghost/webwigo">Source code</a>
+              <span aria-hidden="true"> &middot; </span>
+              <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL</a>
+              <span aria-hidden="true"> &middot; </span>
+              <a href="https://www.gnu.org/licenses/lgpl-3.0.html">LGPL</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<!--
+    <div id="id-zone" style="display: none;"></div>
+    <div id="id-vars" style="display: none;"></div>
+-->
+
+    <script src="js/field-player/compass.js"></script>
+    <script type="module" src="js/field-player/boot.mjs"></script>
+    <script src="js/startup.js"></script>
+    <script src="lib/require.js"></script>
+    <script src="js/boot.js"></script>
+
+  </body>
+</html>

@@ -1,0 +1,479 @@
+#header .toolbar-brand { line-height: 1.1; }
+#header #id-motion-hold {
+  flex: none;
+  color: white;
+  background: #ffffff20;
+  border: 1px solid #ffffff6b;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  font: 600 13px/1.2 Inter, Arial, sans-serif;
+}
+#header #id-motion-hold[aria-pressed="true"] { background: white; color: var(--webwigo-blue-deep); }
+#header #id-motion-hold:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  :root[data-screen-bar] #header #id-motion-hold {
+    position: absolute;
+    visibility: visible;
+    z-index: 6;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  :root[data-screen-bar] #header:has(#id-motion-hold:not([hidden])) #screen-bar { padding-right: 90px; }
+}
+#id-emap .map-status {
+  position: absolute;
+  top: calc(12px + var(--webwigo-toolbar-height, 48px) - 48px);
+  left: 12px;
+  z-index: 650;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 80px);
+  padding: 5px 9px;
+  border-radius: 12px;
+  background: var(--dk-surface, white);
+  color: var(--dk-ink, #16243a);
+  box-shadow: 0 1px 3px #12223432, 0 2px 10px #12223416;
+  font: 600 12px/18px Inter, Arial, sans-serif;
+  text-align: left;
+  pointer-events: none;
+}
+#id-gps-status { font-variant-numeric: tabular-nums; }
+#id-offline-status:not(:empty) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-left: 1px solid var(--dk-line, #d9e0e6);
+  padding-left: 7px;
+  font-size: 11px;
+  font-weight: 500;
+}
+#id-offline-status[data-state]::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b77808;
+}
+#id-offline-status[data-state="ready"]::before { background: #29845a; }
+#id-offline-status[data-state="failed"]::before { background: #c34242; }
+
+/* The notice shares the toolbar with navigation, outside the reading area. */
+#id-save-status:not([hidden]) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 36rem;
+  margin-inline: 6px;
+  padding-left: 12px;
+  border-radius: 10px;
+  background: #082a63;
+  font: 500 14px/18px Inter, Arial, sans-serif;
+  color: white;
+  cursor: pointer;
+}
+#id-save-status > span {
+  overflow-wrap: anywhere;
+  max-height: 36px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#id-save-status button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+#id-save-status button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+@media (max-width: 960px), (max-height: 480px) and (pointer: coarse) {
+  #header:has(#id-save-status:not([hidden])) .toolbar-brand > span { display: none; }
+  #header:has(#id-save-status:not([hidden])) .toolbar-brand { flex: none; }
+}
+/* On full-screen category pages the Back button owns the first 52px. */
+:root[data-screen-bar] #header #id-save-status:not([hidden]) {
+  visibility: visible;
+  position: absolute;
+  z-index: 6;
+  left: 58px;
+  right: 6px;
+}
+:root[data-screen-bar] #header:has(#id-save-status:not([hidden])) .screen-where { visibility: hidden; }
+
+#id-resume-action[hidden] { display: none; }
+
+#header #id-resume-action[hidden] { display: none; }
+#header #id-save-game::before { content: "\f0c7"; content: "\f0c7" / ""; }
+#id-start-choose .fa { margin-right: .4em; }
+.leaflet-marker-icon.player-pin { cursor: default; }
+
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #header #id-resume-game::before { content: "\f04b"; content: "\f04b" / ""; font: 18px/22px FontAwesome; }
+}
+@media (max-width: 370px) {
+  #header .toolbar-brand { margin-left: 2px; margin-right: 0; font-size: 14px; }
+  #header #menu-left > li > button.menu-action { width: 42px; }
+}
+
+#header .cartridge-running #id-resume-action { display: none; }
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #header .toolbar-brand { min-width: 0; flex: 0 1 auto; }
+  #header .toolbar-brand > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #header #menu-left { flex: 0 0 auto; }
+}
+.adventure-location {
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--webwigo-blue);
+  box-shadow: 0 1px 4px #192a4055;
+}
+.leaflet-marker-icon.adventure-location { pointer-events: none; }
+.leaflet-marker-icon.adventure-location.gps-draggable {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.adventure-location.gps-draggable::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+}
+.place-bubble .leaflet-popup-content { margin: 0; }
+.place-bubble .leaflet-popup-content-wrapper { padding: 0; }
+.place-popup, .map-target-card {
+  color: var(--dk-ink, #182637);
+  background: var(--dk-surface, white);
+  font-family: inherit;
+  border-radius: 14px;
+}
+.place-popup {
+  padding: 10px 14px;
+  border: 0;
+  text-align: left;
+  max-width: min(250px, 75vw);
+}
+.place-popup strong, .map-target-card strong { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.place-popup span { color: var(--dk-accent, var(--webwigo-blue-text)); font-weight: 600; }
+.map-target-card {
+  position: absolute;
+  z-index: 640;
+  bottom: calc(38px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  width: min(350px, calc(100% - 24px));
+  box-shadow: 0 2px 12px #132d4a35;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+}
+.map-target-card button { background: transparent; color: inherit; border: 0; }
+.target-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 12px; }
+.target-open small { font-size: 14px; }
+.target-clear { width: 44px; height: 48px; font-size: 24px; }
+.target-arrow { flex: none; display: grid; place-items: center; width: 48px; height: 48px; background: var(--webwigo-blue); border-radius: 50%; }
+.target-arrow i { display: block; width: 18px; height: 24px; background: white; clip-path: polygon(50% 0,100% 100%,50% 80%,0 100%); }
+.target-arrow.inside { background: #14734a; }
+.target-arrow.inside i { display: none; }
+.target-arrow.inside::after { content: "✓"; color: white; font-size: 24px; }
+.map-target-card[hidden], .target-arrow[hidden] { display: none; }
+
+#emulator-panel .mobile-player-toggle[hidden] { display: none !important; }
+#id-emap .map-target-card {
+  bottom: calc(var(--map-sheet-inset, 60px) + 12px);
+  width: min(480px, calc(100% - 24px));
+  border-radius: 22px;
+  padding: 14px 14px 14px 18px;
+  font-family: Roboto, Arial, sans-serif;
+}
+.map-target-card .target-open { padding: 0; }
+.map-target-card .target-open strong { font-size: 17px; }
+.map-target-card .target-open small { display: block; margin-top: 3px; font-weight: 500; color: var(--dk-muted,#4c5969); }
+.map-target-card .target-info { flex: none; margin-left: 10px; border-radius: 50%; width: 48px; height: 48px; background: var(--dk-line,#edf2f7); font-size: 23px; }
+.map-target-card.no-selection :is(.target-info,.target-arrow) { display: none; }
+.map-target-card .target-open:disabled { opacity: 1; cursor: default; }
+/* Map buttons sit in the top right, under the toolbar (Ethan's ask, 2026-12-08). */
+.adventure-map-controls { position:absolute; right:12px; top:30px; z-index:640; display:grid; justify-items:center; gap:10px; }
+/* Zoom in / out: one white pill of two halves, like the other round buttons. */
+.adventure-map-controls .map-zoom { display:grid; width:48px; border:1.5px solid var(--webwigo-blue); border-radius:24px; overflow:hidden; background:var(--dk-surface,white); box-shadow:0 2px 5px #17273b40; }
+#id-emap .adventure-map-controls .map-zoom button { width:45px; height:44px; border:0; border-radius:0; box-shadow:none; background:transparent; }
+#id-emap .adventure-map-controls .map-zoom button + button { border-top:1px solid var(--webwigo-blue-line); }
+#id-emap .adventure-map-controls .map-zoom button:active:not(:disabled) { background:#eef2f8; }
+#id-emap .adventure-map-controls .map-zoom button:disabled { color:#b4c0d0; cursor:default; }
+html[data-theme=dark] #id-emap .adventure-map-controls .map-zoom button:disabled { color:#4a5a78; }
+html[data-theme=dark] #id-emap .adventure-map-controls .map-zoom { background:#13203e; }
+html[data-theme=dark] #id-emap .adventure-map-controls .map-zoom button { background:transparent; }
+html[data-theme=dark] #id-emap .adventure-map-controls .map-zoom button + button { border-top-color:#2a3b5e; }
+.adventure-map-controls button,.compass-launch { width:48px; height:48px; border:0; border-radius:50%; background:var(--dk-surface,white); color:var(--dk-ink,#16243a); font-size:21px; box-shadow:0 2px 5px #17273b40; }
+.adventure-map-controls .map-locate,.compass-launch { background:var(--webwigo-bar); color:white; }
+.adventure-map-controls .map-locate { width:56px; height:56px; }
+.place-bubble .leaflet-popup-tip-container { display:none; }
+.place-bubble .leaflet-popup-content-wrapper { border-radius:14px; box-shadow:none; background:transparent; }
+.place-popup { border:1px solid var(--dk-line,#d3dce5); padding:10px 12px 10px 14px; text-align:left; }
+.place-popup strong { font:700 15px/1.35 Roboto,Arial,sans-serif; }
+.place-popup span { display:block; margin-top:3px; font-size:13.5px; }
+#id-detailscreen .wig-compass-slot { margin:0 0 12px; }
+/* Zone page: the compass opens from a row that matches the map's place card. */
+#id-detailscreen .compass-launch { display:flex; align-items:center; gap:12px; width:100%; height:auto; min-height:64px; padding:8px 12px 8px 8px; border:1px solid var(--dk-line,#d3dce5); border-radius:18px; background:var(--dk-surface,white); color:var(--dk-ink,#16243a); box-shadow:0 1px 3px #17273b26; text-align:left; cursor:pointer; }
+#id-detailscreen .compass-launch .target-arrow { width:46px; height:46px; }
+#id-detailscreen .compass-launch .target-arrow i { transition:none; }
+#id-detailscreen .compass-launch .target-arrow.no-heading i { display:none; }
+#id-detailscreen .compass-launch .target-arrow.no-heading::after { content:""; width:14px; height:14px; border-radius:50%; background:white; }
+#id-detailscreen .compass-launch .launch-text { flex:1; min-width:0; }
+#id-detailscreen .compass-launch strong { display:block; font:700 17px/1.25 Roboto,Arial,sans-serif; }
+#id-detailscreen .compass-launch small { display:block; margin-top:2px; font:600 14px/1.2 Roboto,Arial,sans-serif; color:var(--dk-accent, var(--webwigo-blue-text)); }
+#id-detailscreen .compass-launch .launch-more { flex:none; color:var(--dk-muted,#4c5969); }
+.compass-sheet { box-sizing:border-box; width:min(100%,520px); height:78dvh; max-height:calc(100dvh - 48px); max-width:100%; padding:8px 18px 18px; margin:auto auto 0; border:0; border-radius:28px 28px 0 0; background:var(--dk-surface,white); color:var(--dk-ink,#172637); font:500 15px/1.4 Roboto,Arial,sans-serif; text-align:center; overflow:auto; }
+.compass-sheet:focus { outline:none; }
+.compass-sheet header button:focus:not(:focus-visible) { outline:none; }
+.compass-sheet::backdrop { background:#050f264d; }
+.sheet-grip { width:40px; height:4px; border-radius:2px; background:#b8c2ce; margin:0 auto 10px; }
+.compass-sheet header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 10px; }
+.compass-sheet h2 { text-align:left; font:700 21px/1.25 Roboto,Arial,sans-serif; margin:0; }
+.compass-sheet header button { border:0; color:inherit; background:transparent; font:24px/44px Arial; width:44px; }
+.compass-card { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; align-items:center; border-radius:22px; padding:16px 12px 18px; color:white; background:radial-gradient(ellipse 106.4% 89.6% at 50% 36%,var(--webwigo-bar-top),var(--webwigo-bar-bottom) 62.5%,var(--webwigo-navy)); }
+.compass-card .contours { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+.compass-card .dial { width:min(230px,100%); height:auto; }
+@media(max-height:699px) { .compass-card .dial { width:min(180px,100%); } }
+.compass-distance { font-size:30px; font-weight:700; margin-top:10px; }
+.compass-direction { color:#d9f0ff; margin-top:2px; }
+.compass-direction:empty,.compass-note:empty { display:none; }
+.compass-modes { display:flex; border-radius:23px; background:#ffffff26; padding:3px; margin-top:12px; }
+.compass-modes button { height:40px; padding:0 16px; border:0; color:white; background:transparent; border-radius:20px; font:600 13.5px Roboto,Arial,sans-serif; }
+.compass-modes button[aria-pressed=true] { background:white; color:var(--webwigo-navy); }
+.compass-sheet .compass-note { margin:12px 0 4px; color:var(--dk-muted,#526174); font-size:14px; }
+.compass-back { width:100%; padding:12px; border:1px solid var(--dk-line,#cad4df); border-radius:16px; background:transparent; color:inherit; margin-top:10px; font-size:16px; }
+#id-emap { background-color:var(--webwigo-blue-tint); background-image:linear-gradient(var(--webwigo-blue-tint-strong) 1px,transparent 1px),linear-gradient(90deg,var(--webwigo-blue-tint-strong) 1px,transparent 1px); background-size:48px 48px; }
+#id-emap .map-target-card,.adventure-map-controls button,.compass-launch,.compass-back,.compass-sheet * { box-sizing:border-box; }
+#id-emap .adventure-map-controls button { display:grid; place-items:center; padding:0; border:1.5px solid var(--webwigo-blue); color:var(--webwigo-blue-text); }
+#id-emap .adventure-map-controls .map-locate { color:white; }
+#id-emap .target-info,#id-emap .target-clear { display:grid; place-items:center; padding:0; }
+#id-emap .no-selection :is(.target-info,.target-clear) { display:none; }
+#id-emap .target-info { color:var(--webwigo-blue-text); }
+#id-emap .target-clear { width:40px; flex:none; }
+.compass-sheet { height:auto; max-height:78dvh; }
+.compass-sheet .sheet-grip { height:5px; margin-top:2px; }
+.compass-sheet header button,.compass-back { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.compass-back { font-weight:600; min-height:48px; }
+.compass-launch { padding:0; }
+html[data-theme=dark] #id-emap { background-color:#0f1d3a; background-image:linear-gradient(#223659 1px,transparent 1px),linear-gradient(90deg,#223659 1px,transparent 1px); }
+html[data-theme=dark] #id-emap :is(.place-popup,.map-target-card,.adventure-map-controls button:not(.map-locate)) { background:#13203e; color:#f3f6ff; }
+html[data-theme=dark] #id-emap :is(.target-info,.place-popup span,.adventure-map-controls button:not(.map-locate)) { color:var(--webwigo-blue-light); }
+html[data-theme=dark] #id-emap .target-info { background:#1b2b50; }
+
+@media(max-width:700px), (max-height:480px) and (pointer:coarse) {
+  #emulator-panel .mobile-category-bar button { display:grid; grid-template-columns:auto auto; align-content:center; justify-content:center; align-items:center; gap:2px 3px; padding:6px 0; color:white; }
+  #emulator-panel .mobile-category-bar button i { grid-column:span 2; width:56px; height:28px; margin:auto; display:grid; place-items:center; }
+  #emulator-panel .mobile-category-bar button i::before { display:none; }
+  #emulator-panel .mobile-category-bar button span,#emulator-panel .mobile-category-bar .mobile-tab-count:not(:empty) { position:static; min-width:0; padding:0; background:transparent; color:white; font:500 12px/16px Roboto,Arial,sans-serif; }
+  #emulator-panel .mobile-category-bar { background:var(--webwigo-bar); }
+}
+
+/* Desktop Load panel: the same white floating card as Tools and Settings,
+   with a blue heading, a pale blue tray and the blue pill button. */
+@media (min-width:701px) {
+  #header #id-tab-load-toaster { top:calc(100% + 5px); width:320px; padding:6px; overflow:hidden; border-radius:16px; background:#fff; color:#14315a; font:14.5px Inter,Arial,sans-serif; box-shadow:0 10px 30px rgba(16,32,64,.25); }
+  #header #id-tab-load-toaster .panel { margin:0; border:0; border-radius:0; background:none; box-shadow:none; }
+  #header #id-tab-load-toaster .panel-heading { padding:8px 10px; border:0; border-radius:0; background:none; color:var(--webwigo-blue-text); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  #header #id-tab-load-toaster .panel-body { padding:14px; border-radius:12px; background:var(--webwigo-blue-tint); }
+  #header #id-load-loc { margin:0; }
+  #header #id-load-loc .btn-file { min-height:40px; padding:8px 18px; border:0; border-radius:999px; background:var(--webwigo-bar); color:#fff; font:600 14.5px Inter,Arial,sans-serif; }
+  #header #id-load-loc .btn-file::before { content:"\f115"; content:"\f115" / ""; margin-right:8px; font:16px/1 FontAwesome; }
+  #header #id-load-loc .btn-file:focus-within { outline:2px solid var(--webwigo-blue); outline-offset:2px; }
+  #header #id-load-loc .fileinput-filename { display:block; margin-top:8px; font-weight:600; }
+  #header #id-load-loc .fileinput-filename:empty { display:none; }
+  #header #id-load-loc .help-block { margin:10px 0 0; color:#52647c; font-size:13px; }
+  #header #id-tab-load-toaster .alert { margin-top:10px !important; padding:8px 10px !important; border-radius:10px; }
+  html[data-theme=dark] #header #id-tab-load-toaster { background:var(--dk-surface); color:var(--dk-ink); box-shadow:0 0 0 1px var(--dk-line),0 12px 30px rgba(0,0,0,.7); }
+  html[data-theme=dark] #header #id-tab-load-toaster .panel { background:none; }
+  html[data-theme=dark] #header #id-tab-load-toaster .panel-heading { background:none; color:var(--dk-accent); }
+  html[data-theme=dark] #header #id-tab-load-toaster .panel-body { background:var(--dk-bg); }
+  html[data-theme=dark] #header #id-load-loc .btn-file { border:0; background:var(--webwigo-bar); color:#fff; }
+  html[data-theme=dark] #header #id-load-loc .help-block { color:var(--dk-muted); }
+}
+
+/* Phone Load panel in dark mode: a dark tray like the Menu's, not the light one. */
+@media (max-width:700px), (max-height:480px) and (pointer:coarse) {
+  html[data-theme=dark] #header #id-tab-load-toaster .panel-body { background:var(--dk-bg); }
+  html[data-theme=dark] #header #id-tab-load-toaster .panel-heading { background:none; color:var(--dk-muted); }
+  html[data-theme=dark] #header #id-tab-load-toaster #id-load-loc .btn-file { border:0; background:var(--webwigo-bar); color:#fff; }
+  html[data-theme=dark] #header #id-tab-load-toaster .help-block { color:var(--dk-muted); }
+}
+
+/* The two cartridge loaders, the start card and the Load menu, share one look:
+   a tray holding a full-width blue pill button with the file types under it. */
+#id-start-card .start-tray, #header #id-tab-load-toaster .panel-body { padding:14px; border-radius:12px; background:var(--webwigo-blue-tint); text-align:center; }
+#id-start-card h2 { margin-bottom:4px; }
+#id-start-card .explorer-version, #id-webwigo-about .explorer-version {
+  margin:0 0 12px; color:#4a6283; font:500 13px/1.35 Inter,Arial,sans-serif;
+}
+html[data-theme=dark] #id-webwigo-about .explorer-version { color:var(--dk-muted); }
+#header #id-tab-load-toaster #id-load-loc { display:block; margin:0; }
+#id-start #id-start-choose, #header #id-tab-load-toaster #id-load-loc .btn-file { display:flex; align-items:center; justify-content:center; width:100%; min-height:46px; padding:0 22px; border:0; border-radius:23px; background:var(--webwigo-bar); color:#fff; font:600 16px/1 Inter,Arial,sans-serif; box-shadow:none; }
+#id-start #id-start-choose:hover, #header #id-tab-load-toaster #id-load-loc .btn-file:hover { background:var(--webwigo-blue-deep); }
+#id-start #id-start-choose .fa { margin-right:8px; font-size:18px; }
+#header #id-tab-load-toaster #id-load-loc .btn-file::before { content:"\f115"; content:"\f115" / ""; margin-right:8px; font:18px/1 FontAwesome; }
+#id-start-card .start-tray p, #header #id-tab-load-toaster #id-load-loc .help-block { margin:10px 0 0; color:#52647c; font:400 13px/1.3 Inter,Arial,sans-serif; }
+@media (max-width:700px), (max-height:480px) and (pointer:coarse) {
+  #id-start-card .start-tray, #header #id-tab-load-toaster .panel-body { border-radius:14px; background:#f1f4f8; }
+}
+html[data-theme=dark] #id-start-card .start-tray, html[data-theme=dark] #header #id-tab-load-toaster .panel-body { background:var(--dk-bg); }
+html[data-theme=dark] #id-start #id-start-choose, html[data-theme=dark] #header #id-tab-load-toaster #id-load-loc .btn-file { background:var(--webwigo-bar); color:#fff; }
+html[data-theme=dark] #id-start #id-start-choose:hover, html[data-theme=dark] #header #id-tab-load-toaster #id-load-loc .btn-file:hover { background:var(--webwigo-blue-deep); }
+html[data-theme=dark] #header #id-tab-load-toaster #id-load-loc .btn-file span { color:#fff; }
+html[data-theme=dark] #id-start-card .start-tray p, html[data-theme=dark] #header #id-tab-load-toaster #id-load-loc .help-block { color:var(--dk-muted); }
+
+/* Offer Resume on the welcome card, then in the toolbar when viewing a cartridge. */
+body:has(#id-start:not([hidden])) #header #id-resume-action { display:none; }
+#id-start-card #id-start-resume:not([hidden]), #id-start-card #id-start-linked:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+  min-height:46px; margin-bottom:10px; padding:8px 12px; border:0; border-radius:23px;
+  background:var(--webwigo-bar); color:white; font:600 16px/1.2 Inter,Arial,sans-serif;
+}
+#id-start #id-start-resume:hover, #id-start #id-start-linked:hover { background:var(--webwigo-blue-deep); }
+#id-start #id-start-resume:not([hidden]) ~ #id-start-choose,
+#id-start #id-start-linked:not([hidden]) ~ #id-start-choose {
+  color:var(--webwigo-blue-text); background:white; border:2px solid currentColor; padding:8px 10px; line-height:1.2;
+}
+html[data-theme=dark] #id-start #id-start-resume:not([hidden]) ~ #id-start-choose,
+html[data-theme=dark] #id-start #id-start-linked:not([hidden]) ~ #id-start-choose {
+  background:transparent; color:#cfe0ff; border-color:var(--webwigo-blue-light);
+}
+/* One loader at a time: the start card steps aside while the Load menu is open. */
+body:has(#id-tab-load-toaster[style*="display: block"]) #id-start-card { display:none; }
+/* Name tag over the place you are heading to; tapping it opens the zone page. */
+.leaflet-marker-icon.target-tag-pin { width: 0; height: 0; background: none; border: 0; }
+.target-tag {
+  position: absolute; left: 0; bottom: var(--tag-lift, 60px); transform: translateX(-50%);
+  display: flex; align-items: baseline; gap: 6px; max-width: 70vw; padding: 7px 13px; margin: 0;
+  background: var(--webwigo-blue); color: white; border: 2px solid white; border-radius: 999px; cursor: pointer;
+  font: 700 14px/1.25 Inter, Roboto, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 3px 8px #0b1d3a4d;
+}
+.target-tag.inside { background: #14734a; }
+.target-tag b { overflow: hidden; text-overflow: ellipsis; }
+.target-tag span { flex: none; font-weight: 500; }
+.target-tag span:not(:empty)::before { content: "· "; }
+.target-tag b::after { content: " ›"; }
+.target-tag:has(span:not(:empty)) b::after { content: none; }
+.target-tag:has(span:not(:empty)) span::after { content: " ›"; }
+.target-tag:focus-visible { outline: 3px solid var(--webwigo-blue); outline-offset: 2px; }
+.adventure-pin.is-selected svg { filter: drop-shadow(0 2px 3px #0b1d3a59); overflow: visible; }
+.map-status { cursor:pointer; }
+html[data-theme=dark] #id-detailscreen .compass-launch { background:#13203e; color:#f3f6ff; border-color:#2a3b5e; }
+html[data-theme=dark] #id-detailscreen .compass-launch small { color:var(--webwigo-blue-light); }
+
+/* Phone place pages (Locations, You see, Inventory): the photo leads with the
+   name on it, then the distance row and the text. No separate name band. */
+:root[data-screen-bar="detail"] #emulator-panel#emulator-panel:has(#id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]):not([hidden])) > .ui-dialog-titlebar { display:none; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) {
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start;
+  grid-template-areas:"hero" "slot" "msg" "text" "empty" "foot";
+}
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) > .zone-head { grid-area:slot; margin:14px 0 0; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) > .wig-spacer { grid-area:hero; margin:-4px -16px 0; padding:0; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) > .wig-text { grid-area:text; margin:16px 0 20px; font-size:17px; line-height:1.5; text-align:left; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) > .wig-detail-empty { grid-area:empty; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) > .wig-detail-foot { grid-area:foot; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) #id-detailscreen-name {
+  display:block; grid-area:hero; align-self:end; z-index:1; margin:22px 0 4px; padding:0; text-align:left;
+  color:var(--webwigo-navy); font:800 27px/1.2 Inter,Roboto,system-ui,sans-serif; letter-spacing:-.2px; overflow-wrap:anywhere;
+}
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) .wig-image-container { margin:0; position:relative; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) #id-detailscreen-img {
+  display:block; width:100%; max-width:none; height:clamp(200px,40dvh,340px); max-height:none !important; object-fit:cover; border-radius:0; margin:0;
+}
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) .wig-image-container:has(#id-detailscreen-img)::after {
+  content:""; position:absolute; inset:0; background:linear-gradient(180deg,#0000 45%,#000b 100%); pointer-events:none;
+}
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]):has(#id-detailscreen-img) #id-detailscreen-name {
+  color:white; margin:0 0 16px; text-shadow:0 1px 3px #0008;
+}
+:root[data-screen-bar="detail"][data-theme="dark"] #emulator-panel #id-detailscreen:not(:has(#id-detailscreen-img)) #id-detailscreen-name { color:var(--dk-ink,#f3f6ff); }
+/* The distance row: arrow, distance, and a Compass button. */
+#id-detailscreen .compass-launch .launch-pill { flex:none; padding:9px 15px; border-radius:999px; background:var(--webwigo-bar); color:white; font:700 14px/1 Roboto,Arial,sans-serif; }
+#id-detailscreen .compass-launch small.launch-sub { color:var(--dk-muted,#5a6a7e); font-weight:500; }
+#id-detailscreen .compass-launch small.launch-sub:empty { display:none; }
+/* "Arrived at …" note when the engine says you entered a zone. */
+.arrival-note { position:absolute; z-index:800; top:62px; left:50%; transform:translateX(-50%); max-width:calc(100% - 32px); padding:9px 16px 9px 12px; border-radius:999px; background:#14734a; color:white; font:700 15px/1.25 Inter,Roboto,system-ui,sans-serif; box-shadow:0 3px 10px #0b1d3a4d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+.arrival-note::before { content:"✓ "; }
+.arrival-note[hidden] { display:none; }
+/* A zone's tap message, shown inside its page rather than over it. */
+#id-detailscreen .zone-message { grid-area:msg; margin:14px 0 0; padding:14px 16px; border-radius:16px; background:var(--webwigo-blue-tint); border:1px solid var(--webwigo-blue-line); color:#16243a; }
+#id-detailscreen .zone-message .wig-text { margin:0; font-size:16px; line-height:1.45; text-align:left; }
+#id-detailscreen .zone-message-img { display:block; max-width:100%; max-height:30dvh; margin:0 auto 10px; border-radius:12px; }
+#id-detailscreen .zone-message-actions { display:flex; gap:8px; margin-top:12px; }
+#id-detailscreen .zone-message-actions .wig-btn { flex:1; min-height:44px; border:0; border-radius:12px; background:var(--webwigo-bar); color:white; font:700 15px Roboto,Arial,sans-serif; }
+#id-detailscreen .zone-message-actions .wig-btn + .wig-btn { background:white; color:var(--webwigo-blue-text); border:1.5px solid var(--webwigo-blue); }
+#id-detailscreen .zone-message.answered .zone-message-actions { opacity:.5; pointer-events:none; }
+html[data-theme=dark] #id-detailscreen .zone-message { background:#13203e; border-color:#2a3b5e; color:#f3f6ff; }
+
+/* The compass row sits in a wrapper so a zone's tap message can follow it. */
+#id-detailscreen .zone-head .wig-compass-slot { margin:0; }
+/* Locations rows show how far each zone is, so they compare at a glance. */
+@media (max-width:700px), (max-height:480px) and (pointer:coarse) {
+  #emulator-panel #id-listscreen[data-category="1"] .wig-list-routing:not(:empty) { display:block; order:2; margin-left:auto; }
+}
+/* Place photos show whole, never cropped: the picture fits inside a soft
+   band and the name sits under it instead of over it. */
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) { grid-template-areas:"hero" "name" "slot" "msg" "text" "empty" "foot"; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) #id-detailscreen-name,
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]):has(#id-detailscreen-img) #id-detailscreen-name {
+  grid-area:name; align-self:auto; margin:18px 0 0; color:var(--webwigo-navy); text-shadow:none;
+}
+:root[data-screen-bar="detail"][data-theme="dark"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) #id-detailscreen-name { color:var(--dk-ink,#f3f6ff); }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) .wig-image-container:has(#id-detailscreen-img) { background:#e3ebf6; text-align:center; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) .wig-image-container:has(#id-detailscreen-img)::after { content:none; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) #id-detailscreen-img {
+  display:block; width:auto; max-width:100%; height:auto; max-height:46dvh !important; object-fit:contain; margin:0 auto;
+}
+html[data-theme=dark]:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen .wig-image-container:has(#id-detailscreen-img) { background:#0f1a33; }
+/* Every detail page (place, character, item, task) shares one look: the
+   page's own background, the whole photo in rounded corners, the name under
+   it, and a task's Complete/Incomplete chip under the name. */
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) .wig-image-container:has(#id-detailscreen-img),
+html[data-theme=dark]:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) .wig-image-container:has(#id-detailscreen-img) { background:none; padding:16px 16px 0; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]) #id-detailscreen-img { border-radius:16px; }
+html[data-theme=dark]:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"],[data-category="4"]):has(#id-detailscreen-img) #id-detailscreen-name { color:var(--dk-ink,#f3f6ff); }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen[data-category="4"] { grid-template-areas:"hero" "name" "state" "slot" "msg" "text" "empty" "foot"; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen[data-category="4"] > .mobile-task-state { grid-area:state; justify-self:start; margin:10px 0 0; }
+
+/* Wherigo.com link: a quieter second button under Choose file. Downloads
+   need a Wherigo.com sign-in, so it opens the site in a full browser tab. */
+#id-start-card .start-tray .wherigo-link, #header #id-tab-load-toaster .wherigo-link { box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; margin-top:14px; padding:0 20px; border:2px solid var(--webwigo-blue); border-radius:22px; background:#fff; color:var(--webwigo-blue-text); font:600 15px/1 Inter,Arial,sans-serif; text-decoration:none; }
+#id-start-card .start-tray .wherigo-link:hover, #header #id-tab-load-toaster .wherigo-link:hover { background:#f3f7fd; color:var(--webwigo-blue-deep); text-decoration:none; }
+#id-start-card .start-tray .wherigo-link:focus-visible, #header #id-tab-load-toaster .wherigo-link:focus-visible { outline:2px solid var(--webwigo-blue); outline-offset:2px; }
+#id-start-card .start-tray .wherigo-link .fa, #header #id-tab-load-toaster .wherigo-link .fa { margin-right:8px; font-size:16px; }
+#id-start-card .start-tray p.wherigo-hint, #header #id-tab-load-toaster .help-block.wherigo-hint { margin-top:8px; }
+#header #id-menu-wherigo::before { content: "\f08e"; content: "\f08e" / ""; }
+html[data-theme=dark] #id-start-card .start-tray .wherigo-link, html[data-theme=dark] #header #id-tab-load-toaster .wherigo-link { border-color:var(--webwigo-blue-light); background:transparent; color:#cfe0ff; }
+html[data-theme=dark] #id-start-card .start-tray .wherigo-link:hover, html[data-theme=dark] #header #id-tab-load-toaster .wherigo-link:hover { background:#ffffff14; color:#fff; }
+/* Phone zone page: the arrow, distance and Compass button ride in a bar
+   pinned to the bottom, so the page itself is photo, name, text, actions. */
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) { min-height:100%; grid-template-areas:"hero" "name" "msg" "text" "empty" "foot" "gap" "slot"; grid-template-rows:auto auto auto auto auto auto 1fr auto; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) > .zone-head { grid-area:slot; position:sticky; bottom:12px; z-index:4; margin:14px -4px 0; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch { min-height:72px; padding:10px 12px 10px 10px; border:0; border-radius:22px; background:var(--webwigo-bar); color:white; box-shadow:0 6px 16px #0b1d3a55; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch .target-arrow { width:52px; height:52px; background:white; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch .target-arrow i { background:var(--webwigo-blue); }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch .target-arrow.inside { background:white; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch .target-arrow.inside::after { color:#14734a; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch .target-arrow.no-heading::after { background:var(--webwigo-blue); }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch strong { font-size:20px; color:white; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch small.launch-sub { color:#ffffffd9; font-weight:500; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch .launch-pill { background:white; color:var(--webwigo-blue-text); font-size:15px; }
+html[data-theme=dark]:root[data-screen-bar="detail"] #emulator-panel #id-detailscreen:is([data-category="1"],[data-category="2"],[data-category="3"]) .zone-head .compass-launch small.launch-sub { color:#ffffffd9; }
+/* Sheet layout on desktops and tablets: an open place fills the game column
+   from the toolbar to the bottom, the same as it fills a phone screen. */
+@media (min-width: 701px) and (not ((max-height: 480px) and (pointer: coarse))) {
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden):has(#id-emul > #id-detailscreen:not([hidden])) {
+    top:var(--webwigo-toolbar-height, 48px) !important; bottom:0 !important; height:auto !important; max-height:none !important; border-radius:0;
+  }
+  html[data-desktop-layout="sheet"] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden):has(#id-emul > #id-detailscreen:not([hidden])) > #id-emul {
+    flex:1 1 0 !important; min-height:0 !important; max-height:none !important; height:auto !important;
+  }
+}
+/* Locations rows: a plain line arrow points toward each zone, by the distance. */
+#emulator-panel .wig-list-routing > div { display:flex; align-items:center; gap:5px; }
+#emulator-panel .wig-list-routing .wig-row-arrow { flex:none; display:block; color:inherit; }

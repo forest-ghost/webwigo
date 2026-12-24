@@ -86,4 +86,5 @@ execFileSync("tar", [
   "-xzf", archive, "--strip-components", "1", "-C", classic,
   ...playerFiles.map(file => "webwigo-" + revision + "/" + file),
 ])
+require("./include-engine.cjs")(output)
 console.log(output)

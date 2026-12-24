@@ -1,0 +1,610 @@
+/*
+    Copyright (C) 2019 Nicolas Bertin
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+.wig-header {
+  text-align: center;
+}
+
+.wig-input {
+  padding: 8px 0;
+  height : 16px;
+}
+
+.wig-text {
+  text-align   : justify;
+  overflow-wrap: break-word;
+}
+
+.wig-text-item {
+  padding      : 0;
+  margin       : 0;
+  text-align   : left;
+  white-space  : normal;
+  overflow-wrap: anywhere;
+}
+
+.wig-warning {
+  font-weight: bold;
+  color      : orange;
+}
+
+.wig-btn {
+  padding: 8px 0;
+  box-sizing: border-box;
+}
+
+.wig-btn-small {
+  height: 48px;
+}
+
+.wig-btn-large {
+  min-height: 96px;
+}
+
+.wig-btn-large > .wig-table {
+  display: block;
+}
+
+.wig-btn-large .wig-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+}
+
+.wig-btn-large .wig-cell:first-child { text-align: center; }
+.wig-category-count { margin: 0; font-size: 1.9em; }
+
+.wig-table {
+  display: table;
+}
+
+.wig-row {
+  display: table-row;
+}
+
+.wig-cell {
+  display: table-cell;
+  padding: 4px;
+}
+
+.wig-distance {
+  padding-top: 0;
+  padding-bottom: 0;
+  /*
+  margin-left   :  4px;
+  line-height   : 32px;
+  vertical-align: inherit;
+  */
+  font-size     : 16px;
+}
+
+.wig-arrived {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.wig-bearing {
+  /*
+  margin-right: 8px;
+  */
+}
+
+.wig-image {
+  max-width: 256px;
+}
+
+.wig-image-container {
+  text-align: center;
+  overflow  : hidden;
+}
+
+.wig-spacer {
+  padding-top: 16px;
+}
+
+.emulator-dialog #id-emul {
+  --webwigo-panel-height: calc(100dvh - 100px);
+  box-sizing: border-box;
+  max-height: var(--webwigo-panel-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#id-emul:has(> #id-splashscreen:not([hidden])) {
+  overflow: hidden;
+}
+
+#id-splashscreen:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--webwigo-panel-height) - 1em);
+}
+
+#id-splashscreen-description {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#id-splashscreen > .wig-spacer {
+  flex: none;
+}
+
+.emulator-dialog .wig-image {
+  max-width: 100%;
+  max-height: 35vh;
+  object-fit: contain;
+}
+
+.emulator-dialog .wig-input {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 16px;
+}
+
+.wig-input-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.wig-input-actions label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.wig-input-actions button {
+  min-height: 28px;
+}
+
+.emulator-dialog .btn-info {
+  background: var(--webwigo-bar);
+  border-color: var(--webwigo-blue-text);
+}
+
+.emulator-dialog .btn-info:is(:hover, :focus, :active) {
+  background: var(--webwigo-blue-deep);
+  border-color: var(--webwigo-blue-text);
+  text-decoration: none;
+}
+/* A button that takes the focus after a click, or because its screen just
+   opened, shows no ring. The keyboard gets a clear one. */
+.emulator-dialog .btn:focus:not(:focus-visible) { outline: 0; }
+.emulator-dialog .btn:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: 2px; }
+
+.emulator-dialog .wig-btn-large.btn-info:is(:hover, :focus, :active) {
+  background: var(--webwigo-category-active);
+  border-color: var(--webwigo-category-active);
+}
+.emulator-dialog .wig-btn-large.btn-info:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+
+.mobile-view-map, .mobile-player-toggle { display: none; }
+
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  .emulator-dialog .ui-dialog-titlebar-buttonpane,
+  .emulator-dialog .ui-dialog-titlebar-close,
+  .mobile-player-hidden #id-emul { display: none !important; }
+
+  .emulator-dialog .ui-dialog-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--webwigo-blue-tint);
+    padding: 0 12px;
+  }
+  .mobile-player-toggle { display: block; white-space: nowrap; }
+  .mobile-view-map, .mobile-player-toggle {
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: var(--webwigo-blue-text);
+    font: inherit;
+  }
+  .emulator-dialog {
+    position: fixed !important;
+    box-sizing: border-box;
+    top: auto !important;
+    bottom: var(--webwigo-bottom-inset, 0px);
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none;
+    margin: 0;
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    overflow: hidden;
+    box-shadow: 0 -4px 18px #16324c26;
+  }
+
+  .emulator-dialog .ui-dialog-title { width: auto; font-weight: normal; }
+
+  .emulator-dialog #id-emul {
+    --webwigo-panel-height: min(45dvh, max(92px, calc(var(--webwigo-visible-height, 100dvh) - 107px)));
+    max-height: var(--webwigo-panel-height) !important;
+  }
+
+  .mobile-player-expanded #id-emul {
+    --webwigo-panel-height: min(69dvh, calc(var(--webwigo-visible-height, 100dvh) - 110px));
+    height: var(--webwigo-panel-height) !important;
+  }
+
+  .emulator-dialog .wig-btn {
+    min-height: 44px;
+  }
+}
+
+.wig-input-actions .btn-success {
+  background: #267142;
+  border-color: #1e5d36;
+}
+
+.wig-input-actions .btn-success:hover, .wig-input-actions .btn-success:focus {
+  background: #1e5d36;
+}
+
+.wig-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px;
+  text-align: left;
+  color: #fff;
+  white-space: normal;
+}
+
+.wig-list-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.wig-list-routing {
+  flex: 0 0 54px;
+  text-align: center;
+}
+
+.wig-list-routing p {
+  margin: 0;
+}
+
+.wig-list-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wig-list-name {
+  display: block;
+}
+
+.wig-list-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Shortcuts on the Phone skin's home screen; css/looks.css shows them. */
+.wig-splash-apps, .wig-splash-dock, .wig-home-list, .wig-home-dots, .wig-home-title { display: none; }
+
+.mobile-category-bar, .mobile-game-heading, .mobile-task-state, .mobile-row-icon.fa { display: none; }
+
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  .emulator-dialog:has(#id-emul > :is(#id-mainscreen,#id-listscreen,#id-detailscreen):not([hidden])) .mobile-category-bar {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    background: var(--webwigo-bar);
+  }
+  .mobile-category-bar button {
+    min-height: 58px;
+    padding: 4px 0;
+    background: transparent;
+    color: #fff;
+    border: 0;
+    font: 16px/1.25 Arial,sans-serif;
+  }
+  .mobile-category-bar i { display: block; margin: 0 auto 3px; width: 44px; border-radius: 14px; font-size: 20px; line-height: 26px; }
+  .emulator-dialog:not(.mobile-player-hidden):has(:is(#id-listscreen,#id-detailscreen)[data-category="1"]:not([hidden])) button[data-category="1"] i,
+  .emulator-dialog:not(.mobile-player-hidden):has(:is(#id-listscreen,#id-detailscreen)[data-category="2"]:not([hidden])) button[data-category="2"] i,
+  .emulator-dialog:not(.mobile-player-hidden):has(:is(#id-listscreen,#id-detailscreen)[data-category="3"]:not([hidden])) button[data-category="3"] i,
+  .emulator-dialog:not(.mobile-player-hidden):has(:is(#id-listscreen,#id-detailscreen)[data-category="4"]:not([hidden])) button[data-category="4"] i {
+    background: var(--webwigo-category-active);
+  }
+  .emulator-dialog:has(#id-mainscreen:not([hidden])) #id-mainscreen { display: none; }
+  .emulator-dialog:not(.mobile-player-hidden):has(#id-listscreen:not([hidden])) .mobile-player-toggle { display: none; }
+  .emulator-dialog:not(.mobile-player-hidden):has(#id-listscreen:not([hidden])) .mobile-view-map { display: inline-flex; }
+  .emulator-dialog:has(#id-mainscreen:not([hidden])) #id-emul {
+    height: auto !important;
+    padding: 0;
+    min-height: 0 !important;
+  }
+  .emulator-dialog #id-emul > :is(#id-emul-status,#id-emul-completion):not([hidden]) { padding: 8px 12px; margin: 0; }
+  .emulator-dialog.mobile-player-expanded:has(:is(#id-listscreen,#id-detailscreen):not([hidden])) #id-emul {
+    --webwigo-panel-height: min(69dvh, calc(var(--webwigo-visible-height,100dvh) - 160px));
+  }
+  .mobile-game-heading, .mobile-task-state { display: block; margin: 0 0 8px; color: var(--webwigo-navy); }
+  .mobile-game-heading:empty { display: none; }
+  .emulator-dialog #id-emul { background: white; color: var(--webwigo-navy); text-align: left; font-family: Arial,sans-serif; }
+  .emulator-dialog .wig-text { text-align: left; line-height: 1.5; }
+  .emulator-dialog .wig-list-item { background: white; color: var(--webwigo-navy); border: 0; border-bottom: 1px solid #dbe4ed; border-radius: 0; }
+  .emulator-dialog .wig-list-item:hover, .emulator-dialog .wig-list-item:focus { background: var(--webwigo-blue-tint); color: var(--webwigo-navy); }
+  .mobile-row-icon.fa { display: grid; place-items: center; width: 40px; height: 40px; flex: none; background: var(--webwigo-blue-tint); color: var(--webwigo-blue); border-radius: 10px; }
+  .wig-list-routing { order: 2; }
+  #id-listscreen[data-category="1"] :is(.wig-list-description, .wig-list-routing) { display: none; }
+  #id-detailscreen { display: flex; flex-direction: column; }
+  #id-detailscreen[hidden] { display: none; }
+  #id-detailscreen-name { order: -1; margin: 0 0 8px; text-align: center; color: var(--webwigo-navy); }
+  .mobile-task-state { align-self: flex-start; padding: 4px 10px; background: var(--webwigo-blue-tint); border-radius: 12px; }
+  .emulator-dialog :is(#id-detailscreen-items,#id-getinput) .wig-btn,
+  .emulator-dialog #id-messagebox button + button { background: var(--webwigo-blue-tint); border-color: var(--webwigo-blue-tint-strong); color: var(--webwigo-blue-text); }
+  .emulator-dialog #id-messagebox button:first-of-type { background: var(--webwigo-bar); color: white; }
+  .emulator-dialog :is(#id-messagebox,#id-getinput) .wig-btn { border-radius: 12px; white-space: normal; }
+
+}
+
+#id-emul:has(> #id-messagebox:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+
+#id-messagebox:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 3em;
+}
+
+.wig-message-body {
+  min-height: 2em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-color: #708399 #eef2f6;
+}
+
+.wig-message-body .wig-image {
+  max-height: none;
+  height: auto;
+}
+
+.wig-message-actions {
+  flex: none;
+  padding-top: 8px;
+}
+
+.wig-message-more {
+  flex: none;
+  padding: 4px 0;
+  border-top: 1px solid #ccd8e5;
+  color: #27486e;
+  font: 16px/20px Arial, sans-serif;
+  text-align: center;
+}
+
+/* On compact layouts, cartridge popups fill the space below the toolbar. */
+.emulator-dialog:has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])) {
+  & .ui-dialog-titlebar-buttonpane, & .ui-dialog-titlebar-close { display: none !important; }
+  & .ui-dialog-titlebar { display: flex; align-items: center; justify-content: space-between; flex: none; }
+  & .ui-dialog-title { width: auto; }
+  & .mobile-view-map, & .mobile-player-toggle { min-height: 44px; padding: 0 12px; }
+
+  &:not(.mobile-player-hidden) {
+    @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+      position: fixed !important;
+      top: auto !important;
+      left: 0 !important;
+      bottom: var(--webwigo-bottom-inset, 0px);
+      margin: 0;
+      z-index: 999 !important;
+      width: 100% !important;
+      max-width: none;
+      height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 0;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+    background: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    & > #id-emul { flex: 1 1 0; min-height: 0 !important; max-height: none !important; height: auto !important; }
+    & .mobile-player-toggle { display: none; }
+    & #id-messagebox:not([hidden]), & .wig-message-body { flex: 1; }
+    & .wig-image { max-height: none; height: auto; }
+    & .wig-text { text-align: left; }
+  }
+  &.mobile-player-hidden {
+    position: fixed !important;
+    left: auto !important;
+    right: 0;
+    top: auto !important;
+    bottom: var(--webwigo-bottom-inset, 0px);
+    width: min(400px, 100%) !important;
+    height: auto !important;
+    @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+      width: 100% !important;
+    }
+    & > #id-emul { display: none !important; }
+    & .mobile-player-toggle { display: block; }
+  }
+}
+
+.emulator-dialog #id-emul,
+.emulator-dialog #id-emul :is(h1, h2, h3, h4, h5, h6, small, button, input, select, textarea) { font-size: 16px; }
+.emulator-dialog .wig-text { font-size: 16px; line-height: 1.5; }
+
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  .emulator-dialog .mobile-view-map {
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px;
+    border-radius: 7px;
+    background: var(--webwigo-bar);
+    color: white;
+    font-weight: bold;
+  }
+  .emulator-dialog:not(.mobile-player-hidden):has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])) .mobile-view-map {
+    display: inline-flex;
+  }
+  .emulator-dialog:not(.mobile-player-hidden):has(#id-detailscreen:not([hidden])) {
+    height: min(72dvh, calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height) - 48px)) !important;
+  }
+  .emulator-dialog.mobile-player-hidden .mobile-view-map { display: none; }
+}
+
+@media (min-width: 701px) and (min-height: 481px), (min-width: 701px) and (not (pointer: coarse)) {
+  .emulator-dialog:not(.mobile-player-hidden) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  .emulator-dialog:not(.mobile-player-hidden, .ui-resizable-resizing):has(> #id-emul:not([style*="display: none"])) {
+    --desktop-player-limit: calc(100dvh - 60px);
+    height: auto !important;
+    min-height: min(var(--desktop-player-height, 0px), var(--desktop-player-limit));
+    max-height: var(--desktop-player-limit);
+  }
+  .emulator-dialog #id-emul, .emulator-dialog #id-emul .wig-text { font-size: 15.4px; }
+  .emulator-dialog #id-emul :is(button, input, textarea, select, h5) { font-size: 14px; }
+  /* Classic uses content-box buttons with 8px padding and a 1px border. */
+  .emulator-dialog .wig-btn-large { min-height: 114px; }
+  .emulator-dialog .wig-list-item { min-height: 82px; }
+  .emulator-dialog .wig-btn-small { height: 66px; }
+  .emulator-dialog .wig-list-routing { flex-basis: 64px; }
+  .emulator-dialog #id-emul h4 { font-size: 18px; }
+  .emulator-dialog #id-emul h3 { font-size: 24px; }
+  .emulator-dialog .wig-text { line-height: 1.42857143; }
+  .emulator-dialog .wig-distance { font-size: 2em; }
+  .emulator-dialog .wig-image { max-width: min(256px, 100%); }
+  .emulator-dialog > .ui-resizable-s { bottom: 0; }
+  .emulator-dialog > .ui-resizable-n { top: 0; }
+  .emulator-dialog > .ui-dialog-titlebar { flex: none; }
+  .emulator-dialog:not(.mobile-player-hidden) > #id-emul {
+    flex: 1 1 auto;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .emulator-dialog:has(#id-emul > :is(#id-messagebox,#id-getinput,#id-detailscreen,.alert):not([hidden])):not(.mobile-player-hidden) > #id-emul {
+    flex-basis: auto;
+  }
+  #id-emul:has(> #id-splashscreen:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+  }
+  #id-splashscreen:not([hidden]),
+  .emulator-dialog #id-messagebox:not([hidden]),
+  .emulator-dialog .wig-message-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .emulator-dialog :is(#id-messagebox,#id-getinput,#id-detailscreen) .wig-btn {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+#emulator-panel .ui-dialog-titlebar { display: flex; align-items: center; gap: 6px; }
+#emulator-panel .ui-dialog-title { width: auto; min-width: 0; }
+
+/* Detail screens: the compass, distance and heading sit at the bottom of the
+   screen, just above the command buttons and Ok, on every layout. The text
+   and picture scroll above them, so the compass never leaves the screen. */
+#id-emul:has(> #id-detailscreen:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0 !important;
+  /* The foot covers the text that scrolls under it, so it needs a ground. */
+  background: inherit;
+}
+#id-emul > #id-detailscreen:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  background: inherit;
+}
+#id-detailscreen .wig-detail-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  padding: 10px 0 12px;
+  background: inherit;
+}
+#id-detailscreen .wig-detail-foot > .wig-compass-slot + #id-detailscreen-items:not(:empty) { margin-top: 10px; }
+/* A long command list scrolls inside the foot; the padding keeps the buttons' shadows. */
+#id-detailscreen .wig-detail-foot > #id-detailscreen-items { max-height: 38vh; overflow-y: auto; margin: 0 -6px; padding: 4px 6px 6px; }
+#id-detailscreen .wig-detail-foot > .wig-spacer { margin: 10px 0 0; padding: 0; }
+#id-detailscreen-items:empty { display: none; }
+
+.wig-compass {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 40, 80, .08), 0 4px 14px rgba(20, 40, 80, .10);
+  color: #14315a;
+  text-align: left;
+}
+.wig-compass-dial {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--webwigo-blue-tint);
+  box-shadow: inset 0 0 0 2px #cfe0f8;
+}
+.wig-compass-n {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  color: #5a7aa8;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+.wig-compass-needle {
+  width: 26px;
+  height: 26px;
+  fill: var(--webwigo-blue);
+  transition: transform .4s ease;
+}
+.wig-compass .wig-arrived { color: #1b7a3d; font-size: 22px; }
+.wig-compass-here .wig-compass-dial { background: #e6f5eb; box-shadow: inset 0 0 0 2px #c4e6cf; }
+.wig-compass-here .wig-compass-n { display: none; }
+.wig-compass-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.wig-compass-distance { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.wig-compass-heading { margin-top: 2px; color: #6a7a8f; font-size: 13.5px; font-weight: 500; }
+.wig-compass-here .wig-compass-distance { color: #1b7a3d; font-size: 18px; }
+/* The compass already marks the bottom, so the "Scroll for more" cue would only cover it. */
+#emulator-panel:has(#id-emul > #id-detailscreen:not([hidden])) > .wig-scroll-cue { display: none !important; }

@@ -1,0 +1,39 @@
+<div class="panel panel-default">
+  <div class="panel-heading">
+    <span id="id-load-msg"></span>
+  </div>
+  <div class="panel-body">
+
+    <!-- fileinput -->
+    <div id="id-load-loc" class="fileinput fileinput-new" data-provides="fileinput" style="display: none;">
+      <span class="btn btn-default btn-file">
+        <span class="fileinput-new">Choose file</span>
+        <span class="fileinput-exists">Change</span>
+        <input id="id-load-loc-inp" type="file" accept=".gwc" aria-label="Cartridge file" aria-describedby="id-load-file-types" name="cartridge">
+      </span>
+      <span id="id-load-loc-nam" class="fileinput-filename"></span>
+      <p class="help-block" id="id-load-file-types">Supported files: .gwc.</p>
+      <a id="id-load-wherigo" class="wherigo-link" href="https://www.wherigo.com/login/default.aspx?ReturnUrl=%2fcartridge%2fdefault.aspx" target="_blank" rel="noopener" aria-describedby="id-load-wherigo-hint"><i class="fa fa-external-link" aria-hidden="true"></i> Browse Wherigo.com</a>
+      <p class="help-block wherigo-hint" id="id-load-wherigo-hint">Sign in there, download the cartridge, then choose the .gwc file here.</p>
+    </div>
+
+    <!-- online provider -->
+    <div id="id-load-rem" style="display: none;">
+      <p><span id="id-load-inf-rcv">0</span> bytes received from <span id="id-load-rem-src"></span>
+      for <span id="id-load-rem-nam"></span> (<span id="id-load-rem-typ"></span>)</p>
+      <p>
+      <div id="id-load-inf" class="alert alert-info" style="display: none; padding: 0 8px 0 8px; margin: 0;">
+        <p>request status: <span id="id-load-inf-msg"></span></p>
+      </div>
+      <!--
+        <div id="id-load-rem" class="progress" style="display: none; margin-bottom: 0;">
+      <div id="id-load-rem-bar" class="progress-bar" style="width: 0%;"></div>
+      </div>
+      -->
+    </div>
+
+    <div id="id-load-err" class="alert alert-danger" style="display: none; padding: 0 8px 0 8px; margin: 0;">
+      <span id="id-load-err-msg"></span>
+    </div>
+  </div>
+</div>

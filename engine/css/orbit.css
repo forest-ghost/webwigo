@@ -1,0 +1,30 @@
+#id-emap .orbit-panel{position:absolute;z-index:760;bottom:calc(var(--webwigo-toolbar-height,58px) + 24px);left:50%;transform:translateX(-50%);width:min(380px,calc(100% - 22px));box-sizing:border-box;padding:13px 13px 9px;color:#fff8df;background:linear-gradient(135deg,#123e66,#051b36);border:2px solid #eaf9ff;border-radius:22px;box-shadow:0 4px 16px #06243d59;font:700 15px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.guard-stats,.guard-aim,.guard-aim div,.orbit-panel button{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.guard-stats{padding:0 3px 11px}
+.guard-stats time{font-size:18px}
+.guard-shields,.orbit-panel output{color:#84f5de;font-size:13px}
+.orbit-panel output{display:block;text-align:center;margin-top:9px}
+.guard-aim div,.orbit-panel button{justify-content:center;flex:1}
+.orbit-panel button{padding:0;height:52px;min-width:44px;border-radius:14px;background:#26547a;color:white;border:1px solid #87c8db63;cursor:pointer;font:700 34px/1 system-ui;touch-action:manipulation}
+.orbit-panel button:disabled{opacity:.5}
+.orbit-panel button:focus-visible{outline:3px solid #69f3ec}
+.orbit-panel button:active{filter:brightness(1.3)}
+.orbit-panel .guard-fire{flex:2.15;font-size:21px;letter-spacing:.035em;background:#ff993b;color:#061f39;box-shadow:inset 0 -4px #ec7422}
+.guard-fire svg{width:22px}
+.guard-aim div{flex:1.8;gap:0}
+.guard-aim div svg{width:40px}
+.guard-aim strong{min-width:38px;text-align:center}
+.gun-angle{transform-origin:40px 40px;transform:rotate(var(--angle,0deg))}
+.orbit-gun{filter:drop-shadow(0 2px 2px #04254759);pointer-events:none}
+.skin-scout{border-radius:50%;touch-action:manipulation}
+#id-emap[data-tracking=orbit] :is(.arrival-note,.map-target-card){display:none!important}
+@media(prefers-reduced-motion:no-preference){.gun-angle{transition:transform .12s ease-out}}
+.skin-scout.guard-lock{outline:3px solid #fa671c;box-shadow:0 0 0 5px white;background:#ffe9aebe}
+[data-tracker=orbit] .skin-cover .skin-art{border-radius:0;display:block;width:100%;height:100%;overflow:hidden}
+[data-tracker=orbit] .skin-cover img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+#id-emap[data-tracking=orbit] .adventure-map-controls{top:50px;right:12px;display:flex;gap:9px}
+#id-emap[data-tracking=orbit] .adventure-map-controls .map-zoom{display:flex;width:auto}
+#id-emap[data-tracking=orbit] .adventure-map-controls .map-zoom button+button{border-top:0;border-left:1px solid #829ab0}
+#id-emap[data-tracking=orbit] .adventure-map-controls .map-locate{width:48px;height:48px}
+@media(min-width:701px){#id-emap .orbit-panel{bottom:26px}}
+@media(max-height:500px){#id-emap .orbit-panel{bottom:14px;left:8px;transform:none;width:min(300px,50%);padding:7px}.orbit-panel button{height:44px}.guard-stats{padding-bottom:5px}.orbit-panel output{margin-top:4px}}

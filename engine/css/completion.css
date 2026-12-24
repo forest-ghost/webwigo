@@ -1,0 +1,82 @@
+/* Completion stays in Explorer's existing status area, outside the prompt stack. */
+#header #completion-setting { margin: 0; font-weight: inherit; white-space: normal; }
+#header #completion-setting::before { content: "\f091"; content: "\f091" / ""; }
+#header #id-completion-style {
+  margin-left: auto;
+  color: var(--webwigo-blue-text);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  border: none;
+  min-height: 44px;
+  padding: 0 2px;
+}
+#header #id-completion-style option { color: CanvasText; background: Canvas; }
+#emulator-panel #id-emul > #id-emul-completion:not([hidden]) {
+  padding: 10px;
+  margin: 0;
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+#id-emul-completion .finish-stage {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 21px;
+  text-align: center;
+  padding: 14px;
+  box-sizing: border-box;
+  min-height: min(302px, 40dvh);
+  overflow: hidden;
+  border-radius: 18px;
+  color: white;
+  font: 15px/1.4 Arial, sans-serif;
+  background: radial-gradient(ellipse at 45% 120%, #1978d6, transparent 75%), linear-gradient(155deg,#0d4596,#082d68);
+}
+#id-emul-completion[data-mode="fireworks"] .finish-stage {
+  background: radial-gradient(ellipse at 50% 106%, #1552a0, transparent 76%), linear-gradient(#051632,#0b2a58);
+}
+#id-emul-completion[data-mode="simple"] .finish-stage {
+  background: radial-gradient(ellipse at 50% 30%, #10376a, #103d78 50%, #082956);
+  gap: 17px;
+}
+#id-emul-completion canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#id-emul-completion .finish-medal { position: relative; width: 102px; }
+#id-emul-completion .finish-medal img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 4px 8px #02142b52;
+}
+#id-emul-completion[data-mode="simple"] .finish-medal { width: 74px; }
+#id-emul-completion .finish-glints { display: none; }
+#id-emul-completion[data-mode="simple"] .finish-glints {
+  display: block;
+  position: absolute;
+  inset: 0 -53px;
+}
+#id-emul-completion .finish-glints b { position: absolute; font: 19px/1 Georgia,serif; color: #ffdf83; }
+#id-emul-completion .finish-glints b:nth-child(1) { left: 19px; top: 22%; }
+#id-emul-completion .finish-glints b:nth-child(2) { left: 5px; top: 53%; font-size: 11px; color: #fff0bd; }
+#id-emul-completion .finish-glints b:nth-child(3) { right: 19px; top: 47%; }
+#id-emul-completion .finish-glints b:nth-child(4) { right: 6px; top: 26%; font-size: 11px; color: #fff0bd; }
+#id-emul-completion .finish-copy { position: relative; overflow-wrap: anywhere; text-shadow: 0 2px 5px #03235366; }
+#id-emul-completion .finish-copy strong { display: block; font-size: clamp(21px,5.9vw,29px); line-height: 1.2; letter-spacing: -.6px; }
+#id-emul-completion .finish-copy span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 6px;
+  color: #d8eaff;
+  font-size: 17px;
+}
+@media (max-height: 580px) {
+  #id-emul-completion[data-mode] .finish-stage { min-height: 0; gap: 8px; padding: 10px; }
+  #id-emul-completion[data-mode] .finish-medal { width: 46px; }
+  #id-emul-completion .finish-copy strong { font-size: 20px; }
+  #id-emul-completion .finish-copy span { font-size: 15px; margin-top: 2px; -webkit-line-clamp: 1; }
+}

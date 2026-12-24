@@ -1,0 +1,304 @@
+/* The welcome artwork stays behind the toolbar and the existing player dialog.
+   WebWigo owns window positioning again as soon as the game begins. */
+html body[data-welcome] #header {
+  background:transparent;
+  box-shadow:none;
+  z-index:1002;
+}
+body[data-welcome] #id-main { visibility:hidden; }
+/* Keep the current cartridge intact until its replacement passes validation. */
+body[data-opening] :is(#welcome-cover, #emulator-panel) { visibility:hidden; }
+body[data-opening] #id-start-card :is(#id-start-title, #id-start-file-types) { display:none; }
+body[data-welcome=first] #header .toolbar-brand { visibility:hidden; }
+body[data-welcome] #header .toolbar-brand { text-shadow:0 1px 5px #03193290; }
+#welcome-backdrop { display:none; }
+body[data-welcome] #welcome-backdrop {
+  display:block; position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 14%,#347fe3 0%,transparent 53%),
+    linear-gradient(var(--webwigo-bar-top),var(--webwigo-bar-bottom) 36%,var(--webwigo-navy));
+}
+body[data-welcome=first] { --welcome-height:clamp(220px,68dvh - 163px,475px); }
+body[data-welcome=first] #welcome-backdrop {
+  background:radial-gradient(ellipse 75% 32% at 50% 21%,#3182e7,transparent),
+    linear-gradient(#155abc,var(--webwigo-blue-deep) 33%,#083a89 52%,#062d6c);
+}
+html[data-theme=dark] body[data-welcome=first] #welcome-backdrop {
+  background:radial-gradient(ellipse 75% 32% at 50% 21%,#16529e,transparent),
+    linear-gradient(var(--webwigo-bar-top),var(--webwigo-bar-bottom) 50%,#071f45);
+}
+#welcome-backdrop::before {
+  content:""; position:absolute; inset:0;
+  background:url("../img/explorer-world.svg") center clamp(4vh, 36vh - 185px, 15vh) / min(110%, 950px) auto no-repeat;
+  mask-image:linear-gradient(transparent 0%,#000 11%,#000 35%,transparent 60%); opacity:.28;
+}
+#welcome-backdrop:has(#welcome-cover:not([hidden]))::before { display:none; }
+@media (max-width:739px) {
+  body[data-welcome=first] #welcome-backdrop::before {
+    width:min(110vw,670px); height:auto; aspect-ratio:380/208;
+    inset:calc(var(--welcome-height) * .43) auto auto 50%; transform:translate(-50%,-50%);
+    background-position:center; background-size:contain;
+    mask-image:linear-gradient(transparent,#000 12%,#000 86%,transparent);
+  }
+}
+#welcome-cover { width:100%; height:100%; object-fit:cover; object-position:50% 48%; }
+#welcome-backdrop::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(#031731d9,transparent 16%,transparent 25%,#04162bca 48%,#04172eef 90%);
+}
+[data-welcome=first] #welcome-backdrop::after { display:none; }
+#id-start:not([hidden]) {
+  display:flex; position:fixed; inset:0; z-index:8; overflow:auto;
+  color:white; overscroll-behavior:contain; touch-action:pan-y; font-family:Inter,Arial,sans-serif;
+}
+#id-start #id-start-card {
+  position:relative; inset:auto; transform:none; height:auto; min-height:100%;
+  max-height:none; overflow:visible; width:100%; max-width:460px; padding:0 16px;
+  margin:auto auto 0; display:flex; flex-direction:column; text-align:center;
+  background:none; color:#fff; border:0; box-shadow:none; animation:none;
+}
+/* Fade the splash behind the moving artwork. The poster and reduced-motion
+   paths keep the original fade and never enter this state. */
+#id-splash.splash-joining {
+  z-index:2; pointer-events:none; opacity:0; transition:opacity .42s ease-in-out .48s;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-welcome=first] #id-splash.splash-joining ~ #id-start .start-tray {
+    /* Follow the same travel curve as the lettering so the tray stays below it. */
+    animation:welcome-card .9s ease-in-out backwards;
+  }
+  body[data-welcome=first] #id-splash.splash-joining ~ #id-start .welcome-logo::before {
+    animation:welcome-fade .6s .38s backwards;
+  }
+  body[data-welcome=first] #id-splash.splash-joining ~ #header,
+  body[data-welcome=first] #id-splash.splash-joining ~ #id-start .welcome-footer {
+    animation:welcome-fade .38s .64s backwards;
+  }
+}
+@keyframes welcome-card {
+  from { opacity:0; transform:translateY(max(150px, 25dvh)); }
+  28% { opacity:0; }
+}
+@keyframes welcome-fade { from { opacity:0; } }
+.welcome-logo {
+  --compass-size:clamp(115px,20dvh,170px);
+  --logo-gap:clamp(8px,2dvh,20px);
+  --word-width:min(76vw,300px);
+  flex:none; position:relative; height:var(--welcome-height);
+  padding-top:17px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:var(--logo-gap);
+}
+.welcome-logo::before {
+  content:""; position:absolute; width:calc(var(--compass-size) + 28px); aspect-ratio:1;
+  border-radius:50%; border:1px solid #c6e7ff4f; outline:1px solid #d5f2ff30;
+  outline-offset:19px; box-shadow:0 0 0 9px #d1e6ff0a;
+  transform:translateY(calc((var(--logo-gap) + var(--word-width) * 189 / 1212) / -2));
+}
+.welcome-logo > :first-child {
+  width:var(--compass-size); height:var(--compass-size); overflow:visible;
+  filter:drop-shadow(0 4px 6px #03235540);
+}
+.welcome-logo > :last-child {
+  width:var(--word-width); height:auto; aspect-ratio:1212 / 189;
+  filter:drop-shadow(0 2px 3px #08357e66);
+}
+#id-start #id-start-card .start-tray {
+  padding:26px 20px 14px; border-radius:22px; color:var(--dk-ink,#16243a);
+  background:var(--dk-surface,white); box-shadow:0 6px 22px #001d5338;
+}
+#id-start #id-start-title { font:730 24px/1.18 Inter,Arial,sans-serif; letter-spacing:-.7px; margin:0; overflow-wrap:anywhere; }
+#id-start #id-start-file-types { margin:10px auto 20px; max-width:270px; font:400 14px/1.5 Inter,Arial,sans-serif; }
+#id-start-card .start-tray button:not([hidden]) { min-height:50px; }
+#id-start #id-start-card #id-start-wherigo {
+  color:var(--dk-accent,var(--webwigo-blue-text)); background:none; margin:8px 0 0;
+  border:0; gap:8px; min-height:44px; font-size:14px; padding:0 4px;
+}
+#id-start #id-start-wherigo .fa { margin:0; font-size:14px; }
+#id-start #id-start-wherigo:hover { text-decoration:underline; }
+.welcome-footer {
+  margin:auto 8px 0; padding:22px 0 max(20px,env(safe-area-inset-bottom));
+  display:grid; justify-items:center; gap:8px;
+}
+.welcome-footer #id-offline-status { padding:0; border:0; font-size:13px; }
+.welcome-footer #id-offline-status[data-state=ready]::before { background:#69e5b5; }
+#id-start #id-start-card .explorer-version { margin:0; color:#dfedff; font-size:12px; }
+[data-welcome=saved] #id-start-card :is(.welcome-logo,#id-start-file-types) { display:none; }
+body[data-welcome=saved] #id-start #id-start-card .start-tray {
+  margin-top:auto; padding:calc(var(--webwigo-toolbar-height) + 24px) 6px 8px;
+  color:white; text-align:left; background:none; box-shadow:none;
+}
+#id-start #id-start-card #welcome-saved { font:550 14px/20px Inter,Arial,sans-serif; margin:0 0 8px; color:white; }
+#welcome-saved i { margin-right:4px; font-size:18px; vertical-align:-1px; }
+[data-welcome=saved] #id-start #id-start-title {
+  max-width:14ch; margin:0 0 22px; font-size:clamp(33px,9.7vw,46px);
+  line-height:1.05; letter-spacing:-1.3px; text-wrap:balance;
+}
+body[data-welcome=saved] #id-start #id-start-card #id-start-choose {
+  border:1.5px solid #ffffffbd; color:white; background:#08254460;
+}
+body[data-welcome=saved] #id-start #id-start-card #id-start-wherigo { color:#e2edff; }
+[data-welcome=saved] .welcome-footer { margin-top:6px; padding-top:15px; border-top:1px solid #ffffff40; }
+
+/* A website Play link already chose the cartridge. Keep the splash artwork
+   and the live status, with no file picker until a download actually fails. */
+body.website-opening #id-start #id-start-card .start-tray {
+  margin:0; padding:16px; background:none; box-shadow:none; text-align:center;
+}
+body.website-opening #id-start #id-start-card .start-tray > :not(#id-start-link-status),
+body.website-opening #id-start .welcome-footer { display:none; }
+body.website-opening #id-start #id-start-link-status {
+  margin:0; color:white; font:500 16px/1.5 Inter,Arial,sans-serif;
+}
+
+/* A chosen cartridge retains its original controls and full description. */
+body[data-welcome=selected] #emulator-panel:has(#id-splashscreen:not([hidden])) {
+  position:fixed !important; inset:var(--webwigo-toolbar-height) 0 0 !important;
+  margin:0 auto !important; width:100% !important; max-width:500px !important;
+  height:auto !important; max-height:none !important; min-height:0 !important;
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+  transform:none !important; border-radius:0; padding:0; z-index:998 !important;
+}
+body[data-welcome=selected] #emulator-panel:has(#id-splashscreen:not([hidden])) > :is(.ui-dialog-titlebar,.ui-resizable-handle) { display:none !important; }
+body[data-welcome=selected] #emulator-panel #id-emul:has(> #id-splashscreen:not([hidden])) {
+  display:flex; width:100% !important; height:100% !important; max-height:none !important;
+  padding:0; margin:0; background:transparent !important; color:#fff; overflow-y:auto;
+}
+/* Selected cartridge only. Keep the title in the toolbar during gameplay. */
+body[data-welcome=selected] #header .toolbar-brand > span { display:none; }
+body[data-welcome=selected] #welcome-backdrop::after {
+  background:linear-gradient(#00122cbd,transparent 16%,transparent 45%,#02142a96);
+}
+#emulator-panel #id-emul #id-splashscreen:not([hidden]) {
+  box-sizing:border-box; min-width:0;
+  display:flex; flex:1 0 auto; align-self:stretch; width:100%; height:100%; max-height:none;
+  padding:32px 16px max(16px,env(safe-area-inset-bottom));
+  text-align:left; color:white; background:none; overflow-y:auto;
+}
+.poster-heading {
+  flex:none; margin-top:auto; padding:0 5px 16px; position:relative;
+  isolation:isolate; overflow-wrap:anywhere; text-shadow:0 1px 4px #0008;
+}
+.poster-heading::before {
+  content:""; position:absolute; z-index:-1; inset:-90px -16px -70px; pointer-events:none;
+  background:linear-gradient(transparent,#02132cbc 49%,#02132c8a 77%,transparent);
+}
+#emulator-panel #id-splashscreen .poster-heading h4 {
+  margin:0 0 7px; font:745 clamp(26px,8.2vw,32px)/1.1 Inter,Arial,sans-serif;
+  letter-spacing:-1.25px; text-shadow:0 2px 6px #00102763; color:white; text-align:left;
+}
+.poster-meta { color:#f2f5fc; font:510 13px/20px Inter,Arial,sans-serif; white-space:pre-wrap; }
+.poster-glass {
+  display:flex; flex-direction:column; flex:0 1 auto; min-height:0;
+  position:relative; padding:0 18px 17px; border-radius:21px;
+  /* A light pearl tint over a dark scrim also works without backdrop-filter. */
+  background:linear-gradient(#f4faff1f,#f4faff1f),#02102270;
+  -webkit-backdrop-filter:blur(7px) saturate(108%); backdrop-filter:blur(7px) saturate(108%);
+  box-shadow:inset 0 0 0 1px #ffffff80,0 5px 22px #06142629;
+}
+.poster-glass:has(.poster-details[open] .wig-splash-about > *) { min-height:220px; }
+.poster-glass:not(:has(.wig-splash-about > *)) #id-splashscreen-description { display:none; }
+.poster-glass:has(.poster-details:not([open])) { flex:none; }
+#emulator-panel #id-splashscreen #id-splashscreen-description {
+  flex:0 1 auto; padding:0; text-align:left; scrollbar-gutter:auto; overflow-wrap:anywhere;
+  color:white; text-shadow:0 1px 3px #0313268c; font:470 15px/1.475 Inter,Arial,sans-serif;
+}
+.poster-details summary::-webkit-details-marker { display:none; }
+.poster-details summary i { margin-left:6px; font-size:12px; }
+.poster-details[open] summary i { transform:rotate(180deg); }
+.poster-details summary {
+  list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+  min-height:51px; letter-spacing:-.3px; font:700 16px/1.4 Inter,Arial,sans-serif;
+}
+#emulator-panel #id-splashscreen .wig-splash-about { font:inherit; letter-spacing:-.08px; text-wrap:pretty; }
+#emulator-panel #id-splashscreen .wig-splash-about :is(p,span,a) { color:inherit; font:inherit; }
+#emulator-panel #id-splashscreen .wig-splash-about a { text-decoration:underline; }
+#emulator-panel #id-splashscreen .wig-splash-about h5 {
+  display:flex; align-items:center; gap:6px; margin:15px 0 5px; padding-top:13px;
+  border-top:1px solid #ffffff38; letter-spacing:-.25px; font:680 15px/1.475 Inter,Arial,sans-serif;
+  color:white; text-align:left;
+}
+.poster-details h5 svg { color:#deefff; flex:none; }
+#emulator-panel #id-splashscreen .wig-message-more {
+  color:white; border-color:#fff4; font:600 13px/18px Inter,Arial,sans-serif;
+}
+.poster-actions { flex:none; margin-top:1px; }
+.poster-glass:has(.poster-details[open]) .poster-actions { margin-top:18px; }
+#emulator-panel #id-splashscreen #id-splashscreen-play { min-height:49px; border-radius:26px; font-size:16px; }
+@media (max-width:365px) { .poster-glass { padding-inline:14px; } }
+@media (max-width:380px) and (max-height:735px) {
+  .poster-heading::before {
+    inset:-32px -16px -64px;
+    background:linear-gradient(transparent,#02132cb5 32%,#02132c99 64%,transparent);
+  }
+}
+@media (min-width:740px) and (min-height:500px) {
+  #welcome-backdrop::before { background-position:center 0; }
+  body:not([data-welcome=first]) #welcome-backdrop::after {
+    background:linear-gradient(#04142ec9,transparent 20%),linear-gradient(90deg,transparent 10%,#061a35e6 65% 90%,#061a35ad);
+  }
+  body[data-welcome=selected] #welcome-backdrop::after {
+    background:linear-gradient(#04142ec9,transparent 20%),linear-gradient(90deg,transparent 10%,#061a35b3 65% 90%,#061a356b);
+  }
+  #emulator-panel #id-emul #id-splashscreen:not([hidden]) { padding-bottom:max(32px,env(safe-area-inset-bottom)); }
+  .poster-heading::before { display:none; }
+  #emulator-panel #id-splashscreen .poster-heading h4 { font-size:41px; }
+  .poster-glass { padding:0 22px 21px; }
+  #emulator-panel #id-splashscreen #id-splashscreen-description { font-size:16px; line-height:1.54; }
+  body[data-welcome=saved] #id-start #id-start-card { margin-right:8vw; }
+  body[data-welcome=selected] #emulator-panel:has(#id-splashscreen:not([hidden])) { right:8vw !important; margin-right:0 !important; }
+  body:not([data-welcome=first]) #welcome-cover { object-position:50% 42%; }
+}
+@media (max-height:520px) {
+  #emulator-panel #id-emul #id-splashscreen:not([hidden]) { padding-block:6px max(8px,env(safe-area-inset-bottom)); }
+  .poster-heading { padding-bottom:8px; }
+  .poster-heading::before { inset-block-start:-6px; }
+  #emulator-panel #id-splashscreen .poster-heading h4 { font-size:26px; margin-bottom:3px; }
+  .poster-glass:has(.poster-details[open] .wig-splash-about > *) { min-height:164px; padding-bottom:9px; }
+  .poster-glass:has(.poster-details[open]) .poster-actions { margin-top:8px; }
+  .poster-details summary { min-height:44px; }
+  #welcome-backdrop::after { background:#031731ad; }
+  body[data-welcome=first] { --welcome-height:170px; }
+  .welcome-logo { --compass-size:66px; --logo-gap:8px; --word-width:190px; padding-top:30px; }
+  .welcome-footer { padding-block:10px; gap:3px; }
+  #id-start #id-start-card .start-tray { padding:14px 16px 6px; }
+}
+
+/* Soften only the full-screen copy. Scale it past the edges to hide the blur falloff. */
+body.has-poster #welcome-cover { filter:blur(10px) saturate(.78); transform:scale(1.12); }
+body.has-poster[data-welcome=selected] #welcome-backdrop::after {
+  background:linear-gradient(#03152f85,#061b3430 27%,#02162ec2 60%,#03152fbb);
+}
+.has-poster .poster-heading::before { display:none; }
+.has-poster .poster-glass {
+  margin-bottom:auto;
+  background:linear-gradient(#f4faff1f,#f4faff1f),#0210229e;
+}
+@media (orientation:portrait), (max-width:559px) {
+  body.has-poster[data-welcome=selected] #emulator-panel:has(#id-splashscreen:not([hidden])) {
+    right:0 !important; margin-right:auto !important;
+  }
+  .has-poster #emulator-panel #id-emul #id-splashscreen:not([hidden]) { padding-top:16px; }
+  .has-poster #id-splashscreen::before {
+    /* Leave room for the title, scrollable details and Play on short screens. */
+    --photo-height:clamp(78px,100dvh - 450px,32dvh);
+    content:""; flex:none; align-self:center;
+    width:min(100%,calc(var(--poster-ratio) * var(--photo-height)));
+    aspect-ratio:var(--poster-ratio); margin:auto 0 20px; border-radius:18px;
+    background:var(--poster-photo) center / contain no-repeat;
+    box-shadow:0 8px 24px #02112247;
+  }
+  .has-poster .poster-heading { margin-top:0; }
+}
+@media (orientation:landscape) and (min-width:560px) {
+  body.has-poster[data-welcome=selected] #emulator-panel:has(#id-splashscreen:not([hidden])) {
+    max-width:min(500px,50vw) !important; margin-right:0 !important;
+    right:clamp(0px,50vw - 500px,8vw) !important;
+  }
+  body.has-poster #welcome-backdrop:has(#welcome-cover:not([hidden]))::before {
+    display:block; z-index:2; opacity:1; mask-image:none;
+    inset:50% auto auto 28%; transform:translate(-50%,-50%);
+    width:min(40vw,calc((100dvh - 2 * var(--webwigo-toolbar-height)) * var(--poster-ratio)));
+    aspect-ratio:var(--poster-ratio); border-radius:24px;
+    background:var(--poster-photo) center / contain no-repeat;
+    box-shadow:0 8px 24px #02112247;
+  }
+}

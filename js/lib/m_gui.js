@@ -636,7 +636,116 @@ define([
       }
     }
 
+    var commands = gobj.object.find("#id-detailscreen-items")[0]
+    handleCommandTaps(commands)
+    watchCommandScroll(commands)
     mSCR.Show(gobj)
+  }
+
+  // Keep the list native for swipes, wheels and the keyboard. Phones often
+  // hide native scrollbars even when more commands are available.
+  function watchCommandScroll(list) {
+    if (!window.ResizeObserver || !window.PointerEvent) return
+    var box = list.parentElement
+    var track = box.querySelector(".wig-command-track")
+    if (!track) return
+    var thumb = track.firstElementChild
+    var grab = 0
+    var travel = 0
+    var range = 0
+
+    function position() {
+      if (!range) return
+      var fraction = Math.max(0, Math.min(1, list.scrollTop / range))
+      thumb.style.transform = "translateY(" + travel * fraction + "px)"
+    }
+    function measure() {
+      if (!list.isConnected) {
+        resize.disconnect()
+        changes.disconnect()
+        return
+      }
+      // Instrument and game layouts can deliberately let commands flow out.
+      var visible = list.clientHeight > 0 && list.scrollHeight > list.clientHeight &&
+        getComputedStyle(list).overflowY === "auto"
+      box.classList.toggle("has-scrollbar", visible)
+      if (!visible) {
+        range = 0
+        list.removeAttribute("tabindex")
+        return
+      }
+      list.tabIndex = 0
+      range = list.scrollHeight - list.clientHeight
+      var height = track.clientHeight
+      var size = Math.min(height - 8, Math.max(24, height * list.clientHeight / list.scrollHeight))
+      travel = height - size
+      thumb.style.height = size + "px"
+      position()
+    }
+    // The list's height stays capped when a cartridge replaces its commands.
+    var frame
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(function() {
+        frame = null
+        measure()
+      })
+    }
+    var resize = new ResizeObserver(schedule)
+    var changes = new MutationObserver(schedule)
+    resize.observe(list)
+    changes.observe(list, { childList: true })
+    list.addEventListener("scroll", position, { passive: true })
+
+    function drag(event) {
+      if (!event.isPrimary || !track.hasPointerCapture(event.pointerId) || !travel) return
+      var offset = event.clientY - track.getBoundingClientRect().top - grab
+      list.scrollTop = range * offset / travel
+    }
+    track.addEventListener("pointerdown", function(event) {
+      if (!event.isPrimary || event.button !== 0) return
+      event.preventDefault()
+      grab = event.target === thumb ? event.clientY - thumb.getBoundingClientRect().top : thumb.offsetHeight / 2
+      track.setPointerCapture(event.pointerId)
+      drag(event)
+    })
+    track.addEventListener("pointermove", drag)
+  }
+
+  // A fast swipe can leave a browser fling open after the list has stopped
+  // moving. The next tap then ends the fling without producing a click.
+  function handleCommandTaps(list) {
+    if (!list || !("onscrollend" in list)) return
+    var lastMove = null
+    var tap = null
+    function cancel() { tap = null }
+    list.addEventListener("scroll", function() {
+      cancel()
+      lastMove = performance.now()
+    }, { passive: true })
+    list.addEventListener("scrollend", function() { lastMove = null })
+    list.addEventListener("touchstart", function(event) {
+      cancel()
+      // Leave normal taps and touches that stop moving content to the browser.
+      if (lastMove === null || performance.now() - lastMove < 100 || event.touches.length !== 1) return
+      var button = event.target.closest("button:enabled")
+      if (button && list.contains(button))
+        tap = { button: button, start: event.touches[0], time: event.timeStamp }
+    }, { passive: true })
+    list.addEventListener("touchmove", cancel, { passive: true })
+    list.addEventListener("touchcancel", cancel)
+    list.addEventListener("touchend", function(event) {
+      var hit = tap
+      cancel()
+      if (!hit || event.defaultPrevented || !event.cancelable || event.touches.length ||
+          event.timeStamp - hit.time > 500 || !list.contains(hit.button)) return
+      var end = event.changedTouches[0]
+      if (end.identifier !== hit.start.identifier ||
+          Math.hypot(end.clientX - hit.start.clientX, end.clientY - hit.start.clientY) > 8 ||
+          !hit.button.contains(document.elementFromPoint(end.clientX, end.clientY))) return
+      // Replace only this tap's compatibility click, using the existing handler.
+      event.preventDefault()
+      hit.button.click()
+    }, { passive: false })
   }
 
   function visibleCommandTargets(cmd) {

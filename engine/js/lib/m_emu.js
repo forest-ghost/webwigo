@@ -213,43 +213,12 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     (event.kind === "conversationDistinct" && event.afterReply))
     .map(event => event.kind.startsWith("conversation") ? {kind:event.kind,hasItem:event.hasItem,afterReply:event.afterReply} : event)
 
-  // A receipt belongs to one website launch. Never send the cartridge,
-  // player identity, location or save data to the profile service.
-  const receiptPrefixes = {finish:"wherigo.pending-finish.", start:"wherigo.pending-start."}
-  const sending = new Set()
-  async function reportActivity(action, token) {
-    const key = receiptPrefixes[action] + token
-    if (!/^[a-f0-9]{64}$/.test(token) || sending.has(key)) return
-    sending.add(key)
-    try { localStorage.setItem(key, "1") } catch {}
-    try {
-      const response = await fetch("https://wherigorebuild2.vercel.app/api/account?action=" + action, {
-        method: "POST", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
-        headers: {"Content-Type":"application/json"}, body: JSON.stringify({token}),
-        keepalive: true, signal: AbortSignal.timeout(12000)
-      })
-      if (response.status === 410 || (response.ok && (await response.json()).recorded))
-        localStorage.removeItem(key)
-    } catch {
-      // Playing and saving work offline. Retry when online or on the next launch.
-    } finally { sending.delete(key) }
-  }
-  function retryActivity() {
-    try {
-      for (const key of Object.keys(localStorage))
-        for (const [action, prefix] of Object.entries(receiptPrefixes))
-          if (key.startsWith(prefix)) reportActivity(action, key.slice(prefix.length))
-    } catch {}
-  }
-  window.addEventListener("online", retryActivity)
-  retryActivity()
-
   async function persist(current, steps, frontId) {
     const {writeSave} = await storage
     const recovery = {
       id: current.id, steps, location: current.baseLocation, promptMode: current.promptMode,
       driftMode: current.driftMode, stream: current.journal?.stream, through: current.through, frontId,
-      completionToken: current.completionToken, completionShown: current.completionShown,
+      completionShown: current.completionShown,
       revision: crypto.randomUUID(), heldFixes: current.heldFixes, conversation: current.conversation
     }
     // Safari can reject a file-backed Blob in IndexedDB. Read the full GWC
@@ -304,8 +273,7 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     current.pendingPrompt = snapshot.pendingPrompt
     current.frontId = snapshot.promptId
     // A completed flag can precede the author's last question or story page.
-    // Save the one-time display decision with this playthrough, independently
-    // of website receipt delivery and retries.
+    // Save the one-time display decision with this playthrough.
     const celebrate = snapshot.complete && !current.pendingPrompt && !current.completionShown
     if (celebrate) {
       current.completionShown = true
@@ -329,13 +297,7 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     events({events: allEvents})
     if (current.pendingPrompt && current.completionShown) gui.HideCompletion()
     showPrompt(current, snapshot)
-    if (snapshot.complete) {
-      if (celebrate) gui.ShowCompletion()
-      if (current.completionToken && !current.finishReported) {
-        current.finishReported = true
-        reportActivity("finish", current.completionToken)
-      }
-    }
+    if (celebrate) gui.ShowCompletion()
     if (current.closeAfterSave && !current.pendingPrompt && !current.dirty) player.Stop()
   }
 
@@ -469,7 +431,6 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     // Resume needs a GWC filename, never the download address.
     const name = reader.isRemote() ? "linked-cartridge.gwc" : cartridge.getFileName()
     const current = {engineBytes: cartridge.getEngineBytes(), cartridgeBlob: cartridge.getCartridgeBlob(), name, tail: Promise.resolve(), zoneIds: new Map(), dirty: false, through: 0}
-    current.completionToken = record ? record.completionToken : cartridge.completionToken
     current.completionShown = record?.completionShown === true
     current.cartridgeStored = Boolean(record?.id && record.cartridgeStored)
     // Only the local lab offers alternatives. Resumes use the saved modes below.
@@ -570,8 +531,6 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
       player.trigger("evt-emu-cartridge-playing")
       await queue(current, () => refresh(current, result, !record?.id, record ? undefined : opening))
       if (game !== current) return
-      // Loading a poster alone is not a play. Resumes use the original account receipt.
-      if (current.completionToken) reportActivity("start", current.completionToken)
       current.timer = setInterval(() => {
         if (current.polling || game !== current) return
         current.polling = true

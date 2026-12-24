@@ -194,3 +194,21 @@ html[data-live-skin] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-p
  }
 }
 html[data-live-skin][data-theme=dark] #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden,.mobile-player-expanded) #id-detailscreen:has(.wig-instrument) {background:linear-gradient(110deg,#192b46,#142239) !important;border-color:#395371}
+
+#skin-home.skin-home[data-custom-menu]::before{inset:var(--webwigo-toolbar-height,58px) 0 0;background:var(--surface)}
+body #skin-home.skin-home[data-custom-menu] :is(.skin-brand,.skin-title,.skin-label,.skin-label small,.gps-label,.skin-eyebrow){color:var(--ink);text-shadow:none}
+body #skin-home.skin-home[data-custom-menu] :is(.skin-return,.skin-opt:not(.indoor)){color:var(--on-accent)}
+body #skin-home.skin-home[data-custom-menu] .skin-tools{background:#fff;color:#103859}
+body #skin-home.skin-home[data-custom-menu] .skin-tools .skin-link{color:#103859}
+
+body #skin-home.skin-home[data-custom-menu] .skin-logo{background:#fffffff2;border-radius:16px;padding:10px 14px;box-sizing:border-box}
+body #skin-home.skin-home[data-custom-menu][data-layout=list] .skin-tile::after{color:var(--ink)}
+
+/* Keep the native hit target, focus behavior and marker positioning. */
+.leaflet-marker-icon img[data-skin-pin] {
+  position:absolute; left:50%; top:50%; z-index:4; pointer-events:none;
+  transform:translate(-50%,-50%); width:42px; height:42px;
+  box-sizing:border-box; border-radius:50%; border:3px solid white;
+  object-fit:cover; box-shadow:0 2px 7px #13262266;
+}
+.leaflet-marker-icon img[data-skin-pin][hidden] {display:none}

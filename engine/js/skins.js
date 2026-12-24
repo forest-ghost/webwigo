@@ -226,6 +226,7 @@ window.skins=(()=>{
    inner.append(status,retry);
   }
   inner.append(grid,sub,footer,player);main.append(inner);document.body.append(main);
+  skinDisplay.paint(main,spec,hub.skinMenu?.art,loadArt);
   refreshGPS();
   if(spec.motion!=='none'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
    inner.animate([{opacity:.3,transform:spec.motion==='rise'?'translateY(24px)':'none'},{opacity:1,transform:'none'}],{duration:220});

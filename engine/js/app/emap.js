@@ -79,6 +79,7 @@ define([
   var catalog = new Map()
   var zones  = []
   var markers = new Map()
+  var refreshSkinPins
   var basemap
 
   // WebKit can report two taps as unrelated clicks. Leaflet can also turn
@@ -314,6 +315,7 @@ define([
     if (marker.paintState === state) return
     marker.paintState = state
     marker.setIcon(style ? window.skinTrails.icon(style,picked) : ZonePins.icon(zone, inside, picked)).setZIndexOffset(picked ? 500 : 0)
+    refreshSkinPins?.()
     if (zone) zones[id].setStyle({stroke:!style, fill:!style, color:picked && inside ? "#14734a" : mapBlue, fillColor:picked && inside ? "#14734a" : mapBlue, weight:picked ? 4 : 2, fillOpacity:picked ? .3 : .22})
   }
 
@@ -401,6 +403,7 @@ define([
     if (selected === id) select(null)
     markers.get(id)?.remove()
     markers.delete(id)
+    refreshSkinPins?.()
     window.skinTrails.refresh()
   }
 
@@ -410,6 +413,7 @@ define([
 
       _mapCreate($("#id-emap")[0], origin)
       window.skinTrails.attach(L,map,player,markers,paint)
+      refreshSkinPins = skinDisplay.bind(player,markers,mWIG,mMAP)
       const fleetMap = createFleetMap(map, () => {})
 
       mMAP.Create()

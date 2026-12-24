@@ -709,6 +709,11 @@ define([
       drag(event)
     })
     track.addEventListener("pointermove", drag)
+    // WebKit can retarget a rail tap to the command that just scrolled into
+    // view. Pointer events already handled the scroll, so suppress that click.
+    track.addEventListener("touchend", function(event) {
+      if (event.cancelable) event.preventDefault()
+    }, { passive: false })
   }
 
   // A fast swipe can leave a browser fling open after the list has stopped

@@ -16,7 +16,10 @@
   <div class="wig-detail-foot">
 
     <p class="wig-detail-with" id="<%= id %>-with" hidden></p>
-    <div id="<%= id%>-items"></div>
+    <div class="wig-command-scroll">
+      <div id="<%= id%>-items" role="group" aria-label="Commands"></div>
+      <div class="wig-command-track" aria-hidden="true"><span></span></div>
+    </div>
     <div class="wig-spacer">
       <button type="button" id="<%= id %>-ok" class="btn btn-info btn-block wig-btn">Ok</button>
     </div>

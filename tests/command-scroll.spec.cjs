@@ -59,7 +59,13 @@ test("the scrollbar follows overflow and the first tap after a fling selects one
     const el = document.querySelector("#id-detailscreen-items");
     return el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
   });
+  // A rail tap must cancel the browser's follow-up click even on browsers
+  // that would normally send it to a nearby command (WebKit).
+  await track.evaluate(el => el.addEventListener("touchend", event => {
+    window.railTapHandled = event.defaultPrevented;
+  }, {once: true}));
   await page.touchscreen.tap(x, rail.y + 2);
+  assert.equal(await page.evaluate(() => window.railTapHandled), true);
   await page.waitForFunction(() => document.querySelector("#id-detailscreen-items").scrollTop === 0);
   assert.deepEqual(await page.evaluate(() => window.commandClicks), [], "the rail must only scroll");
 

@@ -31,16 +31,23 @@ const position = page => page.evaluate(() => new Promise(resolve => {
   require(["lib/m_gps"], gps => resolve({ ...gps.getPlayerLocation() }))
 }))
 
-// Leaflet anchors the green drop at (24, 43.6) and the flag at (17, 41).
-async function centered(page, selector, side) {
+// This cartridge has no zones. The draggable player is its only map marker.
+async function onlyPlayer(page) {
+  const markers = page.locator("#id-emap .leaflet-marker-pane .leaflet-marker-icon")
+  await expect(markers).toHaveCount(1)
+  await expect(markers).toHaveClass(/\bplayer-pin\b/)
+}
+
+// Leaflet anchors the green drop at (24, 43.6).
+async function centered(page, side) {
   const [map, panel, consoleBox] = await Promise.all(
     ["#id-emap", "#emulator-panel", "#id-debug-panel"].map(s => page.locator(s).boundingBox()))
   const right = side ? panel.x : map.x + map.width
   const bottom = Math.min(consoleBox?.y ?? Infinity, side ? Infinity : panel.y, map.y + map.height)
   await expect.poll(async () => {
-    const box = await page.locator(selector).boundingBox()
+    const box = await page.locator(".player-pin").boundingBox()
     const x = box.x + box.width / 2
-    const y = box.y + (selector === ".player-pin" ? 43.6 : 41)
+    const y = box.y + 43.6
     return Math.max(Math.abs(x - (map.x + right) / 2), Math.abs(y - (map.y + bottom) / 2))
   }).toBeLessThan(2)
 }
@@ -50,17 +57,18 @@ test("center on player uses the visible map with and without the console", async
   const gps = await position(page)
   const crosshairs = page.getByLabel("Center on player", { exact: true })
   await crosshairs.click()
-  await centered(page, ".player-pin", true)
+  await centered(page, true)
   await page.getByLabel("Resize debug panel").press("ArrowUp")
   await crosshairs.click()
-  await centered(page, ".player-pin", true)
+  await centered(page, true)
   await page.getByLabel("Close debug panel").click()
   await crosshairs.click()
-  await centered(page, ".player-pin", true)
+  await centered(page, true)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator(".mobile-category-bar")).toBeVisible()
   await crosshairs.click()
-  await centered(page, ".player-pin", false)
+  await centered(page, false)
+  await onlyPlayer(page)
   expect(await position(page)).toEqual(gps)
 })
 
@@ -73,17 +81,21 @@ test("a short window keeps all map controls clear of the open debug panel", asyn
       await control.click({ trial: true })
   }
   await page.getByLabel("Center on player", { exact: true }).click()
-  await centered(page, ".player-pin", true)
+  await centered(page, true)
   await page.locator("#start-actions").click()
   await page.locator("#center-start").click()
-  await centered(page, ".start-flag", true)
+  await centered(page, true)
 })
 
-test("a flag can center the map or move the player without resetting Lua", async ({ page }) => {
+test("the start control centers or returns the player without a second pin or a Lua reset", async ({ page }) => {
   const flag = page.locator("#start-actions")
   await expect(flag).toBeHidden()
   await load(page)
   const start = await position(page)
+  const crosshairs = page.getByLabel("Center on player", { exact: true })
+  await crosshairs.click()
+  await centered(page, true)
+  await onlyPlayer(page)
   const prompt = page.getByLabel("Run a Lua command")
   await prompt.fill("steps = 7")
   await prompt.press("Enter")
@@ -93,17 +105,25 @@ test("a flag can center the map or move the player without resetting Lua", async
   })))
   const away = await position(page)
   expect(away).not.toEqual(start)
+  await onlyPlayer(page)
+  // Record the player's screen position while the map still centers on start.
+  const player = page.locator(".player-pin")
+  const fromStart = await player.boundingBox()
+  await crosshairs.click()
+  await centered(page, true)
+  expect(await player.boundingBox()).not.toEqual(fromStart)
   await flag.press("Enter")
   await expect(page.locator("#center-start")).toBeFocused()
   await page.keyboard.press("Escape")
   await expect(flag).toBeFocused()
   await flag.click()
   await page.getByRole("button", { name: /Center map on start/ }).click()
-  await centered(page, ".start-flag", true)
+  await expect.poll(() => player.boundingBox()).toEqual(fromStart)
   expect(await position(page)).toEqual(away)
   await flag.click()
   await page.getByRole("button", { name: /Move player to start/ }).click()
-  await centered(page, ".player-pin", true)
+  await centered(page, true)
+  await onlyPlayer(page)
   expect(await position(page)).toEqual(start)
   await flag.click()
   await expect(page.locator("#move-start")).toBeDisabled()
@@ -117,6 +137,29 @@ test("a flag can center the map or move the player without resetting Lua", async
   await page.mouse.move(pin.x - 60, pin.y - 60, { steps: 8 })
   await page.mouse.up()
   expect(await position(page)).not.toEqual(start)
+  await onlyPlayer(page)
+})
+
+test.describe("touch map", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test("the phone can return to start using the toolbar alone", async ({ page }) => {
+    await load(page)
+    await expect(page.locator(".mobile-category-bar")).toBeVisible()
+    const start = await position(page)
+    await onlyPlayer(page)
+    await page.evaluate(loc => new Promise(resolve => require(["lib/m_map"], model => {
+      model.setPlayerLocation({ lat: loc.lat + .0002, lng: loc.lng })
+      resolve()
+    })), start)
+    expect(await position(page)).not.toEqual(start)
+    await onlyPlayer(page)
+    await page.locator("#start-actions").tap()
+    await expect(page.locator(".start-distance")).toContainText("away")
+    await page.locator("#move-start").tap()
+    expect(await position(page)).toEqual(start)
+    await onlyPlayer(page)
+  })
 })
 
 test("Lua history restores drafts, skips consecutive duplicates and clears on load", async ({ page }) => {

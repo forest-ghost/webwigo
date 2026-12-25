@@ -359,7 +359,7 @@ html[data-theme="dark"] #map-progress { background:#112849; box-shadow:0 0 0 1px
 .fleet-map [data-mark="S"] path { fill:#8e1d10; stroke:#fff5e5; stroke-width:.65; }
 .fleet-map .fleet-position rect { stroke:#fff; stroke-width:1; }
 .fleet-map .fleet-position { filter:drop-shadow(0 0 .45px #143d61); }
-html[data-fleet-map] #id-emap :is(.player-tip,.start-flag,.zone-pin[title="Battle grid"]) { display:none; }
+html[data-fleet-map] #id-emap :is(.player-tip,.zone-pin[title="Battle grid"]) { display:none; }
 /* Center the existing draggable marker on its GPS point. Keep the touch
    target large and leave the shot symbol underneath the ring visible. */
 html[data-fleet-map] #id-emap .player-pin {

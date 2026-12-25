@@ -1,5 +1,5 @@
 {
-  "index.html": "4d2539da09be564732b05912c0b959c3db194e372328077bb4c5ca2682ce0fe3",
+  "index.html": "39d841f023d83b7e07f296f477c6aba43a04cea6a2cab5511e621b073d72f8f3",
   "favicon.ico": "ee9b3356e759efa6982011325329afb7c764c32d96d42d9687c475ef9e547554",
   "_framework/Eluant.dkjoeo0irc.pdb": "0d2733ba784870bd14b3c433bf4af80da4e9f9cef26d9515326a5cbb8621bf53",
   "_framework/Eluant.u6o5rsnaps.wasm": "4a1b9cdf4dbfc4cdd91949c5a0e220f553b1cd6b9b3b38b237b0655ea1033569",
@@ -231,9 +231,9 @@
   "js/app/ctrl.js": "039fbe8c4a88b07c995bb86df1243037659e81b75d38275e0802a00f568d1720",
   "js/app/cue.js": "b9e7719a74e2e59e697ec36cfc3d59abe244053ded140b8b48fea9978f49389a",
   "js/app/data.js": "5bd0ad3ebbcbe76962dee0e0816b4ddc3fa9b2ade8dc2499f85bcbde498d1f3e",
-  "js/app/emap.js": "5069f1a829059cd04bc09c3340a2c87da1ac94666cd8cc4c2a5ccd4c9524826a",
+  "js/app/emap.js": "43974ee5767eb613378e266a7edfb76a20ce77703a89e9efe8fd6e9bf066bc03",
   "js/app/emul.js": "6ea6d1afa1cf3be1e9f6f5fb8c16a17b80537272cc85604e987e02c9e1928c14",
-  "js/app/fleetmap.js": "7c4d38a434a1ad5e94e87c9da848d60d4acf4980c6d7e112da7ea3a04f3c2d18",
+  "js/app/fleetmap.js": "f33ecdde15229cb7691d0f44584b44df84f3ba211b148b5cd0c11b3a05dbba4c",
   "js/app/gps-override.js": "7695d054f95a6f04fabe87787e588d9c77777e12bc68df5c3d571fec6d1af2ec",
   "js/app/gpsr.js": "45c8d2c9b1c2818addc8ddcadd69a879e28b127c0958ae32a24969eed914bf1b",
   "js/app/help.js": "52ed547185bce6a0ef91f2eda58c06ebfd082ea31df46cd8818ed7c72dc8887d",
@@ -306,8 +306,8 @@
   "js/orbit.js": "cbf066420d542a12a194d706bacd1180e2d2665272bf19bf45572edf2a379f2d",
   "js/roundup.js": "14a859d164bcd3972ed179a1bdf94d784c67fca6873694286ab19b3faa152ffe",
   "js/skin-menu.js": "072d2b01ebf9b51dd458d4f062d3f786eec5ad6e19d526319430e8a61804b66a",
-  "js/skin-trails.js": "ff4336840f3655c37ed441d09556ddb460c193c1ef5ea92bfd062a6bf986057e",
-  "js/skins.js": "6e362c9a1f7fb53281f6efee647604d2232bbc8b74eae4b8b88879f1bfd906b3",
+  "js/skin-trails.js": "9659681d6bfc9cf5ffd9735836cb55bdf9cb34cda4dd0784154ffaa557df78d1",
+  "js/skins.js": "028f7595baa3bb77fae02b6ffe063a0cca84a1c81eb00eb20e41c9c1ff971a4f",
   "js/startup.js": "c1921e7e5eb697519b7c25169c9ed10d483fc3209e91cbbb74ca8539efb17bcb",
   "js/wild-art.js": "fceea02b25eba3ce066e8efafa18310f5f815ba644c28d6cd6d97fe287713918",
   "lib/backbone-min.js": "f4146d3201c6cedada9f900d9f0205b95640415d5e634415a6e81cae0afc15a1",
@@ -413,5 +413,6 @@
   "licenses/GeographicLib.NET-MIT.txt": "607504c26e6a86c1ea44a486fefcc2f641235e605c0702082d1e80728426fb85",
   "licenses/Eluant.md": "cd0288313f526fd0d0755940e10cab27c68f881057a60c4752472fe97bc8f74a",
   "licenses/Lua.txt": "77faabe39b05689a2ef408c467708eac910dcc2efbffb09aec3767b7cfe89b40",
-  "js/skin-display.js": "7ae98c702ca5c4d17ab75844990043b3c2ef38bccd6325a00537fb76a514f5b3"
+  "js/skin-display.js": "7ae98c702ca5c4d17ab75844990043b3c2ef38bccd6325a00537fb76a514f5b3",
+  "js/map-viewport.js": "1105b8497057ef93f32c17fc38cc72477e81d64a0d891590732c5d301a40d7ee"
 }

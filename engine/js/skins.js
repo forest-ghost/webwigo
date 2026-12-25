@@ -140,6 +140,7 @@ window.skins=(()=>{
   const current=tracker&&items.find(i=>i.name===tracker.detail);
   window.roundup.update(tracker?.icon==='roundup'?tracker:null,current,dispatch,live);
   window.orbitGuard.update(tracker?.icon==='orbit'?current:null,dispatch,live);
+  window.skinTrails.prefer?.(tracker?.mapMode ?? spec.mapMode);
   window.skinTrails.update(tracker,current,openDetail);
   exit.setAttribute('aria-label',active?'Exit game and return to '+spec.home:spec.home);
   if(active)document.getElementById('skin-home')?.remove();

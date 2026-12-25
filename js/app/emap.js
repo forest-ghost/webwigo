@@ -34,7 +34,7 @@ define([
   var zones  = []
   var testTarget
   var showTestTarget = true
-  var mapStarted = false
+  var mapStarted = false, centreAfterPoster = false
   var pins   = undefined
   var basemap
 
@@ -195,6 +195,7 @@ define([
       title: "Center on player",
       icon: "fa fa-crosshairs fa-lg",
       callback: function() {
+        centreAfterPoster = false
         map.viewport.locate(_closeZoom())
       }
     }).addTo(map)
@@ -305,6 +306,7 @@ define([
     player.on("dragstart", function() { player.getElement().classList.add("player-lifted") })
     player.on("dragend", function() { player.getElement().classList.remove("player-lifted") })
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
+    map.on("dragstart boxzoomstart", () => { centreAfterPoster = false })
     player.addTo(map)
 
     // Leaflet drops the title while a tooltip is bound, so name the marker itself.
@@ -462,7 +464,7 @@ define([
       // follows Play) the green pin is centred in the part of the map above
       // the sheet, following it for a moment while it settles;
       // after that the map is the player's to move.
-      var centreAfterPoster = false
+      centreAfterPoster = false
       var posterClosedAt = 0
       function centrePinAboveSheet() {
         var panel = document.getElementById("emulator-panel")

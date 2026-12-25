@@ -24,7 +24,7 @@
 
   const overlays = ['#emulator-panel','#id-debug-panel','.mobile-category-bar','.map-target-card',
     '.skin-field-status','.skin-bear-settings','.wild-view','.orbit-panel','.map-status',
-    '.fleet-active .fleet-fire','.fleet-active .fleet-hint','[data-map-overlay]','#menu-left']
+    '.fleet-active .fleet-fire','.fleet-active .fleet-hint','[data-map-overlay]']
   const labels = {player:'Follow player',target:'Follow target',pair:'Fit player and target',
     game:'Fit game area',free:'Free exploration'}
   root.attachMapViewport = function(L, map, player, host) {
@@ -42,7 +42,7 @@
     L.DomEvent.disableClickPropagation(picker)
     L.DomEvent.disableScrollPropagation(picker)
     let running=false, manual=false, requested, area, frameId, last='', dirty=false
-    let mode='free', preferred, targetPin
+    let moved=false, mode='free', preferred, targetPin
     const watched = new Set()
     const sizes = new ResizeObserver(() => schedule())
     const visible = el => el.offsetWidth && el.offsetHeight && !el.hidden && getComputedStyle(el).visibility !== 'hidden'
@@ -58,7 +58,6 @@
         if (!watched.has(el)) { watched.add(el); sizes.observe(el) }
         if (!visible(el)) continue
         const p = el.getBoundingClientRect()
-        if (el.matches('#menu-left') && p.height > 100) continue
         panels.push(p)
       }
       return available(frame, panels)
@@ -93,7 +92,7 @@
       frameId=0
       const r=measure(), f=box.getBoundingClientRect()
       if (!r || r.height<54 || r.width<64) { picker.hidden=true; last=''; return }
-      const signature=[r.left-f.left,r.top-f.top,r.width,r.height,f.width,f.height].map(Math.round).join()
+      const signature=[controls?.offsetWidth || 0,r.left-f.left,r.top-f.top,r.width,r.height,f.width,f.height].map(Math.round).join()
       if (signature!==last || dirty) layout(r,f)
       if (!running) {last='';return}
       const point=target(), bounds=game()
@@ -137,7 +136,7 @@
       manual=true
       schedule(true)
     }
-    function pause() { if (running && requested!=='free') choose('free') }
+    function pause() { moved=true; if (running && requested!=='free') choose('free') }
     picker.onchange=()=>choose(picker.value)
     picker.hidden=true
     map.on('dragstart boxzoomstart',pause)
@@ -153,18 +152,26 @@
     window.visualViewport?.addEventListener('resize',schedule)
     window.visualViewport?.addEventListener('scroll',schedule)
     document.addEventListener('transitionend',schedule)
+    document.addEventListener('animationend',schedule)
+    // Moving sheets can finish on a compositor transform without resizing.
+    let settled
+    function settle(){
+      schedule()
+      clearTimeout(settled)
+      settled=setTimeout(()=>schedule(true),450)
+    }
     sizes.observe(box)
     if (controls) sizes.observe(controls)
     const selector=overlays.join(',')
     new MutationObserver(records=>{
       if (records.some(m=>m.target===document.documentElement || m.target.matches?.(selector+',.emulator-dialog') ||
-        m.type==='childList' && [...m.addedNodes,...m.removedNodes].some(n=>n.matches?.(selector)))) schedule()
+        m.type==='childList' && [...m.addedNodes,...m.removedNodes].some(n=>n.matches?.(selector)))) settle()
     }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']})
     schedule()
     return {
       measure,fit,pause,choose,
       start(){ running=true; schedule(true) },
-      reset(){ running=manual=false; area=requested=preferred=targetPin=null; picker.hidden=true; schedule(true) },
+      reset(){ running=moved=manual=false; area=requested=preferred=targetPin=null; picker.hidden=true; schedule(true) },
       refresh(){ if (running) schedule(true) },
       prefer(value){ preferred=Object.hasOwn(labels,value)?value:null; schedule(true) },
       field(id,bounds,max,fine=false){
@@ -174,9 +181,17 @@
         schedule(true)
       },
       selected(pin){targetPin=pin; schedule(true)},
-      locate(zoom){map.closePopup(); if (zoom!=null) map.setZoom(zoom,{animate:false}); choose('player')},
+      locate(zoom){
+        map.stop().closePopup()
+        if (zoom!=null) map.setView(player.getLatLng(),zoom,{animate:false})
+        // In the simulator the first crosshair is a one-shot action. Keep
+        // scripted moves visible relative to start until follow is requested.
+        if (host.initial==='free' && !manual && !moved) {
+          const r=measure()
+          if (r) center(player.getLatLng(),r)
+        } else choose('player')
+      },
       get mode(){return mode}
     }
   }
 })(typeof window==='undefined'?globalThis:window)
-

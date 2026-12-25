@@ -108,7 +108,7 @@ define([
       const point = map.mouseEventToContainerPoint(event)
       if (previous && event.timeStamp - previous.time <= 350 && point.distanceTo(previous.point) <= 28) {
         reset()
-        if (map.getZoom() < map.getMaxZoom()) map.setZoomAround(point, map.getZoom() + 1)
+        if (map.getZoom() < map.getMaxZoom()) { map.viewport?.pause(); map.setZoomAround(point, map.getZoom() + 1) }
       } else {
         previous = {time:event.timeStamp, point}
       }

@@ -33,14 +33,65 @@
     const probe = document.createElement('div')
     probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
     document.body.append(probe)
-    const picker = document.createElement('select')
-    picker.className = 'map-view-mode'
-    picker.setAttribute('aria-label','Map view')
-    picker.style.cssText = 'box-sizing:border-box;position:absolute;z-index:785;height:38px;max-width:155px;border-radius:18px;border:1px solid #6689ad;padding:0 6px;background:white;color:#123c64;font:600 13px system-ui;pointer-events:auto'
-    for (const [id,label] of Object.entries(labels)) picker.add(new Option(label,id))
-    box.append(picker)
-    L.DomEvent.disableClickPropagation(picker)
-    L.DomEvent.disableScrollPropagation(picker)
+    const locate = box.querySelector('.map-locate,[aria-label="Center on player"]')
+    // The map stays clear. Only create a chooser when the player requests it.
+    let dialog, timer, held=false
+    function options() {
+      clearTimeout(timer)
+      if (!running || dialog?.open) return
+      dialog=document.createElement('dialog')
+      dialog.setAttribute('aria-label','Map view')
+      dialog.style.cssText='padding:16px;max-width:85vw;max-height:78dvh;border:none;border-radius:18px;background:white;color:#123c64;box-shadow:0 6px 32px #0004;font:600 16px system-ui'
+      const heading=document.createElement('strong')
+      heading.textContent='Map view'
+      dialog.append(heading)
+      function action(label,value) {
+        const button=document.createElement('button')
+        button.type='button'
+        button.style.cssText='display:block;min-height:44px;width:100%;margin-top:6px;padding:6px 16px;text-align:left;border:0;border-radius:10px;background:#eef4fb;color:#123c64;font:inherit'
+        button.textContent=label
+        if (value) button.setAttribute('aria-pressed',String(value===mode))
+        if (value===mode) button.style.background='#cce5ff'
+        button.onclick=()=>{if (value) choose(value);dialog.close()}
+        dialog.append(button)
+      }
+      for (const [value,label] of Object.entries(labels)) {
+        if ((value==='target'||value==='pair') && !target()) continue
+        if (value==='game' && !game()?.isValid()) continue
+        action(label,value)
+      }
+      action('Cancel')
+      const current=dialog
+      dialog.onclose=()=>current.remove()
+      dialog.onclick=e=>{if(e.target===current) current.close()}
+      document.body.append(dialog)
+      dialog.showModal()
+    }
+    if (locate) {
+      locate.style.webkitTouchCallout='none'
+      locate.setAttribute('aria-description','Hold for map view options')
+      locate.addEventListener('pointerdown',e=>{
+        clearTimeout(timer)
+        held=false
+        if (e.isPrimary && e.button===0 && running)
+          timer=setTimeout(()=>{held=true; options()},550)
+      })
+      for (const event of ['pointerup','pointerleave','pointercancel'])
+        locate.addEventListener(event,()=>clearTimeout(timer))
+      locate.addEventListener('contextmenu',e=>{
+        if (running) {e.preventDefault();held=true;options()}
+      })
+      locate.addEventListener('keydown',e=>{
+        if (running && (e.key==='ContextMenu'||e.shiftKey && e.key==='F10')) {
+          e.preventDefault()
+          options()
+        }
+      })
+      locate.addEventListener('click',e=>{
+        if (held && e.detail) {e.preventDefault();e.stopImmediatePropagation()}
+        held=false
+      },true)
+    }
     let running=false, manual=false, requested, area, frameId, last='', dirty=false
     let moved=false, mode='free', preferred, targetPin
     const watched = new Set()
@@ -63,27 +114,15 @@
       return available(frame, panels)
     }
     function layout(r,f) {
-      const x = Math.round(r.left-f.left), y = Math.round(r.top-f.top)
+      const y = Math.round(r.top-f.top)
       const right = Math.round(f.right-r.right)
-      const show = running && r.height >= 100 && r.width >= 175
-      picker.hidden = !show
-      if (show) {
-        picker.style.left = (x+8)+'px'
-        picker.style.top = (y+8)+'px'
-        picker.style.width = Math.min(155,r.width-82)+'px'
-      }
       if (controls) {
         controls.style.right = (right+10)+'px'
         controls.style.top = (y+8)+'px'
         controls.style.bottom = 'auto'
         controls.style.maxHeight = Math.max(46,r.height-14)+'px'
         controls.style.overflowY = 'auto'
-        if (show && controls.offsetWidth && controls.offsetLeft < x+picker.offsetWidth+12)
-          picker.style.top = (y+r.height-46)+'px'
-      } else if (show) {
-        const corner=box.querySelector('.leaflet-top.leaflet-left')
-        if (corner && corner.offsetWidth && corner.getBoundingClientRect().top < r.top+48)
-          picker.style.left = (x+Math.max(8,(r.width-picker.offsetWidth)/2))+'px'
+
       }
     }
     const target = () => host.target() || (targetPin && map.hasLayer(targetPin) && targetPin.getLatLng())
@@ -91,17 +130,14 @@
     function update() {
       frameId=0
       const r=measure(), f=box.getBoundingClientRect()
-      if (!r || r.height<54 || r.width<64) { picker.hidden=true; last=''; return }
+      if (!r || r.height<54 || r.width<64) { last=''; return }
       const signature=[controls?.offsetWidth || 0,r.left-f.left,r.top-f.top,r.width,r.height,f.width,f.height].map(Math.round).join()
       if (signature!==last || dirty) layout(r,f)
       if (!running) {last='';return}
       const point=target(), bounds=game()
-      picker.options[1].disabled=picker.options[2].disabled=!point
-      picker.options[3].disabled=!bounds?.isValid()
       mode = requested || preferred || (area?'game':host.initial)
       if ((mode==='target'||mode==='pair')&&!point || mode==='game'&&!bounds?.isValid()) mode='player'
-      picker.value = mode
-      picker.title = 'Map view · '+labels[mode]
+      if (locate) locate.dataset.cameraMode=mode
       if (!dirty && last===signature) return
       last=signature
       dirty=false
@@ -137,11 +173,9 @@
       schedule(true)
     }
     function pause() { moved=true; if (running && requested!=='free') choose('free') }
-    picker.onchange=()=>choose(picker.value)
-    picker.hidden=true
     map.on('dragstart boxzoomstart',pause)
     map.on('resize',()=>schedule(true))
-    box.addEventListener('wheel',e=>{if (!picker.contains(e.target) && map.scrollWheelZoom?.enabled()) pause()},{passive:true})
+    box.addEventListener('wheel',e=>{if (map.scrollWheelZoom?.enabled()) pause()},{passive:true})
     box.addEventListener('touchstart',e=>{if (e.touches.length>1) pause()},{passive:true})
     box.addEventListener('dblclick',pause)
     box.addEventListener('click',e=>{if (e.target.closest('.leaflet-control-zoom,.map-zoom')) pause()},true)
@@ -171,7 +205,7 @@
     return {
       measure,fit,pause,choose,
       start(){ running=true; schedule(true) },
-      reset(){ running=moved=manual=false; area=requested=preferred=targetPin=null; picker.hidden=true; schedule(true) },
+      reset(){ running=moved=manual=false; area=requested=preferred=targetPin=null; clearTimeout(timer); dialog?.close(); schedule(true) },
       refresh(){ if (running) schedule(true) },
       prefer(value){ preferred=Object.hasOwn(labels,value)?value:null; schedule(true) },
       field(id,bounds,max,fine=false){

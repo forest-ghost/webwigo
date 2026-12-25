@@ -25,7 +25,7 @@ define(["lib/m_map", "lib/m_tpl"], function(mMAP, mTPL) {
   }
 
   return function setupStartPoint(L, map, player, visibleMapArea, centerInView) {
-    var start, marker, timer
+    var start, timer
     var flag = L.control.custombutton({
       title: "Starting point", icon: "fa fa-flag", callback: toggle
     }).addTo(map)
@@ -91,12 +91,9 @@ define(["lib/m_map", "lib/m_tpl"], function(mMAP, mTPL) {
     }
 
     function update() {
-      if (!start) return
+      if (!start || menu.hidden) return
       var metres = map.distance(player.getLatLng(), start)
       var near = metres < 0.5
-      // Never place an interactive flag over the draggable player.
-      marker.getElement().classList.toggle("at-start", near)
-      if (menu.hidden) return
       distance.textContent = near ? "At start" : distanceLabel(metres) + " away"
       move.disabled = near
     }
@@ -138,7 +135,6 @@ define(["lib/m_map", "lib/m_tpl"], function(mMAP, mTPL) {
 
     function dismissOutside(event) {
       if (menu.hidden || menu.contains(event.target) || holder.contains(event.target)) return
-      if (marker && marker.getElement().contains(event.target)) return
       close()
     }
     document.addEventListener("pointerdown", dismissOutside, true)
@@ -166,8 +162,6 @@ define(["lib/m_map", "lib/m_tpl"], function(mMAP, mTPL) {
       holder.hidden = true
       status.hidden = true
       start = null
-      if (marker) marker.remove()
-      marker = null
     }
 
     player.on("move", update)
@@ -178,19 +172,9 @@ define(["lib/m_map", "lib/m_tpl"], function(mMAP, mTPL) {
           Math.abs(loc.lat) > 85 || Math.abs(loc.lng) > 180) return
       start = L.latLng(loc.lat, loc.lng)
       holder.hidden = false
-      marker = L.marker(start, {
-        title: "Starting location", zIndexOffset: 450,
-        icon: L.divIcon({
-          className: "start-flag", iconSize: [34, 42], iconAnchor: [17, 41],
-          html: '<span><i class="fa fa-flag" aria-hidden="true"></i></span><b>Start</b>'
-        })
-      }).addTo(map)
-      marker.on("click", toggle)
-      marker.getElement().setAttribute("aria-label", "Starting location")
       document.querySelectorAll("#id-debug-panel, #emulator-panel").forEach(function(panel) {
         resize.observe(panel)
       })
-      update()
     })
   }
 })

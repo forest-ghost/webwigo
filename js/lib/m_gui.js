@@ -16,7 +16,7 @@
 */
 
 define([
-  "lib/m_lua",
+  "lib/m_engine",
   "lib/m_wig",
   "lib/m_gps",
   "lib/m_scr",
@@ -24,7 +24,7 @@ define([
   "lib/m_field_view",
   "lib/m_progress",
   "lib/m_fleet",
-], function(mLUA, mWIG, mGPS, mSCR, mTPL, fieldView, progress, fleet) {
+], function(engine, mWIG, mGPS, mSCR, mTPL, fieldView, progress, fleet) {
 
   var _this = {}
   var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
@@ -186,7 +186,7 @@ define([
   // The id says which message or question is answered, so the engine can
   // ignore an answer to one that another has already replaced.
   function respondToPopup(popup, callback, id, value) {
-    closeAfterAction(popup, function() { return mLUA.Call(callback, id, value) })
+    closeAfterAction(popup, function() { return engine.perform(callback, value, id) })
   }
 
   /**
@@ -209,7 +209,7 @@ define([
       media   : media        ,
       txt     : mTPL.richText(txt),
       type    : type         ,
-      choices : choices
+      choices : choices.map(label => _.unescape(label))
     }
     var gobj = {
       object: $(_.template(mTPL.inpbox)(data)),
@@ -225,23 +225,23 @@ define([
         if (type == "MultipleChoice") {
           choices.forEach(function(choice, index) {
             $("#id-getinput-choice-"+(index+1)).click(function() {
-              respondToPopup(gobj, "JS2LUA_GetInput", id, choice)
+              respondToPopup(gobj, "answer", id, choice)
             })
           })
         } else {
           $("#id-getinput-form").on("submit", function(event) {
             event.preventDefault()
-            respondToPopup(gobj, "JS2LUA_GetInput", id, $("#id-getinput-value").val())
+            respondToPopup(gobj, "answer", id, $("#id-getinput-value").val())
           })
         }
 
         $("#id-getinput-back").click(function() {
-          respondToPopup(gobj, "JS2LUA_GetInput", id, "<cancelled>")
+          respondToPopup(gobj, "answer", id, "<cancelled>")
         })
         gobj.object.on("keydown", function(event) {
           if (event.key === "Escape") {
             event.stopPropagation()
-            respondToPopup(gobj, "JS2LUA_GetInput", id, "<cancelled>")
+            respondToPopup(gobj, "answer", id, "<cancelled>")
           }
         })
       },
@@ -289,7 +289,7 @@ define([
           if (buttons[i]) {
             var button = i+1
             $("#id-messagebox-button-"+button).on("click", { id: button }, function(event) {
-              respondToPopup(gobj, "JS2LUA_MessageBox", id, "Button"+event.data.id)
+              respondToPopup(gobj, "button", id, String(event.data.id))
             })
           }
         }
@@ -316,7 +316,8 @@ define([
     * @param    {number} idxScreen  - screen identifier (0..5)
     * @param    {number=} idxObject - object identifier (for DETAILSCREEN)
     */
-  function ShowScreen(idxScreen, idxObject) {
+  function ShowScreen(idxScreen, idxObject, detail) {
+    _screens[DETAILSCREEN].items = []
     switch(idxScreen) {
       case MAINSCREEN     :
         mSCR.Clear(mSCR.LEVEL_3RD)
@@ -339,7 +340,12 @@ define([
             return
           }
         }
-        console.debug("ERROR: ShowScreen", idxScreen, idxObject, "= item not found!")
+        // A cartridge can request a detail that is outside all four lists.
+        // Keep it separate and discard it at the next screen request.
+        if (detail && detail.idx === objidx) {
+          _screens[DETAILSCREEN].items = [detail]
+          DetailScreen(DETAILSCREEN, objidx, false, false)
+        }
         break
       default:
         console.debug("ERROR: ShowScreen", idxScreen, "UNKNOWN")
@@ -528,7 +534,8 @@ define([
               else if (item.media) mWIG.getImage(item.media, (src, field) => fieldView.icon(row, src, field))
             }
             mTPL.setrouting(data, mTPL.routxs)
-            $("#"+data.id).on("click", { objidx: item.idx }, function(event) {
+            $("#"+data.id).on("click", { objidx: item.idx, clickable: item.clickable }, function(event) {
+              if (event.data.clickable) engine.perform("click", String(event.data.objidx))
               DetailScreen(screenidx, event.data.objidx, false, false)
             })
           }
@@ -569,7 +576,7 @@ define([
   function DetailScreen(screenidx, objidx, cmdwith, cmdidx) {
     function _back(gobj, screenidx, cmdwith) {
       mSCR.Hide(gobj)
-      if (! cmdwith) {
+      if (!cmdwith && screenidx !== DETAILSCREEN) {
         var scr = _screens[screenidx]
         if (scr.items.length > 0)
           ListScreen(screenidx)
@@ -579,7 +586,7 @@ define([
     var data = {
       id          : "id-detailscreen"     ,
       category    : screenidx,
-      icon        : categoryIcons[screenidx],
+      icon        : categoryIcons[screenidx] || categoryIcons[ITEMSCREEN],
       media       : undefined             ,
       name        : undefined             ,
       desc        : undefined             ,
@@ -795,7 +802,8 @@ define([
 
   function DetailScreen_updateWithCmds(screenidx, objidx, cmdidx, obj) {
     $("#id-detailscreen-items").empty()
-    var cmd = __itembyobjidx(_screens[screenidx].items, objidx).commands[cmdidx-1]
+    var cmd = __itembyobjidx(_screens[screenidx].items, objidx).commands.find(c => c.idx === cmdidx)
+    if (!cmd) return
     // Say what the list of targets is for: "Use the tool on", "Give to".
     var lead = $.trim(cmd.text || "")
     if (lead && !/\b(on|to|with|at|in|for|from|into|onto)$/i.test(lead))
@@ -817,13 +825,13 @@ define([
 
   function ExecuteCommand(screen, objidx, cmdidx, tgtidx) {
     closeAfterAction(screen, function() {
-      return mLUA.Call("JS2LUA_ExecuteCommand", objidx, cmdidx, tgtidx)
+      return engine.perform("invoke", JSON.stringify([objidx, cmdidx, tgtidx === false ? -1 : tgtidx]))
     })
   }
 
   _this.Reset = function() {
     progress.update([])
-    for(var i = LOCATIONSCREEN ; i <= TASKSCREEN ; i++)
+    for(var i = LOCATIONSCREEN ; i <= DETAILSCREEN ; i++)
       _screens[i].items = []
     mSCR.Clear()
     $("#id-emul-status").empty().prop("hidden", true)
@@ -857,9 +865,7 @@ define([
       $("#id-emul-status").html(mTPL.richText(text)).prop("hidden", !text)
     })
 
-    _this.listenTo(mWIG, "evt-wig-showscreen", function(idxScreen, idxObject) {
-      ShowScreen(idxScreen, idxObject)
-    })
+    _this.listenTo(mWIG, "evt-wig-showscreen", ShowScreen)
   }
 
   // extends module with Backbone Events

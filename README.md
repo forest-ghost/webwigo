@@ -43,7 +43,7 @@ player: it does not use your real GPS and does not work offline.
 ## Using WebWigo
 
 Open the site, choose a cartridge file or drop one anywhere on the page, then
-press **Play**. The Lua engine loads in the background while you choose.
+press **Play**. Wherigo Engine starts in a dedicated worker on Play.
 **Simulated GPS** is on by default and sends your position to the cartridge
 when you drag the player marker.
 
@@ -66,7 +66,7 @@ Clone the repository and start an HTTP server from the checkout:
 ```sh
 git clone https://github.com/forest-ghost/webwigo.git
 cd webwigo
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 tools/serve.py 8000
 ```
 
 On Windows, use `py -3` in place of `python3` if you use the Python launcher.
@@ -151,8 +151,11 @@ On supported touch devices, open a compass instrument and tap **Use phone compas
 ## How it is built
 
 The app runs in the browser without a build step. The page starts at
-`index.html`. Browser code is in `js/`, bundled libraries are in `lib/`, and the
-Wherigo runtime and its Lua bridge are in `lua/`. The UI uses Backbone, Leaflet 1.9.4, RequireJS 2.3.8, and JSZip 3.10.2.
+`index.html`. Browser code is in `js/`, bundled libraries are in `lib/`, and
+`js/lib/m_engine.js` connects the player to the worker in `engine/js/`.
+Load previews the selected file. Play sends its original bytes to the worker.
+Only locally chosen Lua and GWZ files opt in to builder diagnostics in a
+development build. The UI uses Backbone, Leaflet 1.9.4, RequireJS 2.3.8, and JSZip 3.10.2.
 
 ## Hosting
 

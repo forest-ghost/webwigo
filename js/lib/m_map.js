@@ -25,6 +25,7 @@ define([
 
   _this.showHiddenZones = function(enabled) {
     showHidden = enabled
+    _this.trigger("evt-map-show-hidden", enabled)
     currentZones.forEach(function(zone) {
       _this.RefreshZone(zone)
     })

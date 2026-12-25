@@ -41,8 +41,7 @@ define([
       this.update()
 
       // Choose file already worked while WebWigo was loading (startup.js).
-      if (window.webwigoTakeEarlyChoice(function(file) { ViewLoad().loadFile(file) }))
-        mEMU.Preload()
+      window.webwigoTakeEarlyChoice(function(file) { ViewLoad().loadFile(file) })
 
       this.listenTo(mRDR, "evt-gwx-loaded", function() {
         this.loaded = true

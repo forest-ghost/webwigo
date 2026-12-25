@@ -46,6 +46,17 @@ define([
 
     dispose: function() {},
 
+    // Hold the file selected at Load. A new selection or Reload replaces it.
+    // Never re-encode source or rebuild the archive from the preview.
+    _readFile: function(blob, name, success, failure) {
+      this._file = blob
+      this._read(blob, name, success, failure)
+    },
+
+    getEngineBytes: async function() {
+      return new Uint8Array(await this._file.arrayBuffer())
+    },
+
     _read: function(blob, name, cb_onSuccess, cb_onError) {
       throw "VIRTUAL: _read()"
     },
@@ -90,7 +101,7 @@ define([
               if (blob.size > maxCartridgeBytes)
                 cb_onError("ERR_CARTRIDGE_TOO_LARGE")
               else
-                that._read(blob, uri, cb_onSuccess, cb_onError)
+                that._readFile(blob, uri, cb_onSuccess, cb_onError)
               break
             case 404:
               cb_onError("ERR_FILE_NOT_FOUND("+this.status+")")
@@ -120,7 +131,7 @@ define([
       } else if (file.size > maxCartridgeBytes) {
         cb_onError("ERR_CARTRIDGE_TOO_LARGE")
       } else {
-        this._read(file, file.name, cb_onSuccess, cb_onError)
+        this._readFile(file, file.name, cb_onSuccess, cb_onError)
       }
     },
 

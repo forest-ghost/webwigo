@@ -60,7 +60,7 @@
   // the player is ready.
   var start = document.getElementById("id-start")
   var choose = document.getElementById("id-start-choose")
-  var early = { asked: false, file: undefined, done: false, open: undefined }
+  var early = { file: undefined, done: false, open: undefined }
   var input = document.createElement("input")
   input.type = "file"
   input.accept = window.webwigoCartridgeTypes
@@ -70,15 +70,6 @@
   document.body.appendChild(input)
   start.hidden = false
 
-  // The Lua engine is the largest download, so it starts as soon as the
-  // player goes looking for a cartridge. m_lua.js picks this download up.
-  function preloadEngine() {
-    if (window.webwigoEngineDownload)
-      return
-    window.webwigoEngineDownload = fetch(window.webwigoAsset("js/lib/lua.vm.js"))
-    // A failure is reported when Play needs the engine, not here.
-    window.webwigoEngineDownload.catch(function() {})
-  }
   function hold(file) {
     if (!file)
       return
@@ -91,9 +82,7 @@
   function onChoose() {
     if (early.done)
       return
-    early.asked = true
     input.click()
-    preloadEngine()
   }
   function hasFiles(event) {
     var types = event.dataTransfer && event.dataTransfer.types
@@ -108,8 +97,6 @@
     if (early.done || !hasFiles(event))
       return
     event.preventDefault()
-    early.asked = true
-    preloadEngine()
     hold(event.dataTransfer.files[0])
   }
   choose.addEventListener("click", onChoose)
@@ -119,8 +106,7 @@
 
   // Called once by start.js with the function that opens a cartridge. A file
   // already chosen opens now, and one still being looked for when WebWigo
-  // finishes loading opens as soon as it is picked. Returns whether the
-  // player asked for a file at all.
+  // finishes loading opens as soon as it is picked.
   window.webwigoTakeEarlyChoice = function(open) {
     early.done = true
     early.open = open
@@ -130,6 +116,5 @@
     if (early.file)
       open(early.file)
     early.file = undefined
-    return early.asked
   }
 })()

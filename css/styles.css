@@ -889,7 +889,7 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 #id-emap .start-control[hidden], #start-menu[hidden], .start-status[hidden] { display: none !important; }
 #id-emap .leaflet-left #start-actions[aria-expanded=true] { background: #1564cf !important; color: white !important; }
 #id-emap #start-actions[aria-expanded=true]+.map-action-label { display: none; }
-#start-menu, .start-status, .start-flag b { font-family: Inter,"Segoe UI",Arial,sans-serif; }
+#start-menu, .start-status { font-family: Inter,"Segoe UI",Arial,sans-serif; }
 #start-menu {
  --paper: #fff; --label: #142e52; --muted: #556b85; --line: #dfe7f0; --over: #eff5fe;
  position: fixed; z-index: 1800; box-sizing: border-box; width: min(296px,calc(100vw - 82px)); padding: 0 6px 6px;
@@ -914,13 +914,6 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
   to { opacity: 1; translate: none; }
 }
 .start-status { position: fixed; z-index: 1400; transform: translateX(-50%); max-width: 84%; background: #152c4aee; color: #fff; font-size: 14px; line-height: 1.2; padding: 9px 15px; box-shadow: 0 3px 9px #192d532d; border-radius: 20px; animation: flag-in .15s ease-out; pointer-events: none; white-space: nowrap; }
-.start-flag { overflow: visible; }
-.start-flag span { position: absolute; inset: 0 0 8px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid white; box-shadow: -1px 2px 5px #16365755; background: #175abe; display: grid; place-items: center; }
-.start-flag span i { color: white; transform: rotate(45deg); font-size: 15px; }
-.start-flag b { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); color: #12345d; background: white; padding: 4px 9px; border-radius: 13px; font-size: 12px; font-weight: 700; line-height: 1.1; box-shadow: 0 1px 5px #26446255; }
-.start-flag.at-start { pointer-events: none !important; }
-.start-flag.at-start span { visibility: hidden; }
-.start-flag.at-start b { pointer-events: auto; top: 48px; }
 @media (max-width: 700px) {
   #start-menu button { min-height: 58px; padding: 8px 10px; }
 }

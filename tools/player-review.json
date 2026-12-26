@@ -1,9 +1,9 @@
 {
-  "id": "poster-cancel-row",
-  "history": "ed1e07ac685f8f7a804234fca5c3765034cb353c3daa3b35a06de4339699baa5",
+  "id": "compact-save-confirmation",
+  "history": "ed0a646563794673fa04a75cb31fb1c01f8846a21b5295e8c048e0d5a6b6ce21",
   "pair": {
-    "webwigo": "ad6c4c81f75143e86ef59fedb9ff91c6de728eec9068d75b93a33eeb12220f12",
-    "explorer": "2c34eadb4477a580520944f58750c116beb0f2f969d9cc78c60e13b6ae1c2441"
+    "webwigo": "53cee1a18f69e78bb37642dd557af0211f314acbe457b7e25d2447e973f495b3",
+    "explorer": "df508d33d7e17ce00218e5b10b2e10efc7bd6364e4a8a0f98449693004189739"
   },
   "files": {
     ".github/workflows/player-pair.yml": "a8de5e9c588541e4bd8b0785206ec142af4979265ea7f1fb8e0da889b5dd2ae7",
@@ -90,7 +90,7 @@
     "js/startup.js": "3a9c0138d303c2bca00834f77173fff41231f3aab42b04ed724712dec88ead1c",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "ebfe9935e4d24529da18e9d6b69da68b5d198c3a1b75593a43e98b2b5cd03e85",
-    "tools/player-fixes.json": "5bc032b4c96cdb7e64031c16810b8b7d4375bac96ed9bf7ab9b137599507c674",
+    "tools/player-fixes.json": "ed49d4da13e08149960ca29485b3f348b62219bee06a4aa915b04c71dbb16702",
     "tools/player-pair.cjs": "4d641f693b575373fcf512503bb9801cf7797c5bff251d0d53cc37a19ffc2806",
     "tools/player-tests.cjs": "e5d0dcdb51eb3d0a97a4099a73916d82148ab491abd274b51c53dc7c7aaff203"
   }

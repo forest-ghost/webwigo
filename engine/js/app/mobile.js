@@ -211,7 +211,7 @@ define([], function() {
         else document.documentElement.removeAttribute("data-screen-bar")
       }
 
-      $("#header .toolbar-brand > span").text($("#menu-left").hasClass("cartridge-running") && cartridge ? cartridge : "Wherigo Explorer")
+      $("#header .toolbar-brand > span").text($("#menu-left").hasClass("cartridge-running") && cartridge ? cartridge : "WebWigo")
 
       // Mark empty categories so the vertical layout can leave their badge out.
       $("#id-mainscreen .wig-category-count").each(function() {

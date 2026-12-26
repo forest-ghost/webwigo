@@ -28,12 +28,13 @@ define([
   "app/fleetmap"
 ], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs, ZonePins, setupStartPoint, createFleetMap) {
 
+  var focusedZone, visibleZones = new Map()
   var map    = undefined
   var player = undefined
   var zones  = []
   var testTarget
   var showTestTarget = true
-  var mapStarted = false
+  var mapStarted = false, centreAfterPoster = false
   var pins   = undefined
   var basemap
 
@@ -44,6 +45,10 @@ define([
   // A zone's pin opens its details, as Locations would. A zone that
   // Locations does not list (a hidden one) just shows its name.
   function _openZone(entry) {
+    if (!entry.hidden) {
+      focusedZone = entry.idx
+      map.viewport.refresh()
+    }
     var result = { opened: false }
     $(document).trigger("webwigo-open-zone", [entry.idx, result])
     if (result.opened)
@@ -96,12 +101,13 @@ define([
   }
 
   function centerInView(location, zoom, animate) {
-    var room = visibleMapArea()
+    map.viewport.pause()
+    var room = map.viewport.measure() || visibleMapArea()
     map.closePopup()
     if (zoom != null)
       map.setView(location, zoom, { animate: false })
     var pin = map.latLngToContainerPoint(location)
-    var offset = pin.subtract([room.width / 2, room.height / 2])
+    var offset = pin.subtract([room.left - map.getContainer().getBoundingClientRect().left + room.width / 2, room.top - map.getContainer().getBoundingClientRect().top + room.height / 2])
     if (Math.abs(offset.x) > 0.5 || Math.abs(offset.y) > 0.5)
       map.panBy(offset, { animate: animate, duration: 0.36 })
     return room
@@ -189,7 +195,8 @@ define([
       title: "Center on player",
       icon: "fa fa-crosshairs fa-lg",
       callback: function() {
-        centerInView(player.getLatLng(), _closeZoom(), false)
+        centreAfterPoster = false
+        map.viewport.locate(_closeZoom())
       }
     }).addTo(map)
 
@@ -210,17 +217,9 @@ define([
           L.popup().setLatLng(map.getCenter()).setContent("No zones are shown on the map yet.").openOn(map)
           return
         }
-        var padding = L.point(24, 24)
-        var panel = document.querySelector(".emulator-dialog")
-        if (panel && panel.offsetWidth) {
-          var frame = map.getContainer().getBoundingClientRect()
-          var rect = panel.getBoundingClientRect()
-          if (rect.width >= frame.width - 4)
-            padding.y += Math.min(frame.height / 2, Math.max(0, frame.bottom - rect.top))
-          else if (rect.right >= frame.right - 24)
-            padding.x += Math.min(frame.width / 2, rect.width)
-        }
-        map.closePopup().fitBounds(bounds, { paddingTopLeft: [48, 48], paddingBottomRight: padding, maxZoom: 17, animate: false })
+        map.closePopup()
+        map.viewport.pause()
+        map.viewport.fit(bounds,17)
       }
     }).addTo(map)
 
@@ -287,7 +286,18 @@ define([
           '<circle cy="-25" r="3.2" fill="#fff"/><path d="M-5.5,-14.5c0,-4 2.5,-6 5.5,-6s5.5,2 5.5,6z" fill="#fff"/></g></svg>'
       })
     })
-    setupStartPoint(L, map, player, visibleMapArea, centerInView)
+    map.viewport = window.attachMapViewport(L, map, player, {
+      initial: "free",
+      ready: () => mapStarted,
+      target: () => visibleZones.get(focusedZone)?.anchor,
+      bounds() {
+        const b = L.latLngBounds([])
+        for (const entry of visibleZones.values())
+          if (map.hasLayer(entry.polygon)) b.extend(entry.polygon.getBounds())
+        return b
+      }
+    })
+    setupStartPoint(L, map, player, () => map.viewport.measure() || visibleMapArea(), centerInView)
     pins = ZonePins(map, { open: _openZone, player: function() { return player.getLatLng() } })
     player.on("move", function() { pins.playerMoved() })
 
@@ -296,6 +306,7 @@ define([
     player.on("dragstart", function() { player.getElement().classList.add("player-lifted") })
     player.on("dragend", function() { player.getElement().classList.remove("player-lifted") })
     player.on("drag"   , _.throttle(_mapOnPlayerMove, 500))
+    map.on("dragstart boxzoomstart", () => { centreAfterPoster = false })
     player.addTo(map)
 
     // Leaflet drops the title while a tooltip is bound, so name the marker itself.
@@ -435,6 +446,7 @@ define([
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
         mapStarted = true
+        map.viewport.start()
         if (testTarget && showTestTarget) {
           testTarget.addTo(map)
           fitTestTarget()
@@ -452,7 +464,7 @@ define([
       // follows Play) the green pin is centred in the part of the map above
       // the sheet, following it for a moment while it settles;
       // after that the map is the player's to move.
-      var centreAfterPoster = false
+      centreAfterPoster = false
       var posterClosedAt = 0
       function centrePinAboveSheet() {
         var panel = document.getElementById("emulator-panel")
@@ -488,6 +500,9 @@ define([
       // mMAP.Reset() event
       this.listenTo(mMAP, "evt-map-reset", function() {
         mapStarted = false
+        map.viewport.reset()
+        focusedZone = null
+        visibleZones.clear()
         fleetMap.reset()
         if (testTarget) testTarget.remove()
         for(var i = 0 ; i < zones.length ; i++) {
@@ -517,7 +532,10 @@ define([
         if (! map.hasLayer(zones[id]))
           zones[id].addTo(map)
         zones[id].redraw()
-        pins.set(zone, zones[id])
+        const entry = pins.set(zone, zones[id])
+        if (entry.hidden) visibleZones.delete(id)
+        else visibleZones.set(id,entry)
+        map.viewport.refresh()
         fleetMap.inserted(zone, zones[id])
         pulseEntered(player.getLatLng())
       })
@@ -529,6 +547,8 @@ define([
           map.removeLayer(zones[id])
         fleetMap.removed(zone)
         pins.remove(id)
+        visibleZones.delete(id)
+        map.viewport.refresh()
       })
     },
   })

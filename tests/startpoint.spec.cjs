@@ -190,3 +190,39 @@ test("Lua history restores drafts, skips consecutive duplicates and clears on lo
   await expect(prev).toBeHidden()
   await expect(field).toHaveValue("")
 })
+
+test("Map view pauses on pan, resumes at the crosshairs and respects a new overlay",async ({page})=>{
+  await load(page)
+  const mode=page.getByLabel("Center on player",{exact:true})
+  await expect(page.locator(".map-view-mode,dialog[aria-label='Map view']")).toHaveCount(0)
+  const box=await mode.boundingBox()
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
+  await page.mouse.down()
+  const dialog=page.getByRole("dialog",{name:"Map view"})
+  await expect(dialog).toBeVisible()
+  await page.mouse.up()
+  await dialog.getByRole("button",{name:"Follow player"}).click()
+  await expect(dialog).toHaveCount(0)
+  await centered(page,true)
+  await page.evaluate(()=>{
+    const panel=document.createElement("div")
+    panel.dataset.mapOverlay=""
+    panel.style.cssText="position:absolute;inset:0 0 auto 0;height:100px"
+    document.querySelector("#id-emap").append(panel)
+  })
+  await expect.poll(async()=>page.evaluate(()=>{
+    const pin=document.querySelector(".player-pin").getBoundingClientRect()
+    const top=document.querySelector("[data-map-overlay]").getBoundingClientRect().bottom
+    const bottom=document.querySelector("#id-debug-panel").getBoundingClientRect().top
+    return Math.abs(pin.top+43.6-(top+bottom)/2)
+  })).toBeLessThan(2)
+  await page.mouse.move(180,260)
+  await page.mouse.down()
+  await page.mouse.move(260,295,{steps:8})
+  await page.mouse.up()
+  await expect(mode).toHaveAttribute("data-camera-mode","free")
+  await page.locator("[data-map-overlay]").evaluate(el=>el.remove())
+  await page.getByLabel("Center on player",{exact:true}).click()
+  await expect(mode).toHaveAttribute("data-camera-mode","player")
+  await centered(page,true)
+})

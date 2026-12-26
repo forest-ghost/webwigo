@@ -38,7 +38,7 @@ define([
     ERR_BAD_SIGNATURE: "This file does not have a valid GWC header.",
     ERR_SHORT_FILE: "This GWC is incomplete or has an invalid object table.",
     ERR_LUA_CHUNK_NOT_FOUND: "This GWC does not contain a cartridge program.",
-    ERR_LUA_CHUNK_FORMAT: "This GWC uses a Lua bytecode format Wherigo Explorer does not support.",
+    ERR_LUA_CHUNK_FORMAT: "This GWC uses a Lua bytecode format WebWigo does not support.",
     ERR_LUA_CHUNK_INVALID: "The compiled Lua program in this GWC is incomplete or invalid.",
     ERR_UNKNOWN_ERROR: "The browser could not read the cartridge file.",
     ERR_FILE_NOT_FOUND: "The server could not find the cartridge.",

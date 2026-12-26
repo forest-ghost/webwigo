@@ -61,5 +61,12 @@
     "webwigo": "fixed - pass the engine a code-first directory copy and fully reveal the last line of desktop messages",
     "explorer": "covered - keep indexed reads, diagnostic limits and the subtle upper fade",
     "test": "Play a media-first GWC with record padding in both players. Verify original bytes for ordinary WebWigo files, desktop fade, entrance and keyboard bounds."
+  },
+  {
+    "id": "slow-webkit-sampling",
+    "change": "Wait for the browser to deliver multiple samples when the animation timer fires between paints.",
+    "webwigo": "fixed - retain and compare the first frame even when the second arrives late",
+    "explorer": "fixed - retain and compare the first frame even when the second arrives late",
+    "test": "Throttle sampling for 1.6 seconds after the first frame. Verify the real message and question, unchanged first-frame sizes and visible viewport checks."
   }
 ]

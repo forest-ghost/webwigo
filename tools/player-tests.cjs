@@ -1,0 +1,263 @@
+// End-to-end checks common to both players. Use only generated local media and test input.
+const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const http = require("node:http")
+const path = require("node:path")
+const {once} = require("node:events")
+const root = path.resolve(__dirname, "..")
+const {chromium, webkit, devices} = require(require.resolve("playwright", {paths:[root,path.join(root,"tests")]}))
+
+function cartridge(picture) {
+  const lua = Buffer.from(`
+    require "Wherigo"
+    local cart = Wherigo.ZCartridge()
+    cart.Name = "Trail test"
+    cart.Id = "07fc6439-b47e-4774-b6d7-bd00948e9072"
+    local image = Wherigo.ZMedia(cart)
+    local choice = Wherigo.ZInput(cart)
+    choice.InputType = "MultipleChoice"
+    choice.Text = "Which trail?"
+    choice.Choices = {"River", "Hill"}
+    choice.Media = image
+    local name = Wherigo.ZInput(cart)
+    name.InputType = "Text"
+    name.Text = "Name your team for this adventure. Use your team name throughout the adventure."
+    function cart:OnStart()
+      Wherigo.MessageBox {Media=image, Text="Welcome to the trail.", Buttons={"Next"},
+        Callback=function() Wherigo.GetInput(choice) end}
+    end
+    function choice:OnGetInput(value)
+      if value == "River" then Wherigo.GetInput(name) end
+    end
+    function name:OnGetInput(value)
+      Wherigo.MessageBox {Text=value and "Hello " .. value or "Cancelled", Buttons={"Done"}}
+    end
+    return cart
+  `)
+  function number(n,size=4) {
+    const b=Buffer.alloc(size)
+    b.writeUIntLE(n,0,size)
+    return b
+  }
+  const str=s=>Buffer.from(s+"\0")
+  const header=Buffer.concat([Buffer.alloc(32),number(65535,2),number(65535,2),
+    str("Adventure"),str("Test"),Buffer.alloc(8),...["Trail test","07fc6439-b47e-4774-b6d7-bd00948e9072",
+    "Trail test","","1","Test","",""].map(str),number(0),str("")])
+  const start=9+12+4+header.length
+  // A valid media-first directory and a gap between records. Read by ID and offset.
+  return Buffer.concat([Buffer.from([2,10,67,65,82,84,0]),number(2,2),number(1,2),number(start+4+lua.length+13),
+    number(0,2),number(start),number(header.length),header,number(lua.length),lua,Buffer.alloc(13),
+    Buffer.from([1]),number(1),number(picture.length),picture])
+}
+
+async function serve(dir) {
+  const types={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",
+    ".wasm":"application/wasm",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",
+    ".json":"application/json",".woff2":"font/woff2",".woff":"font/woff"}
+  const server=http.createServer((req,res)=>{
+    const pathname=new URL(req.url,"http://localhost").pathname
+    const file=path.resolve(dir,"."+(pathname==="/" ? "/index.html":pathname))
+    if(!file.startsWith(dir+path.sep))return res.writeHead(404).end()
+    fs.readFile(file,(err,data)=>{
+      if(err)return res.writeHead(404).end()
+      res.writeHead(200,{"Content-Type":types[path.extname(file)]||"application/octet-stream","Cache-Control":"no-store"})
+      res.end(data)
+    })
+  })
+  server.listen(0,"127.0.0.1")
+  await once(server,"listening")
+  return server
+}
+
+async function run(engine,url) {
+  const browser=await engine.launch()
+  try {
+    const page=await browser.newPage({...devices["iPhone 13"],viewport:{width:393,height:696},
+      reducedMotion:"no-preference",serviceWorkers:"block",deviceScaleFactor:1,
+      geolocation:{latitude:48.01,longitude:1,accuracy:5},permissions:["geolocation"]})
+    page.setDefaultTimeout(35000)
+    const errors=[]
+    page.on("pageerror",error=>errors.push(error.message))
+    await page.route("**/*",route=>{
+      const link=route.request().url()
+      return link.startsWith(url)||link.startsWith("blob:"+url)?route.continue():route.abort()
+    })
+    await page.goto(url,{waitUntil:"domcontentloaded"})
+    const jpeg=await page.evaluate(()=>{
+      const c=document.createElement("canvas")
+      c.width=176
+      c.height=210
+      return c.toDataURL("image/jpeg").split(",")[1]
+    })
+    const fc=page.waitForEvent("filechooser")
+    await page.locator("#id-start-choose").tap()
+    await (await fc).setFiles({name:"trail.gwc",mimeType:"application/octet-stream",buffer:cartridge(Buffer.from(jpeg,"base64"))})
+    await page.waitForFunction(()=>window.require?.defined?.("lib/m_wig"))
+    await page.evaluate(()=>{
+      const media=window.require("lib/m_wig")
+      const original=media.getImage
+      let first=true
+      window.framesSeen={}
+      media.getImage=function(id,done){
+        return original.call(this,id,(...args)=>{
+          if(first && args[0]){
+            first=false
+            setTimeout(()=>done(...args),300)
+          } else done(...args)
+        })
+      }
+      function sample(){
+        for(const img of document.querySelectorAll("#id-messagebox-img,#id-getinput-img")){
+          if(!img.closest('[hidden]') && img.parentElement.getBoundingClientRect().width){
+            const {x,y,width,height}=img.getBoundingClientRect()
+            const arr=window.framesSeen[img.id]??=[]
+            arr.push([x,y,width,height,img.naturalWidth])
+          }
+        }
+        if(!window.stopSampling)requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
+    await page.locator("#id-splashscreen-play").tap()
+    for(const id of ["id-messagebox","id-getinput"]){
+      const pic=page.locator("#"+id+"-img")
+      await pic.waitFor()
+      await pic.evaluate(img=>img.decode())
+      await page.locator("#"+id+":not([data-enter])").waitFor()
+      const frames=await page.evaluate(id=>window.framesSeen[id+"-img"],id)
+      assert.ok(frames?.length>=2,id+" should be visible for multiple frames")
+      for(const [x,y,width,height,naturalWidth] of frames) {
+        assert.equal(naturalWidth,176,id+" appeared before the picture")
+        assert.deepEqual([x,y,width,height],frames[0].slice(0,4),id+" moved during entrance")
+        assert.ok(width>0 && height>0)
+      }
+      console.log(id,frames.length,"steady frames",frames[0])
+      if (id==="id-messagebox") {
+        const body=page.locator("#id-messagebox .wig-message-body")
+        await body.evaluate(el=>{
+          const extra=document.createElement("p")
+          extra.id="test-long-description"
+          extra.textContent="Follow the trail to the next stop. ".repeat(60)
+          el.append(extra)
+        })
+        const track=page.locator("#id-messagebox > .wig-scroll-track")
+        await track.waitFor()
+        const rail=await track.boundingBox(), picture=await pic.boundingBox()
+        assert.ok(rail.x>=picture.x+picture.width-1,"scroll track must stay beside the picture")
+        await body.evaluate(el=>el.scrollTop=el.scrollHeight)
+        await page.waitForFunction(()=>parseFloat(document.querySelector("#id-messagebox .wig-message-body").style.getPropertyValue("--fade-below"))===0)
+        await page.locator("#test-long-description").evaluate(el=>el.remove())
+        await track.waitFor({state:"hidden"})
+      }
+      await page.locator(id==="id-messagebox"?"#id-messagebox-button-1":"#id-getinput-choice-1").tap()
+    }
+    const field=page.locator("#id-getinput-value")
+    await field.fill("Pine")
+    await page.locator("#id-getinput:not([data-enter])").waitFor()
+    const rect=()=>page.evaluate(()=>["#header","#emulator-panel","#id-getinput-value","#id-getinput-back","#id-emap"].map(sel=>{
+      const el=document.querySelector(sel),r=el.getBoundingClientRect()
+      return [sel, Math.round(r.y-visualViewport.offsetTop),Math.round(r.bottom-visualViewport.offsetTop),getComputedStyle(el).visibility]
+    }))
+    const start=await rect()
+    const keyboard=async (height,top)=>{
+      await page.evaluate(([height,top])=>{
+        Object.defineProperties(visualViewport,{height:{configurable:true,value:height},offsetTop:{configurable:true,value:top}})
+        visualViewport.dispatchEvent(new Event("resize"))
+        visualViewport.dispatchEvent(new Event("scroll"))
+      },[height,top])
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    }
+    for(const [h,y] of [[350,0],[317,58],[325,0]]){
+      await keyboard(h,y)
+      const [header,panel,input,cancel,map]=await rect()
+      assert.equal(map[3],"hidden")
+      assert.equal(header[1],0)
+      assert.equal(panel[1],header[2])
+      assert.equal(panel[2],h)
+      assert.deepEqual(input,start[2],"typed answers should stay still")
+      assert.ok(cancel[2]<=h,"Cancel must fit in a short question")
+      assert.equal(await field.inputValue(),"Pine")
+    }
+    await page.locator("#id-getinput-submit").tap()
+    await keyboard(696,0)
+    await page.locator("#id-messagebox").filter({hasText:"Hello Pine"}).waitFor()
+    const stale=await page.evaluate(()=>{
+      window.stopSampling=true
+      const media=window.require("lib/m_wig"),tpl=window.require("lib/m_tpl")
+      const orig=media.getImage
+      const target=document.createElement("img")
+      target.id="paired-check-img"
+      target.hidden=true
+      document.body.append(target)
+      const jobs=[]
+      media.getImage=(id,done)=>jobs.push(done)
+      const set=value=>tpl.setimage({id:"paired-check",media:value})
+      const first="data:image/png,first",second="data:image/png,second"
+      try {
+        set(901)
+        set(902)
+        jobs[1](second)
+        jobs[0](first)
+        const updated=target.getAttribute("src")===second
+        set(null)
+        const cleared=!target.hasAttribute("src")
+        set(903)
+        set(null)
+        jobs[2](first)
+        return [updated,cleared,!target.hasAttribute("src")]
+      } finally {media.getImage=orig;target.remove()}
+    })
+    assert.deepEqual(stale,[true,true,true],"the latest picture, including an empty one, must win")
+    const detail=await page.evaluate(()=>{
+      const tpl=window.require("lib/m_tpl")
+      const media=window.require("lib/m_wig")
+      const old=media.getImage
+      const el=document.createElement("div")
+      el.id="id-detailscreen"
+      el.innerHTML='<div class="wig-image-container"></div>'
+      document.body.append(el)
+      try {
+        const set=id=>tpl.setimage({id:el.id,media:id})
+        media.getImage=(_,done)=>done("data:image/png,added")
+        set(910)
+        const added=el.querySelector("img")?.getAttribute("src")==="data:image/png,added"
+        set(null)
+        return added&&!el.querySelector("img")
+      } finally {el.remove();media.getImage=old}
+    })
+    assert.ok(detail,"inventory image can appear and disappear on an open item")
+    const audio=await page.evaluate(()=>{
+      const api=window.WherigoPlayerUI
+      const states=[]
+      const session={type:"auto"}
+      Object.defineProperty(navigator,"audioSession",{value:session,configurable:true})
+      api.requestGameAudio()
+      states.push(session.type)
+      session.type="playback"
+      api.requestGameAudio()
+      states.push(session.type)
+      Object.defineProperty(navigator,"audioSession",{get(){throw Error("Unavailable")},configurable:true})
+      api.requestGameAudio()
+      delete navigator.audioSession
+      return states
+    })
+    assert.deepEqual(audio,["ambient","playback"])
+    await page.locator("#id-messagebox-button-1").tap()
+    await page.locator("#id-messagebox").waitFor({state:"hidden"})
+    assert.ok(await page.locator("#id-emap").isVisible())
+    assert.ok(await page.evaluate(()=>window.require("lib/m_emu").isPlaying()))
+    assert.deepEqual(errors,[])
+    console.log(engine.name(),"passed pictures, command, keyboard, media order and audio preference")
+  } finally {await browser.close()}
+}
+
+async function main() {
+  const target=process.argv[2] || path.join(root,"dist")
+  const server=target.startsWith("https://")?null:await serve(path.resolve(target))
+  try{
+    const url=server?"http://127.0.0.1:"+server.address().port+"/":target
+    console.log("Checking",target)
+    for(const engine of [chromium,webkit])await run(engine,url)
+  }finally{server?.close()}
+}
+main().catch(err=>{console.error(err);process.exitCode=1})

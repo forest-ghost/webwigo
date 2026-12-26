@@ -70,31 +70,6 @@ define([
     }
   }
 
-  // Shows "Scroll for more" under a scrolling body until its end is reached.
-  function watchScrollCue(screen, body) {
-    var cue = screen.find(".wig-message-more")[0]
-    function updateCue() {
-      if (!body.isConnected) {
-        observer.disconnect()
-        return
-      }
-      // Include the cue's space when deciding whether everything fits.
-      var fits = body.scrollHeight <= body.clientHeight + cue.offsetHeight + 1
-      var atEnd = body.scrollHeight - body.scrollTop - body.clientHeight <= 2
-      cue.hidden = fits
-      // At the end the cue only fades out. Taking its space away as well
-      // would resize the body under the reader and make the screen shake.
-      cue.style.visibility = atEnd ? "hidden" : ""
-      // The text fades out at the bottom only while more of it is below.
-      body.classList.toggle("wig-more-below", !fits && !atEnd)
-    }
-    var observer = new ResizeObserver(updateCue)
-    observer.observe(body)
-    body.addEventListener("scroll", updateCue, { passive: true })
-    body.addEventListener("load", updateCue, true)
-    screen.one("remove", function() { observer.disconnect() })
-  }
-
   //
   // utility routine to replace <br> by spaces in a string (for ellipsis)
   //
@@ -139,7 +114,6 @@ define([
       prepare: function() { return mTPL.preload(data.media) },
       update: null,
       onshow: function() {
-        watchScrollCue(gobj.object, gobj.object.find("#id-splashscreen-description")[0])
 
         mTPL.setimage(data)
 
@@ -246,7 +220,7 @@ define([
         })
       },
       onvisible: function() {
-        gobj.object.find("input, button").first().trigger("focus")
+        window.WherigoPlayerUI.focusQuestion(gobj.object)
       }
     }
 
@@ -281,7 +255,6 @@ define([
       prepare: function() { return mTPL.preload(data.media) },
       update: null,
       onshow: function() {
-        watchScrollCue(gobj.object, gobj.object.find(".wig-message-body")[0])
         mTPL.setimage(data, fieldView.message)
 
         var buttons = [ btn1, btn2 ]
@@ -624,6 +597,7 @@ define([
           }
           const inventory = screenidx === INVENTORYSCREEN && !cmdwith
           if (inventory && !data.media) {
+            mTPL.setimage(data)
             fieldView.detail(document.getElementById(data.id), item)
           } else {
             mTPL.setimage(data, inventory &&
@@ -644,120 +618,8 @@ define([
     }
 
     var commands = gobj.object.find("#id-detailscreen-items")[0]
-    handleCommandTaps(commands)
-    watchCommandScroll(commands)
+    window.WherigoPlayerUI.handleCommandTaps(commands)
     mSCR.Show(gobj)
-  }
-
-  // Keep the list native for swipes, wheels and the keyboard. Phones often
-  // hide native scrollbars even when more commands are available.
-  function watchCommandScroll(list) {
-    if (!window.ResizeObserver || !window.PointerEvent) return
-    var box = list.parentElement
-    var track = box.querySelector(".wig-command-track")
-    if (!track) return
-    var thumb = track.firstElementChild
-    var grab = 0
-    var travel = 0
-    var range = 0
-
-    function position() {
-      if (!range) return
-      var fraction = Math.max(0, Math.min(1, list.scrollTop / range))
-      thumb.style.transform = "translateY(" + travel * fraction + "px)"
-    }
-    function measure() {
-      if (!list.isConnected) {
-        resize.disconnect()
-        changes.disconnect()
-        return
-      }
-      // Instrument and game layouts can deliberately let commands flow out.
-      var visible = list.clientHeight > 0 && list.scrollHeight > list.clientHeight &&
-        getComputedStyle(list).overflowY === "auto"
-      box.classList.toggle("has-scrollbar", visible)
-      if (!visible) {
-        range = 0
-        list.removeAttribute("tabindex")
-        return
-      }
-      list.tabIndex = 0
-      range = list.scrollHeight - list.clientHeight
-      var height = track.clientHeight
-      var size = Math.min(height - 8, Math.max(24, height * list.clientHeight / list.scrollHeight))
-      travel = height - size
-      thumb.style.height = size + "px"
-      position()
-    }
-    // The list's height stays capped when a cartridge replaces its commands.
-    var frame
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(function() {
-        frame = null
-        measure()
-      })
-    }
-    var resize = new ResizeObserver(schedule)
-    var changes = new MutationObserver(schedule)
-    resize.observe(list)
-    changes.observe(list, { childList: true })
-    list.addEventListener("scroll", position, { passive: true })
-
-    function drag(event) {
-      if (!event.isPrimary || !track.hasPointerCapture(event.pointerId) || !travel) return
-      var offset = event.clientY - track.getBoundingClientRect().top - grab
-      list.scrollTop = range * offset / travel
-    }
-    track.addEventListener("pointerdown", function(event) {
-      if (!event.isPrimary || event.button !== 0) return
-      event.preventDefault()
-      grab = event.target === thumb ? event.clientY - thumb.getBoundingClientRect().top : thumb.offsetHeight / 2
-      track.setPointerCapture(event.pointerId)
-      drag(event)
-    })
-    track.addEventListener("pointermove", drag)
-    // WebKit can retarget a rail tap to the command that just scrolled into
-    // view. Pointer events already handled the scroll, so suppress that click.
-    track.addEventListener("touchend", function(event) {
-      if (event.cancelable) event.preventDefault()
-    }, { passive: false })
-  }
-
-  // A fast swipe can leave a browser fling open after the list has stopped
-  // moving. The next tap then ends the fling without producing a click.
-  function handleCommandTaps(list) {
-    if (!list || !("onscrollend" in list)) return
-    var lastMove = null
-    var tap = null
-    function cancel() { tap = null }
-    list.addEventListener("scroll", function() {
-      cancel()
-      lastMove = performance.now()
-    }, { passive: true })
-    list.addEventListener("scrollend", function() { lastMove = null })
-    list.addEventListener("touchstart", function(event) {
-      cancel()
-      // Leave normal taps and touches that stop moving content to the browser.
-      if (lastMove === null || performance.now() - lastMove < 100 || event.touches.length !== 1) return
-      var button = event.target.closest("button:enabled")
-      if (button && list.contains(button))
-        tap = { button: button, start: event.touches[0], time: event.timeStamp }
-    }, { passive: true })
-    list.addEventListener("touchmove", cancel, { passive: true })
-    list.addEventListener("touchcancel", cancel)
-    list.addEventListener("touchend", function(event) {
-      var hit = tap
-      cancel()
-      if (!hit || event.defaultPrevented || !event.cancelable || event.touches.length ||
-          event.timeStamp - hit.time > 500 || !list.contains(hit.button)) return
-      var end = event.changedTouches[0]
-      if (end.identifier !== hit.start.identifier ||
-          Math.hypot(end.clientX - hit.start.clientX, end.clientY - hit.start.clientY) > 8 ||
-          !hit.button.contains(document.elementFromPoint(end.clientX, end.clientY))) return
-      // Replace only this tap's compatibility click, using the existing handler.
-      event.preventDefault()
-      hit.button.click()
-    }, { passive: false })
   }
 
   function visibleCommandTargets(cmd) {
@@ -830,6 +692,7 @@ define([
   }
 
   _this.Reset = function() {
+    mTPL.resetPictures()
     progress.update([])
     for(var i = LOCATIONSCREEN ; i <= DETAILSCREEN ; i++)
       _screens[i].items = []

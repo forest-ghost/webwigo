@@ -30,6 +30,7 @@
   root.attachMapViewport = function(L, map, player, host) {
     const box = map.getContainer()
     const controls = box.querySelector('.adventure-map-controls')
+    const status = box.querySelector('.map-status')
     const probe = document.createElement('div')
     probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
     document.body.append(probe)
@@ -103,15 +104,27 @@
         right:Math.min(f.right,s.right,v ? v.offsetLeft+v.width : innerWidth),
         bottom:Math.min(f.bottom,s.bottom,v ? v.offsetTop+v.height : innerHeight)}
       const panels = []
+      const tip = box.querySelector('.map-target-card:not([hidden])')
       const elements = new Set(document.querySelectorAll(overlays.join(',')))
       for (const el of watched) if (!elements.has(el)) { sizes.unobserve(el); watched.delete(el) }
       for (const el of elements) {
         if (!watched.has(el)) { watched.add(el); sizes.observe(el) }
-        if (!visible(el)) continue
+        if (el===tip || !visible(el)) continue
         const p = el.getBoundingClientRect()
         panels.push(p)
       }
-      return available(frame, panels)
+      const room = available(frame, panels)
+      // Fit the optional map tip above the credits and clear of the game
+      // panel. Measure without the tip first so it never displaces itself.
+      if (!tip) return room
+      // Keep space for the zoom and recenter controls on short screens.
+      const fits = room && room.width >= 270 && room.height >= 350
+      tip.style.visibility = fits ? 'visible' : 'hidden'
+      if (!fits) return room
+      tip.style.left = Math.round(room.left-f.left+12)+'px'
+      tip.style.bottom = Math.round(f.bottom-room.bottom+38)+'px'
+      tip.style.width = Math.min(360,Math.floor(room.width)-24)+'px'
+      return visible(tip) ? available(frame, [...panels,tip.getBoundingClientRect()]) : room
     }
     function layout(r,f) {
       const y = Math.round(r.top-f.top)
@@ -125,14 +138,34 @@
 
       }
     }
+    function layoutControls(r,f) {
+      if (!controls) return
+      // The camera needs a clear rectangle, but the buttons only need their
+      // own corner. Keep the CSS offsets even when the GPS labels wrap.
+      const panel=document.getElementById('emulator-panel')
+      const own=controls.getBoundingClientRect(), gap=12
+      const p=panel && visible(panel) && panel.getBoundingClientRect()
+      const right=f.right-gap
+      const covered=p && p.left>=f.left+own.width+gap && p.left<right && p.right>right-own.width &&
+        p.top<own.bottom && p.bottom>own.top
+      const labelWidth=covered ? Math.floor(p.left-f.left-own.width-2*gap)+'px' : ''
+      // Keep the last button reachable on short maps with a bottom sheet.
+      const height=Math.max(46,(r?.bottom ?? f.bottom)-own.top-6)
+      const scroll=controls.scrollHeight>height
+      controls.style.right=covered ? (f.right-p.left+gap)+'px' : ''
+      controls.style.maxHeight=height+'px'
+      controls.style.overflowY=scroll ? 'auto' : ''
+      if (status && status.style.maxWidth!==labelWidth) status.style.maxWidth=labelWidth
+    }
     const target = () => host.target() || (targetPin && map.hasLayer(targetPin) && targetPin.getLatLng())
     function game() { return area?.bounds() || host.bounds() }
     function update() {
       frameId=0
       const r=measure(), f=box.getBoundingClientRect()
+      if (host.fixedControls) layoutControls(r,f)
       if (!r || r.height<54 || r.width<64) { last=''; return }
       const signature=[controls?.offsetWidth || 0,r.left-f.left,r.top-f.top,r.width,r.height,f.width,f.height].map(Math.round).join()
-      if (signature!==last || dirty) layout(r,f)
+      if (!host.fixedControls && (signature!==last || dirty)) layout(r,f)
       if (!running) {last='';return}
       const point=target(), bounds=game()
       mode = requested || preferred || (area?'game':host.initial)
@@ -225,6 +258,7 @@
           if (r) center(player.getLatLng(),r)
         } else choose('player')
       },
+      get manualMode(){return manual ? requested : null},
       get mode(){return mode}
     }
   }

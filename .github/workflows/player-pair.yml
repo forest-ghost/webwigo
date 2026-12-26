@@ -1,0 +1,36 @@
+name: Paired player compatibility
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  players:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check source and review record
+        run: node tools/player-pair.cjs check
+      - name: Package and install pinned test dependencies
+        run: |
+          if test -f foundation-preview/site/index.html; then
+            npm ci --ignore-scripts
+            node build.cjs
+          else
+            npm --prefix tests ci --ignore-scripts
+            node tools/package-site.cjs --dist
+            cd tests
+          fi
+          npx --no-install playwright install --with-deps chromium webkit
+      - name: Test packaged candidate
+        run: node tools/player-tests.cjs
+      - name: Check both published sandbox revisions
+        if: github.event_name == 'push' && (github.ref_name == 'sandbox' || github.ref_name == 'main' || github.ref_name == 'master')
+        run: node tools/player-pair.cjs verify --wait
+      - name: Test peer sandbox with the same fixtures
+        if: success() || failure()
+        run: node tools/player-pair.cjs test-peer

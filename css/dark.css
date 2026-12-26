@@ -118,36 +118,6 @@ html[data-theme="dark"][data-emulator-look="default"] #emulator-panel {
   background: var(--dk-surface) !important;
   color: var(--dk-ink);
 }
-/* A task's state keeps a dark green pill, so its light text stays readable. */
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel#emulator-panel .mobile-task-state { background: #12432a; color: #9be6b5; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(#id-emul, .ui-dialog-titlebar, .ui-dialog-title, .mobile-title, .wig-text, .wig-header, h1, h2, h3, h4, h5, p, label, .mobile-game-heading, .mobile-task-state) { color: var(--dk-ink); }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > :is(#id-emul, .ui-dialog-titlebar) { background: var(--dk-surface) !important; border-color: var(--dk-line) !important; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > .ui-dialog-titlebar { background: var(--dk-raise) !important; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn-info, .btn-success, .btn-default, .wig-btn, .mobile-back, .mobile-close, .mobile-view-map):not(.gps-key) {
-  background: var(--dk-panel) !important;
-  border: 1px solid var(--dk-panel-line) !important;
-  box-shadow: none !important;
-  color: #f5f9ff !important;
-}
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-list-item, .wig-btn-large) {
-  background: var(--dk-card) !important;
-  border: 1px solid var(--dk-panel-line) !important;
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8) !important;
-  color: #f5f9ff !important;
-}
-/* The one main action is a white button. */
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splashscreen-play {
-  background: #fff !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: var(--webwigo-navy) !important;
-}
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splashscreen-play:is(:hover, :focus-visible) { background: var(--webwigo-blue-tint-strong) !important; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large .wig-category-count { color: var(--dk-count) !important; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn:not(#id-splashscreen-play), .wig-list-item, .wig-btn-large):is(:hover, :focus-visible) { background: var(--webwigo-blue-deep) !important; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn-default:not(#id-splashscreen-play), #id-messagebox button + button, .mobile-back, .mobile-close) { background: var(--dk-raise) !important; border-color: var(--dk-line) !important; color: var(--dk-ink) !important; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-btn-large, .wig-list-item) :is(p, span, .wig-cell, .wig-text-item) { color: inherit; }
-html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .wig-input { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-ink); }
 html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-message-more, .wig-message-actions) { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-muted); }
 html[data-theme="dark"] #emulator-panel > .wig-scroll-cue { background: linear-gradient(to bottom, transparent, rgba(18, 31, 61, .94) 55%); }
 html[data-theme="dark"] #emulator-panel > .wig-scroll-cue span { background: var(--dk-raise); color: var(--dk-ink); box-shadow: 0 0 0 1px var(--dk-line); }

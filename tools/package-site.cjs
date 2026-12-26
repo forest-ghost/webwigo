@@ -88,4 +88,5 @@ execFileSync("tar", [
   ...playerFiles.map(file => "webwigo-" + revision + "/" + file),
 ])
 require("./include-engine.cjs")(output)
+if (process.env.CF_PAGES === "1") require("./player-pair.cjs").publish(output)
 console.log(output)

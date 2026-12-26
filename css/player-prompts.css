@@ -1,0 +1,147 @@
+/* Shared phone answer layout. */
+/* A typed answer: the question, then the answer box, then the picture. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) { display: flex; flex-direction: column; }
+  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) > .wig-text { order: 1; }
+  #emulator-panel #id-getinput .wig-input-actions { order: 2; margin-bottom: 14px; }
+  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) > .wig-image-container { order: 3; }
+  /* The locked question covers the map. Never expose a strip of map tiles
+     or GPS controls while Safari is moving the page to focus the answer. */
+  body:has(#emulator-panel:not(.mobile-player-hidden) #id-getinput:not([hidden]) .wig-input-actions) #id-emap {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  :root[data-answer-keyboard] body:has(#id-getinput:not([hidden]) .wig-input-actions) {
+    & #header { top: var(--answer-top); }
+    & #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden) {
+      top: calc(var(--answer-top) + var(--webwigo-toolbar-height)) !important;
+      bottom: auto !important;
+      height: calc(var(--answer-height) - var(--webwigo-toolbar-height)) !important;
+      min-height: 0 !important;
+      padding-block: 0;
+    }
+    & #id-mobile-position { display: none !important; }
+    & #emulator-panel > #id-emul { padding-bottom: 6px; }
+    & #emulator-panel #id-getinput .wig-input-actions { margin-bottom: 0; }
+    & #emulator-panel #id-getinput > .wig-spacer:has(> #id-getinput-back) { padding-top: 8px; }
+    & #emulator-panel #id-getinput #id-getinput-back { min-height: 44px; height: 44px; }
+  }
+  /* iPhone zooms the page for any text box set smaller than 16px. */
+  #emulator-panel #id-getinput .wig-input { font-size: 16px; }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden):has(#id-getinput:not([hidden]) .wig-input-actions) {
+    height: calc(var(--webwigo-visible-height, 100dvh) - var(--webwigo-toolbar-height)) !important;
+    display: flex !important;
+    flex-direction: column;
+    border-radius: 0;
+    overflow: hidden;
+    transition: none;
+  }
+  :root:not([data-mobile-layout="vertical"]) #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden):has(#id-getinput:not([hidden]) .wig-input-actions) > #id-emul {
+    flex: 1 1 0;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+}
+
+/* A small persistent thumb for overflowing player and shell surfaces. Keep
+   the native viewport keyboard accessible and leave short content untouched. */
+.wig-scroll-viewport { scrollbar-width: none; }
+.wig-scroll-viewport::-webkit-scrollbar { display: none; }
+.wig-scrollable {
+    --scroll-edges: linear-gradient(transparent, #000 var(--fade-above, 0px),
+        #000 calc(100% - var(--fade-below, 0px)), transparent);
+    -webkit-mask-image: var(--scroll-edges);
+    mask-image: var(--scroll-edges);
+}
+/* Detail text fades against the sticky footer itself. */
+#id-emul.wig-scrollable:has(> #id-detailscreen:not([hidden])) {
+    --scroll-edges: linear-gradient(transparent, #000 var(--fade-above, 0px));
+}
+#emulator-panel .wig-message-body.wig-scrollable:not(.wig-message-plain) .wig-text {
+    padding-inline-end: 16px;
+}
+.wig-scrollable:focus-visible { outline: 2px solid var(--webwigo-blue); outline-offset: -2px; }
+.wig-scroll-track {
+    position: absolute;
+    width: 16px;
+    transform: translateX(-100%);
+    z-index: 4;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+    --track-color: #1b477529;
+    --thumb-color: #245f9c;
+}
+.wig-scroll-track::before, .wig-scroll-thumb {
+    position: absolute;
+    content: "";
+    left: calc(50% - 2px);
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 4px;
+    background: var(--track-color);
+}
+.wig-scroll-thumb { background: var(--thumb-color); cursor: grab; }
+.wig-scroll-track:active > .wig-scroll-thumb { cursor: grabbing; }
+html[data-theme="dark"] .wig-scroll-track {
+    --track-color: #d9eaff36;
+    --thumb-color: #b3d6ff;
+}
+@media (forced-colors: active) {
+    .wig-scroll-track { --track-color: Canvas; --thumb-color: ButtonText; forced-color-adjust: none; }
+}
+.wig-command-scroll > .wig-scroll-track { width: 24px; transform: none; }
+
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  /* A picture can fill the message body. Keep the whole 16px touch area
+     in the panel gutter, where the question scrollbar already sits. */
+  #id-messagebox:has(#id-messagebox-img:not([hidden])) > .wig-scroll-track {
+    transform: none;
+  }
+  #id-messagebox:has(#id-messagebox-img:not([hidden])) > .wig-scroll-track,
+  #emulator-panel:has(#id-getinput:not([hidden]) #id-getinput-img) > .wig-scroll-track {
+    --track-color: #233c5512;
+    --thumb-color: #324d6b82;
+    html[data-theme="dark"] & {
+      --track-color: #d9eaff19;
+      --thumb-color: #ccdefc82;
+    }
+    &::before, & > .wig-scroll-thumb {
+      width: 3px;
+      left: calc(50% - 1.5px);
+    }
+  }
+}
+
+/* A task's state keeps a dark green pill, so its light text stays readable. */
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel#emulator-panel .mobile-task-state { background: #12432a; color: #9be6b5; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(#id-emul, .ui-dialog-titlebar, .ui-dialog-title, .mobile-title, .wig-text, .wig-header, h1, h2, h3, h4, h5, p, label, .mobile-game-heading, .mobile-task-state) { color: var(--dk-ink); }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > :is(#id-emul, .ui-dialog-titlebar) { background: var(--dk-surface) !important; border-color: var(--dk-line) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel > .ui-dialog-titlebar { background: var(--dk-raise) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn-info, .btn-success, .btn-default, .wig-btn, .mobile-back, .mobile-close, .mobile-view-map):not(.gps-key) {
+  background: var(--player-action, var(--dk-panel)) !important;
+  border: 1px solid var(--dk-panel-line) !important;
+  box-shadow: none !important;
+  color: #f5f9ff !important;
+}
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-list-item, .wig-btn-large) {
+  background: var(--dk-card) !important;
+  border: 1px solid var(--dk-panel-line) !important;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8) !important;
+  color: #f5f9ff !important;
+}
+/* The one main action is a white button. */
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splashscreen-play {
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--webwigo-navy) !important;
+}
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel #id-splashscreen-play:is(:hover, :focus-visible) { background: var(--webwigo-blue-tint-strong) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel#emulator-panel .wig-btn-large .wig-category-count { color: var(--dk-count) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn:not(#id-splashscreen-play), .wig-list-item, .wig-btn-large):is(:hover, :focus-visible) { background: var(--webwigo-blue-deep) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.btn-default:not(#id-splashscreen-play), #id-messagebox button + button, .mobile-back, .mobile-close) { background: var(--dk-raise) !important; border-color: var(--dk-line) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel :is(.wig-btn-large, .wig-list-item) :is(p, span, .wig-cell, .wig-text-item) { color: inherit; }
+html[data-theme="dark"][data-emulator-look="default"] #emulator-panel .wig-input { background: var(--dk-surface); border-color: var(--dk-line); color: var(--dk-ink); }

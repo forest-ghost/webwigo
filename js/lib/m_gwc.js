@@ -150,12 +150,19 @@ define([
   }
 
   function _read_objdat(hdlr) {
+    // The directory identifies code by record ID, not by slot. Keep every
+    // resource offset and the original file, even when media is listed first.
+    const entries = hdlr.p_objects
+    if (entries[0].oid !== 0) {
+      const index = entries.findIndex(entry => entry.oid === 0)
+      if (index < 0 || new Set(entries.map(e => e.oid)).size !== entries.length)
+        return "ERR_LUA_CHUNK_NOT_FOUND"
+      entries.unshift(entries.splice(index, 1)[0])
+    }
     for(var i = 0 ; i < hdlr.n_objects ; i++) {
       var obj = hdlr.p_objects[i]
       _seek(hdlr, obj.off)
       if (i == 0) {
-        if (obj.oid != 0)
-          return "ERR_LUA_CHUNK_NOT_FOUND"
         obj.typ = OBJTYP_LUA
         obj.siz = _read(_seek(hdlr, obj.off), "u32")
         obj.buf = _read(hdlr, "buf", obj.siz)
@@ -265,6 +272,20 @@ define([
         cb_onError("ERR_UNKNOWN_ERROR("+evt.target.error.code+")")
       }
       reader.readAsArrayBuffer(blob)
+    },
+
+    // Foundation expects code first. Give the worker a transferable copy of
+    // the exact bytes we validated. Reorder only the directory if necessary.
+    getEngineBytes: async function() {
+      const bytes = this._hdlr.data.slice()
+      const view = new DataView(bytes.buffer)
+      if (view.getUint16(9, true) !== 0) {
+        this._hdlr.p_objects.forEach((entry, index) => {
+          view.setUint16(9 + 6 * index, entry.oid, true)
+          view.setUint32(11 + 6 * index, entry.off, true)
+        })
+      }
+      return bytes
     },
 
     canSeeCode: function() {

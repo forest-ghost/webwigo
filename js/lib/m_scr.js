@@ -106,7 +106,7 @@ define([
   }
 
   // How the screen that has just come into view arrived, for css/polish.css
-  // to animate: "rise" for a message, question or the poster, "forward" one
+  // to animate: "rise" for the poster, "forward" one
   // step deeper (menu, list, detail), "back" the other way, and "fade" for
   // whatever a closing message uncovers or a list that replaces another. A
   // screen redrawn in place right after it arrived keeps the same entrance.
@@ -115,8 +115,10 @@ define([
   function enter(obj, from) {
     var lvl = level(obj)
     var kind = null
-    // One message straight after another rises as well.
-    if (lvl <= _this.LEVEL_TOP)
+    // Fade messages and questions in place, including consecutive prompts.
+    if (lvl === _this.LEVEL_TOP)
+      kind = "fade"
+    else if (lvl < _this.LEVEL_TOP)
       kind = "rise"
     else if (from === lvl)
       // Redrawn just after arriving, or one list swapped for another.

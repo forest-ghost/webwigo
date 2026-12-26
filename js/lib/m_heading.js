@@ -56,13 +56,13 @@ define([], function() {
       dial.style.removeProperty("--phone-turn")
       state(text, false)
     }
-    control.onclick = async () => {
-      if (listening) return stop()
+    async function listen(permissionRequest) {
+      if (listening) { window.skins?.stopCompass?.(); return stop() }
       const request = ++generation
       listening = true
       state("Hold phone flat…", true)
       try {
-        const permission = sensor.requestPermission ? await sensor.requestPermission(true) : "granted"
+        const permission = permissionRequest ? await permissionRequest : sensor.requestPermission ? await sensor.requestPermission(true) : "granted"
         if (request !== generation) return
         if (permission !== "granted") return stop(fallback)
         window.addEventListener("deviceorientationabsolute", orient)
@@ -94,6 +94,9 @@ define([], function() {
     watch.observe(document.getElementById("id-emul"), { subtree: true, childList: true, attributeFilter: ["hidden"] })
     document.addEventListener("visibilitychange", visibility)
     window.addEventListener("pagehide", remove)
+    control.onclick = () => listen()
+    const initial = window.skins?.compassPermission?.()
+    if (initial) listen(initial)
   }
   return { attach }
 })

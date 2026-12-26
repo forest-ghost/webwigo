@@ -2,7 +2,7 @@
   // Phones and short touch screens get the compact layout. The style sheets
   // repeat this query in their @media rules.
   var QUERY = "(max-width: 700px), (max-height: 480px) and (pointer: coarse)"
-  var MODE_KEY = "webwigo-layout-mode"
+  var MODE_KEY = document.documentElement.dataset.layoutKey || "webwigo-layout-mode"
   var native = window.matchMedia(QUERY)
   var coarse = window.matchMedia("(pointer: coarse)")
   var tall = window.matchMedia("(orientation: portrait)")

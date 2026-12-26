@@ -91,13 +91,7 @@ define(["lib/m_rdr", "lib/m_field", "lib/m_fdl"], function(reader, readField, fd
   })
 
   function playAudio(request) {
-    // On iPhone, ambient game sounds follow Silent Mode. Media playback can bypass it.
-    try {
-      const session = navigator.audioSession
-      if (session && session.type === "auto") session.type = "ambient"
-    } catch {
-      // Keep normal playback if the browser restricts audio session changes.
-    }
+    window.WherigoPlayerUI.requestGameAudio()
     _audio.play().then(function() {
       if (_audioRequest === request) {
         request.blocked = false

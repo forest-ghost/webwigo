@@ -1,0 +1,252 @@
+/*
+    Copyright (C) 2019 Nicolas Bertin
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// Shared by both player shells. Keep host controls and game state outside this file.
+(function() {
+  "use strict"
+
+  // Fetch once while the prompt is queued. The screen queue owns the timeout.
+  // Retain just the upcoming image, including any field metadata from the host.
+  function pictures(source) {
+    let prepared
+    let tickets = new WeakMap()
+    function preload(media) {
+      if (!media) return
+      const slot = prepared = {media}
+      return new Promise(resolve => {
+        source().getImage(media, (url, field, name) => {
+          if (!url || prepared !== slot) return resolve()
+          const image = new Image()
+          slot.image = image
+          image.onload = async () => {
+            try { await image.decode?.() } catch {}
+            if (slot === prepared) slot.ready = {url, field, name}
+            resolve()
+          }
+          image.onerror = () => resolve()
+          image.src = url
+        })
+      })
+    }
+
+    function assign(id, media, present) {
+      const img = document.getElementById(id)
+      if (!img) return
+      const ticket = {}
+      tickets.set(img, ticket)
+      if (!media) {
+        img.removeAttribute("src")
+        img.alt = img.title = ""
+        if (present) present(img)
+        return
+      }
+      function show(url, field, name) {
+        if (tickets.get(img) !== ticket || !img.isConnected) return
+        img.alt = img.title = name || source().getMediaName?.(media) || ""
+        if (url) {
+          if (img.getAttribute("src") !== url) img.src = url
+        } else img.removeAttribute("src")
+        if (present) present(img, field)
+      }
+      const cached = prepared?.media === media && prepared.ready
+      if (cached) show(cached.url, cached.field, cached.name)
+      else source().getImage(media, show)
+    }
+    return {
+      preload,
+      reset() { prepared = undefined; tickets = new WeakMap() },
+      setimage(data, present) {
+        const id = data.id + "-img"
+        // An inventory item can gain or lose its picture while it is open.
+        if (data.id === "id-detailscreen") {
+          const img = document.getElementById(id)
+          if (!data.media) {
+            if (img) { tickets.delete(img); img.remove() }
+            return
+          }
+          if (!img) {
+            const picture = new Image()
+            picture.id = id
+            picture.className = "wig-image"
+            document.querySelector("#id-detailscreen .wig-image-container")?.append(picture)
+          }
+        }
+        assign(id, data.media, present)
+      },
+      seticon(data) { assign(data.id+"-ico", data.icon) }
+    }
+  }
+
+  function focusQuestion(element) {
+    const first = element.find("input, button").first()
+    if (first.is("input") && window.webwigoCompactScreen?.matches)
+      first[0].focus({preventScroll:true})
+    else first.trigger("focus")
+  }
+
+  // A fast swipe can leave a browser fling open after the list has stopped
+  // moving. The next tap then ends the fling without producing a click.
+  function handleCommandTaps(list) {
+    if (!list || !("onscrollend" in list)) return
+    var lastMove = null
+    var tap = null
+    function cancel() { tap = null }
+    list.addEventListener("scroll", function() {
+      cancel()
+      lastMove = performance.now()
+    }, { passive: true })
+    list.addEventListener("scrollend", function() { lastMove = null })
+    list.addEventListener("touchstart", function(event) {
+      cancel()
+      // Leave normal taps and touches that stop moving content to the browser.
+      if (lastMove === null || performance.now() - lastMove < 100 || event.touches.length !== 1) return
+      var button = event.target.closest("button:enabled")
+      if (button && list.contains(button))
+        tap = { button: button, start: event.touches[0], time: event.timeStamp }
+    }, { passive: true })
+    list.addEventListener("touchmove", cancel, { passive: true })
+    list.addEventListener("touchcancel", cancel)
+    list.addEventListener("touchend", function(event) {
+      var hit = tap
+      cancel()
+      if (!hit || event.defaultPrevented || !event.cancelable || event.touches.length ||
+          event.timeStamp - hit.time > 500 || !list.contains(hit.button)) return
+      var end = event.changedTouches[0]
+      if (end.identifier !== hit.start.identifier ||
+          Math.hypot(end.clientX - hit.start.clientX, end.clientY - hit.start.clientY) > 8 ||
+          !hit.button.contains(document.elementFromPoint(end.clientX, end.clientY))) return
+      // Replace only this tap's compatibility click, using the existing handler.
+      event.preventDefault()
+      hit.button.click()
+    }, { passive: false })
+  }
+
+  function requestGameAudio() {
+    // On iPhone, ambient game sounds follow Silent Mode. Media playback can bypass it.
+    try {
+      const session = navigator.audioSession
+      if (session && session.type === "auto") session.type = "ambient"
+    } catch {
+      // Keep normal playback if the browser restricts audio session changes.
+    }
+  }
+
+  function watchKeyboard(viewport) {
+    var updateVisibleArea = function() {
+      // The page's own height. An iPhone reports window.innerHeight as
+      // only the part still showing, so the document's height is used to
+      // tell an on-screen keyboard from browser bars settling.
+      var page = Math.max(window.innerHeight, document.documentElement.clientHeight)
+      // Safari can pan and resize the visual viewport separately. Follow
+      // both for the active question only. Keep the map's layout intact.
+      var root = document.documentElement
+      var input = document.getElementById("id-getinput-value")
+      var typing = input && window.webwigoCompactScreen.matches &&
+        viewport.height > 0 && Math.abs(viewport.scale - 1) < 0.01 &&
+        (page - viewport.height >= 60 || viewport.height <= 440 || viewport.offsetTop > 1)
+      if (typing) {
+        root.style.setProperty("--answer-top", Math.max(0, viewport.offsetTop) + "px")
+        root.style.setProperty("--answer-height", viewport.height + "px")
+        root.setAttribute("data-answer-keyboard", "")
+      } else if (root.hasAttribute("data-answer-keyboard")) {
+        root.removeAttribute("data-answer-keyboard")
+        root.style.removeProperty("--answer-top")
+        root.style.removeProperty("--answer-height")
+      }
+      // Leave the general layout alone while the keyboard is open or zoomed.
+      if (page - viewport.height * (viewport.scale || 1) >= 60)
+        return
+      document.documentElement.style.setProperty("--webwigo-bottom-inset", "0px")
+      document.documentElement.style.setProperty("--webwigo-visible-height", window.innerHeight + "px")
+    }
+    function keepAnswerVisible() {
+      updateVisibleArea()
+      var input = document.activeElement
+      if (input?.id !== "id-getinput-value" || !window.webwigoCompactScreen.matches) return
+      // Long questions scroll inside the player, never the page.
+      var view = document.getElementById("id-emul")
+      var box = input.getBoundingClientRect(), frame = view.getBoundingClientRect()
+      if (box.bottom > frame.bottom - 6) view.scrollTop += box.bottom - frame.bottom + 6
+      else if (box.top < frame.top + 6) view.scrollTop += box.top - frame.top - 6
+    }
+    viewport.addEventListener("resize", keepAnswerVisible)
+    viewport.addEventListener("scroll", function() {
+      if (document.getElementById("id-getinput-value")) updateVisibleArea()
+    })
+    document.addEventListener("focusin", function(event) {
+      if (event.target.id === "id-getinput-value") keepAnswerVisible()
+    })
+    // iOS does not always report the keyboard closing, so measure again.
+    document.addEventListener("focusout", function() {
+      setTimeout(updateVisibleArea, 100)
+      setTimeout(updateVisibleArea, 500)
+      // An iPhone can leave the page a little way down after its keyboard
+      // closes, which showed the next question lower than it belongs.
+      // The page itself never scrolls, so its resting place is the top.
+      setTimeout(function() {
+        if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) && (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop)) {
+          window.scrollTo(0, 0)
+          document.body.scrollTop = 0
+        }
+      }, 120)
+    })
+    updateVisibleArea()
+  }
+
+  function sheetMotion(panel) {
+    function stopSheetGlide() {
+      panel.getAnimations?.().forEach(function(animation) {
+        if (animation.id === "sheet-glide")
+          animation.cancel()
+      })
+    }
+    var lastSheet = null
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)")
+    return function(bounds) {
+      if (!bounds) { lastSheet = null; return }
+      // The phone sheet glides from its old height to the new one. It
+      // is already laid out at the new size, so it starts shifted by
+      // the difference; while it comes down, a block of its own colour
+      // follows underneath so the map does not show through.
+      var sheet = window.webwigoCompactScreen.matches && panel.getClientRects().length > 0 &&
+        document.documentElement.getAttribute("data-mobile-layout") === "sheet"
+      // Full-screen prompts stay anchored, including while the keyboard
+      // changes height. Cancel any glide left over from the map sheet.
+      if (sheet && panel.querySelector("#id-emul > :is(#id-messagebox, #id-getinput):not([hidden])")) {
+        lastSheet = null
+        stopSheetGlide()
+        return
+      }
+      var by = sheet && lastSheet !== null ? Math.round(bounds.height - lastSheet) : 0
+      lastSheet = sheet ? bounds.height : null
+      if (Math.abs(by) < 40 || still.matches || !panel.animate)
+        return
+      stopSheetGlide()
+      var from = { transform: "translateY(" + by + "px)" }
+      if (by < 0)
+        from.boxShadow = "0 " + -by + "px 0 0 " + getComputedStyle(panel).backgroundColor
+      var timing = { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" }
+      panel.animate([from, { transform: "translateY(0)" }], timing).id = "sheet-glide"
+      // The tabs along the bottom edge stay where they are meanwhile.
+      var tabs = panel.querySelector(".mobile-category-bar")
+      if (tabs && tabs.offsetHeight)
+        tabs.animate([{ transform: "translateY(" + -by + "px)" }, { transform: "translateY(0)" }], timing)
+    }
+  }
+
+  window.WherigoPlayerUI = Object.freeze({pictures, focusQuestion, handleCommandTaps, requestGameAudio, watchKeyboard, sheetMotion})
+})()

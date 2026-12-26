@@ -1,0 +1,65 @@
+[
+  {
+    "id": "image-stability",
+    "change": "Keep message and question pictures still on entry.",
+    "webwigo": "covered - retain fade, remove duplicate entrance path",
+    "explorer": "covered - preserve still entrance and stop sheet glide",
+    "test": "Frame-by-frame mobile bounds during entrance with motion enabled"
+  },
+  {
+    "id": "picture-preload",
+    "change": "Decode queued pictures before revealing the screen with a bounded fallback.",
+    "webwigo": "covered - keep poster and field metadata",
+    "explorer": "fixed - prepare message, input and detail images",
+    "test": "Delay a real JPEG by 300 ms, inspect every visible frame"
+  },
+  {
+    "id": "keyboard",
+    "change": "Keep answers and Cancel in the visible viewport without exposing map controls.",
+    "webwigo": "fixed - follow the visible area and reset question scroll",
+    "explorer": "covered - use existing visible viewport behavior in both players",
+    "test": "Simulate keyboard resize and 58px pan, submit the answer, check map return"
+  },
+  {
+    "id": "media-order",
+    "change": "Prevent late callbacks and stale inventory art, including transitions to and from no image.",
+    "webwigo": "fixed - invalidate cleared and superseded pictures",
+    "explorer": "fixed - invalidate cleared and superseded pictures",
+    "test": "Reverse request completion order, clear before completion, add and remove item media"
+  },
+  {
+    "id": "silent-mode",
+    "change": "Respect the device audio session preference where available.",
+    "webwigo": "covered - preserve local audio, mute and retry",
+    "explorer": "fixed - request ambient audio only when session is automatic",
+    "test": "Check automatic, explicit and unavailable audio session APIs"
+  },
+  {
+    "id": "scroll-and-theme",
+    "change": "Keep a thin, draggable overflow indicator clear of player images, text and commands.",
+    "webwigo": "fixed - use shared in-game overflow and dark text rules",
+    "explorer": "covered - retain shell scrolling and poster appearance",
+    "test": "Check overflow, command scrolling, keyboard focus and dark mode in browser suites"
+  },
+  {
+    "id": "map-and-inventory",
+    "change": "Share map geometry, item templates and command taps without moving host controls.",
+    "webwigo": "covered - keep simulated position, field instruments, debug and embed",
+    "explorer": "covered - keep real position, compass, saves and offline updates",
+    "test": "Map viewport, category lists, inventory, field display and first tap after scrolling"
+  },
+  {
+    "id": "player-pair-1",
+    "change": "Check both hosts for every shared player change.",
+    "webwigo": "specific - preserve source editing, simulator and pinned Classic",
+    "explorer": "specific - preserve GPS recovery, grouped replies and offline resume",
+    "test": "Compare both checkouts, require a new reviewed entry for player changes and test both packages"
+  },
+  {
+    "id": "directory-and-desktop",
+    "change": "Locate GWC code by ID even after media entries and preserve host desktop scrolling.",
+    "webwigo": "fixed - pass the engine a code-first directory copy and fully reveal the last line of desktop messages",
+    "explorer": "covered - keep indexed reads, diagnostic limits and the subtle upper fade",
+    "test": "Play a media-first GWC with record padding in both players. Verify original bytes for ordinary WebWigo files, desktop fade, entrance and keyboard bounds."
+  }
+]

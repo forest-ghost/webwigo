@@ -2056,19 +2056,28 @@ test("an iPhone-style keyboard moves nothing: the toolbar and panel stay put", a
     Object.defineProperty(window, "innerHeight", { configurable: true, get: () => height })
     window.visualViewport.dispatchEvent(new Event("resize"))
   }, [height, offsetTop])
-  // The answer box is near the top, clear of the keyboard, so whatever the
-  // phone reports while the keyboard is up, nothing on the page moves.
+  // Layout coordinates include the part Safari panned offscreen. Measure the
+  // toolbar, panel and answer from the visible top. The bottom must fit too.
   const panel = page.locator(".emulator-dialog")
   const places = async () => {
     const box = await panel.boundingBox()
-    return [Math.round((await page.locator("#header").boundingBox()).y), Math.round(box.y), Math.round(box.y + box.height)]
+    const top = await page.evaluate(() => visualViewport.offsetTop)
+    const answer = await input.boundingBox()
+    return {
+      header: Math.round((await page.locator("#header").boundingBox()).y - top),
+      panel: Math.round(box.y - top), bottom: Math.round(box.y + box.height - top),
+      answer: Math.round(answer.y - top), answerEnd: Math.round(answer.y + answer.height - top)
+    }
   }
   const before = await places()
+  expect(before.header).toBe(0)
   for (const [height, offsetTop] of [[400, 0], [400, 120], [400, 360]]) {
     await keyboard(height, offsetTop)
-    await page.waitForTimeout(150)
-    expect(await places()).toEqual(before)
-    expect((await input.boundingBox()).y + (await input.boundingBox()).height).toBeLessThan(400)
+    await expect.poll(places).toEqual({ ...before, bottom: height })
+    const visible = await places()
+    expect(visible.answer).toBeGreaterThanOrEqual(visible.panel)
+    expect(visible.answerEnd).toBeLessThan(height)
+    await expect(page.locator("#id-emap")).toHaveCSS("visibility", "hidden")
   }
   await keyboard(760, 0)
   await expect.poll(places).toEqual(before)
@@ -2310,13 +2319,13 @@ test.describe("motion", () => {
     await expect(page.locator("#id-splashscreen")).toHaveAttribute("data-enter", "rise")
     await page.locator("#id-splashscreen-play").click()
     await message(page).getByRole("button", { name: "Gameplay" }).click()
-    await expect(page.locator("#id-messagebox")).toHaveAttribute("data-enter", "rise")
+    await expect(page.locator("#id-messagebox")).toHaveAttribute("data-enter", "fade")
     // A message only fades in: it does not slide, and its picture does not
     // shrink into place, so nothing shifts as one message follows another.
     // A stand-in, since the real message drops its entrance after a moment.
     expect(await page.locator("#id-emul").evaluate(emul => {
       const screen = document.createElement("div")
-      screen.setAttribute("data-enter", "rise")
+      screen.setAttribute("data-enter", "fade")
       screen.innerHTML = '<img class="wig-image" alt="">'
       emul.append(screen)
       const names = [screen, screen.firstChild].map(element => getComputedStyle(element).animationName)

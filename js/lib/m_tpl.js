@@ -57,60 +57,12 @@ define([
   _this.dtl__0 = dtl__0
   _this.dtl__i = dtl__i
 
-  function __setmedia(id, media, present) {
-    var target = $(id)
-    // An archived resource can finish loading after the item has changed.
-    target.data("media", media ?? null)
-    if (!media) {
-      target.removeAttr("src")
-      if (target[0] && present) present(target[0])
-      return
-    }
-    target.attr({ alt: "", title: "" })
-    mWIG.getImage(media, function(src, field, name) {
-      if (target.data("media") !== media) return
-      target.attr({ alt: name || "", title: name || "", src: src })
-      if (present && target[0]?.isConnected)
-        present(target[0], field)
-    })
-  }
-
-  // Loads and decodes a picture before its screen is shown, so the text
-  // does not appear first and then jump down when the picture arrives.
-  // The decoded image is kept so the screen's own <img> finds it ready.
-  var _ready = {}
-  mWIG.on("evt-wig-reset", function() { _ready = {} })
-  _this.preload = function(media) {
-    return new Promise(function(resolve) {
-      if (!media)
-        return resolve()
-      mWIG.getImage(media, function(src) {
-        if (!src)
-          return resolve()
-        if (_ready[src])
-          return _ready[src].then(resolve)
-        var img = new Image()
-        _ready[src] = new Promise(function(done) {
-          img.onload = function() {
-            (img.decode ? img.decode() : Promise.resolve()).catch(function() {}).then(function() { done(img) })
-          }
-          img.onerror = function() { delete _ready[src]; done() }
-        })
-        img.src = src
-        _ready[src].then(resolve)
-      })
-    })
-  }
-
-  _this.setimage = function(data, present) {
-    if (data.media || present)
-      __setmedia("#"+data.id+"-img", data.media, present)
-  }
-
-  _this.seticon = function(data) {
-    if (data.icon)
-      __setmedia("#"+data.id+"-ico", data.icon)
-  }
+  const pictures = window.WherigoPlayerUI.pictures(() => mWIG)
+  _this.setimage = pictures.setimage
+  _this.seticon = pictures.seticon
+  _this.preload = pictures.preload
+  _this.resetPictures = pictures.reset
+  mWIG.on("evt-wig-reset", pictures.reset)
 
   // Distances show in metres and kilometres, or in feet and miles. A saved
   // choice wins; otherwise the browser's region picks (feet in the US).

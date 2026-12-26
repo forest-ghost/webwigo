@@ -136,35 +136,7 @@ define([
       })
       if (window.visualViewport) {
         var viewport = window.visualViewport
-        var updateVisibleArea = function() {
-          // The page's own height. An iPhone reports window.innerHeight as
-          // only the part still showing, so the document's height is used to
-          // tell an on-screen keyboard from browser bars settling.
-          var page = Math.max(window.innerHeight, document.documentElement.clientHeight)
-          // A keyboard (or a zoomed page) changes nothing here: the layout is
-          // left exactly as it was, so the toolbar and panel never move while
-          // an answer is typed. Answer boxes sit near the top of the panel,
-          // clear of the keyboard, so nothing needs to follow it.
-          if (page - viewport.height * (viewport.scale || 1) >= 60)
-            return
-          document.documentElement.style.setProperty("--webwigo-bottom-inset", "0px")
-          document.documentElement.style.setProperty("--webwigo-visible-height", window.innerHeight + "px")
-        }
-        viewport.addEventListener("resize", updateVisibleArea)
-        // iOS does not always report the keyboard closing, so measure again.
-        document.addEventListener("focusout", function() {
-          setTimeout(updateVisibleArea, 100)
-          setTimeout(updateVisibleArea, 500)
-          // An iPhone can leave the page a little way down after its keyboard
-          // closes, which showed the next question lower than it belongs.
-          // The page itself never scrolls, so its resting place is the top.
-          setTimeout(function() {
-            if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) && (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop)) {
-              window.scrollTo(0, 0)
-              document.body.scrollTop = 0
-            }
-          }, 120)
-        })
+        window.WherigoPlayerUI.watchKeyboard(viewport)
         // Add ?kbdebug to the address to see what the phone reports while the
         // keyboard opens. It shows numbers only and changes nothing.
         if (/[?&]kbdebug\b/.test(location.search)) {
@@ -181,7 +153,6 @@ define([
           }
           setInterval(report, 100)
         }
-        updateVisibleArea()
       }
       // fullpage plugin event: section leaved = hide/show emulator dialog
       this.listenTo(App, "evt-app-on-section-leave", function(srcidx, dstidx) {
@@ -222,36 +193,13 @@ define([
           _emulvdlg = $("#id-emul").dialog("widget").attr({ id: "emulator-panel", "data-view": "steady" })
 
           var panel = _emulvdlg[0]
-          var lastSheet = null
-          var still = window.matchMedia("(prefers-reduced-motion: reduce)")
+          var moveSheet = window.WherigoPlayerUI.sheetMotion(panel)
           new ResizeObserver(function() {
             var bounds = panel.getBoundingClientRect()
             document.documentElement.style.setProperty("--webwigo-player-sheet-height", bounds.height + "px")
             keepDesktopDialogInView(bounds)
             $(document).trigger("webwigo-sheet-resized")
-            // The phone sheet glides from its old height to the new one. It
-            // is already laid out at the new size, so it starts shifted by
-            // the difference; while it comes down, a block of its own colour
-            // follows underneath so the map does not show through.
-            var sheet = window.webwigoCompactScreen.matches && $(panel).is(":visible") &&
-              document.documentElement.getAttribute("data-mobile-layout") === "sheet"
-            var by = sheet && lastSheet !== null ? Math.round(bounds.height - lastSheet) : 0
-            lastSheet = sheet ? bounds.height : null
-            if (Math.abs(by) < 40 || still.matches || !panel.animate)
-              return
-            panel.getAnimations().forEach(function(animation) {
-              if (animation.id === "sheet-glide")
-                animation.cancel()
-            })
-            var from = { transform: "translateY(" + by + "px)" }
-            if (by < 0)
-              from.boxShadow = "0 " + -by + "px 0 0 " + getComputedStyle(panel).backgroundColor
-            var timing = { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" }
-            panel.animate([from, { transform: "translateY(0)" }], timing).id = "sheet-glide"
-            // The tabs along the bottom edge stay where they are meanwhile.
-            var tabs = panel.querySelector(".mobile-category-bar")
-            if (tabs && tabs.offsetHeight)
-              tabs.animate([{ transform: "translateY(" + -by + "px)" }, { transform: "translateY(0)" }], timing)
+            moveSheet(bounds)
           }).observe(panel, { box: "border-box" })
 
           var panelButton = $('<button type="button" class="mobile-player-toggle" aria-controls="id-emul" aria-expanded="true">Expand</button>')
@@ -284,7 +232,7 @@ define([
               mapButton.trigger("focus")
           })
           setupMobileSheet(_emulvdlg, panelButton)
-          setupScrollCue(_emulvdlg)
+          setupScrollCue()
           fitEmulator()
           mEMU.Create("#id-emul")
         }

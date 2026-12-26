@@ -108,7 +108,7 @@ define([
       const point = map.mouseEventToContainerPoint(event)
       if (previous && event.timeStamp - previous.time <= 350 && point.distanceTo(previous.point) <= 28) {
         reset()
-        if (map.getZoom() < map.getMaxZoom()) map.setZoomAround(point, map.getZoom() + 1)
+        if (map.getZoom() < map.getMaxZoom()) { map.viewport?.pause(); map.setZoomAround(point, map.getZoom() + 1) }
       } else {
         previous = {time:event.timeStamp, point}
       }
@@ -189,37 +189,9 @@ define([
     map.on("zoomend zoomlevelschange layeradd layerremove", syncZoomButtons)
     syncZoomButtons()
     const locate = mapAction("Center on my location",'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2 L12 5 M12 19 L12 22 M2 12 L5 12 M19 12 L22 12"/></svg>', () => {
-      if (Number.isFinite(gps.getPlayerLocation().accuracy)) map.closePopup().setView(player.getLatLng(),16)
+      if (Number.isFinite(gps.getPlayerLocation().accuracy)) map.viewport.locate()
     })
     locate.classList.add("map-locate")
-    // On desktop the player panel floats over the map; keep the map buttons
-    // just left of it whenever it would cover them.
-    function keepClearOfPanel() {
-      controls.style.right = ""
-      const panel = document.querySelector(".emulator-dialog")
-      if (!panel || !panel.offsetWidth || window.matchMedia("(max-width: 700px)").matches) return
-      const frame = map.getContainer().getBoundingClientRect()
-      const rect = panel.getBoundingClientRect()
-      const own = controls.getBoundingClientRect()
-      if (rect.width >= frame.width - 4) return
-      const covers = rect.left < own.right && rect.right > own.left && rect.top < own.bottom && rect.bottom > own.top
-      if (covers) controls.style.right = Math.max(12, frame.right - rect.left + 12) + "px"
-    }
-    let watchedPanel = null
-    const panelWatch = new MutationObserver(keepClearOfPanel)
-    const panelSize = new ResizeObserver(keepClearOfPanel)
-    function watchPanel() {
-      const panel = document.querySelector(".emulator-dialog")
-      if (panel && panel !== watchedPanel) {
-        watchedPanel = panel
-        panelWatch.observe(panel, { attributes: true, attributeFilter: ["style", "class", "hidden"] })
-        panelSize.observe(panel)
-      }
-      keepClearOfPanel()
-    }
-    new MutationObserver(watchPanel).observe(document.body, { childList: true })
-    window.addEventListener("resize", keepClearOfPanel)
-    watchPanel()
 
     L.control.scale({
       position: "bottomleft",
@@ -230,10 +202,24 @@ define([
       title: "Your location", interactive: true, keyboard: false, zIndexOffset: 1000, opacity: 0,
       icon: L.divIcon({className: "adventure-location", iconSize: [18,18], iconAnchor: [9,9]})
     }).addTo(map)
+    map.viewport = window.attachMapViewport(L, map, player, {
+      initial: "player",
+      ready: () => Number.isFinite(gps.getPlayerLocation().accuracy),
+      target: () => markers.get(selected)?.getLatLng(),
+      bounds() {
+        const b = L.latLngBounds([])
+        for (const [id,pin] of markers) if (map.hasLayer(pin)) {
+          if (zones[id] && map.hasLayer(zones[id])) b.extend(zones[id].getBounds())
+          else b.extend(pin.getLatLng())
+        }
+        return b
+      }
+    })
     accuracyRing = L.circle(loc, {interactive: false, stroke: false, fillColor: mapBlue, fillOpacity: .16})
     function drawFix() {
       const fix = gps.getPlayerLocation()
       const valid = Number.isFinite(fix.accuracy)
+      map.viewport.refresh()
       player.setOpacity(valid ? 1 : 0)
       if (valid) accuracyRing.setLatLng(fix).setRadius(fix.accuracy).addTo(map).bringToBack()
       else accuracyRing.remove()
@@ -362,6 +348,7 @@ define([
   function select(id) {
     const previous = selected
     selected = id
+    map.viewport.selected(null)
     paint(previous)
     paint(selected)
     updateCard()
@@ -370,12 +357,13 @@ define([
     if (id == null) return
     finishTip()
     compass.requestHeading()
-    map.panInside(markers.get(id).getLatLng(), {paddingTopLeft:[110,150], paddingBottomRight:[110,(document.querySelector(".mobile-category-bar")?.offsetHeight || 0) + 40]})
+    map.viewport.choose("pair")
   }
 
   // Tapping a pin or a zone picks it and opens its page in one go.
   function pick(id, event) {
     if (event?.originalEvent) L.DomEvent.stopPropagation(event.originalEvent)
+    if (window.skinTrails.style(markers.get(id)?.options.title || "")) map.viewport.selected(markers.get(id))
     if (window.orbitGuard.select(markers.get(id)?.options.title)) return
     if (window.roundup.select(markers.get(id)?.options.title)) return
     select(id)
@@ -395,6 +383,7 @@ define([
     paint(id)
     marker.getElement().setAttribute("aria-label",name)
     marker.getElement().title = name
+    map.viewport.refresh()
     window.skinTrails.refresh()
     if (selected === id) drawTarget()
   }
@@ -403,6 +392,7 @@ define([
     if (selected === id) select(null)
     markers.get(id)?.remove()
     markers.delete(id)
+    map.viewport.refresh()
     refreshSkinPins?.()
     window.skinTrails.refresh()
   }
@@ -437,6 +427,7 @@ define([
 
       // mMAP.Setup(location) event
       this.listenTo(mMAP, "evt-map-start", function(loc) {
+        map.viewport.start()
         // Closer in under GPS override, so the faked spot and the starting zone read as separate places.
         map.setView(loc, gps.isOverride() ? 18 : 16, { animate: false })
       })
@@ -460,6 +451,7 @@ define([
       })
 
       this.listenTo(mMAP, "evt-map-reset", function() {
+        map.viewport.reset()
         fleetMap.reset()
         select(null)
         insideBefore = null

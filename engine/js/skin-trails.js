@@ -15,12 +15,13 @@ window.skinTrails=(()=>{
  }
  function reset(){
   if(!map)return;
+  map.viewport?.field('trail',null);
   previous=null;
   for(const foot of trail)foot.remove();
   trail=[];fitted=false;readout.hidden=true;settings.hidden=true;
   if(priorMax!==undefined){map.setMaxZoom(priorMax);priorMax=undefined}
   if(priorZoom!==undefined){
-   map.setView(player.getLatLng(),priorZoom,{animate:false});
+   if(map.viewport?.mode!=='free')map.setZoom(priorZoom,{animate:false});
    priorZoom=undefined;
   }
   map.getContainer().removeAttribute('data-tracking');
@@ -35,6 +36,7 @@ window.skinTrails=(()=>{
    art.acorn=trailThemes.acorn.icon(false);
   }
  }
+ function prefer(value){map?.viewport?.prefer(value)}
  function update(tile,item,openDetail){
   const next=['bear','pursuit','roundup','orbit'].includes(tile?.icon)?tile.icon:null;
   if(!next&&!kind)return;
@@ -77,19 +79,17 @@ window.skinTrails=(()=>{
   container.dataset.tracking=kind;
   if(!fitted&&here&&map.getSize().x&&map.getSize().y){
    priorZoom=map.getZoom();
-   const bounds=L.latLngBounds([here,...points]);
-   if(kind==='pursuit')bounds.extend(here.toBounds(72));
-   if(kind==='orbit'){
+   if(kind==='orbit'||kind==='roundup'){
     priorMax=map.getMaxZoom();
     map.setMaxZoom(20);
-    bounds.extend(here.toBounds(76));
-    map.fitBounds(bounds,{paddingTopLeft:[24,Math.min(210,Math.max(52,map.getSize().y-370))],paddingBottomRight:[32,map.getSize().y<585?180:120],maxZoom:20,animate:false});
-   }else if(kind==='roundup'){
-    priorMax=map.getMaxZoom();
-    map.setMaxZoom(20);
-    bounds.extend(here.toBounds(62));
-    map.fitBounds(bounds,{paddingTopLeft:[30,90],paddingBottomRight:[52,Math.min(280,map.getSize().y*.39)],maxZoom:20,animate:false});
-   }else map.fitBounds(bounds,{paddingTopLeft:[42,114],paddingBottomRight:[88,Math.min(230,map.getSize().y*.31)],maxZoom:18,animate:false});
+   }
+   map.viewport.field('trail',()=>{
+    const position=player.getLatLng(),bounds=L.latLngBounds([position]);
+    for(const pin of markers.values())if(style(pin.options.title)&&map.hasLayer(pin))bounds.extend(pin.getLatLng());
+    const size={pursuit:72,orbit:76,roundup:62}[kind];
+    if(size)bounds.extend(position.toBounds(size));
+    return bounds;
+   },kind==='orbit'||kind==='roundup'?20:18);
    fitted=true;
   }
   if(kind==='roundup'){
@@ -147,5 +147,5 @@ window.skinTrails=(()=>{
    desc.textContent='Start in a clear field with 25 m on all sides. Walk within 8 m of an acorn to score. Gold is worth double. Reach 100 points in 150 seconds. Skip unsafe spots.';
   }
  }
- return {attach,update,refresh,style,icon,card};
+ return {prefer,attach,update,refresh,style,icon,card};
 })();

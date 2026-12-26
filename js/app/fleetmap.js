@@ -50,6 +50,10 @@ define(["leaflet"], function(L) {
     function fit(){
       if(!field?.center||!enabled||!layer)return;
       beforeFit();
+      if(map.viewport){
+        map.viewport.field("fleet",()=>layer?.overlay.getBounds(),20,true);
+        return;
+      }
       const frame=map.getContainer().getBoundingClientRect();
       const panel=doc.getElementById("emulator-panel").getBoundingClientRect();
       const sheet=panel.width>=frame.width-4;
@@ -74,7 +78,7 @@ define(["leaflet"], function(L) {
       help();
       field?.polygon.getElement()?.classList.toggle("fleet-boundary",enabled&&!!layer);
       if(!layer)return;
-      if(!enabled){layer.overlay.remove();return;}
+      if(!enabled){map.viewport?.field("fleet",null);layer.overlay.remove();return;}
       layer.overlay.addTo(map);
       // Allow the player's opening animation and first sheet resize to settle.
       fitTimer=setTimeout(fit,420);
@@ -127,6 +131,7 @@ define(["leaflet"], function(L) {
       refresh();
     }
     function reset(){
+      map.viewport?.field("fleet",null);
       clearTimeout(fitTimer);
       sizing.disconnect();
       root.style.removeProperty("--fleet-ring");

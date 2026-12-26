@@ -14,6 +14,8 @@ function message(page) {
   return page.locator("#id-messagebox")
 }
 
+const engineSession = /\/engine\/js\/foundation-session\.mjs(?:\?.*)?$/
+
 test.beforeEach(async ({ page, baseURL }) => {
   await page.route("**/*", route => {
     const url = route.request().url()
@@ -104,22 +106,28 @@ test("startup and input keep their screens visible until Lua responds", async ({
     "function cart:OnStart() Wherigo.GetInput(input) end\nreturn cart"))
   await page.evaluate(() => {
     const post = Worker.prototype.postMessage
-    Worker.prototype.postMessage = function(message) {
-      if (message.type === "exec" && /^JS2LUA_(StartCartridge|GetInput)\(/.test(message.data)) {
+    let pendingAction
+    Worker.prototype.postMessage = function(message, ...rest) {
+      const action = message.args?.[0]
+      if (action === "start" || action === "answer") pendingAction = action
+      // The action has run, but the next prompt only arrives with its catalog.
+      if (action === "catalog" && pendingAction) {
+        window.heldAction = pendingAction
+        pendingAction = undefined
         window.resumeCartridge = () => {
-          window.resumeCartridge = undefined
-          post.call(this, message)
+          delete window.heldAction
+          post.call(this, message, ...rest)
         }
         return
       }
-      post.call(this, message)
+      return post.call(this, message, ...rest)
     }
   })
-  const waiting = () => page.waitForFunction(() => typeof window.resumeCartridge === "function")
+  const waiting = action => page.waitForFunction(name => window.heldAction === name, action)
   const resume = () => page.evaluate(() => window.resumeCartridge())
   const categories = page.getByRole("navigation", { name: "Cartridge categories" })
   await page.getByRole("button", { name: "Play", exact: true }).click()
-  await waiting()
+  await waiting("start")
   await expect(page.getByRole("button", { name: "Loading" })).toBeVisible()
   await expect(categories).toBeHidden()
   await resume()
@@ -128,8 +136,9 @@ test("startup and input keep their screens visible until Lua responds", async ({
   await expect(categories).toBeHidden()
   await input.fill('I said "hello"')
   await page.locator("#id-getinput-submit").click()
-  await waiting()
+  await waiting("answer")
   await expect(input).toBeVisible()
+  await expect(input).toHaveValue('I said "hello"')
   await expect(categories).toBeHidden()
   await resume()
   await expect(page.getByRole("button", { name: "Fish & chips" })).toBeFocused()
@@ -158,39 +167,37 @@ test("a restarted countdown waits for its new deadline", async ({ page }) => {
 })
 
 test("Play can recover from an engine download failure", async ({ page }) => {
-  const engine = "**/lua/Wherigo.Engine.luac"
-  await page.route(engine, route => route.fulfill({ status: 503 }))
+  // Fail the runtime inside the worker, after the session module has loaded.
+  await page.route("**/engine/_framework/dotnet.js", route => route.fulfill({ status: 503 }), { times: 1 })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   const play = page.getByRole("button", { name: "Play", exact: true })
   await play.click()
-  await expect(page.locator("#id-emul")).toContainText("Could not load Wherigo.Engine.luac")
-  await page.unroute(engine)
+  await expect(page.locator("#id-emul")).toContainText("Could not load Wherigo Engine. Try Play again.")
+  await expect.poll(() => page.workers().length).toBe(0)
   await page.locator("#id-lua-notice-ok").click()
   await play.click()
   await expect(message(page)).toContainText("Choose a test")
+  expect(page.workers()).toHaveLength(1)
 })
 
-test("Lua downloads once a cartridge is chosen, Play waits for it, and a failed download is retried", async ({ page }) => {
-  const vm = "**/js/lib/lua.vm.js"
+test("Play waits for the first Engine import, retries a failure and reuses the successful import", async ({ page }) => {
   const requests = []
   page.on("request", request => {
-    if (request.url().endsWith("/js/lib/lua.vm.js"))
+    if (engineSession.test(request.url()))
       requests.push(request.url())
   })
   const earlier = await page.evaluate(() => performance.getEntriesByType("resource")
-    .filter(entry => entry.name.endsWith("/js/lib/lua.vm.js")).length)
+    .filter(entry => new URL(entry.name).pathname.startsWith("/engine/")).length)
   expect(earlier).toBe(0)
 
-  // The engine starts downloading while the player picks a cartridge, so
-  // Play does not have to wait for all of it.
   let failDownload
   const pending = new Promise(resolve => { failDownload = resolve })
-  await page.route(vm, async route => {
+  await page.route(engineSession, async route => {
     await pending
     await route.fulfill({ status: 503 })
   }, { times: 1 })
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
-  expect(requests).toHaveLength(1)
+  expect(requests).toHaveLength(0)
   const splashButton = page.locator("#id-splashscreen-play")
   try {
     await splashButton.click()
@@ -200,13 +207,14 @@ test("Lua downloads once a cartridge is chosen, Play waits for it, and a failed 
   } finally {
     failDownload()
   }
-  await expect(page.locator("#id-emul")).toContainText("Could not load lua.vm.js")
+  await expect(page.locator("#id-emul")).toContainText("Could not load Wherigo Engine. Try Play again.")
   await page.locator("#id-lua-notice-ok").click()
   await expect(splashButton).toHaveAccessibleName("Play")
   await expect(splashButton.locator(".fa-play")).toBeVisible()
   await splashButton.click()
   await expect(message(page)).toContainText("Choose a test")
   expect(requests).toHaveLength(2)
+  expect(new URL(requests[1]).searchParams.get("retry")).toBe("1")
 
   await page.getByRole("button", { name: "Stop cartridge" }).click()
   await splashButton.click()
@@ -463,18 +471,25 @@ test("the Stop button recovers from a cartridge stuck during startup", async ({ 
     'local cart = Wherigo.ZCartridge()',
     'cart.Name = "Slow fixture"',
     'function cart:OnStart()',
-    '  print("Starting fixture loop")',
     '  while true do end',
     'end',
     'return cart',
   ].join("\n"))
   await load(page, "slow.lua", source)
-  const loopEntered = page.waitForEvent("console", {
-    predicate: entry => entry.text().includes("Starting fixture loop"),
-  })
+  // Lua prints are returned with the result, which never arrives for this loop.
+  // Observe Start reaching the worker before its message handler blocks.
+  await page.route("**/engine/js/foundation-worker.mjs", async route => {
+    const response = await route.fetch()
+    const observe = 'self.addEventListener("message", ({data}) => { if (data.args[0] === "start") console.log("Starting fixture loop") })'
+    await route.fulfill({ response, body: observe + "\n" + await response.text() })
+  }, { times: 1 })
+  const loopEntered = page.waitForEvent("console", entry => entry.text() === "Starting fixture loop")
   await page.locator("#id-splashscreen-play").click()
   await loopEntered
+  const closed = page.workers()[0].waitForEvent("close")
   await page.getByRole("button", { name: "Stop cartridge" }).click()
+  await closed
+  await expect(page.locator("#id-splashscreen-play")).toBeEnabled()
   await load(page, "gameplay.lua", fixture("gameplay.lua"))
   await page.locator("#id-splashscreen-play").click()
   await expect(message(page)).toContainText("Choose a test")
@@ -840,10 +855,6 @@ test("the map starts at world zoom and the location and cartridge controls work"
 
 for (const attribute of ["Active", "Visible"]) {
   test(`Locations follows a zone ${attribute} change while the GPS pin is stationary`, async ({ page }) => {
-    let zoneEvaluations = 0
-    page.on("console", entry => {
-      if (entry.text() === "Evaluating zone geometry") zoneEvaluations++
-    })
     await page.setViewportSize({ width: 390, height: 760 })
     const firstZone = fixture("gameplay.lua").toString().split("local task =")[0]
     const source = Buffer.from(firstZone + [
@@ -880,15 +891,21 @@ for (const attribute of ["Active", "Visible"]) {
       'return cart',
     ].join("\n"))
     await load(page, "stationary-gps.lua", source)
-    await page.evaluate(() => {
+    await page.evaluate(() => new Promise(resolve => {
       const postMessage = Worker.prototype.postMessage
-      window.simulatedGpsRefreshes = 0
+      window.gpsAccuracy = []
       Worker.prototype.postMessage = function(message, ...args) {
-        if (message.type === "exec" && message.data.startsWith("JS2LUA_RefreshLocation("))
-          window.simulatedGpsRefreshes++
+        if (message.args?.[0] === "gps") window.gpsAccuracy.push(message.args[4])
         return postMessage.call(this, message, ...args)
       }
-    })
+      require(["lib/m_engine"], engine => {
+        window.zoneEvaluations = 0
+        engine.on("log", text => {
+          if (text === "Evaluating zone geometry") window.zoneEvaluations++
+        })
+        resolve()
+      })
+    }))
     await page.getByRole("button", { name: "Play", exact: true }).click()
     const playerLocation = () => page.evaluate(() => new Promise(resolve => {
       require(["lib/m_gps"], gps => resolve(gps.getPlayerLocation()))
@@ -905,18 +922,20 @@ for (const attribute of ["Active", "Visible"]) {
 
     // Change the next zone after the simulated GPS accuracy has settled.
     await expect(message(page)).toContainText("Continue route", { timeout: 9000 })
-    const beforeTransition = zoneEvaluations
+    const fixes = () => page.evaluate(() => window.gpsAccuracy)
+    const evaluations = () => page.evaluate(() => window.zoneEvaluations)
+    const settled = await fixes()
+    expect(settled).toEqual([32, 16, 8, 4, 2])
+    const beforeTransition = await evaluations()
+    expect(beforeTransition).toBeGreaterThan(0)
     await message(page).getByRole("button", { name: "Ok" }).click()
     await expect(list).toContainText("Next zone")
     await expect(list).not.toContainText("Test zone")
     await expect(list).not.toContainText("Nearby only")
     expect(await playerLocation()).toEqual(start)
-    await page.evaluate(() => new Promise((resolve, reject) => {
-      require(["lib/m_lua"], lua => lua.Exec("return").then(resolve, reject))
-    }))
-    if (attribute === "Visible") expect(zoneEvaluations).toBe(beforeTransition)
-    else expect(zoneEvaluations).toBeGreaterThan(beforeTransition)
-    expect(await page.evaluate(() => window.simulatedGpsRefreshes)).toBe(4)
+    if (attribute === "Visible") expect(await evaluations()).toBe(beforeTransition)
+    else expect(await evaluations()).toBeGreaterThan(beforeTransition)
+    expect(await fixes()).toEqual(settled)
   })
 }
 
@@ -2274,7 +2293,14 @@ test.describe("motion", () => {
 
   test("screens say which way they arrive, and the phone sheet glides between sizes", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 760 })
-    await load(page, "gameplay.lua", fixture("gameplay.lua"))
+    // The initial inventory arrives in one catalog. Give the player a way to
+    // change the count while the category bar is actually on screen.
+    const source = fixture("gameplay.lua").toString().replace("return cart", [
+      'tool.Commands.Spend = Wherigo.ZCommand{Text = "Spend token", CmdWith = false, Enabled = true}',
+      'function tool:OnSpend() token.Visible = false end',
+      'return cart',
+    ].join("\n"))
+    await load(page, "gameplay.lua", Buffer.from(source))
     // The poster and messages fade in; the screen under a closed message fades in.
     await expect(page.locator("#id-splashscreen")).toHaveAttribute("data-enter", "rise")
     await page.locator("#id-splashscreen-play").click()
@@ -2321,9 +2347,14 @@ test.describe("motion", () => {
     await expect.poll(() => page.evaluate(() => window.glides)).toBeGreaterThan(0)
     // The mark is taken off once the entrance has played.
     await expect(page.locator("#id-listscreen")).not.toHaveAttribute("data-enter", /./)
-    // The fixture hands things over as it plays, and a category's number
-    // pops when it changes.
-    await expect(page.locator(".mobile-tab-count.count-pop").first()).toBeVisible()
+    const count = categories.getByRole("button", { name: "Inventory" }).locator(".mobile-tab-count")
+    await expect(count).toHaveText("2")
+    await page.locator("#id-listscreen").getByRole("button", { name: "Test tool" }).click()
+    await page.getByRole("button", { name: "Spend token" }).click()
+    await expect(count).toHaveText("1")
+    await expect(count).toBeVisible()
+    await expect(count).toHaveClass(/\bcount-pop\b/)
+    await expect(count).toHaveCSS("animation-name", "polish-pop")
   })
 })
 
@@ -2333,24 +2364,28 @@ test("Choose file works while WebWigo is still loading and the file opens once i
   const held = new Promise(resolve => { release = resolve })
   await page.route("**/js/app/app1.js*", async route => { await held; await route.continue() })
   const engine = []
-  page.on("request", request => { if (/lua\.vm\.js/.test(request.url())) engine.push(request.url()) })
+  page.on("request", request => { if (engineSession.test(request.url())) engine.push(request.url()) })
   await page.goto("/")
 
   const status = page.locator("#id-player-status")
-  await expect(status).toContainText("Loading WebWigo")
-  const chooser = page.waitForEvent("filechooser")
-  await page.locator("#id-start-choose").click()
-  // The Lua engine starts downloading while the player looks for the file.
-  await expect.poll(() => engine.length).toBe(1)
-  await (await chooser).setFiles({ name: "gameplay.lua", mimeType: "text/plain", buffer: fixture("gameplay.lua") })
-  await expect(status).toContainText("gameplay.lua opens when it is ready")
+  try {
+    await expect(status).toContainText("Loading WebWigo")
+    const chooser = page.waitForEvent("filechooser")
+    await page.locator("#id-start-choose").click()
+    await (await chooser).setFiles({ name: "gameplay.lua", mimeType: "text/plain", buffer: fixture("gameplay.lua") })
+    await expect(status).toContainText("gameplay.lua opens when it is ready")
+    expect(engine).toHaveLength(0)
+  } finally {
+    release()
+  }
 
-  release()
   await expect(page.locator("#id-splashscreen-play")).toBeVisible()
   await expect(page.locator("#id-start-card")).toBeHidden()
   await expect(status).toBeHidden()
+  expect(engine).toHaveLength(0)
   await page.locator("#id-splashscreen-play").click()
   await expect(page.locator("#id-splashscreen-play")).toBeHidden()
+  await expect(message(page)).toContainText("Choose a test")
   expect(engine).toHaveLength(1)
 })
 

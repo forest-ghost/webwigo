@@ -93,7 +93,7 @@
 
   function focusQuestion(element) {
     const first = element.find("input, button").first()
-    if (first.is("input") && window.webwigoCompactScreen?.matches)
+    if (first.length && window.webwigoCompactScreen?.matches)
       first[0].focus({preventScroll:true})
     else first.trigger("focus")
   }
@@ -154,8 +154,12 @@
       // Safari can pan and resize the visual viewport separately. Follow
       // both for the active question only. Keep the map's layout intact.
       var root = document.documentElement
-      var input = document.getElementById("id-getinput-value")
-      var typing = input && window.webwigoCompactScreen.matches &&
+      // Safari may still be panned when a reply opens the next message.
+      // Keep the header and that message aligned until the viewport settles.
+      var input = document.querySelector("#id-getinput:not([hidden]) #id-getinput-value")
+      var continuing = root.hasAttribute("data-answer-keyboard") &&
+        document.querySelector("#id-emul > :is(#id-getinput, #id-messagebox):not([hidden])")
+      var typing = (input || continuing) && window.webwigoCompactScreen.matches &&
         viewport.height > 0 && Math.abs(viewport.scale - 1) < 0.01 &&
         (page - viewport.height >= 60 || viewport.height <= 440 || viewport.offsetTop > 1)
       if (typing) {
@@ -177,7 +181,8 @@
     // each keyboard resize would move the field as Safari changes height.
     viewport.addEventListener("resize", updateVisibleArea)
     viewport.addEventListener("scroll", function() {
-      if (document.getElementById("id-getinput-value")) updateVisibleArea()
+      if (document.documentElement.hasAttribute("data-answer-keyboard") ||
+          document.getElementById("id-getinput-value")) updateVisibleArea()
     })
     document.addEventListener("focusin", function(event) {
       if (event.target.id === "id-getinput-value") updateVisibleArea()

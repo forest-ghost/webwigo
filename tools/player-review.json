@@ -1,9 +1,9 @@
 {
-  "id": "answer-selection-contrast",
-  "history": "7b85461044ba76236e4effabca04e6b8bc5e7a25ef7fc8c163a3f79b719042e0",
+  "id": "continuous-player-screens",
+  "history": "604229816ac8d7f33b186797e8516728cf27da63d7e31126d63961ce3db6f8c1",
   "pair": {
-    "webwigo": "93a5adefd75ccee2653ac6538b57cba5233bb697674a784abcaf2cfc3576f894",
-    "explorer": "b3e84a85548da165219ee6a0e911f49d7164fea79ac76a4ec8bb9e0febd72635"
+    "webwigo": "5b426633442b9b98a1505f7cca847424e3ba274fdbb6e1c5a1deef135c636330",
+    "explorer": "61de1d7b100f8d0b6723db101764b8c0cbc02286a381ec5357f0a0b63d26daf5"
   },
   "files": {
     ".github/workflows/player-pair.yml": "a8de5e9c588541e4bd8b0785206ec142af4979265ea7f1fb8e0da889b5dd2ae7",
@@ -13,7 +13,7 @@
     "css/looks.css": "df9d12fb789c34d147bd224472648a2b61d5224df5eadf3bf7232d4279dfe7aa",
     "css/mobile.css": "7d6549752b2e2deacda168ff7e8d19efbf682c6caa3e294da3744deff874d3ee",
     "css/phone-home.css": "9cd699e752d57c527e8766f5e63942ddc3d6fe36f455728cf9ab87c932bf05cb",
-    "css/player-prompts.css": "4e77b10c91b52848a8cc7c50c01ee5eb6e91f68660ceb5a2135f36e0daf1597a",
+    "css/player-prompts.css": "43b82d7fb3101411abc4bc7936a77e416df67d03fe2ac13036b425e92ea59fdf",
     "css/polish.css": "b627c047225749f63e45c6c660bcef1bc9c347facfe9337769c63a7c57069563",
     "css/styles.css": "afcb55ebdd42cb1c0543cfa00014d9ebd54d1b4a81bba7f29ac355a1b9a111e4",
     "docs/player-pair.md": "f562f6883ce3fb0a1f253af5759cabc317f6e6d8e1620ef7d9bb9b598d8c7c73",
@@ -57,7 +57,7 @@
     "js/lib/m_fleet.js": "b8ea4d8ecaa8155d6f67f9811d7273af6e34d2d8d3d1e91cf4e9643088af41f5",
     "js/lib/m_gps.js": "07f7578f471bfe9c02e37d6cfee1229a3991ae85a82efede438b753cf858f9cb",
     "js/lib/m_gui.css": "13ef016b21bb19a45cf1008c1e15f2a06e561113be13664f4acc6ad952aa1a08",
-    "js/lib/m_gui.js": "4a221da9780540ab0397769f450522676c4b78d095f0188981c9f19badf9e657",
+    "js/lib/m_gui.js": "49676115bbfb1ac034f6ef1fe7068968c07d85bdfde0b6dad853c15eeba3cf85",
     "js/lib/m_gwc.js": "d3e01b6af3102b5e9c7a0862de52685f3cea7e5b1497ce8b977bdcf2ff6b884a",
     "js/lib/m_gwx.js": "60dd4dff5eae74e690f3e6016a6a1222cdf7f903b587596a7efa25dd4b438a9a",
     "js/lib/m_gwz.js": "508fbaaa773e90ddad340ccbc7f063f93302b3648f02ef012de7289caa3dc634",
@@ -67,7 +67,7 @@
     "js/lib/m_map.js": "2ea7803a96427a520301040390cd0bf03070ee8c8eab93786dcfcc8937f5fc65",
     "js/lib/m_progress.js": "e38c67e675d6142b211cc909f7cca6d48c9d2f1b1b622e4e28fcf7add4d60ed8",
     "js/lib/m_rdr.js": "8b90b4b00152b0a0835bd8d91e7b6af88f4d671acf19bb07924097b10c668fdd",
-    "js/lib/m_scr.js": "7a536e4efec57a0cd94d1dc9eba9bd94fee36f6916de216228ea22d09c55816d",
+    "js/lib/m_scr.js": "586bd876611ab9f6b046172c68480587f45a697943207ab66a8f90c5a597e4e4",
     "js/lib/m_src.js": "e3dd1bcaa56f6fc785e737445acd30a51d7656a68648aae357bed48513ae6007",
     "js/lib/m_text.js": "70a7c768f3203e3d7b56f008c07ace9dc8485a1dacf89b30f2317fdde27c4763",
     "js/lib/m_tpl.js": "f968a62a5ed6888ee681a68fb22214b10dcaa770fc0fbd74375d7c9a53530c70",
@@ -86,12 +86,12 @@
     "js/lib/tpl/routxs.html": "5607696ace69d4b9f93d4d9a5e502d7351fcd0fb43e997ce3435d8377dffa0ad",
     "js/lib/tpl/splash.html": "8fa84ff66c987a1d926aae6ad2b669b17c911557fcc36ad152d1b77209b5e6e2",
     "js/map-viewport.js": "5c36ec705a32024a25dc6d0b0f018b3ccf86af7995f50a9ddb19b9f307775f83",
-    "js/player-ui.js": "1079a658efdb97b9a97ffec29884b1e95734ea00eb979f7288eb3e41cd5c176c",
+    "js/player-ui.js": "b55ad5c08e784a601557382d720ef03c72998a0353e617ca64a07ec0c1b7bd13",
     "js/startup.js": "3a9c0138d303c2bca00834f77173fff41231f3aab42b04ed724712dec88ead1c",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "ebfe9935e4d24529da18e9d6b69da68b5d198c3a1b75593a43e98b2b5cd03e85",
-    "tools/player-fixes.json": "6721ffb2b58450b7cfe44cbf45303b556b40d7f57c9c1a1b6052e166ae37078a",
+    "tools/player-fixes.json": "30a67528af48b24b1a2c90cae7acd5af8d9787d59f1cefa7d3556654a2eb455e",
     "tools/player-pair.cjs": "4d641f693b575373fcf512503bb9801cf7797c5bff251d0d53cc37a19ffc2806",
-    "tools/player-tests.cjs": "db74303bd2b57b4f086630097b910360fa771c82c54003bceca66be581abba81"
+    "tools/player-tests.cjs": "cfa4f5b1960dd715a09b67ec408dd6ed017b4f36674151520a92395c36151ab0"
   }
 }

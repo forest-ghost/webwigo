@@ -63,46 +63,50 @@ define([
     return obj.level
   }
 
-  // A screen with a picture waits for it (up to a second) before it is
-  // shown, so its text does not flash higher up and then jump down. The
-  // screen it replaces stays in view meanwhile, and later operations wait
-  // their turn. Clear() drops a screen that is still waiting.
+  // One action can remove a detail, switch lists and open a question.
+  // Keep the old screen until the new pictures are ready, then change the
+  // stack in order and present only its final top. Never wait for a tap.
   var PREPARE_LIMIT = 1000
-  var _generation = 0
-  var _qexec_running = false
-  function qexec() {
-    if (_queue.length > 0) {
-      _qexec_running = true
-      _.delay(function() {
-        var op = _queue.shift()
-        if (!op)
-          return qexec()
-        var obj = op.f === qshow && typeof op.p !== "number" ? op.p : null
-        if (!obj || !obj.prepare) {
-          op.f(op.p)
-          return qexec()
+  var pending = null
+  function schedule() {
+    if (pending || !_queue.length) return
+    var batch = pending = {}
+    batch.timer = setTimeout(function() {
+      if (pending !== batch) return
+      var jobs = _queue.splice(0)
+      function commit() {
+        if (pending !== batch) return
+        clearTimeout(batch.timer)
+        var changed = false
+        var focused = document.activeElement
+        var ownedFocus = $(_scrdiv)[0].contains(focused)
+        try {
+          jobs.forEach(function(job) {
+            if (pending === batch && job.f(job.p)) changed = true
+          })
+          if (!changed || pending !== batch) return
+          refresh()
+          if (ownedFocus && !focused.isConnected && document.activeElement === document.body)
+            $(_scrdiv).find("button:visible:enabled").first().trigger("focus")
+        } finally {
+          if (pending === batch) pending = null
+          schedule()
         }
-        var generation = _generation
-        var done = false
-        function go() {
-          if (done) return
-          done = true
-          if (generation === _generation)
-            op.f(op.p)
-          qexec()
-        }
-        setTimeout(go, PREPARE_LIMIT)
-        Promise.resolve().then(obj.prepare).then(go, go)
-      }, 0)
-    } else {
-      _qexec_running = false
-    }
+      }
+      var pictures = jobs.filter(function(job) {
+        return job.f === qshow && job.p && job.p.prepare
+      })
+      if (!pictures.length) return commit()
+      batch.timer = setTimeout(commit, PREPARE_LIMIT)
+      Promise.allSettled(pictures.map(function(job) {
+        return Promise.resolve().then(job.p.prepare)
+      })).then(commit)
+    }, 0)
   }
 
   function queue(job) {
     _queue.push(job)
-    if (! _qexec_running)
-      qexec()
+    schedule()
   }
 
   // How the screen that has just come into view arrived, for css/polish.css
@@ -146,7 +150,7 @@ define([
       var obj = get(i)
       if (obj != null) {
         // 0:popup -> 1:detailscreen -> 2:list screen -> 3:mainscreen (always if fl_show=false)
-        if (! fl_show || (! fl_show && i == _this.LEVEL_1ST)) {
+        if (!fl_show) {
           fl_show = true
           if (obj.update != null)
             obj.update()
@@ -179,7 +183,7 @@ define([
       $(_scrdiv).append(gobj(obj))
       if (obj.onshow != null)
         obj.onshow()
-      refresh()
+      return true
     }
   }
 
@@ -187,12 +191,9 @@ define([
     if (typeof obj == "number")
       obj = get(obj)
     if (obj && get(level(obj)) === obj) {
-      var ownedFocus = gobj(obj)[0].contains(document.activeElement)
       gobj(obj).remove()
       set(level(obj), null)
-      refresh()
-      if (ownedFocus && document.activeElement === document.body)
-        $(_scrdiv).find("button:visible:enabled").first().trigger("focus")
+      return true
     }
   }
 
@@ -217,26 +218,15 @@ define([
   }
 
   _this.Clear = function(level) {
-    function clear(level) {
-      var obj = get(level)
-      if (obj != null) {
-        gobj(obj).remove()
-        set(level, null)
-        return true
-      }
-      return false
-    }
-    var r = false
-    if (level) {
-      r = clear(level)
-    } else {
-      _queue.length = 0
-      _generation++
-      for(var i = 0 ; i < NLEVELS ; i++)
-        r = r | clear(i)
-    }
-    if (r)
-      refresh()
+    // A navigation clear belongs with its following Show. A full reset
+    // (Stop or a different cartridge) cancels even an in-flight preload.
+    if (level != null) return _this.Hide(level)
+    _queue.length = 0
+    if (pending) clearTimeout(pending.timer)
+    pending = null
+    for(var i = 0 ; i < NLEVELS ; i++) qhide(i)
+    _shownLevel = null
+    _entered = { level: null, kind: null, at: 0 }
   }
 
   return _this

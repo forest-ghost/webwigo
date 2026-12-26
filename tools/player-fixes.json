@@ -117,5 +117,12 @@
     "webwigo": "fixed - use a readable white on blue selection except in forced colors mode",
     "explorer": "fixed - use the same selection colors for typed replies",
     "test": "Select a name in dark mode, check the foreground and background in Chromium, then retry and submit."
+  },
+  {
+    "id": "continuous-player-screens",
+    "change": "Present consecutive player screens without flashing the map or an intermediate list.",
+    "webwigo": "fixed - commit related screen changes together and keep the phone background and focus steady through consecutive prompts",
+    "explorer": "fixed - share the transitions and retain the poster until the first requested screen is queued",
+    "test": "Sample the poster, message, choice, answer and confirmation. Simulate keyboard dismissal, a delayed picture, returning to a list and a reset during preload."
   }
 ]

@@ -33,13 +33,13 @@
     & > .wig-scroll-track { transform: none; }
     & > .wig-spacer:has(> #id-getinput-back) { flex: none; }
   }
-  /* The locked question covers the map. Never expose a strip of map tiles
-     or GPS controls while Safari is moving the page to focus the answer. */
-  body:has(#emulator-panel:not(.mobile-player-hidden) #id-getinput:not([hidden]) .wig-input-actions) #id-emap {
+  /* Keep a continuous background through a whole series of prompts,
+     including the frames while the phone keyboard is closing. */
+  body:has(#emulator-panel:not(.mobile-player-hidden) #id-emul > :is(#id-splashscreen, #id-getinput, #id-messagebox):not([hidden])) #id-emap {
     visibility: hidden;
     pointer-events: none;
   }
-  :root[data-answer-keyboard] body:has(#id-getinput:not([hidden]) .wig-input-actions) {
+  :root[data-answer-keyboard] body:has(#id-emul > :is(#id-getinput, #id-messagebox):not([hidden])) {
     & #header { top: var(--answer-top); }
     & #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden) {
       top: calc(var(--answer-top) + var(--webwigo-toolbar-height)) !important;

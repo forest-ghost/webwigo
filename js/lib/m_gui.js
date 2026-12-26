@@ -268,7 +268,7 @@ define([
         }
       },
       onvisible: function() {
-        gobj.object.find("button").first().trigger("focus")
+        window.WherigoPlayerUI.focusQuestion(gobj.object)
       }
     }
     mSCR.Show(gobj)

@@ -69,6 +69,47 @@ async function serve(dir) {
   return server
 }
 
+// Exercise the actual stack with a slow destination. A hide and a show in
+// the same turn must not reveal or focus the underlying list in between.
+async function checkScreenChanges(page) {
+  const changes=await page.evaluate(async()=>{
+    const screens=window.require("lib/m_scr")
+    const shown=[]
+    const draw=(name,level,prepare)=>({
+      object:window.$("<div>").text(name),level,prepare,onvisible(){shown.push(name)}
+    })
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+    const list=draw("list",screens.LEVEL_2ND)
+    const detail=draw("detail",screens.LEVEL_3RD)
+    const popup=draw("question",screens.LEVEL_TOP)
+    screens.Show(list)
+    screens.Show(detail)
+    screens.Show(popup)
+    for(let i=0;!shown.includes("question") && i<40;i++)await frame()
+    const first=shown.slice()
+    shown.length=0
+    let release
+    const ready=new Promise(resolve=>release=resolve)
+    const next=draw("message",screens.LEVEL_TOP,()=>ready)
+    screens.Hide(popup)
+    screens.Clear(screens.LEVEL_3RD)
+    screens.Show(next)
+    await frame();await frame();await frame()
+    const held=popup.object.is(":visible")
+    release()
+    for(let i=0;!shown.includes("message") && i<40;i++)await frame()
+    screens.Hide(next)
+    for(let i=0;!list.object.is(":visible") && i<40;i++)await frame()
+    const late=draw("discarded",screens.LEVEL_TOP,()=>new Promise(resolve=>setTimeout(resolve,80)))
+    screens.Show(late)
+    await frame()
+    screens.Clear()
+    await new Promise(resolve=>setTimeout(resolve,120))
+    return {first,held,shown,discarded:late.object[0].isConnected}
+  })
+  assert.deepEqual(changes,{first:["question"],held:true,shown:["message","list"],discarded:false})
+}
+
 async function run(engine,url) {
   const browser=await engine.launch()
   try {
@@ -118,7 +159,15 @@ async function run(engine,url) {
           } else done(...args)
         })
       }
+      window.gaps=[]
       function sample(){
+        const current=document.querySelector("#id-emul > :is(#id-splashscreen,#id-messagebox,#id-getinput):not([hidden])")
+        // The file picker can return before the poster is mounted. The
+        // welcome screen is still up at that point, with no game underneath.
+        const welcome=document.querySelector("#id-start:not([hidden])")
+        if (!current && !welcome?.offsetWidth) window.gaps.push("missing screen")
+        if (current && getComputedStyle(document.getElementById("id-emap")).visibility!=="hidden")
+          window.gaps.push(current.id)
         for(const img of document.querySelectorAll("#id-messagebox-img,#id-getinput-img")){
           if(!img.closest('[hidden]') && img.parentElement.getBoundingClientRect().width){
             const {x,y,width,height}=img.getBoundingClientRect()
@@ -211,8 +260,15 @@ async function run(engine,url) {
     assert.equal(await page.evaluate(()=>document.getElementById("id-emul").scrollTop),0)
     assert.equal(await field.inputValue(),"Pine")
     await page.locator("#id-getinput-submit").tap()
-    await keyboard(696,0)
     await page.locator("#id-messagebox").filter({hasText:"Hello Pine"}).waitFor()
+    // The confirmation can arrive before Safari has finished lowering the keyboard.
+    for(const [h,y] of [[310,72],[440,42],[640,10],[696,0]]){
+      await keyboard(h,y)
+      const edge=await page.evaluate(()=>["#header","#emulator-panel"].map(sel=>
+        Math.round(document.querySelector(sel).getBoundingClientRect().top-visualViewport.offsetTop)))
+      assert.deepEqual(edge,[0,start[1][1]],"confirmation stays aligned while the keyboard dismisses")
+    }
+    assert.deepEqual(await page.evaluate(()=>Array.from(new Set(window.gaps))),[],"no map or intermediate screen during chained prompts")
     const stale=await page.evaluate(()=>{
       window.stopSampling=true
       const media=window.require("lib/m_wig"),tpl=window.require("lib/m_tpl")
@@ -278,6 +334,7 @@ async function run(engine,url) {
     await page.locator("#id-messagebox").waitFor({state:"hidden"})
     assert.ok(await page.locator("#id-emap").isVisible())
     assert.ok(await page.evaluate(()=>window.require("lib/m_emu").isPlaying()))
+    await checkScreenChanges(page)
     assert.deepEqual(errors,[])
     console.log(engine.name(),"passed pictures, command, keyboard, media order and audio preference")
   } finally {await browser.close()}

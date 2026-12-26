@@ -44,18 +44,18 @@
     & #emulator-panel#emulator-panel#emulator-panel:not(.mobile-player-hidden) {
       top: calc(var(--answer-top) + var(--webwigo-toolbar-height)) !important;
       bottom: auto !important;
-      /* A follow-up uses its normal full height from its very first frame.
-         Only a live text field needs space reserved for the keyboard. */
-      &:has(#id-getinput:not([hidden]) .wig-input-actions) {
+      /* Release keyboard space as soon as the field blurs, even if Safari
+         still reports the short viewport. Keep Cancel under a pressing finger. */
+      &:has(#id-getinput:not([hidden]) :is(#id-getinput-value:focus, #id-getinput-back:active)) {
         height: calc(var(--answer-height) - var(--webwigo-toolbar-height)) !important;
         min-height: 0 !important;
         padding-block: 0;
         & > #id-emul { padding-bottom: 6px; }
+        & #id-getinput > .wig-spacer:has(> #id-getinput-back) { padding-top: 4px; }
+        & #id-getinput #id-getinput-back { min-height: 44px; height: 44px; }
       }
     }
     & #id-mobile-position { display: none !important; }
-    & #emulator-panel #id-getinput > .wig-spacer:has(> #id-getinput-back) { padding-top: 4px; }
-    & #emulator-panel #id-getinput #id-getinput-back { min-height: 44px; height: 44px; }
   }
   /* iPhone zooms the page for any text box set smaller than 16px. */
   #emulator-panel #id-getinput .wig-input { font-size: 16px; }

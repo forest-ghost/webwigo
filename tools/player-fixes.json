@@ -131,5 +131,12 @@
     "webwigo": "fixed - reserve keyboard space only for text entry and keep the phone layout stable during dismissal",
     "explorer": "fixed - use the same final positions, keep the toolbar and poster in place, slow the loading ring, keep Cancel in the same row and defer brief startup notices",
     "test": "Record confirmation text and action coordinates from the first frame through keyboard dismissal. Sample the toolbar and Play row until the first question. Check both fast and slow updates during the compass intro."
+  },
+  {
+    "id": "poster-cancel-row",
+    "change": "Return Cancel to the bottom immediately when an answer loses focus. Restore the separate Cancel loading button below Play.",
+    "webwigo": "fixed - only reserve keyboard height for a focused answer or an active Cancel press. The poster actions belong to Explorer.",
+    "explorer": "fixed - use the same keyboard rule and restore the full-width Cancel loading button below the slow spinner. Keep the poster and bottom action aligned.",
+    "test": "Blur before resize, sample Cancel during dismissal and reopen the keyboard. Hold the opening screen and verify the toolbar, full-width actions, original Play position and cancellation."
   }
 ]

@@ -245,6 +245,17 @@ async function run(engine,url) {
       assert.ok(question.y+question.height-y<=cancel[1],"two lines should clear Cancel")
       assert.equal(await field.inputValue(),"Pine")
     }
+    // Done can blur the field before Safari sends a single resize event.
+    await field.blur()
+    for (const size of [null,[385,21],[496,10],[696,0]]) {
+      if (size) await keyboard(...size)
+      const now=await rect()
+      assert.deepEqual(now[3],start[3],"Cancel returns on blur without following dismissal frames")
+      assert.deepEqual(now[2],start[2],"Done leaves the answer in place")
+    }
+    await field.focus()
+    await keyboard(325,0)
+    assert.ok((await rect())[3][2]<=325,"Cancel is reachable after reopening the keyboard")
     // The keyboard, scrolling a long question and selecting a word must not
     // move the input. Only the question and its optional picture scroll.
     const prompt=page.locator("#id-getinput-prompt")

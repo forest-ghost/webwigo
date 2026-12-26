@@ -85,6 +85,11 @@ Selecting an instrument activates its enabled **Check position** command.
 Regular images, embedded clips and unsupported markers keep their still
 image and text fallback.
 
+Use **Tools > Report a problem** (**Menu** on phones) to review the details.
+**Send report** submits the report to the private support inbox. Keep personal
+information, source code and answers out of notes. You can also copy the report.
+[How reports work](docs/player-pair.md#private-problem-reports)
+
 ## Embedding a local copy
 
 Serve the complete packaged directory alongside a trusted application on

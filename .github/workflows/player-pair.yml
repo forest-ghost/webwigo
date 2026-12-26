@@ -28,6 +28,8 @@ jobs:
           npx --no-install playwright install --with-deps chromium webkit
       - name: Test packaged candidate
         run: node tools/player-tests.cjs
+      - name: Check private reports with an in-memory inbox
+        run: node --test tools/problem-tests.cjs
       - name: Check both published sandbox revisions
         if: github.event_name == 'push' && (github.ref_name == 'sandbox' || github.ref_name == 'main' || github.ref_name == 'master')
         run: node tools/player-pair.cjs verify --wait

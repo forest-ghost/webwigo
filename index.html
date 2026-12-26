@@ -72,6 +72,7 @@
     <link rel="stylesheet" href="css/dark.css">
     <link rel="stylesheet" href="css/polish.css">
     <link rel="stylesheet" href="css/phone-home.css">
+    <link rel="stylesheet" href="css/problem-report.css">
     <link rel="stylesheet" href="css/field.css">
     <link rel="stylesheet" href="css/embed.css">
     <!-- Picks the phone or desktop layout before the page first paints. -->
@@ -189,6 +190,7 @@
             <li class="menu-group-label" role="presentation">Cartridge</li>
             <li class="desktop-reload-action"><button type="button" id="id-tab-btn-reload" class="menu-action" disabled title="Reload the local file and reset progress">Reload file</button></li>
             <li><button type="button" id="id-tab-btn-info" class="menu-action" disabled>Cartridge info</button></li>
+            <li><button type="button" id="id-report-problem" class="menu-action" data-report-problem aria-haspopup="dialog">Report a problem</button></li>
             <li data-menuanchor="data"><button type="button" id="id-tab-btn-data" class="menu-action disabled" disabled>Cartridge files</button></li>
             <li class="compact-run-action"><button type="button" id="id-stop-cartridge" class="menu-action">Stop cartridge</button></li>
             <li class="menu-group-label" role="presentation">Developer</li>
@@ -231,6 +233,7 @@
     <div id="id-player-status" role="status">
       <span>Loading WebWigo…</span>
       <button type="button" id="id-player-retry" hidden>Reload page</button>
+      <button type="button" data-report-problem aria-haspopup="dialog" hidden>Report a problem</button>
     </div>
 
     <div id="id-main">
@@ -294,6 +297,27 @@
       </div>
     </div>
 
+    <dialog id="problem-report" aria-labelledby="report-title" aria-describedby="report-privacy">
+      <div class="report-heading">
+        <h2 id="report-title">Report a problem</h2>
+        <button type="button" id="report-close" aria-label="Close report" autofocus>&times;</button>
+      </div>
+      <div class="report-body">
+        <label for="report-notes">What happened? <span>Optional</span></label>
+        <textarea id="report-notes" autocomplete="off" rows="3" maxlength="400" placeholder="What did you try, and what went wrong?"></textarea>
+        <label id="report-game" hidden><input type="checkbox" id="report-include"> Include cartridge title and version</label>
+        <h3>Technical details</h3>
+        <pre id="report-preview" tabindex="0"></pre>
+        <p id="report-privacy">Send your note and the details above to the private support inbox. Leave out personal information, locations and game answers.</p>
+        <p id="report-result" role="status"></p>
+      </div>
+      <div class="report-actions">
+        <button type="button" id="report-copy">Copy report</button>
+        <button type="button" id="report-send">Send report</button>
+      </div>
+    </dialog>
+
+    <script src="js/problem-report.js" data-player="WebWigo"></script>
     <script src="js/startup.js"></script>
     <script defer src="lib/require.js"></script>
     <script defer src="js/map-viewport.js"></script>

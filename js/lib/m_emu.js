@@ -48,6 +48,7 @@ function(reader, engine, wig, gps, gui, map) {
   player.Play = async function() {
     const cartridge = reader.getReader()
     if (!cartridge || run) return
+    window.playerReport?.action("Play")
     const request = {}
     run = request
     gui.SetStarting(true)
@@ -55,6 +56,7 @@ function(reader, engine, wig, gps, gui, map) {
 
     function failed(error) {
       if (run !== request) return
+      window.playerReport?.failure("Cartridge runtime", error)
       const message = error.message || String(error)
       player.Start()
       player.trigger("evt-emu-error", message)

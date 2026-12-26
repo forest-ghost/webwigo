@@ -11,9 +11,11 @@ const sandboxes = {
   webwigo: "https://sandbox.webwigo.pages.dev/",
   explorer: "https://sandbox.wherigo-explorer.pages.dev/"
 }
-const controls = ["tools/player-pair.cjs", "tools/player-tests.cjs", "tools/player-fixes.json",
+const controls = ["functions/api/problem-report.js", "tools/problem-reports.sql", "tools/problem-tests.cjs",
+  "tools/player-pair.cjs", "tools/player-tests.cjs", "tools/player-fixes.json",
   ".github/workflows/player-pair.yml", "docs/player-pair.md"]
 const shared = [
+  "css/problem-report.css", "js/problem-report.js",
   "css/player-prompts.css", "js/layout.js", "js/map-viewport.js", "js/player-ui.js",
   "js/app/cue.js", "js/app/L.CustomButton.js", "js/app/prefs.js",
   ...["fdl","field_view","fleet","heading","luachunk","scr","text","url"].map(n=>"js/lib/m_"+n+".js"),
@@ -127,6 +129,7 @@ function review(players,id) {
     const options={cwd:p.root,stdio:"inherit",windowsHide:true}
     execFileSync(process.execPath,p.site?["build.cjs"]:["tools/package-site.cjs","--dist"],options)
     execFileSync(process.execPath,["tools/player-tests.cjs"],options)
+    execFileSync(process.execPath,["--test","tools/problem-tests.cjs"],options)
   }
   const checked=compare(players)
   for (const [i,p] of players.entries()) {
@@ -163,6 +166,10 @@ function publish(output) {
   if (process.env.CF_PAGES_BRANCH===(here.site?"main":"master")) {
     execFileSync(process.execPath,[__filename,"verify"],{stdio:["ignore","ignore","inherit"],windowsHide:true})
   }
+  // Keep the game, offline assets and engine on the static serving path.
+  fs.writeFileSync(path.join(output,"_routes.json"),JSON.stringify({
+    version:1,include:["/api/problem-report"],exclude:[]
+  })+"\n")
   fs.writeFileSync(path.join(output,"player-pair.json"),JSON.stringify(stamp)+"\n")
 }
 module.exports={publish}

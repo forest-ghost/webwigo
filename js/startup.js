@@ -36,6 +36,10 @@
     status.hidden = false
     status.firstElementChild.textContent = "WebWigo could not start. Check your connection and reload."
     retry.hidden = false
+    if (window.playerReport) {
+      window.playerReport.failure("Player startup")
+      status.querySelector("[data-report-problem]").hidden = false
+    }
     complete(false)
   }, 25000)
   retry.addEventListener("click", function() { window.location.reload() })

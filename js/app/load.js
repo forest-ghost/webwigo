@@ -64,6 +64,7 @@ define([
       // The panel has no close button of its own: a tap or click anywhere
       // else, or Escape, puts it away. A cartridge loading from a link stays.
       var dismiss = function(event) {
+        if (document.getElementById("problem-report")?.open) return
         if (!that.$el.is(":visible") || $("#id-load-rem").is(":visible"))
           return
         if (event.type === "keydown" ? event.key !== "Escape"
@@ -80,7 +81,8 @@ define([
       })
 
       // cartridge reader event: loaded
-      this.listenTo(mRDR, "evt-gwx-loaded", function() {
+      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
+        window.playerReport?.loaded(gwx.getCartType() === gwx.TYPE_GWC ? gwx.getCartMetaData() : null)
         var done = this.pending
         this.pending = null
         if (done) done()
@@ -101,6 +103,8 @@ define([
         _params = mURL.parse(uri)
         this.show(true)
         if (_params.error) {
+          window.playerReport?.begin()
+          window.playerReport?.failure("Cartridge link")
           $("#id-load-err-msg").text(loadErrors[_params.error] || loadErrors.ERR_UNEXPECTED_ERROR)
           $("#id-load-err"    ).show()
         } else {
@@ -162,6 +166,7 @@ define([
       this.pending = done
       if (_handle != undefined) {
         var that = this
+        window.playerReport?.begin()
         mRDR.read(
           _handle,
           // onProgress
@@ -185,6 +190,7 @@ define([
             }
             _handle = mRDR.getHandle()
             var code = String(msg).split("(")[0]
+            window.playerReport?.failure(Object.hasOwn(loadErrors, code) ? loadErrors[code] : "Read cartridge")
             if (done) {
               that.pending = null
               done(loadErrors[code] || String(msg))

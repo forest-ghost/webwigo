@@ -382,4 +382,5 @@ async function main() {
     for(const engine of [chromium,webkit])await run(engine,url)
   }finally{server?.close()}
 }
-main().catch(err=>{console.error(err);process.exitCode=1})
+module.exports={serve,cartridge}
+if (require.main===module) main().catch(err=>{console.error(err);process.exitCode=1})

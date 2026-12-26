@@ -145,5 +145,12 @@
     "webwigo": "specific - Explorer owns its save indicator and poster. No changes to the simulator or shared player code.",
     "explorer": "fixed - show Progress saved in small type after a successful manual save. Keep warnings readable and use a secondary pill below the loading ring.",
     "test": "Check the title position before and after saving on phone, desktop and narrow Skins screens. Exercise storage errors and verify Cancel loading placement, radius and operation."
+  },
+  {
+    "id": "player-problem-reports",
+    "change": "Let players review a private problem report and explicitly send or copy it without interrupting play.",
+    "webwigo": "fixed - provide a report in Tools and on errors. Keep source code, console, answers and raw exceptions out of the report.",
+    "explorer": "fixed - offer the same form in Menu and on errors, with coarse GPS status, offline state, save failures and numeric GWC diagnostics.",
+    "test": "Exercise phone reporting in both players, private fields, direct error access, copy, failed delivery and receipt. Verify the write-only endpoint and duplicate protection with local SQLite."
   }
 ]

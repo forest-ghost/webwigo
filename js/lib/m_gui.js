@@ -87,6 +87,8 @@ define([
       level : mSCR.LEVEL_ERR,
       update: null,
       onshow: function() {
+        if (typ === "error" && window.playerReport)
+          gobj.object.append($("<button>", {type:"button", "data-report-problem":"", "aria-haspopup":"dialog", text:"Report a problem"}))
         $("#id-lua-notice-ok").click(function() { mSCR.Hide(gobj) })
       }
     }
@@ -160,6 +162,7 @@ define([
   // The id says which message or question is answered, so the engine can
   // ignore an answer to one that another has already replaced.
   function respondToPopup(popup, callback, id, value) {
+    window.playerReport?.action(callback === "answer" ? "Answer" : "Message")
     closeAfterAction(popup, function() { return engine.perform(callback, value, id) })
   }
 

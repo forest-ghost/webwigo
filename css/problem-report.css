@@ -1,0 +1,66 @@
+/* A native modal keeps keyboard focus and the current game in place. */
+#problem-report {
+  --report-bg:#f3f7fc; --report-panel:#fff; --report-ink:#102b4e;
+  --report-muted:#445e7c; --report-line:#c4d4e8; --report-accent:#145cb8;
+  width:min(430px,calc(100% - 24px)); max-width:none;
+  max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px);
+  padding:0; margin:auto; border:0; border-radius:20px;
+  box-shadow:0 14px 64px #00163055; background:var(--report-bg); color:var(--report-ink);
+  font:400 15px/1.45 Inter,Arial,sans-serif; text-align:left; overscroll-behavior:contain;
+}
+html[data-theme=dark] #problem-report {
+  --report-bg:#132342; --report-panel:#091427; --report-ink:#f1f6ff;
+  --report-muted:#bfd0e7; --report-line:#344f77; --report-accent:#a6d1ff;
+  color-scheme:dark;
+}
+#problem-report::backdrop { background:#061d40a3; }
+#problem-report .report-heading, #problem-report .report-actions {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+#problem-report .report-heading { padding:10px 8px 6px 20px; }
+#problem-report h2 { margin:0; color:inherit; font:700 21px/1.25 Inter,Arial,sans-serif; }
+#problem-report #report-close {
+  flex:none; width:44px; height:44px; padding:0; border:0; background:none;
+  color:var(--report-muted); font:400 28px/1 Arial,sans-serif;
+}
+#problem-report .report-body { padding:0 20px; }
+#problem-report label, #problem-report h3 {
+  display:block; margin:0 0 7px; color:inherit; font:650 15px/1.4 Inter,Arial,sans-serif;
+}
+#problem-report label span { font-weight:400; font-size:13px; color:var(--report-muted); }
+#problem-report textarea, #problem-report pre {
+  display:block; margin:0 0 14px; width:100%; padding:10px 12px;
+  border-radius:12px; border:1px solid var(--report-line); background:var(--report-panel);
+  color:inherit; box-sizing:border-box; font:400 16px/1.4 Inter,Arial,sans-serif;
+  resize:vertical; user-select:text; -webkit-user-select:text;
+}
+#problem-report textarea::placeholder { color:var(--report-muted); opacity:1; }
+#problem-report pre {
+  max-height:30vh; max-height:30dvh; overflow-y:auto;
+  white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; font-size:13px; line-height:1.55;
+}
+#problem-report #report-game[hidden] { display:none; }
+#problem-report #report-game:not([hidden]) {
+  display:flex; align-items:center; gap:9px; min-height:44px; margin:-6px 0 10px; font-size:14px; font-weight:500;
+}
+#report-include { flex:none; width:19px; height:19px; margin:0; accent-color:#165fc1; }
+#problem-report p { margin:0; font-size:13px; color:var(--report-muted); }
+#problem-report #report-result:not(:empty) { margin-top:8px; color:var(--report-accent); font-weight:600; }
+#problem-report .report-actions { padding:16px 20px 20px; flex-wrap:wrap; }
+#problem-report .report-actions button, #header #id-load-err [data-report-problem],
+#emulator-panel .alert [data-report-problem] {
+  min-height:44px; border:1px solid currentColor; border-radius:24px; padding:8px 12px;
+  background:transparent; color:inherit; font:600 14px/1.2 Inter,Arial,sans-serif;
+}
+#header #id-load-err [data-report-problem], #emulator-panel .alert [data-report-problem] {
+  width:100%; margin-top:8px;
+}
+#problem-report .report-actions button { height:46px; flex:1 0 115px; color:var(--report-accent); }
+#problem-report .report-actions button:last-child { color:white; border:0; background:linear-gradient(#1a6ee0,#0c4da4); }
+#problem-report :focus-visible { outline:3px solid var(--report-accent); outline-offset:2px; }
+#problem-report #report-close:focus-visible { outline-offset:-5px; border-radius:50%; }
+#header #id-tab-load-toaster:has(#id-load-err [data-report-problem]) { overflow-y:auto; }
+#id-player-status [data-report-problem] {
+  padding:8px; min-height:44px; font:600 14px/1.4 Inter,Arial,sans-serif;
+  border:0; color:inherit; background:none; text-decoration:underline;
+}

@@ -68,5 +68,12 @@
     "webwigo": "fixed - retain and compare the first frame even when the second arrives late",
     "explorer": "fixed - retain and compare the first frame even when the second arrives late",
     "test": "Throttle sampling for 1.6 seconds after the first frame. Verify the real message and question, unchanged first-frame sizes and visible viewport checks."
+  },
+  {
+    "id": "explorer-intro-update",
+    "change": "Keep the compass entrance continuous when Explorer updates on launch.",
+    "webwigo": "specific - the simulator has no Explorer launch update or compass entrance",
+    "explorer": "fixed - let the globe finish, hold the logo during installation and complete the movement once after the release reload",
+    "test": "Explorer launch-intro.cjs exercises a waiting worker and a slow install, checks the compass shrinks and moves up, and verifies manual reloads skip the entrance."
   }
 ]

@@ -1,9 +1,9 @@
 {
-  "id": "explorer-player-title",
-  "history": "1bc9b4fbe2be8b6aa3044e19f27046cbeb4529319008d83aff18fa18014013fd",
+  "id": "explorer-remove-arrival-buzz",
+  "history": "120e3dfab9727d2041f5abc05ae72fc3d6dfa7409e8cd6dac493e545ab23c42d",
   "pair": {
-    "webwigo": "fff0845c38b0190013d8adb8346d8d7426d75edc2ab6934152376fe371a7ed2e",
-    "explorer": "9e1af238cb927f3c7b44056ac1ae6a09fe647b2ecfecfa746b2c836ae316cc75"
+    "webwigo": "0d175ccf645d214c794acf46acabd94b3ff497b3383231211453b211d99ead33",
+    "explorer": "896c42f7b827cea95492cfea5ace84d5ede1e2c26294e75e5b6ec4ccbeec5f19"
   },
   "files": {
     ".github/workflows/player-pair.yml": "a8de5e9c588541e4bd8b0785206ec142af4979265ea7f1fb8e0da889b5dd2ae7",
@@ -90,7 +90,7 @@
     "js/startup.js": "3a9c0138d303c2bca00834f77173fff41231f3aab42b04ed724712dec88ead1c",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "ebfe9935e4d24529da18e9d6b69da68b5d198c3a1b75593a43e98b2b5cd03e85",
-    "tools/player-fixes.json": "dea70a3969bec07f67d2043a86aee2c7b12fc91e4271c5fb8db2da9f88c71177",
+    "tools/player-fixes.json": "f204253131898f4e585b0e5fa98fe04600cd8005c44ab580e74bd0e392f8b769",
     "tools/player-pair.cjs": "4d641f693b575373fcf512503bb9801cf7797c5bff251d0d53cc37a19ffc2806",
     "tools/player-tests.cjs": "f8a38402909cd0fcc76fbd91bcad0db9e6ece86d4f1b6ca31bc61d382d656a45"
   }

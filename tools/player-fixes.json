@@ -89,5 +89,12 @@
     "webwigo": "specific - WebWigo retains its own simulator name and interface",
     "explorer": "fixed - use Wherigo Explorer as the mobile fallback and remove the emulator search keyword",
     "test": "First local load holds the screen queue before mount and checks the placeholder title in Chromium and WebKit."
+  },
+  {
+    "id": "explorer-remove-arrival-buzz",
+    "change": "Retire Explorer's Arrival buzz switch and automatic zone vibration.",
+    "webwigo": "specific - the simulator has no arrival switch and keeps its cartridge alerts and pinned Engine distribution",
+    "explorer": "fixed - keep the arrival notice, cartridge alerts and sound controls without triggering an automatic arrival vibration",
+    "test": "Use a simulated GPS crossing in Chromium and WebKit with the former option on. Verify the arrival message and no vibration, and check phone and desktop settings."
   }
 ]

@@ -124,5 +124,12 @@
     "webwigo": "fixed - commit related screen changes together and keep the phone background and focus steady through consecutive prompts",
     "explorer": "fixed - share the transitions and retain the poster until the first requested screen is queued",
     "test": "Sample the poster, message, choice, answer and confirmation. Simulate keyboard dismissal, a delayed picture, returning to a list and a reset during preload."
+  },
+  {
+    "id": "stable-follow-up-layout",
+    "change": "Lay out the next screen once at its final height as the phone keyboard closes. Preserve the poster through loading.",
+    "webwigo": "fixed - reserve keyboard space only for text entry and keep the phone layout stable during dismissal",
+    "explorer": "fixed - use the same final positions, keep the toolbar and poster in place, slow the loading ring, keep Cancel in the same row and defer brief startup notices",
+    "test": "Record confirmation text and action coordinates from the first frame through keyboard dismissal. Sample the toolbar and Play row until the first question. Check both fast and slow updates during the compass intro."
   }
 ]

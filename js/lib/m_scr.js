@@ -79,10 +79,12 @@ define([
         clearTimeout(batch.timer)
         var changed = false
         var focused = document.activeElement
-        var ownedFocus = $(_scrdiv)[0].contains(focused)
+        var ownedFocus = $(_scrdiv)[0]?.contains(focused)
         try {
           jobs.forEach(function(job) {
-            if (pending === batch && job.f(job.p)) changed = true
+            if (pending !== batch) return
+            if (job.f(job.p)) changed = true
+            if (job.after) job.after()
           })
           if (!changed || pending !== batch) return
           refresh()
@@ -205,8 +207,9 @@ define([
     queue({ f: qshow, p: obj })
   }
 
-  _this.Hide = function(obj) {
-    queue({ f: qhide, p: obj })
+  // Let a host release its backdrop in the same paint as the replacement.
+  _this.Hide = function(obj, after) {
+    queue({ f: qhide, p: obj, after: after })
   }
 
   _this.Update = function() {

@@ -259,6 +259,21 @@ async function run(engine,url) {
     assert.deepEqual((await rect())[2],start[2],"answer stays put through selection and panning")
     assert.equal(await page.evaluate(()=>document.getElementById("id-emul").scrollTop),0)
     assert.equal(await field.inputValue(),"Pine")
+    await page.evaluate(()=>{
+      const frames=window.confirmationFrames=[]
+      const mounted=new Set()
+      function record() {
+        const text=document.querySelector("#id-messagebox:not([hidden]) .wig-text")
+        const button=document.getElementById("id-messagebox-button-1")
+        if (text && button) {
+          mounted.add(text)
+          frames.push([mounted.size,...[text,button].map(node=>
+            Math.round(node.getBoundingClientRect().top-visualViewport.offsetTop))])
+        }
+        if (!window.stopSampling) requestAnimationFrame(record)
+      }
+      requestAnimationFrame(record)
+    })
     await page.locator("#id-getinput-submit").tap()
     await page.locator("#id-messagebox").filter({hasText:"Hello Pine"}).waitFor()
     // The confirmation can arrive before Safari has finished lowering the keyboard.
@@ -268,6 +283,13 @@ async function run(engine,url) {
         Math.round(document.querySelector(sel).getBoundingClientRect().top-visualViewport.offsetTop)))
       assert.deepEqual(edge,[0,start[1][1]],"confirmation stays aligned while the keyboard dismisses")
     }
+    await page.locator("#id-messagebox:not([data-enter])").waitFor()
+    const confirmation=await page.evaluate(()=>window.confirmationFrames)
+    assert.ok(confirmation.length>1,"observe both keyboard dismissal and the final confirmation")
+    const last=confirmation.at(-1)
+    assert.equal(last[0],1,"mount the confirmation only once")
+    for (const frame of confirmation)
+      assert.deepEqual(frame,last,"show confirmation text and actions only at their final positions")
     assert.deepEqual(await page.evaluate(()=>Array.from(new Set(window.gaps))),[],"no map or intermediate screen during chained prompts")
     const stale=await page.evaluate(()=>{
       window.stopSampling=true

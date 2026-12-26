@@ -172,7 +172,7 @@
         root.style.removeProperty("--answer-height")
       }
       // Leave the general layout alone while the keyboard is open or zoomed.
-      if (page - viewport.height * (viewport.scale || 1) >= 60)
+      if (typing || page - viewport.height * (viewport.scale || 1) >= 60)
         return
       document.documentElement.style.setProperty("--webwigo-bottom-inset", "0px")
       document.documentElement.style.setProperty("--webwigo-visible-height", window.innerHeight + "px")

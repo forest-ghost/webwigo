@@ -23,7 +23,7 @@
       !/^(button|checkbox|radio|range|file|submit|reset|image|color)$/.test(field.type || "")
   }
   function portrait() {
-    if (!(coarse.matches && typing()))
+    if (!(coarse.matches && (typing() || document.documentElement.hasAttribute("data-answer-keyboard"))))
       lastPortrait = tall.matches
     return lastPortrait
   }
@@ -109,7 +109,7 @@
     window.screen.orientation.addEventListener("change", update)
   window.addEventListener("orientationchange", update)
   window.addEventListener("resize", update)
-  // The keyboard has gone once the text box lets go of the focus.
+  // Focus can change before the keyboard is down. Stay in the same layout until it settles.
   document.addEventListener("focusout", function() { setTimeout(update, 0) })
 
   window.webwigoCompactQuery = QUERY

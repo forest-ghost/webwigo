@@ -2157,13 +2157,14 @@ test("on a phone the answer box sits near the top, above the picture, in a full 
   const form = page.locator("#id-getinput-form")
   await expect(form).toBeVisible()
   const box = async locator => locator.boundingBox()
-  // Question, answer box, then picture; the panel reaches up to the toolbar.
+  // The answer stays directly under the toolbar with the prompt and picture below.
   await expect.poll(async () => Math.round((await box(page.locator(".emulator-dialog"))).y)).toBe(58)
   const answer = await box(form)
-  expect((await box(page.locator("#id-getinput-prompt"))).y).toBeLessThan(answer.y)
-  expect((await box(page.locator("#id-getinput-img"))).y).toBeGreaterThanOrEqual(answer.y + answer.height)
-  // No empty title row: the question starts just under the toolbar.
-  expect((await box(page.locator("#id-getinput-prompt"))).y).toBeLessThan(58 + 30)
+  const prompt = await box(page.locator("#id-getinput-prompt"))
+  expect(answer.y).toBeLessThan(58 + 30)
+  expect(prompt.y).toBeGreaterThanOrEqual(answer.y + answer.height)
+  expect((await box(page.locator("#id-getinput-img"))).y).toBeGreaterThanOrEqual(prompt.y + prompt.height)
+  await expect(page.getByRole("textbox", {name:"Answer"})).toHaveAccessibleDescription("What is written on the cover?")
   const field = await box(page.locator("#id-getinput-value"))
   const ok = await box(page.locator("#id-getinput-submit"))
   // OK sits inside the right end of the answer box, as one control.

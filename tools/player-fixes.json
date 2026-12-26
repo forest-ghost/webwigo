@@ -96,5 +96,26 @@
     "webwigo": "specific - the simulator has no arrival switch and keeps its cartridge alerts and pinned Engine distribution",
     "explorer": "fixed - keep the arrival notice, cartridge alerts and sound controls without triggering an automatic arrival vibration",
     "test": "Use a simulated GPS crossing in Chromium and WebKit with the former option on. Verify the arrival message and no vibration, and check phone and desktop settings."
+  },
+  {
+    "id": "steady-phone-answers",
+    "change": "Keep the answer field at the top while the phone keyboard opens and the player scrolls a question.",
+    "webwigo": "fixed - anchor typed answers and keep the question and media in their own scroll area",
+    "explorer": "fixed - share the anchored field and omit the duplicate cartridge heading above a typed answer",
+    "test": "Type, resize and pan the phone viewport, select text and scroll a long question. Verify stable controls, submit, cancel and return to the game."
+  },
+  {
+    "id": "short-answer-space",
+    "change": "Make two lines of prompt readable even with a tall phone keyboard.",
+    "webwigo": "fixed - leave more space for the prompt and increase placeholder contrast",
+    "explorer": "fixed - use the same spacing and contrast on the phone answer page",
+    "test": "At 228 CSS pixels of visible height, verify both lines clear the Cancel button and the answer stays put."
+  },
+  {
+    "id": "answer-selection-contrast",
+    "change": "Make selected text legible while editing a dark-mode answer.",
+    "webwigo": "fixed - use a readable white on blue selection except in forced colors mode",
+    "explorer": "fixed - use the same selection colors for typed replies",
+    "test": "Select a name in dark mode, check the foreground and background in Chromium, then retry and submit."
   }
 ]

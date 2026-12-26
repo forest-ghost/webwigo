@@ -173,22 +173,14 @@
       document.documentElement.style.setProperty("--webwigo-bottom-inset", "0px")
       document.documentElement.style.setProperty("--webwigo-visible-height", window.innerHeight + "px")
     }
-    function keepAnswerVisible() {
-      updateVisibleArea()
-      var input = document.activeElement
-      if (input?.id !== "id-getinput-value" || !window.webwigoCompactScreen.matches) return
-      // Long questions scroll inside the player, never the page.
-      var view = document.getElementById("id-emul")
-      var box = input.getBoundingClientRect(), frame = view.getBoundingClientRect()
-      if (box.bottom > frame.bottom - 6) view.scrollTop += box.bottom - frame.bottom + 6
-      else if (box.top < frame.top + 6) view.scrollTop += box.top - frame.top - 6
-    }
-    viewport.addEventListener("resize", keepAnswerVisible)
+    // The field sits outside the question scroller. Forcing a scroll on
+    // each keyboard resize would move the field as Safari changes height.
+    viewport.addEventListener("resize", updateVisibleArea)
     viewport.addEventListener("scroll", function() {
       if (document.getElementById("id-getinput-value")) updateVisibleArea()
     })
     document.addEventListener("focusin", function(event) {
-      if (event.target.id === "id-getinput-value") keepAnswerVisible()
+      if (event.target.id === "id-getinput-value") updateVisibleArea()
     })
     // iOS does not always report the keyboard closing, so measure again.
     document.addEventListener("focusout", function() {

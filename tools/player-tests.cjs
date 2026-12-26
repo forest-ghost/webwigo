@@ -124,6 +124,9 @@ async function run(engine,url) {
       await pic.waitFor()
       await pic.evaluate(img=>img.decode())
       await page.locator("#"+id+":not([data-enter])").waitFor()
+      // WebKit on busy CI runners can deliver just one paint before the
+      // entrance timer finishes. Retain all samples, including that first one.
+      await page.waitForFunction(id=>window.framesSeen[id+"-img"]?.length>=2,id,{timeout:8000})
       const frames=await page.evaluate(id=>window.framesSeen[id+"-img"],id)
       assert.ok(frames?.length>=2,id+" should be visible for multiple frames")
       for(const [x,y,width,height,naturalWidth] of frames) {

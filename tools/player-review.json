@@ -1,9 +1,9 @@
 {
-  "id": "directory-and-desktop",
-  "history": "dc77127def6709a5083e99ad53615d4dabb1a4fec8d9faf0b6c39fe97839ec85",
+  "id": "slow-webkit-sampling",
+  "history": "cca55faa63362901c0edf57173befb43a4401c20aa399a162d9e3b5f3acd6986",
   "pair": {
-    "webwigo": "a518dd9fa2c4676292f00b3deb698c3191c259a291b0487ef5d91e3ab9cfe52f",
-    "explorer": "e2d5d08f617b2e3494aca9217f688f68668cd8f2e75470059271c1f945fbec3c"
+    "webwigo": "ba485a28f3a31cab525f3e12663cb268c49dcc2294434d731abcb65df3f3377a",
+    "explorer": "70852fac321bb11ef1ab4fe8d866243c06eba9400e81bad636b55e2e2ed29e9f"
   },
   "files": {
     ".github/workflows/player-pair.yml": "a8de5e9c588541e4bd8b0785206ec142af4979265ea7f1fb8e0da889b5dd2ae7",
@@ -90,8 +90,8 @@
     "js/startup.js": "3a9c0138d303c2bca00834f77173fff41231f3aab42b04ed724712dec88ead1c",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "ebfe9935e4d24529da18e9d6b69da68b5d198c3a1b75593a43e98b2b5cd03e85",
-    "tools/player-fixes.json": "7cff32d50d0ae3f124a46b7ae7437f0e8a930e095956468accc80ff43b1b5deb",
+    "tools/player-fixes.json": "4b1b219f2514e52db7377815756791c0b062f62bdbd0fe8627e8c04a321ae050",
     "tools/player-pair.cjs": "4d641f693b575373fcf512503bb9801cf7797c5bff251d0d53cc37a19ffc2806",
-    "tools/player-tests.cjs": "75dfa75b9aaa096682aedf3433b8e1cba01613c0c981133c201e460cdb093ffb"
+    "tools/player-tests.cjs": "fe1dcbfe8a2ee755f55a56906d4808c275609efd30d25a686bb2773582018395"
   }
 }

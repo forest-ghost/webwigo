@@ -300,6 +300,12 @@ define([
         _toggle_playstop(false)
       })
 
+      this.listenTo(mEMU, "evt-emu-cartridge-playing", function() {
+        const title = mRDR.getReader().getCartMetaData().name || "Emulator"
+        $("#id-emul").dialog("option", "title", title)
+        $("#id-mainscreen .wig-home-title").text(title)
+      })
+
       this.listenTo(mEMU, "evt-emu-started", function() {
         _is_running = false
         _toggle_playstop(true)

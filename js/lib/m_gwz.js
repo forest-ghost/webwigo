@@ -115,7 +115,7 @@ define([
             var entry = entries[index]
             if (candidates.length && entryPriority(entry) > entryPriority(candidates[0].entry))
               break
-            var source = that._source(await readEntry(entry), name)
+            var source = that._source(await readEntry(entry), name, entryPriority(entry) < 2)
             if (source)
               candidates.push({ entry: entry, source: source })
           }
@@ -124,6 +124,7 @@ define([
           if (cancelled)
             return
           var candidate = candidates[0]
+          that._entry = candidate.entry.name
           that._modules = entries.filter(function(entry) { return entry.name !== candidate.entry.name })
           that._directory = candidate.entry.name.slice(0, candidate.entry.name.lastIndexOf("/")+1)
           that._setSource(candidate.source, name)
@@ -136,6 +137,10 @@ define([
         if (!cancelled)
           cb_onError("ERR_CARTRIDGE_UNZIP")
       })
+    },
+
+    isMainSource: function(name) {
+      return name && name.replace(/^@|^\//, "") === this._entry
     },
 
     canSeeCode: function() {

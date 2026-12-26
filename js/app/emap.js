@@ -176,9 +176,9 @@ define([
     })
     var hiddenZones = $("#id-tab-btn-hidden-zones")
     mRDR.on("evt-gwx-loaded", function(reader) {
-      var supported = reader.canSeeHiddenZones()
+      var supported = reader.canSeeHiddenZones() && !mRDR.isRemote()
       hiddenZones.prop("disabled", !supported)
-        .attr("title", supported ? null : "Hidden zones are unavailable for compiled GWC cartridges")
+        .attr("title", supported ? null : mRDR.isRemote() ? "Hidden zones require a local source file" : "Hidden zones are unavailable for compiled GWC cartridges")
       if (!supported) {
         hiddenZones.attr("aria-pressed", "false")
         mMAP.showHiddenZones(false)

@@ -18,9 +18,9 @@
 define([
   "lib/m_rdr",
   "lib/m_emu",
-  "lib/m_lua",
+  "lib/m_engine",
   "app/prefs"
-], function(mRDR, mEMU, mLUA, prefs) {
+], function(mRDR, mEMU, engine, prefs) {
   var LINE = 18
   var MAX_LOG = 300
   var compact = window.webwigoCompactScreen
@@ -186,8 +186,8 @@ define([
       var show = visible()
       toggle.attr("aria-pressed", enabled)
       panel.prop("hidden", !show)
+      engine.setTrace(show)
       document.documentElement.classList.toggle("webwigo-debug-open", show)
-      mLUA.SetTrace(show)
       if (show) {
         setHeight(Number(prefs.get("webwigo-debug-height", 220)))
         render()
@@ -274,7 +274,7 @@ define([
       updateHistory()
       addLog("> " + command, "debug-command")
       if (playing)
-        mLUA.Exec(command, false)
+        engine.evaluate(command)
       else
         addLog("Play the cartridge before running Lua commands.")
       input.val("")
@@ -313,11 +313,17 @@ define([
       addLog("Cartridge loaded")
       render()
     })
-    mEMU.on("evt-emu-println", function(message) { addLog(message) })
+    engine.on("log", addLog)
     mEMU.on("evt-emu-cartridge-playing", function() { playing = true })
     mEMU.on("evt-emu-stopped evt-emu-started", function() { playing = false })
-    mLUA.on("evt-luavm-error", function(message) { addLog(message, "debug-error") })
-    mLUA.on("evt-lua-trace", function(lines) {
+    mEMU.on("evt-emu-error", function(message) { addLog(message, "debug-error") })
+    engine.on("trace", function(entries) {
+      if (!reader || !visible()) return
+      const lines = []
+      for (const entry of entries) {
+        if (reader.isMainSource(entry.file)) lines.push(entry.line)
+        else addLog(entry.file + ":" + entry.line)
+      }
       if (!visible() || !lines.length)
         return
       var key = lines.join(",")

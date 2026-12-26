@@ -1,3 +1,7 @@
+/* The player can already contain hidden status lines while waiting for
+   its first screen. Keep the empty dialog measurable without exposing it. */
+#emulator-panel:not(:has(> #id-emul > :not([hidden]))) { visibility: hidden; }
+
 /* Shared phone answer layout. */
 /* A typed answer: the question, then the answer box, then the picture. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {

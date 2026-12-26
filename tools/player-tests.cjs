@@ -89,6 +89,18 @@ async function run(engine,url) {
       c.height=210
       return c.toDataURL("image/jpeg").split(",")[1]
     })
+    // The dialog is created before the queued poster. Check that intermediate
+    // state even when the browser can fit both changes in a single paint.
+    await page.evaluate(()=>{
+      const observer=new MutationObserver(()=>{
+        const panel=document.getElementById("emulator-panel")
+        if(!panel)return
+        observer.disconnect()
+        window.emptyPlayerVisible=!panel.querySelector("#id-splashscreen") &&
+          !!panel.offsetWidth && getComputedStyle(panel).visibility==="visible"
+      })
+      observer.observe(document.body,{childList:true,subtree:true})
+    })
     const fc=page.waitForEvent("filechooser")
     await page.locator("#id-start-choose").tap()
     await (await fc).setFiles({name:"trail.gwc",mimeType:"application/octet-stream",buffer:cartridge(Buffer.from(jpeg,"base64"))})
@@ -119,6 +131,7 @@ async function run(engine,url) {
       requestAnimationFrame(sample)
     })
     await page.locator("#id-splashscreen-play").tap()
+    assert.equal(await page.evaluate(()=>window.emptyPlayerVisible),false,"no empty player before the first poster")
     for(const id of ["id-messagebox","id-getinput"]){
       const pic=page.locator("#"+id+"-img")
       await pic.waitFor()

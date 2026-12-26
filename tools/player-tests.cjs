@@ -183,7 +183,7 @@ async function run(engine,url) {
       },[height,top])
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
     }
-    for(const [h,y] of [[350,0],[317,58],[325,0]]){
+    for(const [h,y] of [[350,0],[317,58],[228,56],[261,0],[325,0]]){
       await keyboard(h,y)
       const [header,panel,input,cancel,map]=await rect()
       assert.equal(map[3],"hidden")
@@ -192,8 +192,24 @@ async function run(engine,url) {
       assert.equal(panel[2],h)
       assert.deepEqual(input,start[2],"typed answers should stay still")
       assert.ok(cancel[2]<=h,"Cancel must fit in a short question")
+      const question=await page.locator("#id-getinput-prompt").boundingBox()
+      assert.ok(question.y+question.height-y<=cancel[1],"two lines should clear Cancel")
       assert.equal(await field.inputValue(),"Pine")
     }
+    // The keyboard, scrolling a long question and selecting a word must not
+    // move the input. Only the question and its optional picture scroll.
+    const prompt=page.locator("#id-getinput-prompt")
+    assert.ok((await prompt.boundingBox()).y >= start[2][2],"answer field above the question")
+    await prompt.evaluate(p=>p.textContent=p.textContent.repeat(12))
+    await keyboard(261,28)
+    const body=page.locator(".wig-question-body")
+    const scrolled=await body.evaluate(el=>{el.scrollTop=80;return el.scrollTop})
+    assert.ok(scrolled>0,"long question scrolls independently")
+    await field.selectText()
+    await keyboard(240,9)
+    assert.deepEqual((await rect())[2],start[2],"answer stays put through selection and panning")
+    assert.equal(await page.evaluate(()=>document.getElementById("id-emul").scrollTop),0)
+    assert.equal(await field.inputValue(),"Pine")
     await page.locator("#id-getinput-submit").tap()
     await keyboard(696,0)
     await page.locator("#id-messagebox").filter({hasText:"Hello Pine"}).waitFor()

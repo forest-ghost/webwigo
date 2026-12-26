@@ -2,13 +2,37 @@
    its first screen. Keep the empty dialog measurable without exposing it. */
 #emulator-panel:not(:has(> #id-emul > :not([hidden]))) { visibility: hidden; }
 
+/* Native selection can use black text on a dark highlight. Keep system
+   colors when the player has enabled a high contrast palette. */
+@media (forced-colors: none) {
+  html[data-theme="dark"] #id-getinput-value::selection { color: #fff; background-color: #195bbb; }
+}
+
 /* Shared phone answer layout. */
-/* A typed answer: the question, then the answer box, then the picture. */
 @media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
-  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) { display: flex; flex-direction: column; }
-  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) > .wig-text { order: 1; }
-  #emulator-panel #id-getinput .wig-input-actions { order: 2; margin-bottom: 14px; }
-  #emulator-panel #id-getinput > .wig-spacer:has(> .wig-input-actions) > .wig-image-container { order: 3; }
+  /* Keep the answer in one place before focus, while typing and after
+     dismissal. Only the question and its picture need to scroll. */
+  #emulator-panel #id-getinput:not([hidden]):has(> .wig-input-actions) {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    & > .wig-input-actions { order: -1; flex: none; margin: 6px 0 8px; }
+    & .wig-input::placeholder { color: currentColor; opacity: .7; font-weight: 400; }
+    & > .wig-input-actions label > span { display: none; }
+    & > .wig-question-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 32px;
+      padding-top: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      & > .wig-text { order: -1; flex: none; margin-bottom: 0; line-height: 1.4; }
+      & > .wig-image-container { flex: none; margin-top: 10px; }
+    }
+    & > .wig-scroll-track { transform: none; }
+    & > .wig-spacer:has(> #id-getinput-back) { flex: none; }
+  }
   /* The locked question covers the map. Never expose a strip of map tiles
      or GPS controls while Safari is moving the page to focus the answer. */
   body:has(#emulator-panel:not(.mobile-player-hidden) #id-getinput:not([hidden]) .wig-input-actions) #id-emap {
@@ -26,8 +50,7 @@
     }
     & #id-mobile-position { display: none !important; }
     & #emulator-panel > #id-emul { padding-bottom: 6px; }
-    & #emulator-panel #id-getinput .wig-input-actions { margin-bottom: 0; }
-    & #emulator-panel #id-getinput > .wig-spacer:has(> #id-getinput-back) { padding-top: 8px; }
+    & #emulator-panel #id-getinput > .wig-spacer:has(> #id-getinput-back) { padding-top: 4px; }
     & #emulator-panel #id-getinput #id-getinput-back { min-height: 44px; height: 44px; }
   }
   /* iPhone zooms the page for any text box set smaller than 16px. */
@@ -105,6 +128,7 @@ html[data-theme="dark"] .wig-scroll-track {
     transform: none;
   }
   #id-messagebox:has(#id-messagebox-img:not([hidden])) > .wig-scroll-track,
+  #id-getinput:has(#id-getinput-img) > .wig-scroll-track,
   #emulator-panel:has(#id-getinput:not([hidden]) #id-getinput-img) > .wig-scroll-track {
     --track-color: #233c5512;
     --thumb-color: #324d6b82;

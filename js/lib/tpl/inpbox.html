@@ -1,6 +1,6 @@
 <div id="<%= id %>">
   <p class="mobile-game-heading"><%- heading %></p>
-  <div class="wig-spacer">
+  <div class="wig-spacer<% if (type === "Text") { %> wig-question-body<% } %>">
     <div class="wig-image-container">
     <% if (media) { %>
       <img id="<%= id %>-img" class="wig-image" alt="<%- media %>" title="<%- media %>"/>
@@ -8,16 +8,7 @@
     </div>
     <p class="wig-text" id="<%= id %>-prompt"><%= txt %></p>
     <%
-    if (type === "Text") {
-    %>
-      <form id="<%= id %>-form" class="wig-input-actions">
-        <label>Answer
-          <input id="<%= id %>-value" type="text" class="form-control wig-input" aria-describedby="<%= id %>-prompt">
-        </label>
-        <button type="submit" id="<%= id %>-submit" class="btn btn-success">OK</button>
-      </form>
-    <%
-    } else {
+    if (type !== "Text") {
       for(var i = 0 ; i < choices.length ; i++) {
         if (choices[i] != undefined) {
     %>
@@ -28,6 +19,15 @@
     }
     %>
   </div>
+  <% if (type === "Text") { %>
+    <form id="<%= id %>-form" class="wig-input-actions">
+      <label><span>Answer</span>
+        <input id="<%= id %>-value" type="text" class="form-control wig-input" placeholder="Answer" enterkeyhint="done"
+               aria-label="Answer" aria-describedby="<%= id %>-prompt">
+      </label>
+      <button type="submit" id="<%= id %>-submit" class="btn btn-success">OK</button>
+    </form>
+  <% } %>
   <div class="wig-spacer">
     <button type="button" id="<%= id %>-back" class="btn btn-default btn-block wig-btn">Cancel</button>
   </div>

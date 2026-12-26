@@ -18,7 +18,7 @@
 define([], function() {
   const playerSurfaces = [
     "#id-emul", "#id-splashscreen", "#id-splashscreen-description",
-    ".wig-message-body", ".wig-command-scroll > #id-detailscreen-items"
+    ".wig-message-body", ".wig-question-body", ".wig-command-scroll > #id-detailscreen-items"
   ]
 
   function watch(view) {

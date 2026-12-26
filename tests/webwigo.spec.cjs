@@ -226,8 +226,11 @@ for (const [extension, makeCartridge] of [["gwz", archive], ["gwc", compiled]]) 
   test(`local .${extension} audio plays without fetching a media file`, async ({ page }) => {
     await page.addInitScript(forceBlock => {
       const play = HTMLMediaElement.prototype.play
-      window.fixtureAudio = { source: null, blocked: false, ended: false }
+      // Observe the requested category at playback, including the autoplay retry.
+      Object.defineProperty(navigator, "audioSession", { value: { type: "auto" } })
+      window.fixtureAudio = { source: null, blocked: false, ended: false, sessions: [] }
       HTMLMediaElement.prototype.play = function() {
+        window.fixtureAudio.sessions.push(navigator.audioSession.type)
         window.fixtureAudio.source = this.src
         if (forceBlock) {
           forceBlock = false
@@ -269,6 +272,8 @@ for (const [extension, makeCartridge] of [["gwz", archive], ["gwc", compiled]]) 
       await expect(speaker).toHaveAttribute("aria-pressed", "true")
     }
     await page.waitForFunction(() => window.fixtureAudio.ended)
+    const sessions = await page.evaluate(() => window.fixtureAudio.sessions)
+    expect(new Set(sessions)).toEqual(new Set(["ambient"]))
     expect(await page.evaluate(() => window.fixtureAudio.source)).toMatch(/^blob:/)
     expect(requested.some(url => /beep\.wav|synthetic\.(gwz|gwc)/.test(url))).toBe(false)
   })

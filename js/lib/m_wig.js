@@ -15,96 +15,60 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-define([
-  "lib/m_rdr",
-  "lib/m_gps",
-  "lib/m_map",
-  "lib/m_lua",
-  "lib/m_text"
-], function(mRDR, mGPS, mMAP, mLUA, decodeByteString) {
-
-  var _this   = {}
-  var _medias = []
-  var _timers = new Map()
-  var _audio = new Audio()
-  var _audioRequest
-  // Lua only has JS2LUA_SetPlayerLocation once the cartridge has loaded, so a
-  // pin dragged while Play is still loading must not reach it.
-  var _cartridgeLoaded = false
-
-  function b64dec(str) {
-    return decodeByteString(window.atob(str))
+define(["lib/m_rdr", "lib/m_field", "lib/m_fdl"], function(reader, readField, fdlToWav) {
+  const _this = {}
+  const _audio = new Audio()
+  let _audioRequest
+  let source
+  const types = {
+    BMP: "image/bmp", PNG: "image/png", JPG: "image/jpeg", GIF: "image/gif",
+    MP3: "audio/mpeg", WAV: "audio/wav", OGG: "audio/ogg"
   }
 
-  function parseJSON(str) {
-    if (str)
-      return $.parseJSON(b64dec(str))
-    return str
+  _this.useSourceMedia = function(worker) {
+    source = { worker, assets: new Map(), urls: [] }
   }
 
-  /**
-    * Creates the WIG interface.
-    *
-    * @public
-    * @memberof module:mWIG#
-    * @method   Create
-    */
-  _this.Create = function() {
-    _this.listenTo(mLUA, "evt-luavm-error evt-luavm-info", function() {
-      _this.Reset()
-    })
-    _this.listenTo(mLUA, "evt-luavm-starting", function() {
-      _cartridgeLoaded = false
-    })
-    _this.listenTo(mGPS, "evt-gps-set-player-location", function(loc, accuracy) {
-      if (_cartridgeLoaded)
-        mLUA.Call("JS2LUA_SetPlayerLocation", loc.lat , loc.lng, accuracy)
-    })
-
-    _this.listenTo(mGPS, "evt-gps-refresh-location", function(accuracy) {
-      if (_cartridgeLoaded)
-        mLUA.Call("JS2LUA_RefreshLocation", accuracy)
-    })
-  }
-
-  /**
-    * Resets the WIG interface.
-    *
-    * @public
-    * @memberof module:mWIG#
-    * @method   Reset
-    */
   _this.Reset = function() {
-    _cartridgeLoaded = false
-    _timers.forEach(function(timeout) {
-      clearTimeout(timeout)
-    })
-    _timers.clear()
     _this.StopAudio()
-    _medias = []
+    if (source) source.urls.forEach(url => URL.revokeObjectURL(url))
+    source = undefined
+    _this.trigger("evt-wig-reset")
   }
 
-  /**
-    * Starts a JS timer for WIG engine.
-    *
-    * @public
-    * @memberof module:mWIG#
-    * @method   TimerStart
-    * @param    {number} timerid  - timer identifier (from WIGInternal.lua)
-    * @param    {object} duration - in milliseconds
-    */
-  _this.TimerStart = function(timerid, duration) {
-    _this.TimerStop(timerid)
-    _timers.set(timerid, setTimeout(function() {
-      _timers.delete(timerid)
-      mLUA.Call("JS2LUA_TimerTick", timerid)
-    }, duration))
+  async function resolve(session, id) {
+    const asset = await session.worker.run("source-media", undefined, 0, 0, 0, 0, String(id))
+    if (source !== session || !asset.data || !(types[asset.type] || asset.type === "FDL")) return
+    const bytes = Uint8Array.from(atob(asset.data), c => c.charCodeAt(0))
+    const blob = asset.type === "FDL" ? fdlToWav(bytes) : new Blob([bytes], { type: types[asset.type] })
+    if (!blob) return
+    const url = URL.createObjectURL(blob)
+    session.urls.push(url)
+    return { url, name: asset.name, field: asset.type === "PNG" ? readField(bytes) : undefined }
   }
 
-  _this.TimerStop = function(timerid) {
-    clearTimeout(_timers.get(timerid))
-    _timers.delete(timerid)
+  function media(id, done) {
+    const cartridge = reader.getReader()
+    // GWC uses its original reader. Archive posters are previewed by filename
+    // before Play, but in-game resources must use the Engine's object IDs.
+    if (cartridge.getCartType() === cartridge.TYPE_GWC || typeof id === "string") {
+      cartridge.getMediaData(id, done)
+      return
+    }
+    const session = source
+    if (!session || !Number.isInteger(id) || id <= 0) return done("")
+    if (!session.assets.has(id)) {
+      session.assets.set(id, resolve(session, id).catch(error => {
+        if (session === source) console.warn("Could not load cartridge media", id, error.message)
+      }))
+    }
+    session.assets.get(id).then(asset => {
+      if (source === session && asset) done(asset.url, asset.field, asset.name)
+      else done("")
+    })
   }
+
+  _this.getImage = media
 
   function updateAudioToggle() {
     var blocked = _audioRequest && _audioRequest.blocked
@@ -154,146 +118,14 @@ define([
 
   _this.PlayAudio = function(id) {
     _this.StopAudio()
-    var reader = mRDR.getReader()
     var request = {}
     _audioRequest = request
-    var media = _medias[id]
-    var filenames = reader.getCartType() === reader.TYPE_GWC ? [id] :
-      (media && media.resources || []).map(function(file) {
-        return file.Filename
-      }).filter(function(filename) {
-        return typeof filename === "string" && reader.isSound(filename)
-      })
-    // Prefer recorded audio when an archive also includes a Garmin tone.
-    filenames.sort(function(left, right) {
-      return /\.fdl$/i.test(left) - /\.fdl$/i.test(right)
+    media(id, function(url) {
+      if (!url || request !== _audioRequest) return
+      _audio.src = url
+      playAudio(request)
     })
-
-    function playNext(index) {
-      if (index < filenames.length && _audioRequest === request) {
-        reader.getMediaData(filenames[index], function(url) {
-          if (_audioRequest !== request)
-            return
-          if (!url) {
-            playNext(index+1)
-            return
-          }
-          _audio.src = url
-          playAudio(request)
-        })
-      }
-    }
-    playNext(0)
   }
 
-  /**
-    * @public
-    * @memberof module:mWIG#
-    * @method   RefreshZone
-    * @param    {number} id - zone identifier (from WIGInternal.lua)
-    * @param    {object} obj - zone definition
-    */
-  _this.RefreshZone = function(obj) {
-    mMAP.RefreshZone(parseJSON(obj))
-  }
-
-  /**
-    * @public
-    * @memberof module:mWIG#
-    * @method   RefreshMedia
-    * @param    {number} id - media identifier (from WIGInternal.lua)
-    * @param    {object} obj - media definition
-    */
-  _this.RefreshMedia = function(obj) {
-    var m = parseJSON(obj)
-    _medias[m.idx] = m
-  }
-
-  /**
-    * Retrieves an image URL given its id, as found in WIGInternal.lua
-    *
-    * @public
-    * @memberof module:mWIG#
-    * @method   getImage
-    * @param    {number} id - image identifier (from WIGInternal.lua)
-    * @param    {function} onSuccess - callback
-    */
-  _this.getImage = function(id, cb_onSuccess) {
-    var gwx = mRDR.getReader()
-    switch(gwx.getCartType()) {
-      case gwx.TYPE_GWZ:
-        var item = _medias[id]
-        if (item != null) {
-          var files = item.resources
-          for(var i = 0 ; i < files.length ; i++) {
-            gwx.getMediaData(files[i].Filename, cb_onSuccess)
-            return
-          }
-        } else if (typeof id === "string") {
-          // Before the cartridge runs, the poster is known by its file name.
-          gwx.getMediaData(id, cb_onSuccess)
-          return
-        }
-        break
-      case gwx.TYPE_GWC:
-        gwx.getMediaData(id, cb_onSuccess)
-        return
-    }
-    cb_onSuccess("")
-  }
-
-  _this.getMediaName = function(id) {
-    if (_medias[id])
-      return _medias[id].name
-    return ""
-  }
-
-  /**
-    * PlayerRefreshObjects event (fired by WIGInternal.lua)
-    *
-    * @public
-    * @memberof module:mWIG#
-    * @method   PlayerRefreshObjects
-    * @param    {object} objects
-    */
-  _this.RefreshObjects = function(obj) {
-    _this.trigger("evt-wig-refresh-objects", parseJSON(obj))
-  }
-
-  _this.CartridgeLoaded = function(lat, lng) {
-    _cartridgeLoaded = true
-    _this.trigger("evt-wig-cartridge-loaded", lat, lng)
-  }
-
-  _this.CartridgeEvent = function(evt) {
-    _this.trigger("evt-wig-cartridge-"+evt)
-  }
-
-  _this.GetInput = function(obj) {
-    var m = parseJSON(obj)
-    _this.trigger("evt-wig-getinput", m.txt, m.media, m.type, m.choices, m.zoneName, m.id)
-  }
-
-  _this.MessageBox = function(obj) {
-    var m = parseJSON(obj)
-    _this.trigger("evt-wig-messagebox", m.txt, m.media, m.btn1, m.btn2, m.zoneName, m.id)
-  }
-
-  _this.StatusText = function(obj) {
-    _this.trigger("evt-wig-status-text", parseJSON(obj).text)
-  }
-
-  _this.ShowScreen = function(idxScreen, idxObject) {
-    _this.trigger("evt-wig-showscreen", idxScreen, idxObject)
-  }
-
-  //
-  // Adds the mWIG instance to the global object so that it can be called
-  // from Lua
-  //
-  window.mWIG = _this
-
-  // extends module with Backbone Events
-  _.extend(_this, Backbone.Events)
-  return _this
-});
+  return _.extend(_this, Backbone.Events)
+})

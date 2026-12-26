@@ -61,11 +61,12 @@ define([
     return { value: negative ? -value : value, end: index+1 }
   }
 
-  function sourceMetadata(code, filename) {
+  function sourceMetadata(code, filename, canonical) {
     var tokens = (code.match(luaTokens) || []).filter(function(token) { return !token.startsWith("--") })
     var metadata = { name: filename, locless: false }
     var cart
     for (var i = 1; i < tokens.length; i++) {
+      if (canonical && tokens[i-1] === "return" && tokens[i] === "require") return metadata
       var constructor = member(tokens, i)
       if (constructor.name === "ZCartridge" && /^[A-Za-z_]\w*$/.test(tokens[i-1]) &&
           (tokens[constructor.end] === "(" || tokens[constructor.end] === "{")) {
@@ -148,12 +149,23 @@ define([
     init: function() {
     },
 
-    _source: function(bytes, name) {
+    _source: function(bytes, name, canonical) {
       var code = decodeByteString(bytes)
-      var metadata = sourceMetadata(code, name)
+      var metadata = sourceMetadata(code, name, canonical)
       if (metadata)
         return { code: code, metadata: metadata }
       return undefined
+    },
+
+    // The preview only reads literals. Calculated values become available
+    // after the worker initializes the cartridge.
+    setRuntimeMetadata: function(name, source) {
+      const location = source.playAnywhere ? undefined : { lat: source.latitude, lng: source.longitude }
+      Object.assign(this._metadata, {
+        name: name || this._metadata.name, author: source.author, version: source.version,
+        desc: source.description, company: source.company, locdesc: source.startingDescription,
+        locless: source.playAnywhere, location
+      })
     },
 
     _setSource: function(source, name) {
@@ -180,6 +192,8 @@ define([
       }
       reader.readAsBinaryString(blob)
     },
+
+    isMainSource: function() { return true },
 
     canSeeCode: function() {
       return true

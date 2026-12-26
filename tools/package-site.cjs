@@ -36,7 +36,8 @@ if (dist && fs.existsSync(output)) {
     throw new Error("Expected the build output directory inside the project")
   fs.rmSync(output, { recursive: true })
 }
-const hash = createHash("sha256")
+// A runtime-only update also changes the player asset version.
+const hash = createHash("sha256").update(fs.readFileSync(path.join(root, "engine/files.json")))
 for (const file of [...publicFiles].sort()) {
   const source = path.join(root, file)
   if (!fs.lstatSync(source).isFile())

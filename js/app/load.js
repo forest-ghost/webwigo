@@ -19,9 +19,8 @@ define([
   "text!app/tpl/load.html",
   "lib/m_rdr",
   "lib/m_url",
-  "lib/m_emu",
   "app/app0"
-], function(T, mRDR, mURL, mEMU, App) {
+], function(T, mRDR, mURL, App) {
 
   var _handle = undefined
   var _params = undefined
@@ -115,7 +114,6 @@ define([
     },
     // Open the browser's file chooser without showing the load panel.
     choose: function() {
-      mEMU.Preload()
       $("#id-load-loc-inp").trigger("click")
     },
     loadFile: function(file, done) {
@@ -134,7 +132,6 @@ define([
         this.show(false)
     },
     show: function(remote) {
-      mEMU.Preload()
       $("#id-load-err").hide()
       if (remote) {
         $("#id-load-msg").html("Loading cartridge from online provider")
@@ -164,7 +161,6 @@ define([
       if (this.pending) this.pending("Load superseded")
       this.pending = done
       if (_handle != undefined) {
-        mEMU.Preload()
         var that = this
         mRDR.read(
           _handle,

@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "Foundation.Browser",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-IHmgTwHQ7QBhzB/Z6cZa1azufZvCq3petq4c7L9xvU4=",
+    "hash": "sha256-ISroe+Ef175JmDW2CCM1LNFj9Xx53Ik4dbOO2sbq72Y=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.4b3dssj2jl.js"
@@ -1086,52 +1086,26 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Eluant.wasm",
-        "name": "Eluant.u6o5rsnaps.wasm",
-        "hash": "sha256-Shuc302/xM3ZGUnFoOIg9VOxzWubOziyN7BlXqEDNWk=",
+        "name": "Eluant.dz8lnwok5s.wasm",
+        "hash": "sha256-uZc8qVWPXG1yS/52uTV4VEHpHW0wxxF/FuBgOnhJcx4=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "WF.Player.Core.wasm",
-        "name": "WF.Player.Core.lzc6cfxe25.wasm",
-        "hash": "sha256-QT+Gq0MuNvBpwjLbmXRdCRLTrdQVabErJg9fDHFmZ2I=",
+        "name": "WF.Player.Core.0wo4umfk5k.wasm",
+        "hash": "sha256-AMMd6ui0l+KJSgQn+Jfy1gcot2JboBCQhh/JHo8IMdI=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "Wherigo.Engine.Prompts.wasm",
-        "name": "Wherigo.Engine.Prompts.3x6vpyyata.wasm",
-        "hash": "sha256-Oap7Qru+4yqLku7RXigX292HH74cgbcj9A5WiEDR6qI=",
+        "name": "Wherigo.Engine.Prompts.1h64ina0rq.wasm",
+        "hash": "sha256-xacuaeqo69FW4SGMdyXmHPQ0CCk+jOSBLmqA/5MnILs=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "Foundation.Browser.wasm",
-        "name": "Foundation.Browser.l0aloj7dla.wasm",
-        "hash": "sha256-9Rnge3VQyZZWnPlKTjl0dD0xGPQ/MgMKaIzkBWzb6j8=",
-        "cache": "force-cache"
-      }
-    ],
-    "pdb": [
-      {
-        "virtualPath": "Wherigo.Engine.Prompts.pdb",
-        "name": "Wherigo.Engine.Prompts.5slrern7zb.pdb",
-        "hash": "sha256-BfHmTiTnm9c7PmB68pbX4ztvLAflu0014Qo2vv+lvfU=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "WF.Player.Core.pdb",
-        "name": "WF.Player.Core.omt3a5q8hh.pdb",
-        "hash": "sha256-wNYGZusmbZZht08l2MWVZl1wEE1hlaa1mpVV6ZxSKYA=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "Eluant.pdb",
-        "name": "Eluant.dkjoeo0irc.pdb",
-        "hash": "sha256-DSczunhIcL0Us8Qzv0r4DaTp+c7ybZUVMmpcu4Yhv1M=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "Foundation.Browser.pdb",
-        "name": "Foundation.Browser.5372bra6rp.pdb",
-        "hash": "sha256-nxj6sIjNwkehSWb2w6gcdYmsNne3Opj8KAOMASUMNkA=",
+        "name": "Foundation.Browser.pcpqr4m5ru.wasm",
+        "hash": "sha256-2S0XhK3p/hJtP8IBk1fymdCOW93LjRLBUxARvP05Zzs=",
         "cache": "force-cache"
       }
     ]

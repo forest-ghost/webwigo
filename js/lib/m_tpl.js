@@ -17,6 +17,7 @@
 
 define([
   "string",
+  "lib/m_wig",
   "text!lib/tpl/luamsg.html",
   "text!lib/tpl/splash.html",
   "text!lib/tpl/routxl.html",
@@ -29,7 +30,7 @@ define([
   "text!lib/tpl/list_i.html",
   "text!lib/tpl/dtl__0.html",
   "text!lib/tpl/dtl__i.html"
-], function(string, luamsg, splash, routxl, routxs, main_0, main_i, msgbox, inpbox, list_0, list_i, dtl__0, dtl__i) {
+], function(string, mWIG, luamsg, splash, routxl, routxs, main_0, main_i, msgbox, inpbox, list_0, list_i, dtl__0, dtl__i) {
 
   var _this = {}
 
@@ -65,12 +66,10 @@ define([
       if (target[0] && present) present(target[0])
       return
     }
-    var alt = mWIG.getMediaName(media)
-    target.attr("alt", alt)
-    target.attr("title", alt)
-    mWIG.getImage(media, function(src, field) {
+    target.attr({ alt: "", title: "" })
+    mWIG.getImage(media, function(src, field, name) {
       if (target.data("media") !== media) return
-      target.attr("src", src)
+      target.attr({ alt: name || "", title: name || "", src: src })
       if (present && target[0]?.isConnected)
         present(target[0], field)
     })
@@ -80,6 +79,7 @@ define([
   // does not appear first and then jump down when the picture arrives.
   // The decoded image is kept so the screen's own <img> finds it ready.
   var _ready = {}
+  mWIG.on("evt-wig-reset", function() { _ready = {} })
   _this.preload = function(media) {
     return new Promise(function(resolve) {
       if (!media)

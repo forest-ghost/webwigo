@@ -20,7 +20,7 @@ module.exports = defineConfig({
   ],
   webServer: {
     command: (process.platform === "win32" ? "py -3" : "python3") +
-      " -m http.server 54790 --bind 127.0.0.1",
+      " tools/serve.py 54790",
     cwd: path.join(__dirname, ".."),
     url,
     reuseExistingServer: false,

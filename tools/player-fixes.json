@@ -75,5 +75,19 @@
     "webwigo": "specific - the simulator has no Explorer launch update or compass entrance",
     "explorer": "fixed - let the globe finish, hold the logo during installation and complete the movement once after the release reload",
     "test": "Explorer launch-intro.cjs exercises a waiting worker and a slow install, checks the compass shrinks and moves up, and verifies manual reloads skip the entrance."
+  },
+  {
+    "id": "explorer-first-poster",
+    "change": "Keep the welcome card steady and hide the empty player sheet on the first local file selection.",
+    "webwigo": "fixed - hide the empty player sheet until the queued poster is inserted, keeping the simulator map and controls intact",
+    "explorer": "fixed - preserve the card while reading and begin the dissolve when the poster is mounted",
+    "test": "Both packaged players check the empty dialog before the first poster. Explorer also holds the read and poster insertion on fresh and refreshed pages to check the welcome layout, one fade and saved-game recovery."
+  },
+  {
+    "id": "explorer-player-title",
+    "change": "Remove the inherited Emulator label from Explorer while waiting for the cartridge title.",
+    "webwigo": "specific - WebWigo retains its own simulator name and interface",
+    "explorer": "fixed - use Wherigo Explorer as the mobile fallback and remove the emulator search keyword",
+    "test": "First local load holds the screen queue before mount and checks the placeholder title in Chromium and WebKit."
   }
 ]

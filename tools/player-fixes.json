@@ -250,5 +250,26 @@
     "webwigo": "fixed - Wait for viewport settling independently of media, with a bounded fallback for missing events.",
     "explorer": "fixed - Share the same screen transition and use the same zoom tolerance as the phone keyboard handler.",
     "test": "Simulate a long WebKit keyboard dismissal past the media timeout and check every confirmation frame. Keep the shorter Chromium case."
+  },
+  {
+    "id": "durable-adventure-progress",
+    "change": "Protect the Explorer adventure library and its action journal during interruptions, offline updates and simultaneous play.",
+    "webwigo": "specific - The simulator has no adventure library or persistent game journal. The separate pinned Foundation page also needs save recovery. Its staged host changes require a separate engine review before release.",
+    "explorer": "fixed - Isolate new progress from legacy writers, check ownership and receipts atomically, pause on failed commits and bound cover loading.",
+    "test": "Exercise both release generations, interrupted migration, quota exhaustion, storage retries and offline completion in Explorer. Check paired simulator playback and separately exercise failed saves on the standalone Foundation page."
+  },
+  {
+    "id": "preview-offline-retry",
+    "change": "Keep a local Explorer preview playable when the development server stops during offline testing.",
+    "webwigo": "specific - The simulator has no Explorer development service worker. The Foundation distribution pin remains unchanged.",
+    "explorer": "fixed - After a failed preview navigation, serve cached assets directly and retry the server on the next navigation. Packaged builds continue to use their own asset manifests.",
+    "test": "Disconnect and reconnect a local preview in Chromium and WebKit. Shut down the preview server during a Firefox game, reload, resume and finish offline."
+  },
+  {
+    "id": "foundation-save-recovery",
+    "change": "Extend the durable adventure progress review to WebWigo's standalone Foundation player. Pause timer delivery during storage recovery.",
+    "webwigo": "fixed - Update the standalone host and timer bridge with their manifest hashes. Isolate old writers, verify the target before replacing a save, and commit receipts before actions. Keep the simulator and Classic entry points unchanged.",
+    "explorer": "covered - The adventure journal checks ownership and pauses on failed commits. The matching host bridge holds timer callbacks until recovery.",
+    "test": "Run tests/engine-storage.cjs against the WebWigo package in Chromium and WebKit. Exercise interrupted startup, input retry, checkpoint retry, reload, old writers, stale saves and countdown suspension. Check Explorer's corresponding adventure workflow."
   }
 ]

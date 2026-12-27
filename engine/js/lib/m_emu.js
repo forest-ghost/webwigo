@@ -85,6 +85,7 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     const previous = game
     game = undefined
     if (previous) {
+      previous.cancelRecovery?.()
       clearInterval(previous.timer)
       previous.worker?.close()
       previous.journal?.close()
@@ -213,6 +214,96 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     (event.kind === "conversationDistinct" && event.afterReply))
     .map(event => event.kind.startsWith("conversation") ? {kind:event.kind,hasItem:event.hasItem,afterReply:event.afterReply} : event)
 
+  function saveBlocked(current) {
+    return current.saveBlocked || current.retriesPending || current.journal?.failed
+  }
+
+  // Native modal controls keep the poster and running engine mounted. Nothing
+  // is replayed on Retry unless an input receipt actually failed to commit.
+  function recoveryChoice(current, error) {
+    current.saveBlocked = true
+    current.worker.pauseTimers(true)
+    const conflict = error.name === "SaveConflictError"
+    const dialog = document.createElement("dialog")
+    dialog.dataset.saveState = "blocked"
+    dialog.style.cssText = "margin:auto;max-width:min(90vw,380px);padding:20px;border:0;border-radius:14px;color:#142842;background:white"
+    dialog.setAttribute("aria-label", "Adventure progress is not saved")
+    const title = document.createElement("h2")
+    title.textContent = conflict ? "Adventure changed" : "Saving unavailable"
+    const message = document.createElement("p")
+    message.setAttribute("role", "alert")
+    message.textContent = conflict
+      ? "Progress changed in another tab. Return to the cartridge and resume the latest save."
+      : error.name === "QuotaExceededError"
+        ? "Device storage is full. Free space without clearing WebWigo data, then retry saving."
+        : "Progress could not be written. Check device storage and retry. Your last committed save has not been replaced by this failed write."
+    const retry = document.createElement("button")
+    retry.type = "button"
+    retry.textContent = "Retry saving"
+    retry.hidden = conflict
+    const leave = document.createElement("button")
+    leave.type = "button"
+    leave.textContent = "Return to cartridge"
+    for (const button of [retry,leave]) button.style.cssText = "min-height:44px;width:100%;margin-top:6px"
+    dialog.append(title,message,retry,leave)
+    document.body.append(dialog)
+    return new Promise(resolve => {
+      function finish(again) {
+        current.cancelRecovery = undefined
+        dialog.close()
+        dialog.remove()
+        resolve(again)
+      }
+      current.cancelRecovery = () => finish(false)
+      dialog.addEventListener("cancel", event => event.preventDefault())
+      retry.onclick = () => finish(true)
+      leave.onclick = async () => {
+        if (!confirm("Leave this adventure? Any progress not successfully saved will be lost.")) return
+        if (game === current) player.Stop()
+        else finish(false)
+      }
+      dialog.showModal()
+      ;(conflict ? leave : retry).focus()
+    })
+  }
+
+  async function ensureDurable(current, operation, error) {
+    while (game === current) {
+      if (error) {
+        if (current.worker?.failed) throw error
+        if (!await recoveryChoice(current,error) || game !== current) throw error
+      }
+      try {
+        const result = await operation()
+        if (game !== current) break
+        if (current.saveBlocked) current.worker.pauseTimers(false)
+        current.saveBlocked = false
+        return result
+      } catch (failure) { error = failure }
+    }
+    throw new DOMException("Adventure closed.", "AbortError")
+  }
+
+  // Start receipt I/O at input delivery, independently of the engine queue.
+  // The worker receives the action only after its receipt commits. Any later
+  // rejected (not committed) receipts are retried in queue order.
+  function receiptFor(current, step) {
+    const receipt = current.journal.append(step)
+    // A later receipt may already be queued when its predecessor fails.
+    // Keep fresh input out until all rejected receipts retry in FIFO order.
+    receipt.catch(() => { current.retriesPending = (current.retriesPending || 0) + 1 })
+    return async () => {
+      try { return await receipt }
+      catch (error) {
+        if (game !== current) throw error
+        const number = await ensureDurable(current, () => current.journal.retry(step),
+          current.journal.failed ? error : undefined)
+        current.retriesPending--
+        return number
+      }
+    }
+  }
+
   async function persist(current, steps, frontId) {
     const {writeSave} = await storage
     const recovery = {
@@ -234,15 +325,21 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
   }
 
   async function save(current, announce = false) {
-    if (!current.pendingPrompt) {
-      const snapshot = await current.worker.run("save")
-      if (!snapshot.save) throw new Error("Foundation did not produce a save.")
-      current.base = snapshot.save
-      current.baseLocation = snapshot.saveLocation
-      current.lastCheckpoint = Date.now()
-      current.steps = []
-    }
-    await persist(current, current.steps, current.frontId)
+    let staged = false
+    await ensureDurable(current, async () => {
+      // Prepare the engine checkpoint once. Retrying an IndexedDB failure
+      // commits the same staged state rather than executing gameplay again.
+      if (!staged && !current.pendingPrompt) {
+        const snapshot = await current.worker.run("save")
+        if (!snapshot.save) throw new Error("Foundation did not produce a save.")
+        current.base = snapshot.save
+        current.baseLocation = snapshot.saveLocation
+        current.lastCheckpoint = Date.now()
+        current.steps = []
+      }
+      staged = true
+      await persist(current, current.steps, current.frontId)
+    })
     if (announce && game === current) status("Progress saved on this device.", true)
   }
 
@@ -282,13 +379,8 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     if (number) current.through = number
     current.dirty ||= Boolean(recordStep || checkpoint || requested) || (!snapshot.pendingPrompt && Date.now() - current.lastCheckpoint >= 30000)
     if (current.dirty) {
-      try {
-        await save(current, Boolean(requested) || current.closeAfterSave)
-        current.dirty = false
-      } catch (error) {
-        if (error.name === "SaveConflictError") throw error
-        status("Autosave failed on this device: " + error.message)
-      }
+      await save(current, Boolean(requested) || current.closeAfterSave)
+      current.dirty = false
     }
     if (game !== current) return
     controls(current)
@@ -357,13 +449,15 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
   }
 
   async function recoverPending(current, record, restored) {
+    if (current.restarted) current.owner.keepPending = true
     if (!record.pending?.length || current.restarted) return restored
     let state = await current.worker.run("catalog")
     const original = current.invalidFront ? null : state.promptId
     const recoveredEvents = [...restored.events, ...state.events]
-    let expectedNumber = record.through + 1
+    let expectedNumber = (record.through ?? 0) + 1
     for (const {number, step} of record.pending) {
       if (number !== expectedNumber++ || step.action === "barrier") {
+        current.owner.keepPending = true
         status("An interrupted action needs to be repeated.")
         break
       }
@@ -371,11 +465,14 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
       if (reply) {
         if (!original || !record.frontId || step.frontId !== record.frontId ||
             state.promptId !== original || JSON.stringify(step.expectedPrompt) !== JSON.stringify(state.prompt)) {
+          current.owner.keepPending = true
           status("The question changed. Check the current prompt.")
           continue
         }
-      } else if (step.action !== "gps") break
-      else if (current.heldFixes) {
+      } else if (step.action !== "gps") {
+        current.owner.keepPending = true
+        break
+      } else if (current.heldFixes) {
         current.heldFixes.push(step)
         continue
       }
@@ -383,7 +480,10 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
       state = await current.worker.run("catalog")
       const events = [...result.events, ...state.events]
       recoveredEvents.push(...events)
-      if (result.replyAccepted === false) continue
+      if (result.replyAccepted === false) {
+        current.owner.keepPending = true
+        continue
+      }
       const {frontId, ...accepted} = step
       current.steps.push({...accepted, prompts: promptEvents({events})})
     }
@@ -426,6 +526,18 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
       gui.ShowStartupError("Choose a compiled Wherigo cartridge (.gwc).")
       return
     }
+    let restart
+    if (!record) {
+      try {
+        const prior = await (await storage).readSave()
+        if (game || reader.getReader() !== cartridge) return
+        if (prior) {
+          if (!confirm("Start over and replace your saved adventure on this device?")) return
+          restart = {id:prior.id, revision:prior.revision, stream:prior.stream, through:prior.through,
+            pendingCount:prior.pending.length, restart:true}
+        }
+      } catch { return status("Cannot check your existing progress. Check browser storage and try again.") }
+    }
     status("")
     // Remote handles may carry signed query strings or have no file extension.
     // Resume needs a GWC filename, never the download address.
@@ -438,6 +550,7 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     current.promptMode = record ? record.promptMode || "queue" : selection === "replace" ? "replace" : "queue"
     current.driftMode = (record ? record.driftMode === "notices" : selection === "notices") ? "notices" : ""
     Object.assign(current, {id: record?.id || crypto.randomUUID(), lastCheckpoint: Date.now(), base: record?.game, baseLocation: record?.location, steps: record?.steps || []})
+    current.owner = restart
     game = current
     gui.SetStarting("Loading player engine...")
     player.trigger("evt-emu-starting")
@@ -502,25 +615,12 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
       }
       const {openInputJournal} = await storage
       if (game !== current) return
-      function journalError(error) {
-        if (game !== current) return
-        if (error.name === "SaveConflictError") {
-          player.Stop()
-          status(error.message)
-        } else status("Interrupted actions may be lost. Check device storage.")
-      }
-      try {
-        current.journal = await openInputJournal(journalError)
+      const steps = record ? current.steps : [{...opening, prompts:promptEvents(result)}]
+      await ensureDurable(current, async () => {
+        if (!current.journal) current.journal = await openInputJournal()
         if (game !== current) return current.journal.close()
-        // Make the opening route recoverable before accepting the first fix,
-        // including while Foundation is preparing its first full checkpoint.
-        const steps = record ? current.steps : [{...opening, prompts:promptEvents(result)}]
         await persist(current,steps,result.promptId)
-      } catch (error) {
-        current.journal?.close()
-        current.journal = undefined
-        journalError(error)
-      }
+      })
       if (game !== current) return
       current.playing = true
       delete document.body.dataset.welcome
@@ -532,9 +632,10 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
       await queue(current, () => refresh(current, result, !record?.id, record ? undefined : opening))
       if (game !== current) return
       current.timer = setInterval(() => {
-        if (current.polling || game !== current) return
+        if (current.polling || game !== current || saveBlocked(current)) return
         current.polling = true
         queue(current, async () => {
+          if (saveBlocked(current)) return
           const step = {action: "snapshot"}
           const tick = await runStep(current.worker, step)
           await refresh(current, tick, tick.events.some(event => event.kind !== "error"), step)
@@ -553,14 +654,16 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
   player.Create = function(container) {
     gui.Create(container, (action, text, promptId) => {
       const current = game
-      if (!current?.playing) return Promise.resolve()
+      if (!current?.playing || saveBlocked(current)) return Promise.resolve()
       if (promptId && promptId !== current.promptId) return Promise.resolve()
       const step = {action, text}
       if (action === "button" && String(text) === "1" && Date.now() < current.readUntil)
         step.text = "reading-ok"
       if (promptId) step.expectedPrompt = current.prompt
-      const number = current.journal?.append(promptId ? {...step, frontId:promptId} : {action:"barrier"})
+      const receipt = receiptFor(current,promptId ? {...step, frontId:promptId} : {action:"barrier"})
       return queue(current, async () => {
+        const number = await receipt()
+        if (game !== current) return
         if (promptId && promptId !== current.promptId) {
           if (number) current.through = number
           return
@@ -579,18 +682,20 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     player.listenTo(gui, "evt-gui-cancel-start", () => player.Stop())
     player.listenTo(gps, "evt-gps-set-player-location", fix => {
       const current = game
-      if (!current?.playing) return
+      if (!current?.playing || saveBlocked(current)) return
       // Capture at receipt. A later fix can arrive after a button tap while
       // the worker is still finishing the previous save or catalog update.
       const location = locationArgs(fix)
       if (location[2] <= 0) return
       const step = {action: "gps", location}
-      const number = current.journal?.append(step)
+      const receipt = receiptFor(current,step)
       queue(current, async () => {
+        const number = await receipt()
+        if (game !== current) return
         if (current.heldFixes) {
           current.heldFixes.push(step)
           if (number) current.through = number
-          await persist(current,current.steps,current.frontId)
+          await ensureDurable(current, () => persist(current,current.steps,current.frontId))
           return
         }
         const result = await runStep(current.worker, step)
@@ -646,7 +751,7 @@ define(["lib/m_rdr", "lib/m_wig", "lib/m_gps", "lib/m_gui", "lib/m_map"], functi
     storage.then(module => module.hasSave()).then(offerResume).catch(error => status(error.message))
     $("#id-save-game").on("click", () => {
       const current = game
-      if (current?.playing) queue(current, () => save(current, true)).catch(() => {})
+      if (current?.playing && !saveBlocked(current)) queue(current, () => save(current, true)).catch(() => {})
     })
     resumeButtons.on("click", async function() {
       if (game) return

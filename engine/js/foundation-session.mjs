@@ -23,6 +23,7 @@ export function openWorkerEngine(script = new URL("./foundation-worker.mjs", imp
   });
   return {
     get failed() { return Boolean(failure); },
+    pauseTimers(pause) { if (!failure) worker.postMessage({pause}); },
     run(...args) {
       if (failure) return Promise.reject(failure);
       return new Promise((resolve, reject) => {

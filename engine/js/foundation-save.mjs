@@ -1,9 +1,17 @@
 function openSaves() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("webwigo-foundation-v1", 1);
+    let abandoned = false;
     request.onupgradeneeded = () => request.result.createObjectStore("saves");
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      if (abandoned) request.result.close();
+      else resolve(request.result);
+    };
     request.onerror = () => reject(request.error);
+    request.onblocked = () => {
+      abandoned = true;
+      reject(new DOMException("Browser storage is blocked by another open page.", "StorageUnavailableError"));
+    };
   });
 }
 
@@ -11,47 +19,167 @@ function saveConflict() {
   return new DOMException("Progress changed in another tab. Resume the latest save.", "SaveConflictError");
 }
 
+// An explicit revision conflict is not the same as a quota or interrupted
+// transaction. Capture the root request error before the transaction aborts.
+const abortReasons = new WeakMap();
+function abort(store, reason = saveConflict()) {
+  abortReasons.set(store.transaction, reason);
+  store.transaction.abort();
+}
+function interrupted() {
+  return new DOMException("Storage write interrupted. Try again.", "AbortError");
+}
+// Old tabs can stay open indefinitely, even without a service worker. Keep
+// their database and every legacy key intact. Numeric prefixes are outside
+// all shipped string keys and string-led ranges, including pending deletes.
+function protectedKey(key) {
+  if (key instanceof IDBKeyRange)
+    return IDBKeyRange.bound(protectedKey(key.lower),protectedKey(key.upper),key.lowerOpen,key.upperOpen);
+  return [2].concat(key);
+}
+function protectedStore(raw) {
+  return {
+    transaction:raw.transaction,
+    get:key => raw.get(protectedKey(key)),
+    put(value,key) {
+      try { return raw.put(value,protectedKey(key)); }
+      catch (error) {
+        // A synchronous DataCloneError in a request callback must abort all
+        // earlier writes too, without reporting an unrelated AbortError.
+        if (!abortReasons.has(raw.transaction)) abort(raw,error);
+      }
+    },
+    delete:key => raw.delete(protectedKey(key)),
+    count:key => raw.count(protectedKey(key)),
+    getAll:key => raw.getAll(protectedKey(key)),
+    openCursor:key => raw.openCursor(protectedKey(key))
+  };
+}
+
+
+// The standalone host has one save slot. A v1 tab can continue to save
+// without mutating the protected slot or losing its own receipts.
+const initialized = new WeakMap();
+function prepare(db) {
+  const factory = indexedDB;
+  if (initialized.has(factory)) return initialized.get(factory);
+  const job = transact(db,"readwrite",raw => {
+    const marker = raw.get([2,"initialized"]);
+    marker.onsuccess = () => {
+      if (marker.result) return;
+      for (const key of ["current","cartridge","writer"]) {
+        const req = raw.get(key);
+        req.onsuccess = () => {
+          if (req.result !== undefined) raw.add(req.result,protectedKey(key));
+        };
+      }
+      const pending = raw.openCursor(IDBKeyRange.bound(["pending"],["pending",[]]));
+      pending.onsuccess = () => {
+        const row = pending.result;
+        if (!row) return;
+        raw.add(row.value,protectedKey(row.key));
+        row.continue();
+      };
+      raw.add(true,[2,"initialized"]);
+    };
+    return () => undefined;
+  },true).catch(error => { initialized.delete(factory); throw error; });
+  initialized.set(factory,job);
+  return job;
+}
+function transact(database, mode, action, legacy = false) {
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction("saves", mode, {durability:"strict"});
+    let result, requestError;
+    tx.addEventListener("error", event => { requestError ||= event.target.error; });
+    tx.oncomplete = () => {
+      try { resolve(result()); } catch (error) { reject(error); }
+    };
+    tx.onabort = () => reject(abortReasons.get(tx) || requestError || tx.error || interrupted());
+    const store = tx.objectStore("saves");
+    try { result = action(legacy ? store : protectedStore(store)); }
+    catch (error) { abort(store, error); }
+  });
+}
 async function accessSave(mode, action) {
-  const database = await openSaves();
+  const db = await openSaves();
+  db.onversionchange = () => db.close();
   try {
-    return await new Promise((resolve, reject) => {
-      const transaction = database.transaction("saves", mode);
-      const result = action(transaction.objectStore("saves"));
-      transaction.oncomplete = () => resolve(result());
-      transaction.onabort = () => reject(transaction.error || saveConflict());
-    });
-  } finally {
-    database.close();
+    try { await prepare(db); }
+    catch (error) {
+      if (mode !== "readonly") throw error;
+      const copied = await transact(db,mode,raw => {
+        const marker = raw.get([2,"initialized"]);
+        return () => marker.result;
+      },true);
+      if (copied) throw error;
+      return transact(db,mode,action,true);
+    }
+    return await transact(db, mode, action);
   }
+  finally { db.close(); }
 }
 
 function pendingRange(stream, through = Number.MAX_SAFE_INTEGER) {
   return IDBKeyRange.bound(["pending",stream,0],["pending",stream,through]);
 }
 
-// Keep a connection ready while playing. The transaction begins in the GPS
-// or tap handler, even when a previous worker operation is still waiting.
-export async function openInputJournal(onFailure) {
-  const database = await openSaves();
-  database.onversionchange = () => database.close();
+// Receipts are serialized independently of the engine queue. Increment the
+// number only when a receipt commits: a failed append must not make a gap in
+// replay or acknowledge a later tap before an earlier one is durable.
+export async function openInputJournal(onFailure = () => {}) {
+  let database, closed = false, sequence = 0, failure, tail = Promise.resolve();
   const stream = crypto.randomUUID();
-  let sequence = 0;
+  async function connect() {
+    const opened = await openSaves();
+    try { await prepare(opened); }
+    catch (error) { opened.close(); throw error; }
+    if (closed) { opened.close(); throw interrupted(); }
+    database = opened;
+    const disconnected = () => {
+      opened.close();
+      if (database === opened) database = undefined;
+    };
+    opened.onversionchange = disconnected;
+    opened.onclose = disconnected;
+  }
+  await connect();
+  function append(step, retry = false) {
+    const job = tail.then(async () => {
+      if (closed) throw interrupted();
+      if (failure && !retry) throw failure;
+      if (retry) {
+        failure = undefined;
+        if (!database) await connect();
+      }
+      if (!database) throw new DOMException("Save storage disconnected.", "StorageUnavailableError");
+      const number = sequence + 1;
+      await transact(database, "readwrite", store => {
+        const writer = store.get("writer");
+        writer.onsuccess = () => {
+          if (writer.result !== stream) return abort(store);
+          store.put({number,step}, ["pending",stream,number]);
+        };
+        return () => undefined;
+      });
+      sequence = number;
+      return number;
+    });
+    // Keep the serialized tail usable; notify once per failed attempt.
+    tail = job.catch(error => {
+      if (!failure) {
+        failure = error;
+        try { onFailure(error); } catch {}
+      }
+    });
+    return job;
+  }
   return {
     stream,
-    append(step) {
-      const number = ++sequence;
-      try {
-        const tx = database.transaction("saves", "readwrite");
-        tx.onabort = () => onFailure(tx.error || saveConflict());
-        const store = tx.objectStore("saves");
-        const writer = store.get("writer");
-        // Queue the write immediately. Roll it back if a second tab took over.
-        writer.onsuccess = () => { if (writer.result !== stream) tx.abort(); };
-        store.put({number,step}, ["pending",stream,number]);
-      } catch (error) { onFailure(error); }
-      return number;
-    },
-    close() { database.close(); }
+    get failed() { return failure; },
+    append(step) { return append(step); },
+    retry(step) { return append(step, true); },
+    close() { closed = true; database?.close(); database = undefined; }
   };
 }
 
@@ -61,17 +189,23 @@ export function writeSave(cartridge, game, name, recovery = {}, owner) {
     const previous = store.get("current");
     previous.onsuccess = () => {
       const prior = previous.result;
-      if (owner && (prior?.id !== owner.id || prior?.stream !== owner.stream ||
-          prior?.through !== owner.through || prior?.revision !== owner.revision)) {
-        store.transaction.abort();
+      if (!!owner !== !!prior || (owner && (prior?.id !== owner.id || prior?.stream !== owner.stream ||
+          prior?.through !== owner.through || prior?.revision !== owner.revision))) {
+        abort(store);
         return;
       }
+      if (prior?.stream && prior.stream !== recovery.stream && owner.pendingCount === undefined) return abort(store);
+      if (prior?.id && prior.id !== recovery.id && !owner.restart) return abort(store);
       function commit() {
-        if (prior?.stream && prior.stream !== recovery.stream)
-          store.delete(pendingRange(prior.stream));
+        if (prior?.stream && prior.stream !== recovery.stream) {
+          if (owner.keepPending) store.put(prior,["unreplayed",prior.stream]);
+          else store.delete(pendingRange(prior.stream));
+        }
         if (recovery.stream) store.delete(pendingRange(recovery.stream, recovery.through));
-        if (!recovery.id || prior?.id !== recovery.id || prior.cartridge)
+        if (!recovery.id || prior?.id !== recovery.id || prior.cartridge) {
+          if (!cartridge) return abort(store);
           store.put(cartridge, "cartridge");
+        }
         store.put(recovery.stream || null, "writer");
         store.put({game, name, ...recovery}, "current");
       }
@@ -80,7 +214,7 @@ export function writeSave(cartridge, game, name, recovery = {}, owner) {
       if (prior?.stream && owner?.pendingCount !== undefined) {
         const count = store.count(pendingRange(prior.stream));
         count.onsuccess = () => {
-          if (count.result !== owner.pendingCount) store.transaction.abort();
+          if (count.result !== owner.pendingCount) abort(store);
           else commit();
         };
       } else commit();

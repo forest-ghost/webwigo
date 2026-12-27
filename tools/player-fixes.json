@@ -215,5 +215,12 @@
     "webwigo": "specific - WebWigo manages simulator source files and debugger sessions independently. No player changes.",
     "explorer": "fixed - Offer Library from the welcome screen and posters. Preserve the active checkpoint and pending inputs when changing adventures.",
     "test": "Run Explorer adventures, prompt and offline upgrade tests. Check both sandbox players for loading and playback."
+  },
+  {
+    "id": "explorer-adventures-archive",
+    "change": "Show archive import errors when the player chooses a file in My Adventures.",
+    "webwigo": "specific - WebWigo uses its own archive loader and has no My Adventures screen.",
+    "explorer": "fixed - A rejected archive returns to the visible file error panel without changing the library.",
+    "test": "Choose a malformed archive in the library, verify the error and reopen the library to load a valid cartridge in Chromium and WebKit."
   }
 ]

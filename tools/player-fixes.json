@@ -201,5 +201,12 @@
     "webwigo": "fixed - Use the same-origin production inbox. Recognize a packaged script line in diagnostics and keep the cross-origin relay restricted to the sandbox.",
     "explorer": "fixed - Share the exact origin checks and settings. Use the existing production inbox and stay silent on other previews, embedded copies and local builds.",
     "test": "Run Chromium and WebKit production and sandbox reporting checks with intercepted submissions. Check opt-out, retry, privacy, receipt validation, allowed origins, independent inboxes and the daily summary."
+  },
+  {
+    "id": "stable-poster-play",
+    "change": "Leave the spinner inside Play and remove the separate Cancel loading row from the cartridge poster. This supersedes the earlier poster Cancel styling.",
+    "webwigo": "covered - The poster already changes Play in place. The simulator still has its independent Stop control.",
+    "explorer": "fixed - Keep the original poster composition and Play bounds through startup. Preserve cancellation during direct Resume and in-game answers.",
+    "test": "Hold the opening question in Chromium and WebKit and compare Play bounds, title and toolbar on every frame. Check interruption recovery, direct Resume and normal gameplay."
   }
 ]

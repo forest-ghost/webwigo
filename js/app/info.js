@@ -22,19 +22,32 @@ define([
   "app/app0"
 ], function(T, mRDR, mURL, App) {
 
-  var data = {
-    filename: "",
-    carttype: undefined,
-    cartname: "",
-    activity: "",
-    version : "",
-    locless : "",
-    author  : "",
-    player  : "",
-    nfiles  : 0 ,
-    nsource : 0 ,
-    nimages : 0 ,
-    nsounds : 0
+  function infoRows(gwx) {
+    const rows = []
+    if (mRDR.isRemote()) {
+      const params = mURL.parse(mRDR.getHandle())
+      rows.push(["Provider", params.cart_provider_name || "not specified"])
+    } else {
+      rows.push(["File", gwx.getCartFilename()])
+    }
+    if (gwx.getCartType() === gwx.TYPE_GWC) {
+      const meta = gwx.getCartMetaData()
+      rows.push(
+        ["Cartridge", meta.name],
+        ["Activity", meta.activity],
+        ["Version", meta.version],
+        ["Locationless", meta.locless ? "yes" : "no"],
+        ["Author", meta.author],
+        ["Player", gwx.getPlayerName()]
+      )
+    }
+
+    const files = gwx.getMediasList()
+    const counts = { code: 0, image: 0, sound: 0, other: 0 }
+    for (const file of files) counts[gwx.fileKind(file)]++
+    rows.push(["# of files", files.length + " (" + counts.code + " Lua, " +
+      counts.image + " images, " + counts.sound + " sounds, " + counts.other + " others)"])
+    return rows
   }
 
   var ViewInfo = Backbone.View.extend({
@@ -60,50 +73,13 @@ define([
           view.hide()
       })
 
-      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
-        data.remote = mRDR.isRemote()
-        if (data.remote) {
-          var params = mURL.parse(mRDR.getHandle())
-          data.provider     = params.cart_provider_name || "not specified"
-          data.provider_url = params.cart_provider_url
-        } else {
-          data.filename = gwx.getCartFilename()
-        }
-        data.carttype = gwx.getCartType()
-        if (gwx.getCartType() == gwx.TYPE_GWC) {
-          var meta = gwx.getCartMetaData()
-          data.cartname = meta.name
-          data.activity = meta.activity
-          data.version  = meta.version
-          data.locless  = meta.locless ? "yes" : "no"
-          data.author   = meta.author
-          data.player   = gwx.getPlayerName()
-        }
-        var files = gwx.getMediasList()
-        data.nfiles  = files.length
-        data.nsource = 0
-        data.nimages = 0
-        data.nsounds = 0
-        data.nothers = 0
-        for(var n = 0 ; n < files.length ; n++) {
-          if (gwx.isCode(files[n])) {
-            data.nsource++
-            continue
-          }
-          if (gwx.isImage(files[n])) {
-            data.nimages++
-            continue
-          }
-          if (gwx.isSound(files[n])) {
-            data.nsounds++
-            continue
-          }
-          data.nothers++
-        }
+      this.listenTo(mRDR, "evt-gwx-loaded", function() {
+        this.rows = null
       })
     },
     render: function() {
-      this.$el.html(this.template(data))
+      if (!this.rows) this.rows = infoRows(mRDR.getReader())
+      this.$el.html(this.template({ rows: this.rows }))
       return this
     },
     toggle: function() {

@@ -18,13 +18,12 @@
 define([
   "lib/m_engine",
   "lib/m_wig",
-  "lib/m_gps",
   "lib/m_scr",
   "lib/m_tpl",
   "lib/m_field_view",
   "lib/m_progress",
   "lib/m_fleet",
-], function(engine, mWIG, mGPS, mSCR, mTPL, fieldView, progress, fleet) {
+], function(engine, mWIG, mSCR, mTPL, fieldView, progress, fleet) {
 
   var _this = {}
   var categoryIcons = ["", "map-marker", "eye", "briefcase", "tasks"]
@@ -83,7 +82,7 @@ define([
       msg: msg
     }
     var gobj = {
-      object: $(_.template(mTPL.luamsg)(data)),
+      object: $(mTPL.luamsg(data)),
       level : mSCR.LEVEL_ERR,
       update: null,
       onshow: function() {
@@ -111,7 +110,7 @@ define([
       location : meta.location
     }
     var gobj = {
-      object: $(_.template(mTPL.splash)(data)),
+      object: $(mTPL.splash(data)),
       level : mSCR.LEVEL_INI,
       prepare: function() { return mTPL.preload(data.media) },
       update: null,
@@ -189,7 +188,7 @@ define([
       choices : choices.map(label => _.unescape(label))
     }
     var gobj = {
-      object: $(_.template(mTPL.inpbox)(data)),
+      object: $(mTPL.inpbox(data)),
       level : mSCR.LEVEL_TOP,
       prepare: function() { return mTPL.preload(data.media) },
       update: null,
@@ -253,7 +252,7 @@ define([
       btn2  : btn2
     }
     var gobj = {
-      object: $(_.template(mTPL.msgbox)(data)),
+      object: $(mTPL.msgbox(data)),
       level : mSCR.LEVEL_TOP,
       prepare: function() { return mTPL.preload(data.media) },
       update: null,
@@ -420,7 +419,7 @@ define([
 
   function MainScreen(name) {
     var gobj = {
-      object: $(_.template(mTPL.main_0)({ id : "id-mainscreen", name: name || "" })),
+      object: $(mTPL.main_0({ id : "id-mainscreen", name: name || "" })),
       level : mSCR.LEVEL_1ST,
       update: function() {
         updateCategoryBar()
@@ -442,7 +441,7 @@ define([
             if0name : scr.if0name             ,
             items   : lst(scr)
           }
-          $("#id-mainscreen-items").append(_.template(mTPL.main_i)(data))
+          $("#id-mainscreen-items").append(mTPL.main_i(data))
 
           $("#"+data.id).on("click", { screenidx: i }, function(event) {
             if (_screens[event.data.screenidx].items.length > 0)
@@ -481,13 +480,12 @@ define([
   //
   function ListScreen(screenidx) {
     var gobj = {
-      object: $(_.template(mTPL.list_0)({ id: "id-listscreen", category: screenidx, title: _screens[screenidx].name })),
+      object: $(mTPL.list_0({ id: "id-listscreen", category: screenidx, title: _screens[screenidx].name })),
       level : mSCR.LEVEL_2ND,
       update: function() {
         var items = _screens[screenidx].items
         if (items.length > 0) {
-          // remove all items
-          $("#id-listscreen-items").empty()
+          const list = $("#id-listscreen-items").empty()
           for(var i = 0 ; i < items.length ; i++) {
             var item = items[i]
             var data = {
@@ -501,7 +499,7 @@ define([
               distance    : item.distance           ,
               bearing     : item.bearing
             }
-            $("#id-listscreen-items").append(_.template(mTPL.list_i)(data))
+            list.append(mTPL.list_i(data))
             mTPL.seticon(data)
             if (screenidx === INVENTORYSCREEN && !item.icon && item.commands.some(fieldView.isCheck)) {
               const row = document.getElementById(data.id)
@@ -574,7 +572,7 @@ define([
       data.media = item.media
 
     var gobj = {
-      object: $(_.template(mTPL.dtl__0)(data)),
+      object: $(mTPL.dtl__0(data)),
       level : mSCR.LEVEL_3RD,
       prepare: function() { return mTPL.preload(data.media) },
       update: function() {
@@ -647,7 +645,7 @@ define([
           cmdwith : cmd.cmdwith               ,
           targets : hasTargets
         }
-        $("#id-detailscreen-items").append(_.template(mTPL.dtl__i)(data))
+        $("#id-detailscreen-items").append(mTPL.dtl__i(data))
         if (cmd.cmdwith) {
           if (hasTargets) {
             $("#"+data.id).on("click", { cmdidx: cmd.idx }, function(event) {
@@ -681,7 +679,7 @@ define([
         cmdwith : false                     ,
         targets : true
       }
-      $("#id-detailscreen-items").append(_.template(mTPL.dtl__i)(data))
+      $("#id-detailscreen-items").append(mTPL.dtl__i(data))
       $("#"+data.id).on("click", function() {
         ExecuteCommand(obj, objidx, cmdidx, target.idx)
       })

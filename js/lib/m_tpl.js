@@ -16,7 +16,6 @@
 */
 
 define([
-  "string",
   "lib/m_wig",
   "text!lib/tpl/luamsg.html",
   "text!lib/tpl/splash.html",
@@ -30,9 +29,31 @@ define([
   "text!lib/tpl/list_i.html",
   "text!lib/tpl/dtl__0.html",
   "text!lib/tpl/dtl__i.html"
-], function(string, mWIG, luamsg, splash, routxl, routxs, main_0, main_i, msgbox, inpbox, list_0, list_i, dtl__0, dtl__i) {
+], function(mWIG, luamsg, splash, routxl, routxs, main_0, main_i, msgbox, inpbox, list_0, list_i, dtl__0, dtl__i) {
 
-  var _this = {}
+  // Compile on first use. A list and subsequent updates reuse the same renderer.
+  function template(source) {
+    let render
+    return function(data) {
+      if (!render) render = _.template(source)
+      return render(data)
+    }
+  }
+
+  const _this = {
+    luamsg: template(luamsg),
+    splash: template(splash),
+    routxl: template(routxl),
+    routxs: template(routxs),
+    main_0: template(main_0),
+    main_i: template(main_i),
+    msgbox: template(msgbox),
+    inpbox: template(inpbox),
+    list_0: template(list_0),
+    list_i: template(list_i),
+    dtl__0: template(dtl__0),
+    dtl__i: template(dtl__i)
+  }
 
   _this.richText = function(value) {
     return DOMPurify.sanitize(value == null ? "" : String(value), {
@@ -42,20 +63,6 @@ define([
       ALLOW_ARIA_ATTR: false
     })
   }
-
-  // templates
-  _this.luamsg = luamsg
-  _this.splash = splash
-  _this.routxl = routxl
-  _this.routxs = routxs
-  _this.main_0 = main_0
-  _this.main_i = main_i
-  _this.msgbox = msgbox
-  _this.inpbox = inpbox
-  _this.list_0 = list_0
-  _this.list_i = list_i
-  _this.dtl__0 = dtl__0
-  _this.dtl__i = dtl__i
 
   const pictures = window.WherigoPlayerUI.pictures(() => mWIG)
   _this.setimage = pictures.setimage
@@ -76,46 +83,32 @@ define([
     return /^(US|LR|MM)$/i.test(region) ? "imperial" : "metric"
   }
 
-  _this.setrouting = function(data, T) {
-    var d = data.distance
-    var b = data.bearing
-    var deg = ((Math.round(Number(b)) % 360) + 360) % 360
-    var dir = isNaN(deg) ? "" :
-      ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"][Math.round(deg / 45) % 8]
-
-    var here = Math.floor(d) == 0
-    var imperial = _this.units() === "imperial"
-    if (here) {
-      d = imperial ? "0ft" : "0m"
-      b = "visibility: hidden"
-    } else {
-      if (imperial) {
-        var feet = d * 3.28084
-        var miles = d / 1609.344
-        if (feet < 1000)
-          d = string.sprintf("%dft", Math.floor(feet))
-        else if (miles < 100)
-          d = string.sprintf("%3.1fmi", Math.floor(miles * 10) / 10)
-        else
-          d = string.sprintf("%4dmi", Math.floor(miles))
-      } else if (d < 1000) {
-        d = string.sprintf("%dm", Math.floor(d))
-      } else {
-        if (d < 100000) {
-          d = string.sprintf("%3.1fkm", Math.floor(d)/1000)
-        } else {
-          d = string.sprintf("%4dkm", Math.floor(d)/1000)
-        }
-      }
-      d = d.trim()
-      b = [
-        "transform        : rotate("+b+"deg)",
-        "-moz-transform   : rotate("+b+"deg)",
-        "-webkit-transform: rotate("+b+"deg)"
-      ]
-      b = b.join(";")
+  function formatDistance(metres) {
+    if (_this.units() === "imperial") {
+      if (metres < 1) return "0ft"
+      const feet = metres * 3.28084
+      if (feet < 1000) return Math.floor(feet) + "ft"
+      const miles = metres / 1609.344
+      if (miles < 100) return (Math.floor(miles * 10) / 10).toFixed(1) + "mi"
+      return Math.floor(miles) + "mi"
     }
-    $("#"+data.id+"-routing").html(_.template(T)({ distance: d, here: here, bearing: b, degrees: deg, direction: dir }))
+    if (metres < 1000) return Math.floor(metres) + "m"
+    if (metres < 100000) return (Math.floor(metres) / 1000).toFixed(1) + "km"
+    return Math.floor(metres / 1000) + "km"
+  }
+
+  const directions = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"]
+  _this.setrouting = function(data, render) {
+    if (!data.needrouting) return
+    const degrees = ((Math.round(Number(data.bearing)) % 360) + 360) % 360
+    const here = Math.floor(data.distance) === 0
+    $("#" + data.id + "-routing").html(render({
+      distance: formatDistance(data.distance),
+      here,
+      bearing: here ? "visibility: hidden" : "transform: rotate(" + Number(data.bearing) + "deg)",
+      degrees,
+      direction: directions[Math.round(degrees / 45) % 8] || ""
+    }))
   }
 
   return _this

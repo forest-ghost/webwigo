@@ -17,7 +17,6 @@
 
 define([
   "leaflet",
-  "awesomemarkers",
   "custombutton",
   "lib/m_map",
   "lib/m_rdr",
@@ -26,7 +25,7 @@ define([
   "app/zonepins",
   "app/startpoint",
   "app/fleetmap"
-], function(L, AwesomeMarkers, custombutton, mMAP, mRDR, App, prefs, ZonePins, setupStartPoint, createFleetMap) {
+], function(L, custombutton, mMAP, mRDR, App, prefs, ZonePins, setupStartPoint, createFleetMap) {
 
   var focusedZone, visibleZones = new Map()
   var map    = undefined

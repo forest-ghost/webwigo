@@ -4,10 +4,10 @@ const explorerSandbox = "https://sandbox.wherigo-explorer.pages.dev"
 const webSandbox = "https://sandbox.webwigo.pages.dev"
 const categories = ["load","script","startup","engine","runtime","save","resume","offline"]
 const sites = new Map([
-  ["wherigo-explorer.pages.dev", "Explorer"],
-  ["sandbox.wherigo-explorer.pages.dev", "Explorer"],
-  ["webwigo.pages.dev", "WebWigo"],
-  ["sandbox.webwigo.pages.dev", "WebWigo"]
+  ["https://wherigo-explorer.pages.dev", "Explorer"],
+  [explorerSandbox, "Explorer"],
+  ["https://webwigo.pages.dev", "WebWigo"],
+  [webSandbox, "WebWigo"]
 ])
 const reply = (status, body = {}) => Response.json(body, {
   status, headers:{"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"}
@@ -53,8 +53,8 @@ async function receive({request, env}) {
   const url = new URL(request.url)
   const origin = request.headers.get("Origin")
   const relay = url.origin === explorerSandbox && origin === webSandbox
-  const player = relay ? "WebWigo" : sites.get(url.hostname)
-  if (!player || url.protocol !== "https:" || (!relay && origin !== url.origin) ||
+  const player = relay ? "WebWigo" : sites.get(url.origin)
+  if (!player || (!relay && origin !== url.origin) ||
       url.search || url.pathname !== "/api/problem-report") return reply(403)
   if (request.headers.get("Content-Type")?.split(";")[0].trim() !== "application/json") return reply(415)
   if (Number(request.headers.get("Content-Length")) > 8192) return reply(413)
@@ -64,8 +64,7 @@ async function receive({request, env}) {
   const {id, note, cartridge, details} = report
   const automatic = Object.hasOwn(report,"category")
   const category = automatic ? report.category : "manual"
-  if (automatic && (![explorerSandbox,webSandbox].includes(url.origin) ||
-      !categories.includes(category) || note !== "" || cartridge !== "")) return reply(400)
+  if (automatic && (!categories.includes(category) || note !== "" || cartridge !== "")) return reply(400)
   const plain = (s, limit) => typeof s === "string" && s.length <= limit && !/[\x00-\x08\x0b-\x1f\x7f]/.test(s)
   if (Object.keys(report).length !== (automatic ? 5 : 4) || typeof id !== "string" ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id) ||

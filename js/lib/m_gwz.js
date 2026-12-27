@@ -222,7 +222,7 @@ define([
       var that = this
       var list = []
       $.each(that._zip.files, function(index, entry) {
-        if (that.isCode(entry.name) || that.isImage(entry.name) || that.isSound(entry.name))
+        if (that.fileKind(entry.name) !== "other")
           list.push(entry.name)
       })
       return list

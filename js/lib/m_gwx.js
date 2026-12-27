@@ -234,6 +234,13 @@ define([
       throw "VIRTUAL: getPlayerName()"
     },
 
+    fileKind: function(filename) {
+      if (this.isCode(filename)) return "code"
+      if (this.isImage(filename)) return "image"
+      if (this.isSound(filename)) return "sound"
+      return "other"
+    },
+
     /**
       * Returns true if the specified filename is a Lua source file.
       *

@@ -15,16 +15,17 @@
   let title = "", fileInfo = "", details = "", optionalTitle = "", submission
   const clean = s => typeof s === "string" ? s.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g," ").trim() : ""
 
-  // Automatic reporting is limited to the two named sandboxes. Never enable
-  // it for production, arbitrary previews, local copies or embedded players.
-  const sandbox = !!byId("id-auto-reports") && !!byId("auto-report-notice") &&
-    window.top === window && location.origin === (player === "Explorer"
-    ? "https://sandbox.wherigo-explorer.pages.dev" : "https://sandbox.webwigo.pages.dev")
+  // Only the two standalone releases of each player can queue diagnostics.
+  // Local builds, other previews and embedded players remain manual.
+  const toggle = byId("id-auto-reports")
+  const notice = byId("auto-report-notice")
+  const host = player === "Explorer" ? "wherigo-explorer.pages.dev" : "webwigo.pages.dev"
+  const sandbox = location.origin === "https://sandbox." + host
+  const canReportAutomatically = !!toggle && !!notice && window.top === window &&
+    (sandbox || location.origin === "https://" + host)
   const preference = "player.autoReports.v1"
   const pendingKey = preference + ".pending"
   const recentKey = preference + ".recent"
-  const toggle = byId("id-auto-reports")
-  const notice = byId("auto-report-notice")
   let enabled = false, sending = false, timer, retries = 0, active
   const ttl = 24 * 60 * 60 * 1000
 
@@ -41,8 +42,8 @@
   function refreshPreference() {
     enabled = false
     try {
-      enabled = sandbox && localStorage.getItem(preference) !== "off"
-      if (!enabled && sandbox) {
+      enabled = canReportAutomatically && localStorage.getItem(preference) !== "off"
+      if (!enabled && canReportAutomatically) {
         clearTimeout(timer)
         active?.abort()
         save(pendingKey, [])
@@ -86,7 +87,7 @@
       if (read(pendingKey).length) schedule(1000)
     } else if (retries < 3) schedule([15000,60000,300000][retries++])
   }
-  if (sandbox) {
+  if (canReportAutomatically) {
     toggle.parentElement.hidden = notice.hidden = false
     refreshPreference()
     toggle.addEventListener("click", () => {
@@ -136,7 +137,7 @@
     const timeout = setTimeout(() => controller.abort(), 12000)
     try {
       // Only the named standalone WebWigo sandbox needs cross-origin delivery.
-      const direct = sandbox && player === "WebWigo"
+      const direct = canReportAutomatically && sandbox && player === "WebWigo"
       const endpoint = direct ? "https://sandbox.wherigo-explorer.pages.dev/api/problem-report" : "/api/problem-report"
       const response = await fetch(endpoint, {
         method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body),
@@ -212,7 +213,7 @@
       let url
       try { url = new URL(event.filename, document.baseURI) } catch {}
       if (url?.origin === window.location.origin &&
-          /^\/js\/(?:lib\/m_(?:gui|emu|scr|engine|rdr|gwc|wig|gps|tpl)|app\/(?:load|app0|gpsr|mobile)|startup|layout|player-ui|skins|foundation-session)\.m?js$/.test(url.pathname))
+          /^\/js\/(?:lib\/m_(?:gui|emu|scr|engine|rdr|gwc|wig|gps|tpl)|app\/(?:load|app0|app1|gpsr|mobile)|startup|layout|player-ui|skins|foundation-session)\.m?js$/.test(url.pathname))
         location = url.pathname.slice(1) + ":" + event.lineno + ":" + event.colno
     }
     failure("Script", event.error, location)

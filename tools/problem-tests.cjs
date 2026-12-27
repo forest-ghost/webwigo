@@ -145,6 +145,8 @@ for(const engine of [webkit,chromium]) test(engine.name()+" private feedback fro
   await page.locator("#id-splashscreen-play").waitFor()
   await page.evaluate(()=>{
     document.documentElement.dataset.theme="dark"
+    window.dispatchEvent(new ErrorEvent("error",{filename:location.origin+"/js/app/app1.js?secret",lineno:271,
+      error:new Error("PrivateAnswer")}))
     window.dispatchEvent(new ErrorEvent("error",{filename:location.origin+"/js/lib/m_gui.js?secret",lineno:42,
       error:new TypeError("PrivateAnswer 48.12345 1.54321")}))
   })
@@ -154,6 +156,7 @@ for(const engine of [webkit,chromium]) test(engine.name()+" private feedback fro
   const details=await preview.innerText()
   assert.match(details,/Screen: Poster/)
   assert.match(details,/TypeError.*m_gui.js:42/)
+  if(!explorer)assert.match(details,/app1\.js:271/)
   assert.doesNotMatch(details,/PrivateAnswer|48\.12345|1\.54321|secret|PrivateURL|private-name|Trail test|valid GWC header|GWC directory/i)
   const input=page.locator("#report-notes")
   await input.fill("The screen froze.")
@@ -207,7 +210,32 @@ for(const engine of [webkit,chromium]) test(engine.name()+" private feedback fro
   assert.deepEqual(errors,[])
 })
 
-test("automatic reports are sandbox-only and the WebWigo relay forwards no credentials",async t=>{
+test("both production sites accept automatic reports only on their own origin",async t=>{
+  const {onRequest}=await import("../functions/api/problem-report.js")
+  const {db,REPORTS}=inbox(t)
+  for (const [host,player] of [["wherigo-explorer","Explorer"],["webwigo","WebWigo"]]) {
+    const site="https://"+host+".pages.dev"
+    const row={id:crypto.randomUUID(),category:"runtime",details:player+" build\nScreen: Message",note:"",cartridge:""}
+    const post=(body,origin=site,destination=site)=>onRequest({env:{REPORTS},request:new Request(destination+"/api/problem-report",{
+      method:"POST",headers:{Origin:origin,"Content-Type":"application/json"},body:JSON.stringify(body)
+    })})
+    const preview="https://other."+host+".pages.dev"
+    assert.equal((await post(row,preview,preview)).status,403)
+    assert.equal((await post(row,site+":8443",site+":8443")).status,403)
+    assert.equal((await post(row,"https://sandbox."+host+".pages.dev")).status,403)
+    for (const extra of [{category:"custom"},{note:"manual"},{cartridge:"secret"},{stack:"test"}])
+      assert.equal((await post({...row,...extra})).status,400)
+    for (const status of [201,200]) {
+      const result=await post(row)
+      assert.equal(result.status,status)
+      assert.equal(result.headers.get("Access-Control-Allow-Origin"),null)
+      assert.deepEqual(await result.json(),{received:row.id})
+    }
+  }
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM reports WHERE category='runtime'").get().n,2)
+})
+
+test("only the WebWigo sandbox relays reports and it forwards no credentials",async t=>{
   const {onRequest}=await import("../functions/api/problem-report.js")
   const {db,REPORTS}=inbox(t)
   const host="https://sandbox.webwigo.pages.dev"
@@ -225,7 +253,7 @@ test("automatic reports are sandbox-only and the WebWigo relay forwards no crede
     assert.equal(request.headers.get("Authorization"),null)
     return onRequest({request,env:{REPORTS}})
   })
-  assert.equal((await submit(body,"https://webwigo.pages.dev")).status,400)
+  assert.equal((await submit(body,"https://webwigo.pages.dev")).status,503,"production needs its own binding")
   for(const extra of [{category:"custom"},{note:"manual"},{cartridge:"secret"},{stack:"test"}])
     assert.equal((await submit({...body,...extra})).status,400)
   assert.equal(relay.mock.calls.length,0)
@@ -382,7 +410,8 @@ if(explorer)test("daily Gmail summary replaces only the old timer, retries and s
   assert.equal(sent.length,4)
 })
 
-for(const engine of [webkit,chromium]) test(engine.name()+" sandbox reports privately, retries offline and respects the switch",async t=>{
+for(const deployment of ["sandbox","production"])
+for(const engine of [webkit,chromium]) test(engine.name()+" "+deployment+" reports privately, retries offline and respects the switch",async t=>{
   const server=await serve(path.join(root,"dist"))
   t.after(()=>server.close())
   const browser=await engine.launch()
@@ -390,7 +419,7 @@ for(const engine of [webkit,chromium]) test(engine.name()+" sandbox reports priv
   const page=await browser.newPage({...devices["iPhone 13"],deviceScaleFactor:1,viewport:{width:393,height:696},
     reducedMotion:"reduce",serviceWorkers:"block"})
   const local="http://127.0.0.1:"+server.address().port+"/"
-  const site="https://sandbox."+(explorer?"wherigo-explorer":"webwigo")+".pages.dev/"
+  const site="https://"+(deployment==="sandbox"?"sandbox.":"")+(explorer?"wherigo-explorer":"webwigo")+".pages.dev/"
   const received=[], errors=[]
   const key="player.autoReports.v1.pending"
   page.setDefaultTimeout(12000)
@@ -403,13 +432,13 @@ for(const engine of [webkit,chromium]) test(engine.name()+" sandbox reports priv
       addEventListener(){}, register:async()=>{throw Error("PrivateURL")}
     }:undefined})
   })
-  // Serve the packaged files at the sandbox origin with no external requests.
+  // Simulate each named origin. All submissions stay inside this test.
   await page.route("**/*",async route=>{
     const req=route.request()
     if(req.method()==="GET" && req.url().startsWith(site))
       return route.fulfill({response:await route.fetch({url:local+req.url().slice(site.length)})})
     if(req.url()!==reportURL(site))return route.abort()
-    const headers=explorer?{}:cors
+    const headers=site===webSandbox?cors:{}
     if(req.method()==="OPTIONS")return route.fulfill({status:204,headers})
     if(req.method()!=="POST")return route.abort()
     const sent=await req.allHeaders()
@@ -418,11 +447,13 @@ for(const engine of [webkit,chromium]) test(engine.name()+" sandbox reports priv
     if(received.length===1)return route.fulfill({status:503,headers,json:{}})
     return route.fulfill({status:201,headers,json:{received:received.at(-1).id}})
   })
-  await page.context().addCookies([{name:"test",value:"private",url:endpoint}])
+  await page.context().addCookies([{name:"test",value:"private",url:reportURL(site)}])
   await page.goto(site+"?private=PrivateURL",{waitUntil:"domcontentloaded"})
   await page.locator("#id-start-choose").waitFor()
   await page.waitForFunction(()=>document.querySelector("#id-player-status").hidden)
-  assert.match(await page.locator("#auto-report-notice").innerText(),/are on/)
+  const notice=page.locator("#auto-report-notice")
+  assert.ok(await notice.isVisible())
+  assert.match(await notice.innerText(),/are on/)
   assert.equal(received.length,0)
   const chooser=page.waitForEvent("filechooser")
   await page.locator("#id-start-choose").tap()

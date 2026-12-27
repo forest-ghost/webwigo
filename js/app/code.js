@@ -15,42 +15,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-define([
-  "require",
-  "text!app/tpl/code.html",
-  "lib/m_rdr",
-  "app/app0"
-], function(require, T, mRDR, App) {
-
-  var ViewCode = Backbone.View.extend({
-    el        : $("#id-code"),
-    template  : _.template(T),
-    initialize: function() {
-      var view = this
-      var button = $("#id-tab-btn-code")
-      button.on("click", function() {
-        $.fn.fullpage.moveTo(SECTION_CODE)
-      })
-      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
-        this.$el.empty()
-        this.reader = gwx.canSeeCode() ? gwx : null
-        this.rendered = false
-        button.toggleClass("disabled", !this.reader).prop("disabled", !this.reader)
-      })
-      this.listenTo(App, "evt-app-on-section-loaded", function(anchor, index) {
-        if (index !== SECTION_CODE)
-          return
-        if (!view.reader) {
-          $.fn.fullpage.silentMoveTo(SECTION_HOME)
-          return
-        }
-        if (!view.rendered) {
-          view.rendered = true
-          view.render(view.reader)
-        }
-      })
-    },
-    render: function(gwx) {
+define(["require", "text!app/tpl/code.html", "app/section"], function(require, source, setupSection) {
+  return function setupCode() {
+    setupSection("code", SECTION_CODE, gwx => gwx.canSeeCode(), function(panel, gwx) {
+      const template = _.template(source)
       // Line numbers stand in their own column, so they stay put while a
       // long line is scrolled sideways.
       var code = String(gwx.getCode() || "").replace(/^\n+|\s+$/g, "")
@@ -58,7 +26,7 @@ define([
       var numbers = []
       for (var n = 1; n <= lines; n++)
         numbers.push(n)
-      this.$el.html(this.template({
+      panel.html(template({
         code: code,
         lines: lines,
         numbers: numbers.join("\n")
@@ -72,13 +40,6 @@ define([
       })
       // force a rebuild to get the scrollbar
       $.fn.fullpage.reBuild();
-      return this
-    }
-  });
-
-  // singleton
-  var _instance;
-  return function getViewCode() {
-    return (_instance = (_instance || new ViewCode()))
+    })
   }
-});
+})

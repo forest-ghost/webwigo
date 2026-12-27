@@ -36,11 +36,16 @@ define([
   var OBJTYP_FDL = 19
   var OBJTYP_OGG = 21
 
-  var _objtyp = []
-
-  function _seek(hdlr, offt) {
-    hdlr.offt = offt
-    return hdlr
+  const mediaTypes = {
+    [OBJTYP_LUA]: { ext: "lua", mim: "text/plain" },
+    [OBJTYP_BMP]: { ext: "bmp", mim: "image/bmp"  },
+    [OBJTYP_PNG]: { ext: "png", mim: "image/png"  },
+    [OBJTYP_JPG]: { ext: "jpg", mim: "image/jpeg" },
+    [OBJTYP_GIF]: { ext: "gif", mim: "image/gif"  },
+    [OBJTYP_WAV]: { ext: "wav", mim: "audio/wav"  },
+    [OBJTYP_MP3]: { ext: "mp3", mim: "audio/mpeg" },
+    [OBJTYP_FDL]: { ext: "fdl", mim: "application/octet-stream" },
+    [OBJTYP_OGG]: { ext: "ogg", mim: "audio/ogg"  }
   }
 
   function _read(hdlr, type, size) {
@@ -128,25 +133,11 @@ define([
     hdlr.targetdev = _read(hdlr, "sz0")
     hdlr.unlocklen = _read(hdlr, "u32")
     hdlr.unlockcod = _read(hdlr, "sz0")
-    return ""
-  }
-
-  function _typ2ext(typ) {
-    var v = _objtyp[typ]
-    if (v == undefined)
-      return "unk"+typ
-    return v.ext
-  }
-
-  function _typ2mim(typ) {
-    var v = _objtyp[typ]
-    if (v == undefined)
-      return "application/octet-stream"
-    return v.mim
   }
 
   function _filename(obj) {
-    return obj.oid+"."+_typ2ext(obj.typ)
+    const type = mediaTypes[obj.typ]
+    return obj.oid + "." + (type ? type.ext : "unk" + obj.typ)
   }
 
   function _read_objdat(hdlr) {
@@ -161,10 +152,10 @@ define([
     }
     for(var i = 0 ; i < hdlr.n_objects ; i++) {
       var obj = hdlr.p_objects[i]
-      _seek(hdlr, obj.off)
+      hdlr.offt = obj.off
       if (i == 0) {
         obj.typ = OBJTYP_LUA
-        obj.siz = _read(_seek(hdlr, obj.off), "u32")
+        obj.siz = _read(hdlr, "u32")
         obj.buf = _read(hdlr, "buf", obj.siz)
       } else {
         if (_read(hdlr, "u8")) {
@@ -174,7 +165,7 @@ define([
           if (obj.typ === OBJTYP_PNG)
             obj.field = readField(bytes)
           obj.buf = obj.typ === OBJTYP_FDL ? bytes :
-            _wURL.createObjectURL(new Blob([bytes], { type: _typ2mim(obj.typ) }))
+            _wURL.createObjectURL(new Blob([bytes], { type: mediaTypes[obj.typ]?.mim || "application/octet-stream" }))
         }
       }
     }
@@ -183,48 +174,8 @@ define([
 
   var mGWC = mGWX.extend({
 
-    _hdlr: {
-      data     : undefined,
-      view     : undefined,
-      offt     : 0        ,
-
-      n_objects: undefined,
-      p_objects: []       ,
-      headerlen: undefined,
-      lat      : undefined,
-      lng      : undefined,
-      alt      : undefined,
-      date     : undefined,
-      oid_img  : undefined,
-      oid_ico  : undefined,
-      cart_type: undefined,
-      user_name: undefined,
-      cart_name: undefined,
-      cart_uuid: undefined,
-      cart_desc: undefined,
-      startdesc: undefined,
-      version  : undefined,
-      author   : undefined,
-      company  : undefined,
-      targetdev: undefined,
-      unlocklen: undefined,
-      unlockcod: undefined,
-      playerid : undefined
-    },
-
     init: function() {
       this._hdlr = { p_objects: [] }
-      if (_objtyp.length == 0) {
-        _objtyp[OBJTYP_LUA] = { ext: "lua", mim: "text/plain" }
-        _objtyp[OBJTYP_BMP] = { ext: "bmp", mim: "image/bmp"  }
-        _objtyp[OBJTYP_PNG] = { ext: "png", mim: "image/png"  }
-        _objtyp[OBJTYP_JPG] = { ext: "jpg", mim: "image/jpeg" }
-        _objtyp[OBJTYP_GIF] = { ext: "gif", mim: "image/gif"  }
-        _objtyp[OBJTYP_WAV] = { ext: "wav", mim: "audio/wav"  }
-        _objtyp[OBJTYP_MP3] = { ext: "mp3", mim: "audio/mpeg" }
-        _objtyp[OBJTYP_FDL] = { ext: "fdl", mim: "application/octet-stream" }
-        _objtyp[OBJTYP_OGG] = { ext: "ogg", mim: "audio/ogg"  }
-      }
     },
 
     _read: function(blob, name, cb_onSuccess, cb_onError) {
@@ -232,6 +183,7 @@ define([
       var reader = new FileReader()
 
       reader.onload = function(evt) {
+        that.mediaById = null
         that._hdlr.data = new Uint8Array(evt.target.result)
         that._hdlr.view = new DataView  (evt.target.result)
         that._hdlr.offt = 0
@@ -248,7 +200,7 @@ define([
             cb_onError(err)
             return
           }
-          err = _read_header(that._hdlr)
+          _read_header(that._hdlr)
           err = _read_objdat(that._hdlr)
           if (err !== "") {
             cb_onError(err)
@@ -293,25 +245,31 @@ define([
     },
 
     getMediaData: function(id, cb_onSuccess) {
-      for(var i = 0 ; i < this._hdlr.n_objects ; i++) {
-        var obj = this._hdlr.p_objects[i]
-        if (typeof id === "string" ? id === _filename(obj) : id == obj.oid) {
-          if (obj.typ === OBJTYP_FDL && obj.buf instanceof Uint8Array) {
-            var audio = fdlToWav(obj.buf)
-            obj.buf = audio ? _wURL.createObjectURL(audio) : ""
+      const entries = this._hdlr.p_objects
+      // Gameplay uses numeric IDs. Index on first use and preserve the first
+      // match for old cartridges with duplicate IDs. Strings are filenames.
+      let obj
+      if (typeof id === "string") {
+        obj = entries.find(entry => _filename(entry) === id)
+      } else {
+        if (!this.mediaById) {
+          this.mediaById = new Map()
+          for (const entry of entries) {
+            if (!this.mediaById.has(entry.oid)) this.mediaById.set(entry.oid, entry)
           }
-          cb_onSuccess(obj.buf, obj.field)
-          return
         }
+        obj = this.mediaById.get(id)
       }
-      cb_onSuccess("")
+      if (!obj) return cb_onSuccess("")
+      if (obj.typ === OBJTYP_FDL && obj.buf instanceof Uint8Array) {
+        const audio = fdlToWav(obj.buf)
+        obj.buf = audio ? _wURL.createObjectURL(audio) : ""
+      }
+      cb_onSuccess(obj.buf, obj.field)
     },
 
     getMediasList: function() {
-      var r = []
-      for(var i = 0 ; i < this._hdlr.n_objects ; i++)
-        r.push(_filename(this._hdlr.p_objects[i]))
-      return r
+      return this._hdlr.p_objects.map(_filename)
     },
 
     dispose: function() {

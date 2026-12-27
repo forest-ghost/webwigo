@@ -22,12 +22,10 @@ require.config({
   paths: {
 
     screenfull    : "../lib/screenfull.min",
-    string        : "../lib/underscore.string.min",
 
     prism         : "../lib/prism",
 
     leaflet       : "../lib/leaflet",
-    awesomemarkers: "../lib/leaflet.awesome-markers.min",
     custombutton  : "app/L.CustomButton",
 
     text          : "../lib/text",
@@ -37,7 +35,6 @@ require.config({
   },
 
   shim: {
-    awesomemarkers: ["leaflet"],
     custombutton  : ["leaflet"],
 
     prism: {

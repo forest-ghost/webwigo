@@ -49,9 +49,50 @@ for (const file of [...publicFiles].sort()) {
   fs.writeFileSync(target, bytes)
 }
 
-const version = hash.digest("hex").slice(0, 16)
+// Bundle just the static AMD graph loaded after the chooser. Leave boot,
+// optional tools, worker scripts and vendor shims on their original paths.
+function startupBundle() {
+  const visited = new Set(["app/app0"]) // Already running when it requests app1.
+  const modules = []
+  function include(id) {
+    if (visited.has(id) || !/^(?:text!)?(?:app|lib)\//.test(id)) return
+    visited.add(id)
+    const template = id.startsWith("text!")
+    const file = "js/" + (template ? id.slice(5) : id + ".js")
+    if (!publicFiles.has(file)) throw new Error("Missing startup asset " + file)
+    const source = fs.readFileSync(path.join(root, file), "utf8")
+    const name = JSON.stringify(id)
+    if (template) {
+      modules.push("define(" + name + ", [], function() { return " + JSON.stringify(source) + " })")
+      return
+    }
+    // First-party modules use a literal array of double-quoted dependencies.
+    const match = /^define\((\[[^\]]*\]),/m.exec(source)
+    if (!match) throw new Error("Expected a static AMD dependency list in " + file)
+    JSON.parse(match[1].replace(/,\s*\]$/, "]")).forEach(include)
+    // RequireJS assigns the entry point its name from the requested URL.
+    modules.push(id === "app/app1" ? source : source.replace(/^define\(/m, "define(" + name + ", "))
+  }
+  include("app/app1")
+  return modules.join("\n;\n")
+}
+
+// Preserve the cascade in document order. Vendor styles stay next to their
+// images. Application URLs are relative to css/ in the packaged site.
 const player = path.join(output, "index.html")
-const html = fs.readFileSync(player, "utf8")
+const styles = []
+const html = fs.readFileSync(player, "utf8").replace(
+  /<link rel="stylesheet" href="((?:css|js)\/[^"]+\.css)">/g, (_, file) => {
+    if (!publicFiles.has(file)) throw new Error("Missing stylesheet " + file)
+    styles.push(fs.readFileSync(path.join(root, file), "utf8"))
+    return styles.length === 1 ? '<link rel="stylesheet" href="css/player.css">' : ""
+  })
+const css = styles.join("\n")
+const bundle = startupBundle()
+const version = hash.update(html).update(css).update(bundle).digest("hex").slice(0, 16)
+fs.writeFileSync(path.join(output, "js/app/app1.js"), bundle)
+// Match the versioned font preload in the document.
+fs.writeFileSync(path.join(output, "css/player.css"), css.replace(/\.woff2(?=")/g, ".woff2?v=" + version))
 fs.writeFileSync(player, html
   .replace('name="webwigo-assets" content=""', 'name="webwigo-assets" content="' + version + '"')
   .replace(/((?:src|href)=")((?:js|lib|css)\/[^"]+)"/g, "$1$2?v=" + version + '"'))

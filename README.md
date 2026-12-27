@@ -85,6 +85,8 @@ Selecting an instrument activates its enabled **Check position** command.
 Regular images, embedded clips and unsupported markers keep their still
 image and text fallback.
 
+Automatic error reports are on by default on the main site and sandbox. The welcome screen shows the current setting. Use **Settings > Automatic error reports** to turn them off and clear pending reports on this site. Automatic reports exclude cartridge files, player names, answers, notes and coordinates.
+
 Use **Tools > Report a problem** (**Menu** on phones) to review the details.
 **Send report** submits the report to the private support inbox. Keep personal
 information, source code and answers out of notes. You can also copy the report.
@@ -168,7 +170,7 @@ The site is hosted on Cloudflare Pages, which builds the static player from
 this repository on every push. The production site is https://webwigo.pages.dev, built from master, and every
 other branch gets a preview such as https://sandbox.webwigo.pages.dev. The
 build runs `node tools/package-site.cjs` and publishes the player assets and
-licenses from the dist directory.
+licenses from the dist directory. Packaging combines application styles in document order and collects the startup modules and templates into the second loading stage. Use literal arrays of double-quoted dependencies in those modules. The loose source site still works without a build.
 The **Classic WebWigo** link opens a separate page built from pinned commit
 c2bc7eb. The matching GitHub source archive is cached in tools/classic/ so
 clean builds can package Classic without downloading it again.
@@ -197,7 +199,7 @@ npm --prefix tests run install-browsers
 npm --prefix tests run preflight
 ```
 
-Before pushing a release, run preflight on the exact commit to be pushed. It packages the site, then Playwright runs the checks in Chromium and Firefox against a local server.
+Before pushing a release, run preflight on the exact commit to be pushed. It checks the packaged startup in Chromium and WebKit, then runs the player suite against the source site in Chromium and Firefox.
 The fixtures use fictional data. The tests generate the cartridge archives
 and audio in memory and block external requests, including map tiles.
 To rebuild the compiled fixtures, use both a 32-bit and a 64-bit Lua 5.1 compiler:

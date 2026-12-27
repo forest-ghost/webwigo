@@ -15,71 +15,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-define([
-  "text!app/tpl/data.html",
-  "lib/m_rdr",
-  "app/app0"
-], function(T, mRDR, App) {
-
-  var ViewData = Backbone.View.extend({
-    el        : $("#id-data"),
-    template  : _.template(T),
-    initialize: function() {
-      var view = this
-      var button = $("#id-tab-btn-data")
-      button.on("click", function() {
-        $.fn.fullpage.moveTo(SECTION_DATA)
-      })
-      this.listenTo(mRDR, "evt-gwx-loaded", function(gwx) {
-        this.$el.empty()
-        this.reader = gwx.canSeeMedias() ? gwx : null
-        this.rendered = false
-        button.toggleClass("disabled", !this.reader).prop("disabled", !this.reader)
-      })
-      this.listenTo(App, "evt-app-on-section-loaded", function(anchor, index) {
-        if (index !== SECTION_DATA)
-          return
-        if (!view.reader) {
-          $.fn.fullpage.silentMoveTo(SECTION_HOME)
-          return
-        }
-        if (!view.rendered) {
-          view.rendered = true
-          view.render(view.reader)
-        }
-      })
-    },
-    render: function(gwx) {
-      var that = this
-      var files = gwx.getMediasList().filter(function(filename) {
-        return gwx.isCode(filename) || gwx.isImage(filename) || gwx.isSound(filename)
-      })
-      // One even grid under a title. Each file gets its tile straight away,
-      // so the tiles keep the cartridge's order while the pictures load.
-      this.$el.html('<h2 class="std-title">Cartridge files <span></span></h2><div class="data-grid" role="list"></div>')
-      this.$el.find(".std-title span").text(files.length)
-      var grid = this.$el.find(".data-grid")
-      files.forEach(function(filename) {
-        var kind = gwx.isCode(filename) ? "code" : gwx.isImage(filename) ? "image" : "sound"
-        var tile = $(that.template({
-          add     : kind,
-          imagesrc: kind === "image" ? "" : "img/" + kind + ".png",
-          filename: filename
-        })).appendTo(grid)
-        if (kind === "image") {
-          gwx.getMediaData(filename, function(src) {
-            tile.find("img").attr("src", src)
-          })
-        }
-      })
-      _.delay(function() {
-        // data will be displayed: force a rebuild to get the scrollbar
-        $.fn.fullpage.reBuild()
-      }, 250)
-      return this
-    }
-  });
-
+define(["text!app/tpl/data.html", "app/section"], function(source, setupSection) {
   // A picture opens large over the page. A click anywhere or Escape closes it.
   function viewLarger(tile) {
     var src = tile.find("img").attr("src")
@@ -109,9 +45,33 @@ define([
     }
   })
 
-  // singleton
-  var _instance;
-  return function getViewData() {
-    return (_instance = (_instance || new ViewData()))
+  return function setupData() {
+    setupSection("data", SECTION_DATA, gwx => gwx.canSeeMedias(), function(panel, gwx) {
+      const template = _.template(source)
+      const files = gwx.getMediasList()
+        .map(filename => ({ filename, kind: gwx.fileKind(filename) }))
+        .filter(file => file.kind !== "other")
+      // One even grid under a title. Each file gets its tile straight away,
+      // so the tiles keep the cartridge's order while the pictures load.
+      panel.html('<h2 class="std-title">Cartridge files <span></span></h2><div class="data-grid" role="list"></div>')
+      panel.find(".std-title span").text(files.length)
+      var grid = panel.find(".data-grid")
+      files.forEach(function({ filename, kind }) {
+        var tile = $(template({
+          add     : kind,
+          imagesrc: kind === "image" ? "" : "img/" + kind + ".png",
+          filename: filename
+        })).appendTo(grid)
+        if (kind === "image") {
+          gwx.getMediaData(filename, function(src) {
+            tile.find("img").attr("src", src)
+          })
+        }
+      })
+      _.delay(function() {
+        // data will be displayed: force a rebuild to get the scrollbar
+        $.fn.fullpage.reBuild()
+      }, 250)
+    })
   }
-});
+})

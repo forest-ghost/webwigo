@@ -187,5 +187,19 @@
     "webwigo": "covered - The existing production endpoint writes player-approved reports to the production inbox. Sandbox reporting stays unchanged.",
     "explorer": "fixed - Allow an independently enrolled caller to request production counts. Schedule one Central time summary with separate delivery positions.",
     "test": "Check both protected endpoints, cross-environment rejection, timer replacement, silent days, partial failures, failed mail, retry and receipt handling."
+  },
+  {
+    "id": "webwigo-startup-cleanup",
+    "change": "Remove conflicting phone rules and repeated work during startup, file inspection, map updates and list rendering.",
+    "webwigo": "fixed - Combine startup modules, templates and app styles at packaging, keep the early file chooser and lazy tools, share Code and Files navigation, reuse list renderers, and index GWC media on demand.",
+    "explorer": "specific - The editor sections, simulator, loader and packaging are WebWigo features. Explorer has separate GPS, distance, cache and cartridge adapters. The shared player templates and style sources stay unchanged.",
+    "test": "Run packaged-startup.cjs in Chromium and WebKit for early local choice, request counts, distance formatting and cartridge changes. Compare light and dark screens and run the full WebWigo suite."
+  },
+  {
+    "id": "automatic-production-reports",
+    "change": "Offer automatic error reporting by default on the two standalone production sites. Keep the notice, off switch, separate inboxes, retry limits and manual form.",
+    "webwigo": "fixed - Use the same-origin production inbox. Recognize a packaged script line in diagnostics and keep the cross-origin relay restricted to the sandbox.",
+    "explorer": "fixed - Share the exact origin checks and settings. Use the existing production inbox and stay silent on other previews, embedded copies and local builds.",
+    "test": "Run Chromium and WebKit production and sandbox reporting checks with intercepted submissions. Check opt-out, retry, privacy, receipt validation, allowed origins, independent inboxes and the daily summary."
   }
 ]

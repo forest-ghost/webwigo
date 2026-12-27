@@ -278,5 +278,12 @@
     "webwigo": "specific - Neither the simulator nor the standalone player observes the Explorer toolbar title. The standalone conflict test preserves the winning answer.",
     "explorer": "fixed - Schedule the duplicate heading check after resize delivery so a toolbar change cannot resize the message during the same observation.",
     "test": "Run the two-tab case in tests/adventures.cjs with Chromium and WebKit. Pick different answers offline, verify the conflict, return to the library, resume the winning answer and check for browser errors."
+  },
+  {
+    "id": "compact-explorer-runtime",
+    "change": "Limit the Foundation files downloaded on a new Explorer installation while preserving older sessions and offline gameplay.",
+    "webwigo": "specific - The simulator uses a different startup package. Keep the standalone Foundation distribution pinned separately and verify its existing manifest and save behavior.",
+    "explorer": "fixed - Publish a partially trimmed browser engine with save reflection and locale data. Enforce a 10 MB active engine limit and verify the offline list against the loader on every build. Retain the old hashed assets for running games.",
+    "test": "Check rejected packages and both player builds. Transfer a real checkpoint through an upgrade and rollback in Chromium and WebKit, then check offline resume across a sandbox update."
   }
 ]

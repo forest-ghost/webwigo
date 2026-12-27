@@ -62,6 +62,9 @@ function tracker(p) {
 }
 function snapshot(p) {
   const inputs = p.site ? ["build.cjs",p.site+"sw.js",p.site+"offline-assets.json",
+    "foundation-preview/runtime.cjs","foundation-preview/list-offline-assets.cjs",
+    "foundation-preview/use-published-runtime.cjs","foundation-preview/use-shared-engine.cjs",
+    p.site+"_framework/dotnet.js","tests/runtime-package.cjs","tests/runtime-compatibility.cjs",
     "functions/api/report-alerts.js","tools/alert-access.sql","tools/sandbox-alerts.gs"] :
     ["tools/package-site.cjs","tools/include-engine.cjs","engine/files.json"]
   for (const d of ["css","js"]) {
@@ -129,6 +132,7 @@ function review(players,id) {
   for (const p of players) {
     const options={cwd:p.root,stdio:"inherit",windowsHide:true}
     execFileSync(process.execPath,p.site?["build.cjs"]:["tools/package-site.cjs","--dist"],options)
+    if (p.site) execFileSync(process.execPath,["--test","tests/runtime-package.cjs"],options)
     execFileSync(process.execPath,["tools/player-tests.cjs"],options)
     execFileSync(process.execPath,["--test","tools/problem-tests.cjs"],options)
   }

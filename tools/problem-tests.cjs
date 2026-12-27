@@ -109,13 +109,34 @@ for(const engine of [webkit,chromium]) test(engine.name()+" private feedback fro
   if (explorer) bad.writeUInt32LE(bad.length,11)
   else bad[0]=0
   await choose(bad)
-  await page.locator("#id-load-err [data-report-problem]").tap()
+  const reportButton=page.locator("#id-load-err [data-report-problem]")
+  await reportButton.waitFor()
+  assert.ok(await reportButton.evaluate(button=>{
+    const bounds=button.getBoundingClientRect()
+    const panel=button.closest("#id-load-err").getBoundingClientRect()
+    return bounds.left>=panel.left-1 && bounds.right<=panel.right+1 && bounds.height>=44
+  }),"The report action fits inside the load error")
+  await reportButton.tap()
   const dialog=page.locator("#problem-report"), preview=page.locator("#report-preview")
   await dialog.waitFor()
   assert.match(await preview.innerText(),explorer?/Record #1 starts outside the file/:/valid GWC header/)
   assert.ok(await page.locator("#report-game").isHidden())
   assert.ok(await page.locator("#report-send").evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),
     "the Send button should fit below long diagnostics on a phone")
+  await page.setViewportSize({width:320,height:480})
+  await page.waitForFunction(()=>innerHeight===480)
+  const fits=await dialog.evaluate(el=>{
+    const body=el.querySelector(".report-body")
+    const footer=el.querySelector(".report-actions")
+    body.scrollTop=body.scrollHeight
+    return body.clientHeight>0 && footer.getBoundingClientRect().bottom<=innerHeight+1 &&
+      [...footer.querySelectorAll("button")].every(button=>{
+        const rect=button.getBoundingClientRect()
+        return rect.height>=44 && rect.left>=0 && rect.right<=innerWidth
+      })
+  })
+  assert.ok(fits,"Long reports scroll without hiding either action on a short phone")
+  await page.setViewportSize({width:393,height:696})
   assert.doesNotMatch(await preview.innerText(),/private-name|PrivateURL|Trail test/i)
   await page.locator("#report-close").tap()
   assert.ok(await page.locator("#id-load-err").isVisible(),"return to the same file error")

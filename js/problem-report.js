@@ -6,6 +6,10 @@
   const dialog = byId("problem-report")
   const notes = byId("report-notes"), include = byId("report-include")
   const preview = byId("report-preview"), result = byId("report-result")
+  function showResult(message) {
+    result.textContent = message
+    if (dialog.open) result.scrollIntoView({block:"nearest"})
+  }
   const send = byId("report-send")
   const history = [], errors = []
   let title = "", fileInfo = "", details = "", optionalTitle = "", submission
@@ -278,6 +282,7 @@
     update()
     dialog.showModal()
     dialog.scrollTop = 0
+    dialog.querySelector(".report-body").scrollTop = 0
   })
   notes.addEventListener("input", update)
   include.addEventListener("change", update)
@@ -296,19 +301,19 @@
     const text = full()
     try {
       await navigator.clipboard.writeText(text)
-      if (dialog.open && full() === text) result.textContent = "Report copied."
+      if (dialog.open && full() === text) showResult("Report copied.")
     } catch {
       if (!dialog.open || full() !== text) return
       preview.textContent = text
       window.getSelection()?.selectAllChildren(preview)
-      result.textContent = "Select and copy the report above."
+      showResult("Select and copy the report above.")
     }
   })
 
   send.addEventListener("click", async () => {
     if (send.disabled) return
     if (!navigator.onLine) {
-      result.textContent = "Offline. Copy your report or reconnect and tap Send report."
+      showResult("Offline. Copy your report or reconnect and tap Send report.")
       return
     }
     const data = {note:note(), cartridge:cartridge(), details}
@@ -323,12 +328,12 @@
       if (!response.ok || response.json.received !== pending.id) throw Error()
       if (submission !== pending) return
       send.textContent = "Sent"
-      result.textContent = "Report received. Reference " + pending.id.slice(0,8) + "."
+      showResult("Report received. Reference " + pending.id.slice(0,8) + ".")
     } catch {
       if (submission !== pending) return
       send.disabled = notes.readOnly = include.disabled = false
       send.textContent = "Send report"
-      result.textContent = "Delivery unconfirmed. Try again or copy your report."
+      showResult("Delivery unconfirmed. Try again or copy your report.")
     }
   })
 })()

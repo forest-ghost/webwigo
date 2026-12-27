@@ -166,5 +166,19 @@
     "webwigo": "fixed - send manual and queued reports directly to the sandbox inbox without credentials, retaining their receipt IDs.",
     "explorer": "fixed - allow only the WebWigo sandbox origin to submit JSON and receive a write receipt across sites.",
     "test": "Check the exact cross-origin permission, rejection cases, credentials, live delivery and duplicate protection."
+  },
+  {
+    "id": "single-map-launch",
+    "change": "Start the map directly and keep current library and bundled game downloads consistent for offline use.",
+    "webwigo": "specific - Keep multi-page navigation, simulated GPS, file, source and debugger views. WebWigo does not install the Explorer cache.",
+    "explorer": "fixed - Defer optional game scripts, remove redundant page and scroll handlers, size the map on container changes and cache all three local games with current dependencies.",
+    "test": "Run the Explorer offline launch and resize checks, intro upgrades and existing navigation tests. Run the WebWigo multi-page preflight."
+  },
+  {
+    "id": "compact-player-review",
+    "change": "Keep error actions within their container, scroll the report body and distinguish the reporting preference.",
+    "webwigo": "fixed - Share border-box sizing, short-screen report actions, focus treatment and the reporting icon.",
+    "explorer": "fixed - Use the shared report layout and close control. Consolidate phone titles and detail photos, improve location controls, settings, welcome, poster alignment, launcher spacing, instrument selector and cartridge information.",
+    "test": "Exercise report and error bounds and compact screen layouts in both browser engines, then run the paired player and feedback suites."
   }
 ]

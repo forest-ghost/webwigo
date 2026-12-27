@@ -2,13 +2,14 @@
   display:block; margin:6px auto; font:500 12px/1.35 Inter,Arial,sans-serif; text-align:center;
 }
 #id-start-card .welcome-footer #auto-report-notice:not([hidden]) { margin:0; color:#dfedff; }
+#header #id-auto-reports::before { content:"\f188"; content:"\f188" / ""; }
 #header #id-auto-reports[aria-pressed="true"] .toggle-off,
 #header #id-auto-reports[aria-pressed="false"] .toggle-on { display:none; }
 
 /* A native modal keeps keyboard focus and the current game in place. */
 #problem-report {
   --report-bg:#f3f7fc; --report-panel:#fff; --report-ink:#102b4e;
-  --report-muted:#445e7c; --report-line:#c4d4e8; --report-accent:#145cb8;
+  --report-muted:#445e7c; --report-line:#c4d4e8; --report-accent:#1455a8;
   width:min(430px,calc(100% - 24px)); max-width:none;
   max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px);
   padding:0; margin:auto; border:0; border-radius:20px;
@@ -21,16 +22,15 @@ html[data-theme=dark] #problem-report {
   color-scheme:dark;
 }
 #problem-report::backdrop { background:#061d40a3; }
+#problem-report[open] { display:flex; flex-direction:column; overflow:hidden; }
 #problem-report .report-heading, #problem-report .report-actions {
-  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
 }
-#problem-report .report-heading { padding:10px 8px 6px 20px; }
+#problem-report .report-heading { padding:8px 8px 6px 20px; }
 #problem-report h2 { margin:0; color:inherit; font:700 21px/1.25 Inter,Arial,sans-serif; }
-#problem-report #report-close {
-  flex:none; width:44px; height:44px; padding:0; border:0; background:none;
-  color:var(--report-muted); font:400 28px/1 Arial,sans-serif;
+#problem-report .report-body {
+  min-height:0; overflow:auto; overscroll-behavior:contain; padding:3px 20px 8px;
 }
-#problem-report .report-body { padding:0 20px; }
 #problem-report label, #problem-report h3 {
   display:block; margin:0 0 7px; color:inherit; font:650 15px/1.4 Inter,Arial,sans-serif;
 }
@@ -41,10 +41,11 @@ html[data-theme=dark] #problem-report {
   color:inherit; box-sizing:border-box; font:400 16px/1.4 Inter,Arial,sans-serif;
   resize:vertical; user-select:text; -webkit-user-select:text;
 }
+#problem-report textarea { height:76px; }
 #problem-report textarea::placeholder { color:var(--report-muted); opacity:1; }
 #problem-report pre {
-  max-height:30vh; max-height:30dvh; overflow-y:auto;
-  white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; font-size:13px; line-height:1.55;
+  max-height:30vh; max-height:min(212px,36dvh); overflow-y:auto;
+  white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; font-size:13px; line-height:19px;
 }
 #problem-report #report-game[hidden] { display:none; }
 #problem-report #report-game:not([hidden]) {
@@ -52,22 +53,51 @@ html[data-theme=dark] #problem-report {
 }
 #report-include { flex:none; width:19px; height:19px; margin:0; accent-color:#165fc1; }
 #problem-report p { margin:0; font-size:13px; color:var(--report-muted); }
+#problem-report #report-privacy { padding-bottom:7px; }
 #problem-report #report-result:not(:empty) { margin-top:8px; color:var(--report-accent); font-weight:600; }
-#problem-report .report-actions { padding:16px 20px 20px; flex-wrap:wrap; }
+#problem-report .report-actions { padding:12px 20px 20px; flex-wrap:wrap; border-top:1px solid var(--report-line); }
 #problem-report .report-actions button, #header #id-load-err [data-report-problem],
 #emulator-panel .alert [data-report-problem] {
-  min-height:44px; border:1px solid currentColor; border-radius:24px; padding:8px 12px;
+  box-sizing:border-box; border:1px solid currentColor; border-radius:24px; padding:8px 12px;
   background:transparent; color:inherit; font:600 14px/1.2 Inter,Arial,sans-serif;
 }
 #header #id-load-err [data-report-problem], #emulator-panel .alert [data-report-problem] {
-  width:100%; margin-top:8px;
+  width:100%; min-height:44px; margin-top:8px;
 }
-#problem-report .report-actions button { height:46px; flex:1 0 115px; color:var(--report-accent); }
-#problem-report .report-actions button:last-child { color:white; border:0; background:linear-gradient(#1a6ee0,#0c4da4); }
+#header #id-load-err [data-report-problem] { color:#1455a8; }
+html[data-theme=dark] #header #id-load-err [data-report-problem] { color:#a6d1ff; }
+#problem-report .report-actions button {
+  min-width:0; min-height:46px; flex:1 0 115px; color:var(--report-accent); font-size:15px;
+}
+#problem-report .report-actions #report-send { color:white; border:0; background:linear-gradient(#1a6ee0,#0c4da4); }
 #problem-report :focus-visible { outline:3px solid var(--report-accent); outline-offset:2px; }
-#problem-report #report-close:focus-visible { outline-offset:-5px; border-radius:50%; }
 #header #id-tab-load-toaster:has(#id-load-err [data-report-problem]) { overflow-y:auto; }
 #id-player-status [data-report-problem] {
   padding:8px; min-height:44px; font:600 14px/1.4 Inter,Arial,sans-serif;
   border:0; color:inherit; background:none; text-decoration:underline;
+}
+
+/* The visible circle sits inside a 44px touch target. */
+dialog :is(#report-close, .player-dialog-close) {
+  --close-fill:#edf2f8; --close-focus:#2261b6;
+  flex:none; width:44px; height:44px; padding:0; border:0; border-radius:50%;
+  color:#385474; font:500 24px/1 Arial,sans-serif;
+  background:radial-gradient(circle closest-side,var(--close-fill) 76%,transparent 80%);
+}
+html[data-theme=dark] dialog :is(#report-close, .player-dialog-close) {
+  --close-fill:#203860; --close-focus:#a6d1ff; color:#e3efff;
+}
+dialog :is(#report-close, .player-dialog-close):focus-visible {
+  outline:2px solid var(--close-focus); outline-offset:-3px;
+}
+@media (max-height:600px) {
+  #problem-report .report-body { padding-inline:16px; }
+  #problem-report .report-heading { padding:5px 8px 4px 16px; }
+  #problem-report .report-actions { padding:10px 16px 12px; gap:8px; }
+  #problem-report .report-actions button { font-size:14px; flex-basis:102px; }
+  #problem-report textarea { height:64px; margin-bottom:9px; }
+  #problem-report pre { max-height:18dvh; min-height:70px; margin-bottom:8px; }
+}
+@media (max-height:280px) {
+  #problem-report[open] { display:block; overflow:auto; }
 }

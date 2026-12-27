@@ -66,6 +66,44 @@ define([
   // One action can remove a detail, switch lists and open a question.
   // Keep the old screen until the new pictures are ready, then change the
   // stack in order and present only its final top. Never wait for a tap.
+  // The next card is already laid out at full height when a phone's keyboard
+  // starts to close. Hold the outgoing question until the bottom actions fit.
+  // A hardware keyboard or an ordinary button-to-button change needs no wait.
+  function dismissKeyboard(jobs, batch) {
+    var viewport = window.visualViewport
+    var root = document.documentElement
+    var current = get(_this.LEVEL_TOP)
+    if (!viewport || !root.hasAttribute("data-answer-keyboard") || !current) return
+    var field = gobj(current)[0].querySelector("#id-getinput-value")
+    if (!field || !jobs.some(function(job) {
+      if (job.f === qhide) return job.p === current || job.p === _this.LEVEL_TOP
+      return job.f === qshow && (typeof job.p === "number" ? job.p : level(job.p)) <= _this.LEVEL_TOP
+    })) return
+    if (document.activeElement === field) field.blur()
+    function covered() {
+      return viewport.scale === 1 && (viewport.offsetTop > 1 ||
+        viewport.height + 1 < Math.max(root.clientHeight, window.innerHeight))
+    }
+    if (!covered()) return
+    return new Promise(function(resolve) {
+      function finish() {
+        clearTimeout(timer)
+        viewport.removeEventListener("resize", check)
+        viewport.removeEventListener("scroll", check)
+        batch.cancelKeyboard = null
+        resolve()
+      }
+      function check() {
+        if (!covered()) finish()
+      }
+      // Some browsers omit the final viewport event. Never strand the player.
+      var timer = setTimeout(finish, 650)
+      batch.cancelKeyboard = finish
+      viewport.addEventListener("resize", check)
+      viewport.addEventListener("scroll", check)
+    })
+  }
+
   var PREPARE_LIMIT = 1000
   var pending = null
   function schedule() {
@@ -95,14 +133,16 @@ define([
           schedule()
         }
       }
-      var pictures = jobs.filter(function(job) {
+      var ready = jobs.filter(function(job) {
         return job.f === qshow && job.p && job.p.prepare
-      })
-      if (!pictures.length) return commit()
-      batch.timer = setTimeout(commit, PREPARE_LIMIT)
-      Promise.allSettled(pictures.map(function(job) {
+      }).map(function(job) {
         return Promise.resolve().then(job.p.prepare)
-      })).then(commit)
+      })
+      var keyboard = dismissKeyboard(jobs, batch)
+      if (keyboard) ready.push(keyboard)
+      if (!ready.length) return commit()
+      batch.timer = setTimeout(commit, PREPARE_LIMIT)
+      Promise.allSettled(ready).then(commit)
     }, 0)
   }
 
@@ -226,6 +266,7 @@ define([
     if (level != null) return _this.Hide(level)
     _queue.length = 0
     if (pending) clearTimeout(pending.timer)
+    if (pending?.cancelKeyboard) pending.cancelKeyboard()
     pending = null
     for(var i = 0 ; i < NLEVELS ; i++) qhide(i)
     _shownLevel = null

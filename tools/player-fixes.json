@@ -222,5 +222,19 @@
     "webwigo": "specific - WebWigo uses its own archive loader and has no My Adventures screen.",
     "explorer": "fixed - A rejected archive returns to the visible file error panel without changing the library.",
     "test": "Choose a malformed archive in the library, verify the error and reopen the library to load a valid cartridge in Chromium and WebKit."
+  },
+  {
+    "id": "complete-answer-cards",
+    "change": "Present a follow-up card with all its actions visible when a phone answer keyboard closes.",
+    "webwigo": "fixed - Wait for the visual viewport and the next card's pictures together. Keep the old question mounted and cancel the wait on Stop.",
+    "explorer": "fixed - Use the shared screen queue for typed answers and preserve the existing input position, GPS and saves.",
+    "test": "Sample every confirmation frame across keyboard dismissal in Chromium and WebKit. Check both choices fit, positions stay fixed, no map shows and the card appears once."
+  },
+  {
+    "id": "packaged-sheet-tabs",
+    "change": "Keep Inventory and the other category tabs available in the desktop sheet after CSS bundling.",
+    "webwigo": "fixed - Recognize the packaged stylesheet and keep phone-only overrides out of the desktop column.",
+    "explorer": "fixed - Use the active sheet layout when showing an empty category, including the desktop column.",
+    "test": "Open the packaged player, finish a question, switch to the tablet column and use its Inventory tab in Chromium and WebKit."
   }
 ]

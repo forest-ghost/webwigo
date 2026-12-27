@@ -195,9 +195,10 @@ define(["lib/m_gps", "lib/m_map", "app/gpsr", "app/prefs"], function(mGPS, mMAP,
       return desktopSheet
     var css = ""
     // js/layout.js switches these rules on and off, so they are found by
-    // where they were written and not by their query.
+    // where they were written and not by their query. In player.css
+    // the packager keeps phone-only rules inside a separate group.
     window.webwigoCompactRules.forEach(function(rule) {
-      if (rule.parentRule || !/\/(css\/(mobile|styles|looks|polish)|js\/lib\/m_gui)\.css/.test(rule.parentStyleSheet.href || ""))
+      if (rule.parentRule || !/\/(css\/(mobile|styles|looks|polish|player)|js\/lib\/m_gui)\.css/.test(rule.parentStyleSheet.href || ""))
         return
       Array.prototype.forEach.call(rule.cssRules, function(inner) {
         if (inner.selectorText && GAME_PANEL.test(inner.selectorText) && !PAGE_FURNITURE.test(inner.selectorText))

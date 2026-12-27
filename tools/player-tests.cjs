@@ -30,7 +30,7 @@ function cartridge(picture) {
       if value == "River" then Wherigo.GetInput(name) end
     end
     function name:OnGetInput(value)
-      Wherigo.MessageBox {Text=value and "Hello " .. value or "Cancelled", Buttons={"Done"}}
+      Wherigo.MessageBox {Text=value and "Hello " .. value or "Cancelled", Buttons={"Yes","No"}}
     end
     return cart
   `)
@@ -279,10 +279,14 @@ async function run(engine,url) {
       const mounted=new Set()
       function record() {
         const text=document.querySelector("#id-messagebox:not([hidden]) .wig-text")
-        const button=document.getElementById("id-messagebox-button-1")
-        if (text && button) {
+        if (text) {
+          const buttons=Array.from(document.querySelectorAll("#id-messagebox .wig-message-actions button"))
+          if (buttons.length!==2 || buttons.some(button=>
+            !button.offsetWidth || getComputedStyle(button).visibility==="hidden" ||
+            button.getBoundingClientRect().bottom-visualViewport.offsetTop>visualViewport.height+1))
+            window.partialConfirmation=true
           mounted.add(text)
-          frames.push([mounted.size,...[text,button].map(node=>
+          frames.push([mounted.size,...[text,...buttons].map(node=>
             Math.round(node.getBoundingClientRect().top-visualViewport.offsetTop))])
         }
         if (!window.stopSampling) requestAnimationFrame(record)
@@ -290,15 +294,18 @@ async function run(engine,url) {
       requestAnimationFrame(record)
     })
     await page.locator("#id-getinput-submit").tap()
-    await page.locator("#id-messagebox").filter({hasText:"Hello Pine"}).waitFor()
-    // The confirmation can arrive before Safari has finished lowering the keyboard.
+    // Simulate the keyboard independently of the next card. A fast reply
+    // must not show the text while the actions are still behind the keyboard.
+    await page.waitForTimeout(100)
     for(const [h,y] of [[310,72],[440,42],[640,10],[696,0]]){
       await keyboard(h,y)
       const edge=await page.evaluate(()=>["#header","#emulator-panel"].map(sel=>
         Math.round(document.querySelector(sel).getBoundingClientRect().top-visualViewport.offsetTop)))
       assert.deepEqual(edge,[0,start[1][1]],"confirmation stays aligned while the keyboard dismisses")
     }
-    await page.locator("#id-messagebox:not([data-enter])").waitFor()
+    await page.locator("#id-messagebox:not([data-enter])").filter({hasText:"Hello Pine"}).waitFor()
+    assert.deepEqual(await page.locator("#id-messagebox .wig-message-actions button").allTextContents(),["Yes","No"])
+    assert.equal(await page.evaluate(()=>!!window.partialConfirmation),false,"all choices visible with first text")
     const confirmation=await page.evaluate(()=>window.confirmationFrames)
     assert.ok(confirmation.length>1,"observe both keyboard dismissal and the final confirmation")
     const last=confirmation.at(-1)
@@ -371,6 +378,17 @@ async function run(engine,url) {
     await page.locator("#id-messagebox").waitFor({state:"hidden"})
     assert.ok(await page.locator("#id-emap").isVisible())
     assert.ok(await page.evaluate(()=>window.require("lib/m_emu").isPlaying()))
+    // Use the packaged CSS, including on live builds. A portrait tablet
+    // gets the desktop column with tabs, even after answering on a phone.
+    await page.evaluate(()=>{
+      delete visualViewport.height
+      delete visualViewport.offsetTop
+    })
+    await page.setViewportSize({width:820,height:1060})
+    await page.locator('html[data-desktop-layout="sheet"]').waitFor({timeout:5000})
+    const inventory=page.locator('.mobile-category-bar button[data-category="3"]')
+    await inventory.click({timeout:5000})
+    await page.locator('#id-listscreen[data-category="3"]').waitFor({timeout:5000})
     await checkScreenChanges(page)
     assert.deepEqual(errors,[])
     console.log(engine.name(),"passed pictures, command, keyboard, media order and audio preference")

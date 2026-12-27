@@ -84,7 +84,12 @@ const styles = []
 const html = fs.readFileSync(player, "utf8").replace(
   /<link rel="stylesheet" href="((?:css|js)\/[^"]+\.css)">/g, (_, file) => {
     if (!publicFiles.has(file)) throw new Error("Missing stylesheet " + file)
-    styles.push(fs.readFileSync(path.join(root, file), "utf8"))
+    const style = fs.readFileSync(path.join(root, file), "utf8")
+    // look.js copies top-level compact rules to the desktop game column.
+    // Keep the phone keyboard, map hiding and phone dark overrides out of
+    // that column. layout.js still sees the nested rules on small screens.
+    const phoneOverrides = file === "css/player-prompts.css" || file === "css/dark.css"
+    styles.push(phoneOverrides ? "@media all {\n" + style + "\n}" : style)
     return styles.length === 1 ? '<link rel="stylesheet" href="css/player.css">' : ""
   })
 const css = styles.join("\n")

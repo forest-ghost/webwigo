@@ -1,9 +1,9 @@
 {
-  "id": "foundation-save-recovery",
-  "history": "ab5a1707f2a82166bd8f77c29c3292dfcfc1c6b3d9a38b42f4f25ef16e3d3b47",
+  "id": "adventure-conflict-heading",
+  "history": "73118d0a93a6c2f7094f444ee084b67a5a60eb09df19dfa9048661ee316dc268",
   "pair": {
-    "webwigo": "521094f2a0bce7ad1eaf5f7120428717151f6e54058941cb22d53b180000aa1b",
-    "explorer": "ab89ad3846d043e5402a25321b248e90ca6d3d9a8aba24e475d129233c00164d"
+    "webwigo": "03ffb03a0b35b3971f1cbeffbb2fa89b4c20599e2042ff4158b6cb0b8ce4c605",
+    "explorer": "1814a4e5d16ee394339324faeca1911c5d8bc4d23dda7db15c28b140faee9fdb"
   },
   "files": {
     ".github/workflows/player-pair.yml": "e52e489afea7f9cbf347524730a12fe61534f0f09be5f4f26d6d7b47d4e54aa3",
@@ -94,7 +94,7 @@
     "js/startup.js": "b175bfe44084477ee19f57947689d421ae1b10a775f611124c0b0791eaf33861",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "064fe5b89689b749a00b4dc5d45dee2da03d951d8d995b0ca28102f9057e334e",
-    "tools/player-fixes.json": "baba6081918ac554e6514554e2dc0e3ce564f600ff10e925c3efdb9131ce1cfe",
+    "tools/player-fixes.json": "d9423e1f315e805065ae86c78c5aeaf9a93bf7cefb2642116469c688d0496b18",
     "tools/player-pair.cjs": "bb11a4adb6a88e25ada81158a7c72f94c5b9abaa19e32d62098f8414d5ed4466",
     "tools/player-tests.cjs": "e5e993ad7c55a4f514d042eb1024ccedac51f4f3ad996745872937eed72a3239",
     "tools/problem-reports.sql": "c6d00c2fc2bc285a578bb5c53b481732bfc839461fda60e7371471ca5f843754",

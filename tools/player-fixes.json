@@ -271,5 +271,12 @@
     "webwigo": "fixed - Update the standalone host and timer bridge with their manifest hashes. Isolate old writers, verify the target before replacing a save, and commit receipts before actions. Keep the simulator and Classic entry points unchanged.",
     "explorer": "covered - The adventure journal checks ownership and pauses on failed commits. The matching host bridge holds timer callbacks until recovery.",
     "test": "Run tests/engine-storage.cjs against the WebWigo package in Chromium and WebKit. Exercise interrupted startup, input retry, checkpoint retry, reload, old writers, stale saves and countdown suspension. Check Explorer's corresponding adventure workflow."
+  },
+  {
+    "id": "adventure-conflict-heading",
+    "change": "Keep the mobile message panel stable when a stale session opens the save conflict dialog.",
+    "webwigo": "specific - Neither the simulator nor the standalone player observes the Explorer toolbar title. The standalone conflict test preserves the winning answer.",
+    "explorer": "fixed - Schedule the duplicate heading check after resize delivery so a toolbar change cannot resize the message during the same observation.",
+    "test": "Run the two-tab case in tests/adventures.cjs with Chromium and WebKit. Pick different answers offline, verify the conflict, return to the library, resume the winning answer and check for browser errors."
   }
 ]

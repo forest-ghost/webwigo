@@ -214,6 +214,7 @@
             <li><button type="button" id="id-dark-mode-toggle" class="menu-action" aria-pressed="false"><span>Dark mode</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-emulator-look" class="menu-action"><span>Emulator skin</span><span class="toggle-state" aria-hidden="true">Default</span></button></li>
             <li><button type="button" id="id-distance-units" class="menu-action"><span>Distance units</span><span class="toggle-state" aria-hidden="true">Metric</span></button></li>
+            <li hidden><button type="button" id="id-auto-reports" class="menu-action" aria-pressed="false"><span>Automatic error reports</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li><button type="button" id="id-mobile-layout" class="menu-action"><span>Screen layout</span><span class="toggle-state" aria-hidden="true">Sheet</span></button></li>
             <li class="desktop-only-setting"><button type="button" id="id-shortcut-bar-toggle" class="menu-action" aria-pressed="false"><span>Shortcut bar</span><span class="toggle-state" aria-hidden="true"><span class="toggle-on">On</span><span class="toggle-off">Off</span></span></button></li>
             <li style="display: none;"><button type="button" id="id-fullscreen-btn" class="menu-action">Enter fullscreen</button></li>
@@ -260,6 +261,7 @@
         <h2 id="id-start-title">Test a Wherigo cartridge</h2>
         <p>It runs right here in your browser.</p>
         <button type="button" id="id-start-choose"><i class="fa fa-folder-open-o" aria-hidden="true"></i> Choose file</button>
+        <span id="auto-report-notice" hidden></span>
         <p class="start-types"><span>.gwz</span><span>.gwc</span><span>.lua</span> <i class="start-drop-hint">or drop a file anywhere</i></p>
       </section>
       <div id="id-start-drop" hidden><div><i class="fa fa-upload" aria-hidden="true"></i>Drop to load the cartridge</div></div>

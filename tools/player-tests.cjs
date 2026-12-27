@@ -119,8 +119,12 @@ async function run(engine,url) {
     page.setDefaultTimeout(35000)
     const errors=[]
     page.on("pageerror",error=>errors.push(error.message))
+    // The test browser blocks service workers. Never let its artificial
+    // offline setup failures enter the live sandbox inbox.
+    await page.addInitScript(()=>localStorage.setItem("player.autoReports.v1","off"))
     await page.route("**/*",route=>{
       const link=route.request().url()
+      if(route.request().method()==="POST")return route.abort()
       return link.startsWith(url)||link.startsWith("blob:"+url)?route.continue():route.abort()
     })
     await page.goto(url,{waitUntil:"domcontentloaded"})

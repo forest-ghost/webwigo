@@ -152,5 +152,12 @@
     "webwigo": "fixed - provide a report in Tools and on errors. Keep source code, console, answers and raw exceptions out of the report.",
     "explorer": "fixed - offer the same form in Menu and on errors, with coarse GPS status, offline state, save failures and numeric GWC diagnostics.",
     "test": "Exercise phone reporting in both players, private fields, direct error access, copy, failed delivery and receipt. Verify the write-only endpoint and duplicate protection with local SQLite."
+  },
+  {
+    "id": "sandbox-auto-reports",
+    "change": "Record bounded technical failures in the two online sandboxes with offline retry and an opt-out.",
+    "webwigo": "fixed - forward same-origin sandbox reports to the private inbox without granting database access to branch previews.",
+    "explorer": "fixed - capture safe load, engine, save and offline failures. Accept both sandboxes and authorize aggregate alerts separately.",
+    "test": "Test both mobile players, the Settings switch, offline retry and deduplication, the relay and the summary-only notification timer."
   }
 ]

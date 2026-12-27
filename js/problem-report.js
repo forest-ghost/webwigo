@@ -11,13 +11,153 @@
   let title = "", fileInfo = "", details = "", optionalTitle = "", submission
   const clean = s => typeof s === "string" ? s.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g," ").trim() : ""
 
+  // Automatic reporting is limited to the two named sandboxes. Never enable
+  // it for production, arbitrary previews, local copies or embedded players.
+  const sandbox = !!byId("id-auto-reports") && !!byId("auto-report-notice") &&
+    window.top === window && location.origin === (player === "Explorer"
+    ? "https://sandbox.wherigo-explorer.pages.dev" : "https://sandbox.webwigo.pages.dev")
+  const preference = "player.autoReports.v1"
+  const pendingKey = preference + ".pending"
+  const recentKey = preference + ".recent"
+  const toggle = byId("id-auto-reports")
+  const notice = byId("auto-report-notice")
+  let enabled = false, sending = false, timer, retries = 0, active
+  const ttl = 24 * 60 * 60 * 1000
+
+  function read(key) {
+    try {
+      const items = JSON.parse(localStorage.getItem(key))
+      return Array.isArray(items) ? items.filter(item => item?.time > Date.now()-ttl).slice(-8) : []
+    } catch { return [] }
+  }
+  function save(key, items) {
+    if (items.length) localStorage.setItem(key, JSON.stringify(items))
+    else localStorage.removeItem(key)
+  }
+  function refreshPreference() {
+    enabled = false
+    try {
+      enabled = sandbox && localStorage.getItem(preference) !== "off"
+      if (!enabled && sandbox) {
+        clearTimeout(timer)
+        active?.abort()
+        save(pendingKey, [])
+        save(recentKey, [])
+      }
+    } catch {}
+    toggle.setAttribute("aria-pressed", String(enabled))
+    notice.textContent = "Automatic error reports are " + (enabled ? "on" : "off") + ". Change in Settings."
+    if (enabled) schedule(1000)
+  }
+  function schedule(delay) {
+    if (!enabled || sending) return
+    clearTimeout(timer)
+    timer = setTimeout(() => flush().catch(() => {}), delay)
+  }
+  async function flush() {
+    if (!enabled || sending || !navigator.onLine || localStorage.getItem(preference) === "off") return
+    const queue = read(pendingKey)
+    save(pendingKey, queue)
+    const body = queue[0]?.body
+    if (!body) return
+    sending = true
+    active = new AbortController()
+    let done = false
+    try {
+      const response = await post(body, active)
+      // Malformed submissions cannot be fixed by retrying. A lost receipt
+      // keeps its original ID and can safely be retried by another tab.
+      done = [400,403,413,415].includes(response.status) ||
+        (response.ok && response.json.received === body.id)
+    } catch {
+      // A failed report must never itself cause an error report.
+    } finally {
+      sending = false
+      active = null
+    }
+    if (!enabled) return
+    if (done) {
+      retries = 0
+      save(pendingKey, read(pendingKey).filter(row => row.body.id !== body.id))
+      if (read(pendingKey).length) schedule(1000)
+    } else if (retries < 3) schedule([15000,60000,300000][retries++])
+  }
+  if (sandbox) {
+    toggle.parentElement.hidden = notice.hidden = false
+    refreshPreference()
+    toggle.addEventListener("click", () => {
+      try { localStorage.setItem(preference, enabled ? "off" : "on") } catch {}
+      refreshPreference()
+    })
+    window.addEventListener("storage", event => {
+      if (event.key === preference || !event.key) refreshPreference()
+    })
+    const retry = () => { retries = 0; schedule(250) }
+    window.addEventListener("online", retry)
+    window.addEventListener("pageshow", retry)
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) retry() })
+  }
+
+  // Build a separate allowlisted payload. The manual form, its note, original
+  // exception message, metadata, console and selected file never enter it.
+  function automatic(category, cause, resource) {
+    if (!enabled) return
+    const time = Date.now()
+    const key = category + " " + cause
+    try {
+      const recent = read(recentKey).filter(row => time-row.time < 900000)
+      const queue = read(pendingKey)
+      if (recent.some(row => row.key === key) || recent.length >= 6 || queue.length >= 6) return
+      const numbers = []
+      // Directory validator reasons may include record numbers. Reconstruct
+      // only the numeric fields, never copy a free-form error string.
+      for (const reason of resource?.reasons || []) {
+        const entry = /^Record #(\d+) starts (?:outside the file|inside the header) at byte (\d+)$/.exec(reason)
+        if (entry) numbers.push("record="+entry[1], "start="+entry[2])
+      }
+      for (const name of ["fileSize","count","minimum","lowest","highest","offset","expected","available","id","affected"]) {
+        if (Number.isSafeInteger(resource?.[name])) numbers.push(name+"="+resource[name])
+      }
+      const details = [snapshot(category),"Failure: "+cause, numbers.join(" ")].filter(Boolean).join("\n")
+      const body = {id:crypto.randomUUID(),category,details,note:"",cartridge:""}
+      save(pendingKey, [...queue,{time,body}])
+      save(recentKey, [...recent,{time,key}])
+      schedule(300)
+    } catch {
+      // Disabled or full browser storage must not interrupt the game.
+    }
+  }
+
+  async function post(body, controller) {
+    const timeout = setTimeout(() => controller.abort(), 12000)
+    try {
+      const response = await fetch("/api/problem-report", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body),
+        credentials:"omit", referrerPolicy:"origin", mode:"same-origin", redirect:"error",
+        signal:controller.signal
+      })
+      return {status:response.status,ok:response.ok,json:await response.json()}
+    } finally {
+      clearTimeout(timeout)
+    }
+  }
+
+  const categories = new Map([
+    ["Script","script"], ["Unhandled request","script"], ["Player startup","startup"],
+    ["Cartridge link","load"], ["Open GWZ","load"], ["Engine","engine"],
+    ["Start game","engine"], ["Player action","engine"], ["Cartridge runtime","runtime"],
+    ["Autosave","save"], ["Save progress","save"], ["Resume game","resume"],
+    ["Read saved game","resume"], ["Resume","resume"], ["Offline setup","offline"]
+  ])
+
   function action(label) {
-    if (label === history.at(-1)) return
+    if (label === history.at(-1) || !["Load","Poster","Resume","Play","Answer","Message","Command","Save"].includes(label)) return
     history.push(label)
     if (history.length > 5) history.shift()
   }
 
   function failure(label, error, location) {
+    const category = categories.get(label)
     const name = error?.name
     if (["TypeError","SyntaxError","ReferenceError","RangeError","NetworkError","TimeoutError",
          "SaveConflictError","QuotaExceededError","SecurityError","InvalidStateError","DataCloneError"].includes(name))
@@ -29,13 +169,20 @@
       const lua = text.match(/(?:\.lua|\[string "[^"]{1,80}"\]):(\d{1,7}):/)
       if (lua) label += " (Lua line " + lua[1] + ")"
     }
-    if (location) label += " at " + location
+    if (location && typeof location === "string" && /^js\/(?:lib\/|app\/)?[\w-]+\.m?js:\d+:\d+$/.test(location)) label += " at " + location
     if (errors.at(-1) !== label) errors.push(label)
     if (errors.length > 3) errors.shift()
+    if (category) automatic(category,label)
   }
 
   window.playerReport = {
     action, failure,
+    loadFailure(message, code, resource) {
+      failure(message)
+      const cause = resource?.reasons ? "Invalid GWC directory" : resource ? "Incomplete GWC resource" :
+        /^ERR_[A-Z_]{1,48}$/.test(code) ? code : "Cartridge read failed"
+      automatic("load",cause,resource)
+    },
     begin() {
       title = fileInfo = ""
       history.length = errors.length = 0
@@ -88,16 +235,18 @@
       document.documentElement.dataset.theme === "dark" ? "dark" : "light", navigator.onLine ? "online" : "offline"].join(" / ")
   }
 
-  function snapshot() {
+  function snapshot(auto = false) {
     const build = document.querySelector(".explorer-version")?.textContent ||
       document.querySelector('meta[name="webwigo-assets"]')?.content || "Local build"
-    const lines = [player+" "+build, device(), "Screen: "+screen()]
+    const revision = build.match(/^(?:Sandbox )?v[0-9.]+\+(?:[a-f0-9]{7,40}|local)\b|^[a-f0-9]{16}$/)?.[0]
+    const lines = [player+" "+(auto ? revision || "Local build" : build), device(), "Screen: "+(auto === "load" ? "Load error" : screen())]
     const gps = byId("id-gps-status")?.dataset.state
     const cache = byId("id-offline-status")?.dataset.state
     if (["live","searching","coarse","denied","timeout","unavailable","unsupported","insecure","override"].includes(gps))
       lines.push("GPS: "+gps)
     if (["ready","failed","downloading"].includes(cache)) lines.push("Offline player: "+cache)
     if (history.length) lines.push("Recent: "+history.join(" > "))
+    if (auto) return lines.join("\n")
     if (errors.length) lines.push("Recent errors: "+errors.join(" / "))
     if (fileInfo) lines.push(fileInfo)
     return lines.join("\n").slice(0,1600)
@@ -166,15 +315,9 @@
     send.disabled = notes.readOnly = include.disabled = true
     send.textContent = "Sending..."
     result.textContent = ""
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 12000)
     try {
-      const response = await fetch("/api/problem-report", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(pending),
-        credentials:"omit", referrerPolicy:"origin", mode:"same-origin", redirect:"error",
-        signal:controller.signal
-      })
-      if (!response.ok || (await response.json()).received !== pending.id) throw Error()
+      const response = await post(pending, new AbortController())
+      if (!response.ok || response.json.received !== pending.id) throw Error()
       if (submission !== pending) return
       send.textContent = "Sent"
       result.textContent = "Report received. Reference " + pending.id.slice(0,8) + "."
@@ -183,8 +326,6 @@
       send.disabled = notes.readOnly = include.disabled = false
       send.textContent = "Send report"
       result.textContent = "Delivery unconfirmed. Try again or copy your report."
-    } finally {
-      clearTimeout(timer)
     }
   })
 })()

@@ -1,3 +1,10 @@
+#id-start-card #auto-report-notice:not([hidden]) {
+  display:block; margin:6px auto; font:500 12px/1.35 Inter,Arial,sans-serif; text-align:center;
+}
+#id-start-card .welcome-footer #auto-report-notice:not([hidden]) { margin:0; color:#dfedff; }
+#header #id-auto-reports[aria-pressed="true"] .toggle-off,
+#header #id-auto-reports[aria-pressed="false"] .toggle-on { display:none; }
+
 /* A native modal keeps keyboard focus and the current game in place. */
 #problem-report {
   --report-bg:#f3f7fc; --report-panel:#fff; --report-ink:#102b4e;

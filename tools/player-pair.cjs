@@ -61,7 +61,8 @@ function tracker(p) {
   return rows
 }
 function snapshot(p) {
-  const inputs = p.site ? ["build.cjs",p.site+"sw.js",p.site+"offline-assets.json"] :
+  const inputs = p.site ? ["build.cjs",p.site+"sw.js",p.site+"offline-assets.json",
+    "functions/api/report-alerts.js","tools/alert-access.sql","tools/sandbox-alerts.gs"] :
     ["tools/package-site.cjs","tools/include-engine.cjs","engine/files.json"]
   for (const d of ["css","js"]) {
     const prefix = p.site+d+"/"
@@ -168,7 +169,7 @@ function publish(output) {
   }
   // Keep the game, offline assets and engine on the static serving path.
   fs.writeFileSync(path.join(output,"_routes.json"),JSON.stringify({
-    version:1,include:["/api/problem-report"],exclude:[]
+    version:1,include:here.site?["/api/problem-report","/api/report-alerts"]:["/api/problem-report"],exclude:[]
   })+"\n")
   fs.writeFileSync(path.join(output,"player-pair.json"),JSON.stringify(stamp)+"\n")
 }

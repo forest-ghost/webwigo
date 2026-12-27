@@ -19,18 +19,20 @@ WebWigo owns the portable player files listed in `tools/player-pair.cjs`. Explor
 
 ## Private problem reports
 
-The player keeps a short list of action names and error categories in memory. A new cartridge clears it. Players review the details and can add a note. Compiled GWC titles and versions are optional. The player sends a report only after **Send report**. The client omits cookies and the page path. Copy works without a connection. The player never queues reports for later delivery.
+Automatic error reporting is on in the two named sandboxes. The welcome screen shows its status. Players can turn it off in Settings, which clears pending reports on that origin. Standalone production pages, embedded copies, other previews and local builds do not turn it on. The automatic report includes a build, browser family, display size, screen and action labels, player state, a fixed error category, and selected numeric diagnostics. No file, title, answer, note, coordinates, stack or raw exception message is submitted automatically.
 
-The two Pages projects share a D1 inbox for each environment. Use separate databases for preview and production. Run [the schema](../tools/problem-reports.sql) once per database and bind each as `REPORTS` in the matching environment of each Pages project before deployment. Keep preview deployments restricted to trusted branches. Never expose D1 credentials to the player. The public route only accepts JSON posts from the matching site. Other hosts and unconfigured builds have no inbox. The handler accepts up to 120 new reports per player per hour. Request metadata, IP addresses and request bodies are not logged by application code.
+Each sandbox holds up to six pending reports in browser storage. Identical failures are suppressed for 15 minutes. A missing receipt retries with the same ID on a short backoff, reconnect, return or reload. Pending reports expire after 24 hours and never enter saved games. A browser killed before it records a failure may have nothing to send. Report a problem remains available to review a report, optionally add a note and compiled title, send it or copy it offline. Manual reports are never queued.
 
-Review the **reports** table in the signed-in Cloudflare D1 dashboard. The short reference on the confirmation is the start of the report ID. Treat notes, titles and diagnostics as untrusted text. Anyone can submit a report. Keep private notes out of tickets, public logs and test fixtures. Reports remain in D1 until removed by an operator. There is no email forwarding.
+The private sandbox inbox is a D1 database bound as `REPORTS` only on the trusted Explorer preview branch. Run [the schema](../tools/problem-reports.sql) on a fresh inbox before deployment. The named WebWigo sandbox relays bounded JSON POSTs to the named Explorer sandbox, without credentials or original request headers. Its other previews have no database binding. Keep the production inbox separate. The write endpoint limits each player to 120 new reports per hour. Treat submissions as untrusted text. Application code does not log request bodies, IP addresses or headers.
+
+Review full reports in the signed-in Cloudflare D1 dashboard. The short reference on the confirmation is the start of the report ID. Reports remain in D1 until removed by an operator. A separately enrolled Google Apps Script can read grouped counts by player and category from Explorer. It cannot retrieve report text. The timer runs every 15 minutes and skips empty intervals.
 
 ```sql
-SELECT received_at, player, substr(id,1,8) AS reference, note, cartridge, details
-FROM reports ORDER BY received_at DESC LIMIT 50;
+SELECT received_at, player, category, substr(id,1,8) AS reference, note, cartridge, details
+FROM reports ORDER BY sequence DESC LIMIT 50;
 ```
 
-Run `node --test tools/problem-tests.cjs` in either packaged checkout with Node 22.13+ and the player test dependencies. The tests intercept submissions, run the handler against temporary SQLite in memory and simulate offline, retry and lost receipts. Set `REPORT_TEST_URL` to a published site with a trailing slash to exercise that UI. The tests never submit a real report.
+Run `node --test tools/problem-tests.cjs` after packaging with Node 22.13+ and the player test dependencies. Automated tests intercept delivery, use in-memory SQLite and check the sandbox toggle, queue, duplicate suppression and manual flow. Set `REPORT_TEST_URL` to a published site with a trailing slash to exercise its manual flow. The automatic test always runs against local files with simulated origins.
 
 ## Enforcement and recovery
 

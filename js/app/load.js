@@ -190,7 +190,8 @@ define([
             }
             _handle = mRDR.getHandle()
             var code = String(msg).split("(")[0]
-            window.playerReport?.failure(Object.hasOwn(loadErrors, code) ? loadErrors[code] : "Read cartridge")
+            const known = Object.hasOwn(loadErrors, code)
+            window.playerReport?.loadFailure(known ? loadErrors[code] : "Read cartridge", known ? code : "")
             if (done) {
               that.pending = null
               done(loadErrors[code] || String(msg))

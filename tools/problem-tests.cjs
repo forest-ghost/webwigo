@@ -36,7 +36,8 @@ test("the private inbox accepts a bounded POST once and never serves reports", a
   assert.equal((await submit(report,{type:"text/plain"})).status,415)
   for(const invalid of [{location:1},{stack:""},{note:"a".repeat(401)},{details:"".padEnd(9000,"x")},{id:"bad"}])
     assert.equal((await submit({...report,...invalid})).status,400)
-  assert.equal((await submit(report,{env:{}})).status,503)
+  assert.equal((await submit({...report,details:"Explorer local\nScreen: Map"},
+    {host:"https://sandbox.wherigo-explorer.pages.dev",env:{}})).status,503)
   assert.equal((await submit(report,{env:{REPORTS:{prepare:()=>{throw Error()}}}})).status,503)
   assert.equal(db.prepare("SELECT COUNT(*) n FROM reports").get().n,0)
   for(const status of [201,200]){
@@ -84,6 +85,8 @@ for(const engine of [webkit,chromium]) test(engine.name()+" private feedback fro
     }
     return r.url().startsWith(site)||r.url().startsWith("blob:")?route.continue():route.abort()
   })
+  // Opt out for the manual-only path, including when checking a live sandbox.
+  await page.addInitScript(()=>localStorage.setItem("player.autoReports.v1","off"))
   await page.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{
     writeText:async text=>{if(window.blockCopy)throw Error();window.copied=text}
   }}))
@@ -173,5 +176,179 @@ for(const engine of [webkit,chromium]) test(engine.name()+" private feedback fro
   assert.match(await preview.innerText(),/Player startup/)
   await page.locator("#report-copy").tap()
   await page.waitForFunction(()=>document.querySelector("#report-result").textContent.includes("Select and copy"))
+  assert.deepEqual(errors,[])
+})
+
+test("automatic reports are sandbox-only and the WebWigo relay forwards no credentials",async t=>{
+  const {onRequest}=await import("../functions/api/problem-report.js")
+  const {db,REPORTS}=inbox(t)
+  const host="https://sandbox.webwigo.pages.dev"
+  const target="https://sandbox.wherigo-explorer.pages.dev/api/problem-report"
+  const body={id:crypto.randomUUID(),note:"",cartridge:"",details:"WebWigo build\nScreen: Load error",category:"load"}
+  const submit=(row,site=host)=>onRequest({request:new Request(site+"/api/problem-report",{
+    method:"POST",headers:{Origin:site,"Content-Type":"application/json",Cookie:"private=1",Authorization:"private"},
+    body:JSON.stringify(row)
+  }),env:{}})
+  const relay=t.mock.method(global,"fetch",async(url,options)=>{
+    const request=new Request(url,options)
+    assert.equal(url,target)
+    assert.equal(request.headers.get("Origin"),host)
+    assert.equal(request.headers.get("Cookie"),null)
+    assert.equal(request.headers.get("Authorization"),null)
+    return onRequest({request,env:{REPORTS}})
+  })
+  assert.equal((await submit(body,"https://webwigo.pages.dev")).status,400)
+  for(const extra of [{category:"custom"},{note:"manual"},{cartridge:"secret"},{stack:"test"}])
+    assert.equal((await submit({...body,...extra})).status,400)
+  assert.equal(relay.mock.calls.length,0)
+  assert.equal((await submit(body)).status,201)
+  assert.equal((await submit(body)).status,200)
+  const rows=db.prepare("SELECT player,category FROM reports").all()
+  assert.deepEqual(rows.map(r=>({...r})),[{player:"WebWigo",category:"load"}])
+})
+
+if(explorer)test("the enrolled Gmail script can only read counts and retries a failed send",async t=>{
+  const {onRequest}=await import("../functions/api/report-alerts.js")
+  const {db,REPORTS}=inbox(t)
+  db.exec(fs.readFileSync(path.join(__dirname,"alert-access.sql"),"utf8"))
+  const original=REPORTS.prepare
+  REPORTS.prepare=sql=>({bind:(...args)=>({...original(sql).bind(...args),
+    all:()=>({success:true,results:db.prepare(sql).all(...args)})
+  })})
+  const token=require("node:crypto").randomBytes(32).toString("hex")
+  const base="https://sandbox.wherigo-explorer.pages.dev/api/report-alerts"
+  const digest=(secret=token,after=0,site=base)=>onRequest({env:{REPORTS},request:new Request(site+"?after="+after,
+    {headers:{Authorization:"Bearer "+secret}})})
+  assert.equal((await digest()).status,403)
+  db.prepare("INSERT INTO alert_access(digest) VALUES(?)").run(require("node:crypto").createHash("sha256").update(token).digest("hex"))
+  db.exec("INSERT INTO reports (id,player,note,cartridge,details,category) VALUES('a','Explorer','secret','title','private','load'),('b','Explorer','','','private','load'),('c','WebWigo','','','private','runtime')")
+  assert.equal((await digest("0".repeat(64))).status,403)
+  assert.equal((await digest(token,"-10")).status,400)
+  assert.equal((await digest(token,0,base.replace("sandbox.",""))).status,404)
+  const data=await (await digest()).json()
+  assert.deepEqual(data,{next:3,counts:[{player:"Explorer",category:"load",total:2},{player:"WebWigo",category:"runtime",total:1}]})
+  assert.deepEqual(await (await digest(token,3)).json(),{next:3,counts:[]})
+  const props=new Map([["key",token]]), sent=[]
+  let refused=true
+  const env={
+    LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})},
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)})},
+    UrlFetchApp:{fetch:(url,opts)=>{
+      assert.equal(opts.headers.Authorization,"Bearer "+token)
+      assert.equal(opts.followRedirects,false)
+      assert.equal(url,base+"?after="+(props.get("last")||"0"))
+      return {getResponseCode:()=>200,getContentText:()=>JSON.stringify(data)}
+    }},
+    MailApp:{getRemainingDailyQuota:()=>90,sendEmail:email=>{if(refused)throw Error("delivery failed");sent.push(email)}}
+  }
+  require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname,"sandbox-alerts.gs"),"utf8"),env)
+  assert.throws(()=>env.sendAlerts(),/delivery failed/)
+  assert.equal(props.get("last"),undefined)
+  refused=false
+  env.sendAlerts();env.sendAlerts()
+  assert.equal(sent.length,1)
+  assert.equal(props.get("last"),"3")
+  assert.match(sent[0].subject,/3 new reports/)
+  assert.doesNotMatch(sent[0].body,/secret|title|private/)
+})
+
+for(const engine of [webkit,chromium]) test(engine.name()+" sandbox reports privately, retries offline and respects the switch",async t=>{
+  const server=await serve(path.join(root,"dist"))
+  t.after(()=>server.close())
+  const browser=await engine.launch()
+  t.after(()=>browser.close())
+  const page=await browser.newPage({...devices["iPhone 13"],deviceScaleFactor:1,viewport:{width:393,height:696},
+    reducedMotion:"reduce",serviceWorkers:"block"})
+  const local="http://127.0.0.1:"+server.address().port+"/"
+  const site="https://sandbox."+(explorer?"wherigo-explorer":"webwigo")+".pages.dev/"
+  const received=[], errors=[]
+  const key="player.autoReports.v1.pending"
+  page.setDefaultTimeout(12000)
+  page.on("pageerror",e=>errors.push(e.message))
+  // Simulate a browser without service worker support during file tests.
+  // Playwright's blocked registration otherwise looks like a failed install.
+  if(explorer)await page.addInitScript(()=>{
+    const broken=sessionStorage.getItem("brokenOffline")
+    Object.defineProperty(navigator,"serviceWorker",{value:broken?{
+      addEventListener(){}, register:async()=>{throw Error("PrivateURL")}
+    }:undefined})
+  })
+  // Serve the packaged files at the sandbox origin with no external requests.
+  await page.route("**/*",async route=>{
+    const req=route.request()
+    if(!req.url().startsWith(site))return route.abort()
+    if(req.method()==="GET")return route.fulfill({response:await route.fetch({url:local+req.url().slice(site.length)})})
+    if(req.url()!==site+"api/problem-report" || req.method()!=="POST")return route.abort()
+    received.push(req.postDataJSON())
+    if(received.length===1)return route.fulfill({status:503,json:{}})
+    return route.fulfill({status:201,json:{received:received.at(-1).id}})
+  })
+  await page.goto(site+"?private=PrivateURL",{waitUntil:"domcontentloaded"})
+  await page.locator("#id-start-choose").waitFor()
+  await page.waitForFunction(()=>document.querySelector("#id-player-status").hidden)
+  assert.match(await page.locator("#auto-report-notice").innerText(),/are on/)
+  assert.equal(received.length,0)
+  const chooser=page.waitForEvent("filechooser")
+  await page.locator("#id-start-choose").tap()
+  const bad=cartridge(Buffer.from([1,2,3]))
+  if(explorer)bad.writeUInt32LE(bad.length,11)
+  else bad[0]=0
+  await (await chooser).setFiles({name:"private-name.gwc",mimeType:"application/octet-stream",buffer:bad})
+  await page.locator("#id-load-err").waitFor()
+  await page.waitForRequest(req=>req.method()==="POST",{timeout:6000}).catch(()=>assert.ok(received.length))
+  await page.waitForFunction(k=>!!localStorage.getItem(k),key)
+  await page.reload({waitUntil:"domcontentloaded"})
+  await page.waitForFunction(k=>!localStorage.getItem(k),key)
+  assert.equal(received.length,2)
+  assert.deepEqual(received[0],received[1])
+  assert.equal(received[1].category,"load")
+  assert.match(received[1].details,explorer?/Invalid GWC directory[\s\S]*record=1 start=\d+ fileSize=/:/ERR_BAD_SIGNATURE/)
+  assert.equal(received[1].note+received[1].cartridge,"")
+  await page.waitForFunction(()=>document.querySelector("#id-player-status").hidden)
+  await page.context().setOffline(true)
+  const fail=()=>page.evaluate(()=>{
+    window.playerReport.failure("Cartridge runtime",new Error('private.lua:57: SecretAnswer 48.12345'))
+  })
+  await fail();await fail()
+  await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.length===1,key)
+  assert.equal(received.length,2)
+  await page.context().setOffline(false)
+  await page.waitForFunction(k=>!localStorage.getItem(k),key)
+  assert.equal(received.length,3)
+  assert.match(received[2].details,/Lua line 57/)
+  assert.doesNotMatch(JSON.stringify(received),/PrivateURL|private-name|Trail test|SecretAnswer|48\.12345|private\.lua/i)
+  await fail()
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null)
+  const toggle=page.locator("#id-auto-reports")
+  const settings=page.locator("details").filter({has:toggle}).locator("summary")
+  await settings.waitFor({state:"attached"})
+  await page.locator("#id-builder-tools").tap()
+  if(!await toggle.isVisible())await settings.tap()
+  await page.evaluate(()=>window.playerReport.failure("Save progress",new Error("private")))
+  assert.ok(await page.evaluate(k=>localStorage.getItem(k),key))
+  await toggle.tap()
+  assert.equal(await toggle.getAttribute("aria-pressed"),"false")
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null)
+  await page.reload({waitUntil:"domcontentloaded"})
+  await page.locator("#id-start-choose").waitFor()
+  await page.waitForFunction(()=>document.querySelector("#id-player-status").hidden)
+  assert.match(await page.locator("#auto-report-notice").innerText(),/are off/)
+  await fail()
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null)
+  assert.equal(received.length,3)
+  if(explorer){
+    await page.evaluate(()=>{
+      localStorage.setItem("player.autoReports.v1","on")
+      sessionStorage.setItem("brokenOffline","1")
+    })
+    const failedInstall=page.waitForRequest(r=>r.method()==="POST")
+    await page.reload({waitUntil:"domcontentloaded"})
+    await failedInstall
+    await page.waitForFunction(k=>!localStorage.getItem(k),key)
+    assert.equal(received.length,4)
+    assert.equal(received[3].category,"offline")
+    assert.doesNotMatch(received[3].details,/PrivateURL/)
+  }
+  await page.unrouteAll({behavior:"wait"})
   assert.deepEqual(errors,[])
 })

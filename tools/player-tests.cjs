@@ -284,7 +284,8 @@ async function run(engine,url) {
           if (buttons.length!==2 || buttons.some(button=>
             !button.offsetWidth || getComputedStyle(button).visibility==="hidden" ||
             button.getBoundingClientRect().bottom-visualViewport.offsetTop>visualViewport.height+1))
-            window.partialConfirmation=true
+            window.partialConfirmation={height:visualViewport.height,offset:visualViewport.offsetTop,
+              scale:visualViewport.scale,bottoms:buttons.map(b=>b.getBoundingClientRect().bottom)}
           mounted.add(text)
           frames.push([mounted.size,...[text,...buttons].map(node=>
             Math.round(node.getBoundingClientRect().top-visualViewport.offsetTop))])
@@ -296,8 +297,9 @@ async function run(engine,url) {
     await page.locator("#id-getinput-submit").tap()
     // Simulate the keyboard independently of the next card. A fast reply
     // must not show the text while the actions are still behind the keyboard.
-    await page.waitForTimeout(100)
+    // Stretch one dismissal past the picture timeout to cover slower devices.
     for(const [h,y] of [[310,72],[440,42],[640,10],[696,0]]){
+      await page.waitForTimeout(engine===webkit?275:100)
       await keyboard(h,y)
       const edge=await page.evaluate(()=>["#header","#emulator-panel"].map(sel=>
         Math.round(document.querySelector(sel).getBoundingClientRect().top-visualViewport.offsetTop)))
@@ -305,7 +307,7 @@ async function run(engine,url) {
     }
     await page.locator("#id-messagebox:not([data-enter])").filter({hasText:"Hello Pine"}).waitFor()
     assert.deepEqual(await page.locator("#id-messagebox .wig-message-actions button").allTextContents(),["Yes","No"])
-    assert.equal(await page.evaluate(()=>!!window.partialConfirmation),false,"all choices visible with first text")
+    assert.equal(await page.evaluate(()=>window.partialConfirmation),undefined,"all choices visible with first text")
     const confirmation=await page.evaluate(()=>window.confirmationFrames)
     assert.ok(confirmation.length>1,"observe both keyboard dismissal and the final confirmation")
     const last=confirmation.at(-1)

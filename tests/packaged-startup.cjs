@@ -34,6 +34,9 @@ for (const engine of [chromium, webkit]) {
       return route.continue()
     })
     await page.goto(site, { waitUntil: "domcontentloaded" })
+    const assets = await page.locator('meta[name="webwigo-assets"]').getAttribute("content")
+    assert.match(assets, /^[a-f0-9]{16}$/)
+    assert.equal(await page.locator("#id-webwigo-about #webwigo-build").textContent(), "Build " + assets.slice(0, 8))
     try {
       const [picker] = await Promise.all([
         page.waitForEvent("filechooser"),

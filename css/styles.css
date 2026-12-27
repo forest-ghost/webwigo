@@ -1063,7 +1063,9 @@ body, .btn, .form-control, .dropdown-menu, .ui-widget, .modal { font-size: 16px;
 }
 #id-webwigo-about .modal-header { display: flex; align-items: center; padding: 8px 6px 8px 12px; border: 0; }
 #id-webwigo-about .modal-header::before, #id-webwigo-about .modal-header::after { display: none; }
-#id-webwigo-about .modal-title { order: 0; flex: 1; font: 700 17px/1.2 Inter, Arial, sans-serif; }
+#id-webwigo-about .about-heading { flex: 1; }
+#id-webwigo-about .about-heading small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.3; }
+#id-webwigo-about .modal-title { font: 700 17px/1.2 Inter, Arial, sans-serif; }
 #id-webwigo-about .close {
   order: 1; width: 34px; height: 34px; margin: 0; border-radius: 50%; background: #e2e8f0; color: #44566e;
   opacity: 1; text-shadow: none; font-size: 22px; line-height: 1; float: none;

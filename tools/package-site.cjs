@@ -99,6 +99,7 @@ fs.writeFileSync(path.join(output, "js/app/app1.js"), bundle)
 // Match the versioned font preload in the document.
 fs.writeFileSync(path.join(output, "css/player.css"), css.replace(/\.woff2(?=")/g, ".woff2?v=" + version))
 fs.writeFileSync(player, html
+  .replace('id="webwigo-build">Local build', 'id="webwigo-build">Build ' + version.slice(0, 8))
   .replace('name="webwigo-assets" content=""', 'name="webwigo-assets" content="' + version + '"')
   .replace(/((?:src|href)=")((?:js|lib|css)\/[^"]+)"/g, "$1$2?v=" + version + '"'))
 

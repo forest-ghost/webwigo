@@ -236,5 +236,19 @@
     "webwigo": "fixed - Recognize the packaged stylesheet and keep phone-only overrides out of the desktop column.",
     "explorer": "fixed - Use the active sheet layout when showing an empty category, including the desktop column.",
     "test": "Open the packaged player, finish a question, switch to the tablet column and use its Inventory tab in Chromium and WebKit."
+  },
+  {
+    "id": "webwigo-about-build",
+    "change": "Show the first eight characters of the packaged asset version under About WebWigo.",
+    "webwigo": "fixed - Read the build identifier from the same package that supplies the player, including embedded sessions.",
+    "explorer": "specific - Explorer already shows its own release revision. Its welcome screen and About stay unchanged.",
+    "test": "The packaged Chromium and WebKit startup tests compare the About label with the asset version."
+  },
+  {
+    "id": "settled-answer-actions",
+    "change": "Keep answer actions and text together even when a keyboard takes longer to close than an image takes to load.",
+    "webwigo": "fixed - Wait for viewport settling independently of media, with a bounded fallback for missing events.",
+    "explorer": "fixed - Share the same screen transition and use the same zoom tolerance as the phone keyboard handler.",
+    "test": "Simulate a long WebKit keyboard dismissal past the media timeout and check every confirmation frame. Keep the shorter Chromium case."
   }
 ]

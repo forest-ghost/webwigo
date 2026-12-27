@@ -81,7 +81,7 @@ define([
     })) return
     if (document.activeElement === field) field.blur()
     function covered() {
-      return viewport.scale === 1 && (viewport.offsetTop > 1 ||
+      return Math.abs(viewport.scale - 1) < 0.01 && (viewport.offsetTop > 1 ||
         viewport.height + 1 < Math.max(root.clientHeight, window.innerHeight))
     }
     if (!covered()) return
@@ -93,14 +93,20 @@ define([
         batch.cancelKeyboard = null
         resolve()
       }
+      // A slow dismissal can outlast a picture request. Give the viewport
+      // time to settle after each change, with a limit for missing events.
+      var timer
+      var deadline = performance.now() + 2 * PREPARE_LIMIT
       function check() {
-        if (!covered()) finish()
+        var remaining = deadline - performance.now()
+        if (!covered() || remaining <= 0) return finish()
+        clearTimeout(timer)
+        timer = setTimeout(finish, Math.min(PREPARE_LIMIT, remaining))
       }
-      // Some browsers omit the final viewport event. Never strand the player.
-      var timer = setTimeout(finish, 650)
       batch.cancelKeyboard = finish
       viewport.addEventListener("resize", check)
       viewport.addEventListener("scroll", check)
+      check()
     })
   }
 
@@ -133,16 +139,18 @@ define([
           schedule()
         }
       }
-      var ready = jobs.filter(function(job) {
+      var pictures = jobs.filter(function(job) {
         return job.f === qshow && job.p && job.p.prepare
       }).map(function(job) {
         return Promise.resolve().then(job.p.prepare)
       })
       var keyboard = dismissKeyboard(jobs, batch)
-      if (keyboard) ready.push(keyboard)
-      if (!ready.length) return commit()
-      batch.timer = setTimeout(commit, PREPARE_LIMIT)
-      Promise.allSettled(ready).then(commit)
+      if (!pictures.length && !keyboard) return commit()
+      var images = new Promise(function(resolve) {
+        batch.timer = setTimeout(resolve, PREPARE_LIMIT)
+        Promise.allSettled(pictures).then(resolve)
+      })
+      Promise.all([images, keyboard]).then(commit)
     }, 0)
   }
 

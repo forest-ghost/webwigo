@@ -131,9 +131,12 @@
   async function post(body, controller) {
     const timeout = setTimeout(() => controller.abort(), 12000)
     try {
-      const response = await fetch("/api/problem-report", {
+      // Only the named standalone WebWigo sandbox needs cross-origin delivery.
+      const direct = sandbox && player === "WebWigo"
+      const endpoint = direct ? "https://sandbox.wherigo-explorer.pages.dev/api/problem-report" : "/api/problem-report"
+      const response = await fetch(endpoint, {
         method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body),
-        credentials:"omit", referrerPolicy:"origin", mode:"same-origin", redirect:"error",
+        credentials:"omit", referrerPolicy:"origin", mode:direct ? "cors" : "same-origin", redirect:"error",
         signal:controller.signal
       })
       return {status:response.status,ok:response.ok,json:await response.json()}

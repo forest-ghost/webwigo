@@ -1,5 +1,5 @@
-// Both clients POST to their own origin. WebWigo's other previews must never
-// receive a binding to the private inbox. Only the named sandbox relays.
+// Only Explorer holds the sandbox database binding. Accept credential-free
+// writes from the named WebWigo sandbox. No cross-origin reads or wildcards.
 const explorerSandbox = "https://sandbox.wherigo-explorer.pages.dev"
 const webSandbox = "https://sandbox.webwigo.pages.dev"
 const categories = ["load","script","startup","engine","runtime","save","resume","offline"]
@@ -30,7 +30,25 @@ async function readReport(request) {
   return JSON.parse(text + decoder.decode())
 }
 
-export async function onRequest({request, env}) {
+export async function onRequest(context) {
+  const {request} = context
+  if (request.url !== explorerSandbox + "/api/problem-report" ||
+      request.headers.get("Origin") !== webSandbox) return receive(context)
+  const headers = {"Access-Control-Allow-Origin":webSandbox, "Vary":"Origin", "Cache-Control":"no-store"}
+  if (request.method === "OPTIONS") {
+    if (request.headers.get("Access-Control-Request-Method") !== "POST" ||
+        request.headers.get("Access-Control-Request-Headers")?.trim().toLowerCase() !== "content-type")
+      return reply(403)
+    return new Response(null, {status:204, headers:{...headers,
+      "Access-Control-Allow-Methods":"POST","Access-Control-Allow-Headers":"Content-Type"}})
+  }
+  if (request.method !== "POST" || request.headers.has("Authorization")) return reply(405)
+  const response = await receive(context)
+  for (const [key,value] of Object.entries(headers)) response.headers.set(key,value)
+  return response
+}
+
+async function receive({request, env}) {
   if (request.method !== "POST") return reply(405)
   const url = new URL(request.url)
   const origin = request.headers.get("Origin")
@@ -54,6 +72,7 @@ export async function onRequest({request, env}) {
       !plain(note,400) || !plain(cartridge,140) || !plain(details,1600) ||
       !details.startsWith(player + " ") || !details.includes("\nScreen: ")) return reply(400)
 
+  // Compatibility for earlier WebWigo clients which still POST to themselves.
   if (url.origin === webSandbox && !env.REPORTS) {
     try {
       const upstream = await fetch(explorerSandbox+"/api/problem-report", {

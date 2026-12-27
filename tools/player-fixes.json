@@ -159,5 +159,12 @@
     "webwigo": "fixed - forward same-origin sandbox reports to the private inbox without granting database access to branch previews.",
     "explorer": "fixed - capture safe load, engine, save and offline failures. Accept both sandboxes and authorize aggregate alerts separately.",
     "test": "Test both mobile players, the Settings switch, offline retry and deduplication, the relay and the summary-only notification timer."
+  },
+  {
+    "id": "sandbox-direct-delivery",
+    "change": "Deliver the WebWigo sandbox reports directly after the server relay failed live.",
+    "webwigo": "fixed - send manual and queued reports directly to the sandbox inbox without credentials, retaining their receipt IDs.",
+    "explorer": "fixed - allow only the WebWigo sandbox origin to submit JSON and receive a write receipt across sites.",
+    "test": "Check the exact cross-origin permission, rejection cases, credentials, live delivery and duplicate protection."
   }
 ]

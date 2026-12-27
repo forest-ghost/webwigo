@@ -10,6 +10,12 @@ const root = path.resolve(__dirname,"..")
 const {webkit,chromium,devices} = require(require.resolve("playwright",{paths:[root,path.join(root,"tests")]}))
 const explorer = fs.existsSync(path.join(root,"foundation-preview/site/index.html"))
 
+const webSandbox="https://sandbox.webwigo.pages.dev/"
+const endpoint="https://sandbox.wherigo-explorer.pages.dev/api/problem-report"
+function reportURL(site){return site===webSandbox?endpoint:site+"api/problem-report"}
+const cors={"Access-Control-Allow-Origin":new URL(webSandbox).origin,
+  "Access-Control-Allow-Methods":"POST","Access-Control-Allow-Headers":"Content-Type"}
+
 function inbox(t) {
   const db = new DatabaseSync(":memory:")
   t.after(()=>db.close())
@@ -71,17 +77,18 @@ for(const engine of [webkit,chromium]) test(engine.name()+" private feedback fro
   const site=url||"http://127.0.0.1:"+server.address().port+"/"
   await page.route("**/*",async route=>{
     const r=route.request()
+    if(r.method()==="OPTIONS" && r.url()===endpoint)return route.fulfill({status:204,headers:cors})
     if (r.method()==="POST") {
-      if(r.url()!==site+"api/problem-report") return route.abort()
+      if(r.url()!==reportURL(site)) return route.abort()
       posted.push({headers:r.headers(),data:r.postDataJSON()})
       if(posted.length===1)return route.fulfill({status:503,body:""})
       // Exercise the real handler with an in-memory inbox. Lose the first
       // receipt and retry the same submission without storing a second copy.
-      const request=new Request(origin+"/api/problem-report",{method:"POST",body:r.postData(),
+      const request=new Request(reportURL(origin+"/"),{method:"POST",body:r.postData(),
         headers:{Origin:origin,"Content-Type":r.headers()["content-type"]}})
       const response=await onRequest({request,env:{REPORTS}})
       if(posted.length===2)return route.fulfill({status:200,body:"<html>fallback</html>"})
-      return route.fulfill({status:response.status,json:await response.json()})
+      return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),json:await response.json()})
     }
     return r.url().startsWith(site)||r.url().startsWith("blob:")?route.continue():route.abort()
   })
@@ -207,6 +214,37 @@ test("automatic reports are sandbox-only and the WebWigo relay forwards no crede
   assert.deepEqual(rows.map(r=>({...r})),[{player:"WebWigo",category:"load"}])
 })
 
+test("only the named WebWigo sandbox can receive cross-origin write receipts",async t=>{
+  const {onRequest}=await import("../functions/api/problem-report.js")
+  const {db,REPORTS}=inbox(t)
+  const origin=new URL(webSandbox).origin
+  const preflight=(source=origin,method="POST",header="content-type",url=endpoint)=>onRequest({
+    request:new Request(url,{method:"OPTIONS",headers:{Origin:source,"Access-Control-Request-Method":method,
+      "Access-Control-Request-Headers":header}}),env:{REPORTS}})
+  const ok=await preflight()
+  assert.equal(ok.status,204)
+  assert.equal(ok.headers.get("Access-Control-Allow-Origin"),origin)
+  assert.equal(ok.headers.get("Access-Control-Allow-Credentials"),null)
+  for(const res of [await preflight("https://webwigo.pages.dev"),await preflight("null"),
+    await preflight(origin,"GET"),await preflight(origin,"POST","authorization,content-type"),
+    await preflight(origin,"POST","content-type",endpoint+"?extra")]){
+    assert.ok(res.status>=400)
+    assert.equal(res.headers.get("Access-Control-Allow-Origin"),null)
+  }
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM reports").get().n,0)
+  const row={id:crypto.randomUUID(),category:"load",details:"WebWigo test\nScreen: Load",note:"",cartridge:""}
+  const post=()=>onRequest({request:new Request(endpoint,{method:"POST",headers:{
+    Origin:origin,"Content-Type":"application/json"},body:JSON.stringify(row)}),env:{REPORTS}})
+  for (const status of [201,200]){
+    const receipt=await post()
+    assert.equal(receipt.status,status)
+    assert.equal(receipt.headers.get("Access-Control-Allow-Origin"),origin)
+    assert.equal(receipt.headers.get("Access-Control-Allow-Credentials"),null)
+    assert.deepEqual(await receipt.json(),{received:row.id})
+  }
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM reports").get().n,1)
+})
+
 if(explorer)test("the enrolled Gmail script can only read counts and retries a failed send",async t=>{
   const {onRequest}=await import("../functions/api/report-alerts.js")
   const {db,REPORTS}=inbox(t)
@@ -276,13 +314,19 @@ for(const engine of [webkit,chromium]) test(engine.name()+" sandbox reports priv
   // Serve the packaged files at the sandbox origin with no external requests.
   await page.route("**/*",async route=>{
     const req=route.request()
-    if(!req.url().startsWith(site))return route.abort()
-    if(req.method()==="GET")return route.fulfill({response:await route.fetch({url:local+req.url().slice(site.length)})})
-    if(req.url()!==site+"api/problem-report" || req.method()!=="POST")return route.abort()
+    if(req.method()==="GET" && req.url().startsWith(site))
+      return route.fulfill({response:await route.fetch({url:local+req.url().slice(site.length)})})
+    if(req.url()!==reportURL(site))return route.abort()
+    const headers=explorer?{}:cors
+    if(req.method()==="OPTIONS")return route.fulfill({status:204,headers})
+    if(req.method()!=="POST")return route.abort()
+    const sent=await req.allHeaders()
+    if(sent.cookie || sent.authorization || sent.origin!==new URL(site).origin)errors.push("unexpected credentials or origin")
     received.push(req.postDataJSON())
-    if(received.length===1)return route.fulfill({status:503,json:{}})
-    return route.fulfill({status:201,json:{received:received.at(-1).id}})
+    if(received.length===1)return route.fulfill({status:503,headers,json:{}})
+    return route.fulfill({status:201,headers,json:{received:received.at(-1).id}})
   })
+  await page.context().addCookies([{name:"test",value:"private",url:endpoint}])
   await page.goto(site+"?private=PrivateURL",{waitUntil:"domcontentloaded"})
   await page.locator("#id-start-choose").waitFor()
   await page.waitForFunction(()=>document.querySelector("#id-player-status").hidden)

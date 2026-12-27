@@ -266,49 +266,120 @@ test("only the named WebWigo sandbox can receive cross-origin write receipts",as
   assert.equal(db.prepare("SELECT COUNT(*) n FROM reports").get().n,1)
 })
 
-if(explorer)test("the enrolled Gmail script can only read counts and retries a failed send",async t=>{
+if(explorer)test("only enrolled callers see grouped report counts for their own inbox",async t=>{
   const {onRequest}=await import("../functions/api/report-alerts.js")
-  const {db,REPORTS}=inbox(t)
-  db.exec(fs.readFileSync(path.join(__dirname,"alert-access.sql"),"utf8"))
-  const original=REPORTS.prepare
-  REPORTS.prepare=sql=>({bind:(...args)=>({...original(sql).bind(...args),
-    all:()=>({success:true,results:db.prepare(sql).all(...args)})
-  })})
-  const token=require("node:crypto").randomBytes(32).toString("hex")
-  const base="https://sandbox.wherigo-explorer.pages.dev/api/report-alerts"
-  const digest=(secret=token,after=0,site=base)=>onRequest({env:{REPORTS},request:new Request(site+"?after="+after,
-    {headers:{Authorization:"Bearer "+secret}})})
-  assert.equal((await digest()).status,403)
-  db.prepare("INSERT INTO alert_access(digest) VALUES(?)").run(require("node:crypto").createHash("sha256").update(token).digest("hex"))
-  db.exec("INSERT INTO reports (id,player,note,cartridge,details,category) VALUES('a','Explorer','secret','title','private','load'),('b','Explorer','','','private','load'),('c','WebWigo','','','private','runtime')")
-  assert.equal((await digest("0".repeat(64))).status,403)
-  assert.equal((await digest(token,"-10")).status,400)
-  assert.equal((await digest(token,0,base.replace("sandbox.",""))).status,404)
-  const data=await (await digest()).json()
-  assert.deepEqual(data,{next:3,counts:[{player:"Explorer",category:"load",total:2},{player:"WebWigo",category:"runtime",total:1}]})
-  assert.deepEqual(await (await digest(token,3)).json(),{next:3,counts:[]})
-  const props=new Map([["key",token]]), sent=[]
-  let refused=true
+  function connect(host) {
+    const {db,REPORTS}=inbox(t)
+    db.exec(fs.readFileSync(path.join(__dirname,"alert-access.sql"),"utf8"))
+    const original=REPORTS.prepare
+    REPORTS.prepare=sql=>({bind:(...args)=>({...original(sql).bind(...args),
+      all:()=>({success:true,results:db.prepare(sql).all(...args)})
+    })})
+    const token=require("node:crypto").randomBytes(32).toString("hex")
+    const digest=(secret=token,after=0,site=host)=>onRequest({env:{REPORTS},
+      request:new Request("https://"+site+"/api/report-alerts?after="+after,
+        {headers:{Authorization:"Bearer "+secret}})})
+    const enroll=()=>db.prepare("INSERT INTO alert_access(digest) VALUES(?)").run(
+      require("node:crypto").createHash("sha256").update(token).digest("hex"))
+    return {db,token,digest,enroll}
+  }
+  const sandbox=connect("sandbox.wherigo-explorer.pages.dev")
+  const production=connect("wherigo-explorer.pages.dev")
+  for(const client of [sandbox,production]){
+    assert.equal((await client.digest()).status,403)
+    client.enroll()
+    assert.equal((await client.digest("0".repeat(64))).status,403)
+    assert.equal((await client.digest(client.token,"-10")).status,400)
+    for(const other of ["webwigo.pages.dev","other.wherigo-explorer.pages.dev"]){
+      assert.equal((await client.digest(client.token,0,other)).status,404)
+    }
+  }
+  assert.equal((await production.digest(sandbox.token)).status,403)
+  assert.equal((await sandbox.digest(production.token)).status,403)
+  sandbox.db.exec("INSERT INTO reports (id,player,note,cartridge,details,category) VALUES('a','Explorer','secret','title','private','load'),('b','Explorer','','','private','load'),('c','WebWigo','','','private','runtime')")
+  production.db.exec("INSERT INTO reports (id,player,note,cartridge,details) VALUES('d','WebWigo','secret','title','private')")
+  assert.deepEqual(await (await sandbox.digest()).json(),{next:3,counts:[
+    {player:"Explorer",category:"load",total:2},{player:"WebWigo",category:"runtime",total:1}
+  ]})
+  assert.deepEqual(await (await production.digest()).json(),{next:1,counts:[{player:"WebWigo",category:"manual",total:1}]})
+  assert.deepEqual(await (await sandbox.digest(sandbox.token,3)).json(),{next:3,counts:[]})
+})
+
+if(explorer)test("daily Gmail summary replaces only the old timer, retries and skips quiet days",()=>{
+  const props=new Map([["key","existing"],["last","2"]]), sent=[], timers=[], schedule=[]
+  let refused=true, down=false, quota=90, productionEnd=1, sandboxEnd=4
+  const timer=name=>({getHandlerFunction:()=>name})
+  const old=timer("sendAlerts"), unrelated=timer("unrelated")
+  timers.push(old,unrelated)
+  const chain={create(){timers.push(timer("sendAlerts"))}}
+  for(const step of ["timeBased","atHour","nearMinute","inTimezone","everyDays"]){
+    chain[step]=arg=>{schedule.push([step,arg]);return chain}
+  }
   const env={
+    Utilities:{getUuid:()=>require("node:crypto").randomUUID(),DigestAlgorithm:{SHA_256:"sha256"},
+      computeDigest:(algorithm,text)=>Array.from(require("node:crypto").createHash(algorithm).update(text).digest())},
+    ScriptApp:{getProjectTriggers:()=>timers.slice(),deleteTrigger:t=>timers.splice(timers.indexOf(t),1),
+      newTrigger:name=>{assert.equal(name,"sendAlerts");return chain}},
     LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})},
-    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)})},
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v),
+      setProperties:values=>Object.entries(values).forEach(([k,v])=>props.set(k,v))})},
     UrlFetchApp:{fetch:(url,opts)=>{
-      assert.equal(opts.headers.Authorization,"Bearer "+token)
+      const production=url.startsWith("https://wherigo-explorer.pages.dev/")
+      const key=production?"productionKey":"key"
+      const last=Number(props.get(production?"productionLast":"last")||0)
+      assert.equal(opts.headers.Authorization,"Bearer "+props.get(key))
       assert.equal(opts.followRedirects,false)
-      assert.equal(url,base+"?after="+(props.get("last")||"0"))
-      return {getResponseCode:()=>200,getContentText:()=>JSON.stringify(data)}
+      assert.equal(url,"https://"+(production?"":"sandbox.")+"wherigo-explorer.pages.dev/api/report-alerts?after="+last)
+      const next=production?productionEnd:sandboxEnd
+      const counts=last===next?[]:[{player:production?"WebWigo":"Explorer",category:production?"manual":"load",total:next-last}]
+      return {getResponseCode:()=>production&&down?503:200,getContentText:()=>JSON.stringify({next,counts})}
     }},
-    MailApp:{getRemainingDailyQuota:()=>90,sendEmail:email=>{if(refused)throw Error("delivery failed");sent.push(email)}}
+    MailApp:{getRemainingDailyQuota:()=>quota,sendEmail:email=>{if(refused)throw Error("delivery failed");sent.push(email)}}
   }
   require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname,"sandbox-alerts.gs"),"utf8"),env)
+  env.installAlerts()
+  assert.deepEqual(schedule,[["timeBased",undefined],["inTimezone","America/Chicago"],["atHour",8],["nearMinute",0],["everyDays",1]])
+  assert.equal(props.get("key"),"existing")
+  const prodKey=props.get("productionKey")
+  assert.match(prodKey,/^[a-f0-9]{64}$/)
+  env.installAlerts()
+  assert.equal(props.get("productionKey"),prodKey)
+  assert.equal(timers.length,2)
+  assert.ok(timers.includes(unrelated)&&!timers.includes(old))
   assert.throws(()=>env.sendAlerts(),/delivery failed/)
-  assert.equal(props.get("last"),undefined)
+  assert.equal(props.get("last"),"2")
+  assert.equal(props.has("productionLast"),false)
   refused=false
+  quota=0
+  env.sendAlerts()
+  assert.equal(sent.length,0)
+  quota=90
   env.sendAlerts();env.sendAlerts()
   assert.equal(sent.length,1)
-  assert.equal(props.get("last"),"3")
+  assert.equal(props.get("last"),"4")
+  assert.equal(props.get("productionLast"),"1")
   assert.match(sent[0].subject,/3 new reports/)
-  assert.doesNotMatch(sent[0].body,/secret|title|private/)
+  assert.match(sent[0].body,/Sandbox[\s\S]*Explorer \/ Cartridge load - 2/)
+  assert.match(sent[0].body,/Production[\s\S]*WebWigo \/ Player feedback - 1/)
+  assert.doesNotMatch(sent[0].body,/secret|title|private|existing|Bearer/)
+  productionEnd=2
+  down=true
+  assert.throws(()=>env.sendAlerts(),/Production/)
+  assert.equal(props.get("productionLast"),"1")
+  sandboxEnd=5
+  assert.throws(()=>env.sendAlerts(),/Production/)
+  assert.equal(sent.length,2)
+  assert.equal(props.get("last"),"5")
+  assert.equal(props.get("productionLast"),"1")
+  down=false
+  env.sendTestSummary()
+  assert.match(sent[2].subject,/test/i)
+  assert.equal(props.get("productionLast"),"1","the test summary must leave unread reports alone")
+  env.sendAlerts()
+  assert.match(sent[3].subject,/1 new report$/)
+  assert.doesNotMatch(sent[3].body,/Cartridge load/)
+  env.sendAlerts()
+  assert.equal(sent.length,4)
 })
 
 for(const engine of [webkit,chromium]) test(engine.name()+" sandbox reports privately, retries offline and respects the switch",async t=>{

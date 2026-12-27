@@ -180,5 +180,12 @@
     "webwigo": "fixed - Share border-box sizing, short-screen report actions, focus treatment and the reporting icon.",
     "explorer": "fixed - Use the shared report layout and close control. Consolidate phone titles and detail photos, improve location controls, settings, welcome, poster alignment, launcher spacing, instrument selector and cartridge information.",
     "test": "Exercise report and error bounds and compact screen layouts in both browser engines, then run the paired player and feedback suites."
+  },
+  {
+    "id": "daily-report-counts",
+    "change": "Combine the two inboxes in one daily email without exposing any report text.",
+    "webwigo": "covered - The existing production endpoint writes player-approved reports to the production inbox. Sandbox reporting stays unchanged.",
+    "explorer": "fixed - Allow an independently enrolled caller to request production counts. Schedule one Central time summary with separate delivery positions.",
+    "test": "Check both protected endpoints, cross-environment rejection, timer replacement, silent days, partial failures, failed mail, retry and receipt handling."
   }
 ]

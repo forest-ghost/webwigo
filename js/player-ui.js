@@ -372,6 +372,24 @@
     return rows
   }
 
+  // Reconcile every catalog, including updates while another screen is open.
+  // Use the latest objects for details and commands. Reset clears the screen's
+  // items, so IDs are never carried over to a different adventure.
+  function orderNearby(previous, items) {
+    if (!items.length || items.some(item => !Number.isInteger(item.idx))) return items
+    const remaining = new Map(items.map(item => [item.idx, item]))
+    if (remaining.size !== items.length) return items
+    if (!previous.length) return nearbyOrder(items)
+    const rows = []
+    for (const {idx} of previous) {
+      if (remaining.has(idx)) {
+        rows.push(remaining.get(idx))
+        remaining.delete(idx)
+      }
+    }
+    return remaining.size ? rows.concat(nearbyOrder([...remaining.values()])) : rows
+  }
+
   function nearbyRows() {
     let previous = []
     return function(items) {
@@ -380,7 +398,7 @@
         previous = []
         return items
       }
-      const rows = nearbyOrder(items)
+      const rows = items
       // Preserve the actual buttons (including focus and pending taps) if
       // nothing used by the row template or the click handler changed.
       if (rows.length === previous.length && rows.every((item, i) => {
@@ -394,5 +412,5 @@
     }
   }
 
-  window.WherigoPlayerUI = Object.freeze({nearbyRows, pictures, focusQuestion, handleCommandTaps, requestGameAudio, watchKeyboard, sheetMotion, browsingKeys})
+  window.WherigoPlayerUI = Object.freeze({nearbyRows, orderNearby, pictures, focusQuestion, handleCommandTaps, requestGameAudio, watchKeyboard, sheetMotion, browsingKeys})
 })()

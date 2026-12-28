@@ -720,7 +720,7 @@ define([
 
     _this.listenTo(mWIG, "evt-wig-refresh-objects", function(obj) {
       _screens[LOCATIONSCREEN ].items = obj.zones
-      _screens[ITEMSCREEN     ].items = obj.items
+      _screens[ITEMSCREEN     ].items = window.WherigoPlayerUI.orderNearby?.(_screens[ITEMSCREEN].items, obj.items) ?? obj.items
       _screens[INVENTORYSCREEN].items = obj.inven
       _screens[TASKSCREEN     ].items = obj.tasks
       progress.update(obj.inven)

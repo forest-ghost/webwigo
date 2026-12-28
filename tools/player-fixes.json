@@ -418,5 +418,19 @@
     "webwigo": "fixed - The simulator and standalone player apply the same narrow correction at display time. Keep the engine catalog intact.",
     "explorer": "fixed - Keep real distance order, including arrivals and re-entry. Reuse focused buttons for unchanged rows. Leave Locations, Inventory, Tasks and saved state alone.",
     "test": "Walk past distinct points in both directions, compare tiny distances at separate coordinates, test the distance limit, retain focus on same-point GPS noise, select by ID, switch categories and check a nearer arrival."
+  },
+  {
+    "id": "player-zone-only-map-pins",
+    "change": "Show only zones as adventure pins. Keep item and character locations available for navigation from You see.",
+    "webwigo": "fixed - The standalone map uses zone pins only. The simulator already groups zones only.",
+    "explorer": "fixed - Exclude item and character markers from drawing, grouping, selection and map fitting. Keep GPS, moving zones and custom zone art.",
+    "test": "Give two visible items distinct routable locations. Walk between them, verify live rows and open details. Check for zone pins and no item markers."
+  },
+  {
+    "id": "player-steady-visible-rows",
+    "change": "Supersede continuous distance sorting for You see. Keep visible rows in relative order and append new or returning rows. For each arrival group use Foundation order with the same-point tie correction.",
+    "webwigo": "fixed - Reconcile every catalog in the simulator and standalone player, including changes behind another screen. Keep original GPS values, object identities and command targets.",
+    "explorer": "fixed - Keep surviving rows through GPS changes, detail pages and category changes. Fresh entry after an empty list uses current distances. No changes to saves or other categories.",
+    "test": "Cross between two points, retain focus and use updated details. Remove and reintroduce a key behind Inventory. Check first entry from either side, ties among arrivals, selection by ID and a cached UI script."
   }
 ]

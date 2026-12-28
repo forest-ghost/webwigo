@@ -134,7 +134,7 @@ async function checkNearbyOrder(page) {
   await refresh([a,b,c])
   await page.evaluate(()=>{
     window.testPlayerUI = window.WherigoPlayerUI
-    const {nearbyRows, ...previous} = window.testPlayerUI
+    const {nearbyRows, orderNearby, ...previous} = window.testPlayerUI
     window.WherigoPlayerUI = Object.freeze(previous)
   })
   await page.locator('.mobile-category-bar button[data-category="2"]').tap({timeout:5000})
@@ -152,18 +152,34 @@ async function checkNearbyOrder(page) {
   const labels=()=>rows.evaluateAll(buttons=>buttons.map(button=>button.textContent.trim().replace(/\s+/g," ")))
   await rows.nth(1).waitFor({timeout:5000})
   assert.deepEqual(await labels(),["Guide Here","Key First","Key Second"])
-  const at=(distance,lat=47,lng=1)=>({distance,location:{lat,lng}})
-  // A cartridge can deliberately place items at opposite ends of one zone.
-  // A genuine change in the nearest item must still follow Foundation.
-  await refresh([[...c,at(5,47,1.001)],[...b,at(55)],[...a,at(60,47.001)]])
-  assert.deepEqual(await labels(),["Key Second","Key First","Guide Here"],"follow a change in the nearest object")
-  await refresh([[...b,at(5)],[...c,at(55,47,1.001)],[...a,at(57,47.001)]])
-  assert.deepEqual(await labels(),["Key First","Key Second","Guide Here"],"follow the walk back")
+  const at=(distance,lat=47,lng=1)=>({distance,location:{lat,lng},routable:true})
+  // The engine keeps changing distance order, including between deliberately
+  // separate points. Only the display should hold continuously visible rows.
+  const east=[[...c,at(5,47,1.001)],[...b,at(55)],[...a,at(60,47.001)]]
+  const west=[[...b,at(5)],[...c,at(55,47,1.001)],[...a,at(57,47.001)]]
+  const button=await rows.nth(1).elementHandle()
+  await button.focus()
+  for(const fix of [east,west,east,west]){
+    assert.deepEqual(await refresh(fix),fix.map(row=>row[0]),"leave real distance changes in the engine catalog")
+    assert.deepEqual(await labels(),["Guide Here","Key First","Key Second"],"hold visible rows while crossing the midpoint")
+    assert.ok(await button.evaluate(b=>b.isConnected && b===document.activeElement),"hold the focused button")
+  }
+  assert.equal(await page.locator('.place-object, .leaflet-marker-icon[title="Guide"], .leaflet-marker-icon[title="Key"]').count(),0,"no item or character markers")
+  // With no survivors, re-entry on either side starts in the current engine order.
+  await refresh([])
+  await refresh(east)
+  assert.deepEqual(await labels(),["Key Second","Key First","Guide Here"],"enter from the east")
+  await refresh([])
+  await refresh(west)
+  assert.deepEqual(await labels(),["Key First","Key Second","Guide Here"],"enter from the west")
+  await refresh([])
   // Distinct points at essentially equal distances still follow the engine.
   await refresh([[...a,at(6)],[...b,at(6+1e-9,47,1.001)],[...c,at(6+2e-9,47.001)]])
   assert.deepEqual(await labels(),["Guide Here","Key First","Key Second"],"different positions are not a tie")
+  await refresh([])
   await refresh([[...a,at(6)],[...b,at(6.000002)],[...c,at(6.000004)]])
   assert.deepEqual(await labels(),["Guide Here","Key First","Key Second"],"respect differences beyond one micrometre")
+  await refresh([])
   await refresh([[...c,at(6)],[...b,at(6)],[...a,at(6)]])
   const key=await rows.nth(1).elementHandle()
   await key.focus()
@@ -172,7 +188,7 @@ async function checkNearbyOrder(page) {
   assert.deepEqual(await labels(),["Key Second","Key First","Guide Here"],"GPS must not shuffle objects at the same point")
   assert.ok(await key.evaluate(button=>button.isConnected && button===document.activeElement),"keep the focused button")
   await refresh([[27,"Coin","New",at(1)],[...c,at(6)],[52,"Open key","Updated",at(6)]])
-  assert.deepEqual(await labels(),["Coin New","Key Second","Open key Updated"],"new arrivals take their place by distance")
+  assert.deepEqual(await labels(),["Key Second","Open key Updated","Coin New"],"refresh text, remove the departed guide and append the closer coin")
   await refresh([])
   assert.equal(await rows.count(),0)
   // Objects at the same point can differ in the last decimal places
@@ -196,8 +212,12 @@ async function checkNearbyOrder(page) {
   await refresh([[27,"Coin","New",at(1)],...jitter])
   await page.locator('.mobile-category-bar button[data-category="2"]').tap({timeout:5000})
   await rows.nth(3).waitFor({timeout:5000})
-  assert.deepEqual(await labels(),["Coin New","Key Second","Key First","Guide Here"],"use current distances and break ties after changing categories")
-  console.log("You see followed real distance changes and kept ties, focus and selection stable")
+  assert.deepEqual(await labels(),["Key First","Guide Here","Coin New","Key Second"],"keep survivors and append both arrivals in their current order")
+  await refresh([])
+  await refresh([a])
+  await refresh([[...b,at(1)],[...c,at(1+1e-12)],[...a,at(8)]])
+  assert.deepEqual(await labels(),["Guide Here","Key Second","Key First"],"break same-point ties among new arrivals only")
+  console.log("You see kept visible rows, current details and focus, and ordered arrivals and re-entry")
 }
 
 // Exercise the actual stack with a slow destination. A hide and a show in

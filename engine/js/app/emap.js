@@ -295,14 +295,13 @@ define([
     if (!marker) return
     const inside = Boolean(catalog.get(id)?.inside)
     const picked = id === selected
-    const zone = Boolean(zones[id])
-    const style = zone && window.skinTrails.style(marker.options.title)
-    const state = [inside,picked,zone,style].join("/")
+    const style = window.skinTrails.style(marker.options.title)
+    const state = [inside,picked,style].join("/")
     if (marker.paintState === state) return
     marker.paintState = state
-    marker.setIcon(style ? window.skinTrails.icon(style,picked) : ZonePins.icon(zone, inside, picked)).setZIndexOffset(picked ? 500 : 0)
+    marker.setIcon(style ? window.skinTrails.icon(style,picked) : ZonePins.icon(true, inside, picked)).setZIndexOffset(picked ? 500 : 0)
     refreshSkinPins?.()
-    if (zone) zones[id].setStyle({stroke:!style, fill:!style, color:picked && inside ? "#14734a" : mapBlue, fillColor:picked && inside ? "#14734a" : mapBlue, weight:picked ? 4 : 2, fillOpacity:picked ? .3 : .22})
+    zones[id]?.setStyle({stroke:!style, fill:!style, color:picked && inside ? "#14734a" : mapBlue, fillColor:picked && inside ? "#14734a" : mapBlue, weight:picked ? 4 : 2, fillOpacity:picked ? .3 : .22})
   }
 
   // The place you are heading to: a dotted line from you and a name tag that opens its page.
@@ -342,7 +341,7 @@ define([
     const range = !target || !Number.isFinite(target.distance) || !Number.isFinite(fix.accuracy) ? "" :
       target.distance < 1000 ? Math.round(target.distance) + " m" : (target.distance / 1000).toFixed(1) + " km"
     button.querySelector("span").textContent = target?.inside ? "You are here" : range
-    button.setAttribute("aria-label", "Open " + marker.options.title + (zones[selected] ? " zone page" : " details"))
+    button.setAttribute("aria-label", "Open " + marker.options.title + " zone page")
   }
 
   function select(id) {
@@ -373,7 +372,7 @@ define([
   function place(id, name, position) {
     let marker = markers.get(id)
     if (!marker) {
-      marker = L.marker(position, {title:name, alt:name, icon:ZonePins.icon(Boolean(zones[id]),false,false)})
+      marker = L.marker(position, {title:name, alt:name, icon:ZonePins.icon(true,false,false)})
         .on("click", event => pick(id, event)).addTo(map)
       markers.set(id,marker)
     } else {
@@ -433,19 +432,11 @@ define([
       })
 
       this.listenTo(mWIG, "evt-wig-refresh-objects", function(objects) {
-        catalog = new Map([...objects.zones, ...objects.items].map(target => [target.idx,target]))
-        noteArrivals(objects.zones || [])
-        for (const item of objects.items) {
-          if (item.routable && item.location) {
-            // The photo zone already supplies the moving pin. Keep its character in You see.
-            if (window.skinTrails.style(item.name + " - Photo zone").startsWith("wild:")) removePlace(item.idx)
-            else place(item.idx,item.name,item.location)
-          }
-        }
-        for (const id of markers.keys()) {
-          if (zones[id]) paint(id)
-          else if (!catalog.get(id)?.routable || !catalog.get(id).location) removePlace(id)
-        }
+        // Items and characters keep their own locations for details and the compass.
+        // Only the zone events below may add or remove map pins.
+        catalog = new Map(objects.zones.map(target => [target.idx,target]))
+        noteArrivals(objects.zones)
+        for (const id of markers.keys()) paint(id)
         drawTarget()
         updateCard()
       })

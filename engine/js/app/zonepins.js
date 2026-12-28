@@ -69,21 +69,21 @@ define(["leaflet"], function(L) {
     return map.unproject(deepestPoint(ring), Z)
   }
 
-  function icon(zone, inside, selected) {
-    const size = zone ? (selected ? 48 : 34) : (selected ? 28 : 22)
-    const width = zone ? size : size + 4
-    const height = zone ? size * 1.25 : width
-    const tip = zone ? size * 1.14 : height / 2
+  // Keep the first argument for cached map scripts during an update.
+  function icon(_zone, inside, selected) {
+    const size = selected ? 48 : 34
+    const width = size
+    const height = size * 1.25
+    const tip = size * 1.14
     const color = inside ? "#14734a" : "var(--webwigo-blue)"
     // Android Logo.Draw uses a unit-height outline twice, first for the white rim.
     const outline = "M0 0C-.198-.30-.36-.37-.36-.64A.36.36 0 0 1 .36-.64C.36-.37.198-.30 0 0Z"
-    const symbol = zone ? '<path d="' + outline + '" transform="translate(0 .08) scale(1.18)" fill="white"/>' +
+    const symbol = '<path d="' + outline + '" transform="translate(0 .08) scale(1.18)" fill="white"/>' +
       '<path d="' + outline + '" transform="scale(1.04)" fill="' + color + '"/>' + (inside ?
         '<path d="M-.15 -.67L-.045 -.565L.16 -.78" fill="none" stroke="white" stroke-width=".085" stroke-linecap="round" stroke-linejoin="round"/>' :
-        '<circle cy="-.6656" r=".142272" fill="white"/>') :
-      '<circle r=".5" fill="white"/><circle r="' + (.5-2.5/size) + '" fill="#ffc533"/>'
+        '<circle cy="-.6656" r=".142272" fill="white"/>')
     return L.divIcon({
-      className: "adventure-pin " + (zone ? "place-zone" : "place-object") + (inside ? " is-inside" : "") + (selected ? " is-selected" : ""),
+      className: "adventure-pin place-zone" + (inside ? " is-inside" : "") + (selected ? " is-selected" : ""),
       iconSize: [width,height], iconAnchor: [width/2,tip], popupAnchor: [0,-tip],
       html: '<svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 ' + width + ' ' + height +
         '"><g transform="translate(' + width/2 + ' ' + tip + ') scale(' + size + ')">' + symbol + '</g></svg>'

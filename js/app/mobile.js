@@ -58,6 +58,7 @@ define([], function() {
     // wraps instead of being cut off. Stop, Reload and Menu come back with
     // the map.
     var screenBar = $('<div id="screen-bar" hidden><button type="button" class="screen-back"><i class="fa fa-chevron-left" aria-hidden="true"></i></button><span class="screen-where"><i class="fa" aria-hidden="true"></i><span></span></span></div>').appendTo("#header")
+    window.WherigoPlayerUI.browsingKeys(panel[0], screenBar.children(".screen-back")[0])
     screenBar.children(".screen-back").on("click", function() {
       if (!back.prop("hidden"))
         back.trigger("click")
@@ -278,7 +279,8 @@ define([], function() {
 
     // The whole title bar drags, so the swipe need not start on the handle.
     bar.on("pointerdown", function(event) {
-      dragStart = event.clientY
+      // Dragging the floating window must never collapse it like a sheet.
+      dragStart = window.webwigoSheetLayout() ? event.clientY : null
       dragged = false
     })
     // A mouse may let go below the bar, so the release is heard on the document.
@@ -287,7 +289,7 @@ define([], function() {
         return
       var moved = event.clientY - dragStart
       dragStart = null
-      if (event.type !== "pointerup" || Math.abs(moved) < 24 || panel.hasClass("mobile-message-locked"))
+      if (!window.webwigoSheetLayout() || event.type !== "pointerup" || Math.abs(moved) < 24 || panel.hasClass("mobile-message-locked"))
         return
       dragged = true
       // Swiping an open list down closes it; the next swipe hides the player.

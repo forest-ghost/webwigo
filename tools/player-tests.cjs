@@ -23,6 +23,12 @@ function cartridge(picture) {
     name.InputType = "Text"
     name.Text = "Name your team for this adventure. Use your team name throughout the adventure."
     function cart:OnStart()
+      for _,title in ipairs({"Trail map","Lantern"}) do
+        local item = Wherigo.ZItem(cart)
+        item.Name = title
+        item.Visible = true
+        item:MoveTo(Wherigo.Player)
+      end
       Wherigo.MessageBox {Media=image, Text="Welcome to the trail.", Buttons={"Next"},
         Callback=function() Wherigo.GetInput(choice) end}
     end
@@ -376,6 +382,9 @@ async function run(engine,url) {
       return states
     })
     assert.deepEqual(audio,["ambient","playback"])
+    await page.locator("#id-messagebox-button-1").focus()
+    await page.keyboard.press("Escape")
+    assert.ok(await page.locator("#id-messagebox").isVisible())
     await page.locator("#id-messagebox-button-1").tap()
     await page.locator("#id-messagebox").waitFor({state:"hidden"})
     assert.ok(await page.locator("#id-emap").isVisible())
@@ -386,11 +395,76 @@ async function run(engine,url) {
       delete visualViewport.height
       delete visualViewport.offsetTop
     })
+    const inventoryTab = page.locator('.mobile-category-bar button[data-category="3"]')
+    await inventoryTab.tap()
+    const second = page.locator("#id-listscreen-items-1")
+    await second.focus()
+    await page.keyboard.press("Enter")
+    const arrow = page.locator("#screen-bar .screen-back")
+    await arrow.waitFor({timeout:5000})
+    await page.evaluate(()=>window.jQuery("#emulator-panel").find(":tabbable").last()[0].focus())
+    await page.keyboard.press("Tab")
+    assert.ok(await arrow.evaluate(el=>el === document.activeElement))
+    await page.keyboard.press("Tab")
+    assert.ok(await page.evaluate(()=>document.activeElement === window.jQuery("#emulator-panel").find(":tabbable")[0]))
+    await page.keyboard.press("Shift+Tab")
+    assert.ok(await arrow.evaluate(el=>el === document.activeElement))
+    await page.keyboard.press("Enter")
+    await page.waitForFunction(()=>document.activeElement.id === "id-listscreen-items-1",null,{timeout:5000})
+    await page.keyboard.press("Enter")
+    await page.locator("#id-detailscreen").waitFor()
+    await page.keyboard.press("Escape")
+    await page.waitForFunction(()=>document.activeElement.id === "id-listscreen-items-1",null,{timeout:5000})
+    await page.keyboard.press("Escape")
+    await page.locator("#id-listscreen").waitFor({state:"hidden",timeout:5000})
+    assert.ok(await page.evaluate(()=>window.require("lib/m_emu").isPlaying()))
     await page.setViewportSize({width:820,height:1060})
     await page.locator('html[data-desktop-layout="sheet"]').waitFor({timeout:5000})
     const inventory=page.locator('.mobile-category-bar button[data-category="3"]')
     await inventory.click({timeout:5000})
     await page.locator('#id-listscreen[data-category="3"]').waitFor({timeout:5000})
+    // Keep the same inventory open when the browser takes space and gives it
+    // back. Explorer also docks the tablet column on narrow touch landscapes.
+    const explorer=await page.locator('html[data-layout-key="explorer-layout-mode"]').count()
+    const sizes=[[535,970],[820,1060]]
+    if (explorer) sizes.push([1024,740],[735,755],[735,670],[689,620],[1024,740])
+    for(const [width,height] of sizes){
+      await page.setViewportSize({width,height})
+      await page.waitForFunction(()=>window.webwigoSheetLayout(),null,{timeout:5000})
+      await page.locator('#id-listscreen[data-category="3"]').waitFor({timeout:5000})
+      const tabs=page.locator(".mobile-category-bar")
+      await tabs.waitFor({timeout:5000})
+      // WebWigo deliberately floats the column 12px from the right and
+      // 14px off the bottom. Its compact phone bar and Explorer sit flush.
+      const floating=!explorer && width>700
+      const right=width-(floating?12:0), bottom=height-(floating?14:0)
+      await page.waitForFunction(({right,bottom})=>{
+        const box=document.querySelector(".mobile-category-bar").getBoundingClientRect()
+        return Math.abs(box.right-right)<=1 && Math.abs(box.bottom-bottom)<=1
+      },{right,bottom},{timeout:5000})
+      assert.equal(await tabs.locator("button:visible").count(),4)
+      if (explorer) await page.waitForFunction(()=>{
+        const map=document.querySelector("#id-emap").getBoundingClientRect()
+        const buttons=document.querySelector(".adventure-map-controls").getBoundingClientRect()
+        return Math.round(buttons.left-map.left)===12 && Math.round(buttons.top-map.top)===12
+      },null,{timeout:5000})
+    }
+    await page.setViewportSize({width:1366,height:768})
+    await page.locator('html[data-desktop-layout="window"]').waitFor({timeout:5000})
+    // A swipe in the floating title bar must not also dismiss the list.
+    await page.locator("#emulator-panel > .ui-dialog-titlebar").evaluate(title=>{
+      for(const [type,y] of [["pointerdown",75],["pointerup",125]])
+        title.dispatchEvent(new PointerEvent(type,{pointerType:"touch",clientY:y,bubbles:true}))
+    })
+    assert.ok(await second.isVisible(),"a floating window drag must keep the list open")
+    await second.focus()
+    await page.keyboard.press("Enter")
+    await page.locator("#emulator-panel .window-back").waitFor({timeout:5000})
+    await page.locator("#id-detailscreen").waitFor({timeout:5000})
+    await page.keyboard.press("Escape")
+    await page.waitForFunction(()=>document.activeElement.id === "id-listscreen-items-1",null,{timeout:5000})
+    await page.setViewportSize({width:820,height:1060})
+    await page.locator('html[data-desktop-layout="sheet"]').waitFor({timeout:5000})
     await checkScreenChanges(page)
     assert.deepEqual(errors,[])
     console.log(engine.name(),"passed pictures, command, keyboard, media order and audio preference")

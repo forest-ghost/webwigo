@@ -245,5 +245,74 @@
     }
   }
 
-  window.WherigoPlayerUI = Object.freeze({pictures, focusQuestion, handleCommandTaps, requestGameAudio, watchKeyboard, sheetMotion})
+  // The compact Back button lives in the header, outside the dialog's
+  // Tab loop. Use the same focus stops as jQuery UI at both boundaries.
+  function browsingKeys(panel, headerBack) {
+    const shown = el => el && el.getClientRects().length && getComputedStyle(el).visibility === "visible"
+    const blocked = () => panel.querySelector("#id-emul > :is(#id-getinput,#id-messagebox,#id-splashscreen):not([hidden])") ||
+      document.querySelector("dialog[open],.modal.in,.dropdown.open")
+    const current = () => panel.querySelector("#id-emul > :is(#id-listscreen,#id-detailscreen):not([hidden])")
+    const label = row => row.querySelector(".wig-list-name")?.textContent.trim()
+    let origin
+    function restoreFocus(screen) {
+      // The screen queue recreates list rows when it reveals the list.
+      const observer = new MutationObserver(() => {
+        if (current() === screen && !blocked()) return
+        stop()
+        if (blocked()) return
+        const list = current()
+        const category = screen.dataset.category
+        if (list && (list.id !== "id-listscreen" || list.dataset.category !== category)) return
+        const rows = list ? Array.from(list.querySelectorAll(".wig-list-item")) : []
+        const matches = origin && origin.category === category ? rows.filter(row => label(row) === origin.name) : []
+        const tab = [...panel.querySelectorAll(".mobile-category-bar button, #id-mainscreen button")]
+          .find(el => shown(el) && (el.dataset.category === category || el.id === "id-mainscreen-items-" + category))
+        const previous = matches.length === 1 ? matches[0] : matches.find(row => row.id === origin.id)
+        const destination = previous || rows[0] || tab
+        destination?.focus()
+      })
+      const timer = setTimeout(stop, 500)
+      function stop() { clearTimeout(timer); observer.disconnect() }
+      observer.observe(panel, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden"]})
+    }
+    function trackClick(event) {
+      const row = event.target.closest(".wig-list-item")
+      const screen = current()
+      if (row && screen?.contains(row))
+        origin = {id:row.id, name:label(row), category:screen.dataset.category}
+      else if (screen && event.detail === 0 && shown(event.target) && !blocked() &&
+        event.target.closest(".screen-back,.window-back,.mobile-back,.mobile-close,#id-detailscreen-ok,#id-listscreen-back"))
+        restoreFocus(screen)
+      else if (event.target.closest(".mobile-category-bar,#id-mainscreen"))
+        origin = null
+    }
+    panel.addEventListener("click", trackClick, true)
+    headerBack.addEventListener("click", trackClick, true)
+    document.addEventListener("keydown", event => {
+      if ((event.key !== "Tab" && event.key !== "Escape") || event.defaultPrevented || event.isComposing ||
+          event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return
+      const target = event.target
+      if (target !== headerBack && !panel.contains(target) && target !== document.body) return
+      if (!current() || blocked() || !shown(panel)) return
+      if (event.key === "Escape") {
+        if (event.repeat || event.shiftKey || target.isContentEditable || target.closest("input,textarea,select")) return
+        const back = [headerBack, ...panel.querySelectorAll(".window-back,.mobile-back,.mobile-close")].find(shown)
+        if (!back) return
+        event.preventDefault()
+        event.stopPropagation()
+        back.click()
+      } else if (shown(headerBack)) {
+        const stops = window.jQuery(panel).find(":tabbable").get()
+        const first = stops[0], last = stops[stops.length - 1]
+        const next = target === headerBack ? (event.shiftKey ? last : first) :
+          target === (event.shiftKey ? first : last) ? headerBack : null
+        if (!next) return
+        event.preventDefault()
+        event.stopPropagation()
+        next.focus()
+      }
+    }, true)
+  }
+
+  window.WherigoPlayerUI = Object.freeze({pictures, focusQuestion, handleCommandTaps, requestGameAudio, watchKeyboard, sheetMotion, browsingKeys})
 })()

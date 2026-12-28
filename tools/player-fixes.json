@@ -313,5 +313,61 @@
     "webwigo": "specific - WebWigo uses simulated GPS and its own launcher. Its optional phone dial asks on direct player action. No changes to that dial or to the standalone engine.",
     "explorer": "fixed - Open the map fully before lifting the compass. Match the moving map to the welcome map. Reuse compass requests by sensor scope within the page. Defer a repeat GPS preview that could prompt again after a good fix, while preserving explicit retry and live checks.",
     "test": "Measure the complete entrance and map alignment in Chromium and WebKit. Exercise repeated cartridge switches, permission changes, live GPS, Skins instruments, background updates, offline restoration and both packaged players."
+  },
+  {
+    "id": "explorer-library-keyboard",
+    "change": "Keep Library search stable during keyboard changes and return to the selected result. Limit red deletion feedback to the press and hide removal during gameplay.",
+    "webwigo": "specific - WebWigo has no Explorer Library or cartridge removal menu. Its answer fields already follow visual viewport changes. Keep the shared game keyboard behavior intact.",
+    "explorer": "fixed - Track the visible search area through keyboard dismissal. Restore the query, page and position after viewing a cartridge. Keep keyboard focus visible on Cancel and prevent deletion from the running player.",
+    "test": "Use the Library controller and real-game workflow tests in Chromium and WebKit to check viewport pan, Enter, Back, Cancel, active gameplay, prompt stability and preservation of saves."
+  },
+  {
+    "id": "explorer-library-touch-cancel",
+    "change": "Supersede red press feedback on Library trash buttons because touch browsers can retain the active state after Cancel.",
+    "webwigo": "specific - WebWigo does not use the Explorer Library or its delete controls. Its player controls are unchanged.",
+    "explorer": "fixed - Use the existing neutral Library button feedback for touch and mouse presses. Keep keyboard focus visible and require confirmation as before.",
+    "test": "Check the pressed state, touch cancellation in list and featured views, keyboard cancellation and the retained cartridge in Chromium and WebKit."
+  },
+  {
+    "id": "explorer-library-refresh",
+    "change": "Keep the Library stable across tabs, help players find cartridges, report matches and explain map requests. Allow larger Home labels.",
+    "webwigo": "specific - The simulator has its own start screen and map controls, no Explorer Library, and simulated movement. The notice describes Explorer's real GPS map. No portable controls or network behavior change.",
+    "explorer": "fixed - Keep identical rows and covers, preserve the selected cartridge, ignore delayed list snapshots, offer browsing only in an empty Library, announce matches and offline totals, and clarify Basemap in Settings.",
+    "test": "Check focus, pagination, covers, deletion in another tab, delayed refresh, search totals, empty states, enlarged Home labels and the Basemap description in Chromium and WebKit. Exercise both packaged players."
+  },
+  {
+    "id": "explorer-settings-accessibility",
+    "change": "Place Explorer's new Basemap notice in the page header landmark. Identify the adventure map and hide purely decorative menu separators from assistive technology.",
+    "webwigo": "specific - The simulator has its own toolbar, debug layout and map, without this Explorer notice. Its separate menu markup should be assessed with its own accessibility review. No portable controls change.",
+    "explorer": "fixed - Label the adventure map and expose the header as a banner. Preserve list structure for both compact and wide menus.",
+    "test": "Check the landmark, both separators and the map in the Explorer workflow. Rescan Home, Library, Settings, the map and game screens. Exercise the paired packages."
+  },
+  {
+    "id": "explorer-desktop-map-corner",
+    "change": "Anchor Explorer's map buttons in the upper left on wide fine-pointer screens. Keep touch controls on the right.",
+    "webwigo": "specific - The simulator uses its own Leaflet controls and debugger. Keep its placement and the common camera calculations intact.",
+    "explorer": "fixed - The desktop controls no longer move with the right edge of the player panel. Reserve adjacent space for the GPS and offline labels.",
+    "test": "Drag the desktop player window, resize the screen and exercise zoom and centering in Chromium and WebKit. Verify the existing phone portrait and landscape offsets and status clearance."
+  },
+  {
+    "id": "explorer-pin-groups-and-keyboard",
+    "change": "Make overlapping destinations selectable and include the visible Back action in game keyboard navigation.",
+    "webwigo": "fixed - Include the header Back button in the keyboard loop and restore list focus. The simulator already groups zones and offers a chooser at maximum zoom.",
+    "explorer": "fixed - Use shared keyboard navigation. Group overlapping ordinary pins without changing real GPS, routing or zone geometry.",
+    "test": "Use a generated game in Chromium and WebKit. Check Tab, reverse Tab, Enter and Escape across list and detail screens, preserve the message and the running game, and select both co-located destinations."
+  },
+  {
+    "id": "explorer-desktop-navigation-and-zone-hint",
+    "change": "Keep Explorer's four tabs reachable in the desktop game window and explain map zones until a player makes a choice.",
+    "webwigo": "specific - The simulator uses a separate zone picker, debugger and desktop skins. Retain its movable window and optional tab column. Shared keyboard and viewport behavior remain identical.",
+    "explorer": "fixed - Enlarge Back and touch menus, hide only the redundant detail OK, keep direct map and list return paths distinct, and wait for the player to use a zone or dismiss the tip.",
+    "test": "On Chromium and WebKit check the desktop window, column, touch menu, empty categories, direct pins, list and compass navigation, game commands and prompts. Verify no-zone play, automatic zone details, dismissal, reload and resume."
+  },
+  {
+    "id": "explorer-tablet-categories-and-panel-drag",
+    "change": "Keep tablet categories at the edge when browser controls resize the page. Handle sheet gestures only on a sheet.",
+    "webwigo": "fixed - A floating panel drag keeps its list open. Retain the simulator window and its existing inset sheet column and debugger.",
+    "explorer": "fixed - Dock categories on touch tablets when the window would cover at least a third of the map. Keep manual layouts and short phone controls. A window drag cannot hide a list. Keep tablet map controls in the upper left and phone controls on the right.",
+    "test": "Use Chromium and WebKit to change available width and height around an open category. Check four reachable tabs and the return to the same inventory entry. Swipe on a floating window without dismissing the list. Check positions after resizing and opening a zone."
   }
 ]

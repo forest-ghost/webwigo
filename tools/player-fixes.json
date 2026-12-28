@@ -453,5 +453,12 @@
     "webwigo": "specific - The simulator uses a different starting panel without these Explorer controls.",
     "explorer": "fixed - Extend the existing two-column phone layout to landscape widths starting at 560 pixels.",
     "test": "Check the home actions at 568 by 320 before opening Browse in Chromium and WebKit in tests/browse.cjs."
+  },
+  {
+    "id": "explorer-browse-worker-fetch",
+    "change": "Use the supported manual redirect mode for catalog downloads on Cloudflare Pages.",
+    "webwigo": "specific - WebWigo has no Browse release handler. Its simulator and loader remain unchanged.",
+    "explorer": "fixed - Fetch the exact published lookup and cartridge without following redirects and require HTTP 200 at both steps.",
+    "test": "Run tests/browse.cjs including both redirect paths, exercise the Pages handler in workerd and verify real downloads on the named Explorer sandbox."
   }
 ]

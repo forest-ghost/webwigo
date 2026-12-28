@@ -479,11 +479,17 @@ define([
   // @param   screenidx
   //
   function ListScreen(screenidx) {
+    // A tab opened during rollout may still have the earlier UI script.
+    const nearby = screenidx === ITEMSCREEN ? window.WherigoPlayerUI.nearbyRows?.() : null
     var gobj = {
       object: $(mTPL.list_0({ id: "id-listscreen", category: screenidx, title: _screens[screenidx].name })),
       level : mSCR.LEVEL_2ND,
       update: function() {
         var items = _screens[screenidx].items
+        if (nearby) {
+          items = nearby(items)
+          if (items === null) return
+        }
         if (items.length > 0) {
           const list = $("#id-listscreen-items").empty()
           for(var i = 0 ; i < items.length ; i++) {

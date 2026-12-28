@@ -75,6 +75,64 @@ async function serve(dir) {
   return server
 }
 
+async function checkNearbyOrder(page) {
+  const refresh=entries=>page.evaluate(entries=>{
+    const items=entries.map(([idx,name,description,fix],distance)=>({
+      idx,name,description,commands:[],distance,clickable:false,...fix
+    }))
+    window.require("lib/m_wig").trigger("evt-wig-refresh-objects",{items,zones:[],tasks:[],inven:[]})
+    return items.map(item=>item.idx)
+  },entries)
+  const a=[85,"Guide","Here"], b=[52,"Key","First"], c=[19,"Key","Second"]
+  // A tab may have loaded the previous UI script just before a deploy.
+  // With that API, opening the list must still work on its original terms.
+  await refresh([a,b,c])
+  await page.evaluate(()=>{
+    window.testPlayerUI = window.WherigoPlayerUI
+    const {nearbyRows, ...previous} = window.testPlayerUI
+    window.WherigoPlayerUI = Object.freeze(previous)
+  })
+  await page.locator('.mobile-category-bar button[data-category="2"]').tap({timeout:5000})
+  await page.locator('#id-listscreen[data-category="2"] .wig-list-item').first().waitFor({timeout:5000})
+  await page.evaluate(()=>{
+    window.WherigoPlayerUI = window.testPlayerUI
+    delete window.testPlayerUI
+  })
+  await page.locator('.mobile-category-bar button[data-category="3"]').tap({timeout:5000})
+  await page.locator('#id-listscreen[data-category="3"]').waitFor({timeout:5000})
+  await refresh([a,b,c])
+  await page.locator('.mobile-category-bar button[data-category="2"]').tap({timeout:5000})
+  const list=page.locator('#id-listscreen[data-category="2"]')
+  const rows=list.locator(".wig-list-item")
+  const labels=()=>rows.evaluateAll(buttons=>buttons.map(button=>button.textContent.trim().replace(/\s+/g," ")))
+  await rows.nth(1).waitFor({timeout:5000})
+  assert.deepEqual(await labels(),["Guide Here","Key First","Key Second"])
+  const key=await rows.nth(1).elementHandle()
+  await key.focus()
+  assert.deepEqual(await refresh([c,a,b]),[19,85,52],"leave the engine catalog in its latest order")
+  assert.deepEqual(await labels(),["Guide Here","Key First","Key Second"],"GPS must not shuffle You see")
+  assert.ok(await key.evaluate(button=>button.isConnected && button===document.activeElement),"keep the focused button")
+  await refresh([[27,"Coin","New"],c,[52,"Open key","Updated"]])
+  assert.deepEqual(await labels(),["Open key Updated","Key Second","Coin New"])
+  await refresh([])
+  assert.equal(await rows.count(),0)
+  // Objects at the same point can differ in the last decimal places
+  // on a new fix. Match the engine's equal-distance tie break on entry.
+  const at=(distance,lat=47)=>({distance,location:{lat,lng:1}})
+  await refresh([[...a,at(6)],[...c,at(6+1e-9,47+1e-14)],[...b,at(7,47.00001)]])
+  assert.deepEqual(await labels(),["Key Second","Guide Here","Key First"],"restore object number order for rounding ties only")
+  await refresh([])
+  await refresh([c,b,a])
+  assert.deepEqual(await labels(),["Key Second","Key First","Guide Here"])
+  await refresh([a,c,b])
+  await rows.nth(1).tap({timeout:5000})
+  await page.locator("#id-detailscreen").waitFor({timeout:5000})
+  assert.equal(await page.locator("#id-detailscreen-desc").textContent(),"First","activate the object under the finger")
+  await page.keyboard.press("Escape")
+  await list.waitFor({timeout:5000})
+  console.log("You see kept its order, focus and selection while contents changed")
+}
+
 // Exercise the actual stack with a slow destination. A hide and a show in
 // the same turn must not reveal or focus the underlying list in between.
 async function checkScreenChanges(page) {
@@ -479,6 +537,7 @@ async function run(engine,url) {
     await page.waitForFunction(()=>document.activeElement.id === "id-listscreen-items-1",null,{timeout:5000})
     await page.setViewportSize({width:820,height:1060})
     await page.locator('html[data-desktop-layout="sheet"]').waitFor({timeout:5000})
+    await checkNearbyOrder(page)
     await checkScreenChanges(page)
     assert.deepEqual(errors,[])
     console.log(engine.name(),"passed pictures, command, keyboard, media order and audio preference")

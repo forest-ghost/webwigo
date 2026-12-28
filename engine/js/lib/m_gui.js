@@ -468,6 +468,57 @@ define([
     return screenidx === LOCATIONSCREEN
   }
 
+  // The engine can re-sort nearby objects on every GPS fix. Keep the
+  // opening order for this list only, without changing the live catalog.
+  function nearbyRows() {
+    let previous = []
+    return function(items) {
+      const remaining = new Map(items.map(item => [item.idx, item]))
+      if (!items.length || remaining.size !== items.length || items.some(item => !Number.isInteger(item.idx))) {
+        previous = []
+        return items
+      }
+      const rows = []
+      for (const {idx} of previous) {
+        if (remaining.has(idx)) {
+          rows.push(remaining.get(idx))
+          remaining.delete(idx)
+        }
+      }
+      // A single zone point can round differently for its occupants.
+      // Use the engine's object-number tie break for adjacent arrivals
+      // at the same point. Do not sort the rest of the catalog.
+      function samePoint(a, b) {
+        return a.location && b.location && Number.isFinite(a.distance) && Number.isFinite(b.distance) &&
+          Math.abs(a.distance - b.distance) <= 1e-6 &&
+          Math.abs(a.location.lat - b.location.lat) <= 1e-8 &&
+          Math.abs(a.location.lng - b.location.lng) <= 1e-8
+      }
+      const arrivals = Array.from(remaining.values())
+      for (let start = 0; start < arrivals.length;) {
+        let end = start + 1
+        while (end < arrivals.length && samePoint(arrivals[start], arrivals[end])) end++
+        if (end === start + 1) rows.push(arrivals[start])
+        else {
+          const tied = arrivals.slice(start, end).sort((a, b) => a.idx - b.idx)
+          for (const item of tied) rows.push(item)
+        }
+        start = end
+      }
+
+      // Preserve the actual buttons (including focus and pending taps) if
+      // nothing used by the row template or the click handler changed.
+      if (rows.length === previous.length && rows.every((item, i) => {
+        const old = previous[i]
+        return item.idx === old.idx && item.name === old.name && item.description === old.description &&
+          item.icon === old.icon && item.complete === old.complete && item.clickable === old.clickable
+      })) return null
+      previous = rows.map(({idx, name, description, icon, complete, clickable}) =>
+        ({idx, name, description, icon, complete, clickable}))
+      return rows
+    }
+  }
+
   //
   // @private
   // Generic function used to display the locations, you see, inventory or
@@ -475,11 +526,16 @@ define([
   // @param   screenidx
   //
   function ListScreen(screenidx) {
+    const nearby = screenidx === ITEMSCREEN ? nearbyRows() : null
     var gobj = {
       object: $(_.template(mTPL.list_0)({ id: "id-listscreen", category: screenidx, title: _screens[screenidx].name })),
       level : mSCR.LEVEL_2ND,
       update: function() {
         var items = _screens[screenidx].items
+        if (nearby) {
+          items = nearby(items)
+          if (items === null) return
+        }
         if (items.length > 0) {
           // remove all items
           $("#id-listscreen-items").empty()

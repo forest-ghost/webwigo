@@ -376,5 +376,26 @@
     "webwigo": "fixed - Focus the visible Back control on keyboard entry. A second Escape can close only the original parent list.",
     "explorer": "fixed - Use the same focus and return handling across compact pages, tablet sheets and desktop windows.",
     "test": "From the second inventory entry, check keyboard focus on Back, return to that item and press Escape twice before the detail closes. Both screens must close with the game running."
+  },
+  {
+    "id": "player-steady-nearby-list",
+    "change": "Keep You see entries in their opening order while GPS updates change the distances.",
+    "webwigo": "fixed - Preserve nearby buttons during movement in the simulator and the standalone engine player. Keep the current catalog for actions.",
+    "explorer": "fixed - Retain the order of visible objects by ID in each open list. Remove unavailable objects immediately and append new objects in engine order.",
+    "test": "Reorder equal-name objects during a focused selection, change their membership and labels, empty and refill the list and tap the same position after a distance change. Check the detail belongs to the intended object."
+  },
+  {
+    "id": "player-nearby-coordinate-ties",
+    "change": "Use object number order when the same location differs only by floating point rounding as You see opens.",
+    "webwigo": "fixed - Resolve rounding ties among adjacent arrivals in the simulator and standalone player display.",
+    "explorer": "fixed - Follow the equal-distance rule when opening or refilling the list while preserving real distance differences.",
+    "test": "After emptying You see, supply a pair at the same point with tiny position and distance differences plus another object farther away. Check the pair by number and preserve the farther position."
+  },
+  {
+    "id": "player-nearby-upgrade-fallback",
+    "change": "Keep the list available when a previous UI script and a newly loaded panel meet during a deployment.",
+    "webwigo": "fixed - A simulator with the previous UI API can still open You see. The standalone panel is self-contained.",
+    "explorer": "fixed - Keep the earlier rendering path available until the matching UI script is loaded normally.",
+    "test": "In each packaged player, open You see with the previous UI API and return to Inventory. Then check the complete current API for stable rows, selection and ties."
   }
 ]

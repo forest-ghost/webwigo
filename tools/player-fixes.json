@@ -285,5 +285,12 @@
     "webwigo": "specific - The simulator uses a different startup package. Keep the standalone Foundation distribution pinned separately and verify its existing manifest and save behavior.",
     "explorer": "fixed - Publish a partially trimmed browser engine with save reflection and locale data. Enforce a 10 MB active engine limit and verify the offline list against the loader on every build. Retain the old hashed assets for running games.",
     "test": "Check rejected packages and both player builds. Transfer a real checkpoint through an upgrade and rollback in Chromium and WebKit, then check offline resume across a sandbox update."
+  },
+  {
+    "id": "explorer-background-updates",
+    "change": "Open the installed Explorer player without waiting for an update or reloading a game.",
+    "webwigo": "specific - The simulator and pinned standalone player do not install the Explorer offline worker. Keep their launch and engine packages intact.",
+    "explorer": "fixed - Confirm offline readiness from the installed worker, check for replacements in the background and leave activation to the browser after prior clients close. Keep the earlier launcher compatible and protect the compass reveal from a delayed first paint.",
+    "test": "Exercise a stalled install, a waiting worker, interrupted downloads and a real game through offline resume on the next release. Check both generations of compass startup and paired player controls."
   }
 ]

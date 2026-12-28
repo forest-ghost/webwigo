@@ -1,9 +1,9 @@
 {
-  "id": "player-nearby-upgrade-fallback",
-  "history": "1f53638bb2dc4e454e1a3a28e9c342a34fefbb6a1b7f6ca5cb6b96b4e38e4ce4",
+  "id": "player-reload-pending-gps",
+  "history": "b20bef39c436293c51d6b3d328a40069f83ca412b17f92afa7485d0417d65167",
   "pair": {
-    "webwigo": "9cc612a9ae5b6cabb41d504751cf3ecc1dd36882a9ca30ebed3f1b5afed8abd3",
-    "explorer": "c3859a863249770d347463672d55988fb9e27d1f99f1ed1a39f79e74f91ec790"
+    "webwigo": "c9ceff7a34d12f1f4a808cbcf5a6e73946619ea3c2a0bb7a07d23d6ea0b3e48d",
+    "explorer": "17a4fec697758dd486fb7f09492d788c0840be0e6dc43353287afb126554a878"
   },
   "files": {
     ".github/workflows/player-pair.yml": "e52e489afea7f9cbf347524730a12fe61534f0f09be5f4f26d6d7b47d4e54aa3",
@@ -18,7 +18,7 @@
     "css/problem-report.css": "1c71180bfc45af315413aa6c8105a21a8a52f8ad300696773a57b150efae4fdc",
     "css/styles.css": "aefe566d7c7cd5c6de986e2a74ea54e37f6bfc08a0e714b96faca1f14ffdf8d2",
     "docs/player-pair.md": "7e8547013b52d05ce9c03cbda8d48eddedc6559aa7cc35d199af9fcc5ffd169c",
-    "engine/files.json": "03dd5cd7b30dfdbc30c2135874d062897b1bbba01550916b2514e577dcdee68b",
+    "engine/files.json": "86c0ab78c1d899a882ecf512e9f55fff0617db23580980deb2d2de83a817b141",
     "functions/api/problem-report.js": "d2a185c96a1277e4ecdefecc3cce12d366f6a6de18c4b1e54049d99b45208989",
     "index.html": "a7f0f470da548831b1504eeb2acbcb46a27ce26750554972c94f469911dd7e91",
     "js/app/L.CustomButton.js": "3f7e0f65ac1d6ed5d52db59fc858521a5760077a63ccb05ff9c8afb5b79b30a8",
@@ -94,9 +94,9 @@
     "js/startup.js": "b175bfe44084477ee19f57947689d421ae1b10a775f611124c0b0791eaf33861",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "064fe5b89689b749a00b4dc5d45dee2da03d951d8d995b0ca28102f9057e334e",
-    "tools/player-fixes.json": "25feb2f47b163ef493dc8854c634cd3c80b69ca602d5753a6a85a2876451b9cc",
+    "tools/player-fixes.json": "20c1474e6949b0b7e98a77e18c5814cc90a2983a1dc03ca6945206450d32add3",
     "tools/player-pair.cjs": "2da199f79e4ef2a5889c667470f7cd9742b3e3dd0b898c282adb1cd010f83343",
-    "tools/player-tests.cjs": "164636215f1a012986746c1c94d069f187b9cf2e7ed5254a892aaecb325cb2c9",
+    "tools/player-tests.cjs": "a1a75e505355162fd5c8656b9955be2963ae93412a9850edc2657d1b93043b2a",
     "tools/problem-reports.sql": "c6d00c2fc2bc285a578bb5c53b481732bfc839461fda60e7371471ca5f843754",
     "tools/problem-tests.cjs": "ea1f0928992af9f2f60c8997a35be73c9324368acc6f853addfdd9b1d4c01d34"
   }

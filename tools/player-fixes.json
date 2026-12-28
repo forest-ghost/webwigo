@@ -397,5 +397,12 @@
     "webwigo": "fixed - A simulator with the previous UI API can still open You see. The standalone panel is self-contained.",
     "explorer": "fixed - Keep the earlier rendering path available until the matching UI script is loaded normally.",
     "test": "In each packaged player, open You see with the previous UI API and return to Inventory. Then check the complete current API for stable rows, selection and ties."
+  },
+  {
+    "id": "player-reload-pending-gps",
+    "change": "Keep the leading in-flight GPS fixes across a same-tab reload before the browser completes its journal transaction.",
+    "webwigo": "fixed - The standalone player recovers only the active writer's contiguous positions. The simulator does not use this save store.",
+    "explorer": "fixed - On pagehide retain only pending GPS fixes in session storage. Check the active writer, checkpoint and journal before appending missing fixes once. Never stage answers or skip commands.",
+    "test": "Reload a real browser while the second receipt is still writing. Check each GPS point through the first command, read twice and verify the checkpoint. Explorer also tests replay through a crossing and answer, failed recovery, conflicts and replacement writers."
   }
 ]

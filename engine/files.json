@@ -253,7 +253,7 @@
   "js/field-player/player-ui.css": "e6b8701b850dec0ea9f14f6b540f6a33e14b7224ad8d0f60a6aa43f7f925aa81",
   "js/field-player/player-ui.js": "b4686a16c7c270fda66c5b4ff989bc85958ab5a481b119c73481de4903942503",
   "js/foundation-client.mjs": "ddd114f7db6d73102ea876122f44a1461451159b4075a5c1575bac86ede66bea",
-  "js/foundation-save.mjs": "669f69bf706ddb7b730562bd07dbe21acc4da60960c029cab4e38d427e0690f6",
+  "js/foundation-save.mjs": "09dce45f732c959c94acb2e84867b76e8d06951a6b118908b2cec1d784399deb",
   "js/foundation-session.mjs": "666cc941899510ff0929ffa62f0a90d19246d26dbf332aa622350cd25d854fc4",
   "js/foundation-worker.mjs": "9302a69031b14576ce4f6eef794d32a5ba785e88410fbccf0b5eda9e6ef62d10",
   "js/images/field-instruments.webp": "70995f348a63e15e0724a226230eaac1fbd15d484a5874bb78635af87572ae20",

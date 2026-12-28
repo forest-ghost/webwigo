@@ -75,6 +75,51 @@ async function serve(dir) {
   return server
 }
 
+// Load the actual save module in a separate browser profile. Keep a GPS
+// transaction busy until a real reload closes it. A command must not be
+// recorded in the fallback or let later GPS points jump ahead of it.
+async function checkReloadFixes(browser,url,explorer) {
+  const page=await browser.newPage({serviceWorkers:"block"})
+  try {
+    const blank=new URL(explorer?"receipt-test":"engine/receipt-test",url).href
+    await page.route(blank,route=>route.fulfill({contentType:"text/html",body:"<!doctype html><title>GPS test</title>"}))
+    await page.goto(blank)
+    await page.evaluate(async()=>{
+      const saves=await import("./js/foundation-save.mjs")
+      const journal=await saves.openInputJournal()
+      const owner={id:"test",revision:"first",stream:journal.stream,through:0}
+      await saves.writeSave(new Uint8Array([7]),"checkpoint","fixture.gwc",owner)
+      const gps=n=>({action:"gps",location:[48,n,5,0]})
+      await journal.append(gps(1))
+      const original=IDBObjectStore.prototype.get
+      IDBObjectStore.prototype.get=function(key){
+        const req=original.apply(this,arguments)
+        if(key?.[1]==="writer" && this.transaction.mode==="readwrite"){
+          IDBObjectStore.prototype.get=original
+          const hold=()=>{original.call(this,key).onsuccess=hold}
+          hold()
+          window.held=true
+        }
+        return req
+      }
+      journal.append(gps(2)).catch(()=>{})
+      journal.append(gps(3)).catch(()=>{})
+      journal.append({action:"barrier"}).catch(()=>{})
+      journal.append(gps(4)).catch(()=>{})
+    })
+    await page.waitForFunction(()=>window.held)
+    await page.reload()
+    const result=await page.evaluate(async()=>{
+      const saves=await import("./js/foundation-save.mjs")
+      const available=await saves.hasSave()
+      const first=await saves.readSave(),second=await saves.readSave()
+      return [available,first.game,first.pending.map(r=>[r.number,r.step.location[1]]),second.pending.length]
+    })
+    assert.deepEqual(result,[true,"checkpoint",[[1,1],[2,2],[3,3]],3])
+    console.log("Reload recovered GPS fixes once, in order, up to the first command")
+  } finally {await page.close()}
+}
+
 async function checkNearbyOrder(page) {
   const refresh=entries=>page.evaluate(entries=>{
     const items=entries.map(([idx,name,description,fix],distance)=>({
@@ -539,6 +584,7 @@ async function run(engine,url) {
     await page.locator('html[data-desktop-layout="sheet"]').waitFor({timeout:5000})
     await checkNearbyOrder(page)
     await checkScreenChanges(page)
+    await checkReloadFixes(browser,url,explorer)
     assert.deepEqual(errors,[])
     console.log(engine.name(),"passed pictures, command, keyboard, media order and audio preference")
   } finally {await browser.close()}

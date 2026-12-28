@@ -124,6 +124,52 @@ function pendingRange(stream, through = Number.MAX_SAFE_INTEGER) {
   return IDBKeyRange.bound(["pending",stream,0],["pending",stream,through]);
 }
 
+// Reload can close IndexedDB between checking the writer and recording
+// a GPS fix. Keep just the uncommitted GPS prefix in this tab on pagehide.
+// It is a recovery hint, never proof that a save succeeded.
+const reloadFixes = "foundation.reload-fixes.v1";
+async function recoverReloadFixes() {
+  let raw, draft;
+  try {
+    raw = sessionStorage.getItem(reloadFixes);
+    if (!raw) return;
+    draft = JSON.parse(raw);
+  } catch { return; }
+  const {stream, after, fixes} = draft || {};
+  if (typeof stream !== "string" || !stream || !Number.isSafeInteger(after) || after < 0 ||
+      !Array.isArray(fixes) || !fixes.length || !fixes.every(fix =>
+        Array.isArray(fix) && fix.length === 4 && fix.every(Number.isFinite) &&
+        Math.abs(fix[0]) <= 90 && Math.abs(fix[1]) <= 180 && fix[2] > 0)) return;
+
+  await accessSave("readwrite", store => {
+    const writer = store.get("writer");
+    const current = store.get("current");
+    const receipts = store.getAll(pendingRange(stream));
+    receipts.onsuccess = () => {
+      // Never apply a draft after a takeover, restart or cartridge switch.
+      if (writer.result !== stream || current.result?.stream !== stream) return;
+      let last = current.result.through ?? 0;
+      for (const receipt of receipts.result) {
+        if (receipt.number !== last + 1) return;
+        last = receipt.number;
+        // The original transaction may have committed during navigation.
+        if (last > after && (receipt.step.action !== "gps" ||
+          JSON.stringify(receipt.step.location) !== JSON.stringify(fixes[last - after - 1]))) return;
+      }
+      if (last < after) return;
+      for (let i = last - after; i < fixes.length; i++) {
+        const number = after + i + 1;
+        const step = {action:"gps",location:fixes[i]};
+        store.put({number,step}, ["pending",stream,number]);
+      }
+    };
+    return () => undefined;
+  });
+  try {
+    if (sessionStorage.getItem(reloadFixes) === raw) sessionStorage.removeItem(reloadFixes);
+  } catch {}
+}
+
 // Receipts are serialized independently of the engine queue. Increment the
 // number only when a receipt commits: a failed append must not make a gap in
 // replay or acknowledge a later tap before an earlier one is durable.
@@ -144,7 +190,23 @@ export async function openInputJournal(onFailure = () => {}) {
     opened.onclose = disconnected;
   }
   await connect();
+  const waiting = new Set();
+  function capture(event) {
+    if (event.persisted || closed || failure || !waiting.size) return;
+    const fixes = [];
+    for (const {step} of waiting) {
+      // Do not store answers or skip a preceding command.
+      if (step.action !== "gps") break;
+      fixes.push(step.location);
+    }
+    if (!fixes.length) return;
+    try { sessionStorage.setItem(reloadFixes, JSON.stringify({stream,after:sequence,fixes})); }
+    catch { /* A restricted tab still has its committed IndexedDB journal. */ }
+  }
+  globalThis.addEventListener?.("pagehide",capture);
   function append(step, retry = false) {
+    const entry = {step};
+    waiting.add(entry);
     const job = tail.then(async () => {
       if (closed) throw interrupted();
       if (failure && !retry) throw failure;
@@ -164,7 +226,7 @@ export async function openInputJournal(onFailure = () => {}) {
       });
       sequence = number;
       return number;
-    });
+    }).finally(() => waiting.delete(entry));
     // Keep the serialized tail usable; notify once per failed attempt.
     tail = job.catch(error => {
       if (!failure) {
@@ -179,7 +241,12 @@ export async function openInputJournal(onFailure = () => {}) {
     get failed() { return failure; },
     append(step) { return append(step); },
     retry(step) { return append(step, true); },
-    close() { closed = true; database?.close(); database = undefined; }
+    close() {
+      globalThis.removeEventListener?.("pagehide",capture);
+      closed = true;
+      database?.close();
+      database = undefined;
+    }
   };
 }
 
@@ -223,8 +290,11 @@ export function writeSave(cartridge, game, name, recovery = {}, owner) {
   });
 }
 
-// Check for progress without fetching the cartridge or its replay data.
-export function hasSave() {
+// Reconcile an interrupted fix on launch, before a different game can
+// archive this one. Leave Resume available if storage must be retried.
+export async function hasSave() {
+  try { await recoverReloadFixes(); }
+  catch { /* readSave retries before exposing the saved game. */ }
   return accessSave("readonly", store => {
     const count = store.count("current");
     return () => count.result > 0;
@@ -243,7 +313,8 @@ export function readCartridge() {
   });
 }
 
-export function readSave() {
+export async function readSave() {
+  await recoverReloadFixes();
   return accessSave("readonly", store => {
     const record = store.get("current");
     const cartridge = store.get("cartridge");

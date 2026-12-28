@@ -1,9 +1,9 @@
 {
-  "id": "explorer-tablet-categories-and-panel-drag",
-  "history": "302bf417c7708fbd46a602b764cf7185ee961b8fa3f8a28632d02ab697309016",
+  "id": "player-keyboard-detail-focus",
+  "history": "d2cbb7d2f06451ef768ad07b8f252d2074d336acf0522bb3e36ee1a9692e9e3b",
   "pair": {
-    "webwigo": "a20e2b62565a873955df563fb7acdad538cf82ccc9a816ee57580ef72c7a42c9",
-    "explorer": "977693a626fbe2b6eb6531de63adc80884667be961bcecded18e43d4a914e8a8"
+    "webwigo": "05164a4ddd71a4e673d15e2f9478c3fee66a9a65ff2a4354f33a158b476d986d",
+    "explorer": "1a68b9d1ad4d7e1216fdd7553c684db46b1647df5fc4412652ab5a014b1e4183"
   },
   "files": {
     ".github/workflows/player-pair.yml": "e52e489afea7f9cbf347524730a12fe61534f0f09be5f4f26d6d7b47d4e54aa3",
@@ -89,14 +89,14 @@
     "js/lib/tpl/routxs.html": "5607696ace69d4b9f93d4d9a5e502d7351fcd0fb43e997ce3435d8377dffa0ad",
     "js/lib/tpl/splash.html": "8fa84ff66c987a1d926aae6ad2b669b17c911557fcc36ad152d1b77209b5e6e2",
     "js/map-viewport.js": "5c36ec705a32024a25dc6d0b0f018b3ccf86af7995f50a9ddb19b9f307775f83",
-    "js/player-ui.js": "bae2197e44ae72adcd5986de29606fbc880767f1f3203a9ddce7d3e0ab6b3f93",
+    "js/player-ui.js": "cd9799be2cb2da9274eddce751285c89ccf5519087fe4c13a5e4eaac6f8253db",
     "js/problem-report.js": "53357687c30732bdd7fc769ed0e33f09f043e2b592d2f882ed7db3ed0831723c",
     "js/startup.js": "b175bfe44084477ee19f57947689d421ae1b10a775f611124c0b0791eaf33861",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "064fe5b89689b749a00b4dc5d45dee2da03d951d8d995b0ca28102f9057e334e",
-    "tools/player-fixes.json": "3db11d5fba9c4d49ff617b2abfaac62b5d86bc6b65dc519e58a8f2e94dd9af9e",
+    "tools/player-fixes.json": "7db043cd514c23fc0d5f4a2d974b14202a38655ed7bb12879e05fa67f4705227",
     "tools/player-pair.cjs": "2da199f79e4ef2a5889c667470f7cd9742b3e3dd0b898c282adb1cd010f83343",
-    "tools/player-tests.cjs": "ffeb4faaf2d596dfac7b51ed2c6799d85c16998bbde5851dbadfd735d6288310",
+    "tools/player-tests.cjs": "b84abd29a7ef932b8f406ba8ebb887b12de8e8c86d0ebe4a162aec6389a3e02e",
     "tools/problem-reports.sql": "c6d00c2fc2bc285a578bb5c53b481732bfc839461fda60e7371471ca5f843754",
     "tools/problem-tests.cjs": "ea1f0928992af9f2f60c8997a35be73c9324368acc6f853addfdd9b1d4c01d34"
   }

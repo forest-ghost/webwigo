@@ -253,16 +253,30 @@
       document.querySelector("dialog[open],.modal.in,.dropdown.open")
     const current = () => panel.querySelector("#id-emul > :is(#id-listscreen,#id-detailscreen):not([hidden])")
     const label = row => row.querySelector(".wig-list-name")?.textContent.trim()
-    let origin
-    function restoreFocus(screen) {
+    const backButton = () => [headerBack, ...panel.querySelectorAll(".window-back,.mobile-back,.mobile-close")].find(shown)
+    let origin, returning
+    function followScreen(screen, opening) {
+      const step = {screen}
+      if (!opening) returning = step
       // The screen queue recreates list rows when it reveals the list.
       const observer = new MutationObserver(() => {
         if (current() === screen && !blocked()) return
         stop()
         if (blocked()) return
         const list = current()
+        if (opening) {
+          // WebKit can keep focus on a row after its list is hidden.
+          if (list?.id === "id-detailscreen" &&
+              (document.activeElement === document.body || screen.contains(document.activeElement)))
+            backButton()?.focus({preventScroll:true})
+          return
+        }
         const category = screen.dataset.category
         if (list && (list.id !== "id-listscreen" || list.dataset.category !== category)) return
+        if (list && category && step.closeCategory === category) {
+          backButton()?.click()
+          return
+        }
         const rows = list ? Array.from(list.querySelectorAll(".wig-list-item")) : []
         const matches = origin && origin.category === category ? rows.filter(row => label(row) === origin.name) : []
         const tab = [...panel.querySelectorAll(".mobile-category-bar button, #id-mainscreen button")]
@@ -272,17 +286,22 @@
         destination?.focus()
       })
       const timer = setTimeout(stop, 500)
-      function stop() { clearTimeout(timer); observer.disconnect() }
+      function stop() {
+        if (returning === step) returning = null
+        clearTimeout(timer)
+        observer.disconnect()
+      }
       observer.observe(panel, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden"]})
     }
     function trackClick(event) {
       const row = event.target.closest(".wig-list-item")
       const screen = current()
-      if (row && screen?.contains(row))
+      if (row && screen?.contains(row)) {
         origin = {id:row.id, name:label(row), category:screen.dataset.category}
-      else if (screen && event.detail === 0 && shown(event.target) && !blocked() &&
+        if (event.detail === 0) followScreen(screen, true)
+      } else if (screen && event.detail === 0 && shown(event.target) && !blocked() &&
         event.target.closest(".screen-back,.window-back,.mobile-back,.mobile-close,#id-detailscreen-ok,#id-listscreen-back"))
-        restoreFocus(screen)
+        followScreen(screen, false)
       else if (event.target.closest(".mobile-category-bar,#id-mainscreen"))
         origin = null
     }
@@ -296,10 +315,17 @@
       if (!current() || blocked() || !shown(panel)) return
       if (event.key === "Escape") {
         if (event.repeat || event.shiftKey || target.isContentEditable || target.closest("input,textarea,select")) return
-        const back = [headerBack, ...panel.querySelectorAll(".window-back,.mobile-back,.mobile-close")].find(shown)
+        const back = backButton()
         if (!back) return
         event.preventDefault()
         event.stopPropagation()
+        // A second press can arrive before the queued Back finishes.
+        // Back rebuilds the list. Only close the same parent category.
+        if (returning && returning.screen === current()) {
+          returning.closeCategory = panel.querySelector("#id-emul > #id-listscreen[hidden]")?.dataset.category
+          return
+        }
+        back.focus({preventScroll:true})
         back.click()
       } else if (shown(headerBack)) {
         const stops = window.jQuery(panel).find(":tabbable").get()

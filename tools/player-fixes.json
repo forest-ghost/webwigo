@@ -369,5 +369,12 @@
     "webwigo": "fixed - A floating panel drag keeps its list open. Retain the simulator window and its existing inset sheet column and debugger.",
     "explorer": "fixed - Dock categories on touch tablets when the window would cover at least a third of the map. Keep manual layouts and short phone controls. A window drag cannot hide a list. Keep tablet map controls in the upper left and phone controls on the right.",
     "test": "Use Chromium and WebKit to change available width and height around an open category. Check four reachable tabs and the return to the same inventory entry. Swipe on a floating window without dismissing the list. Check positions after resizing and opening a zone."
+  },
+  {
+    "id": "player-keyboard-detail-focus",
+    "change": "Keep keyboard focus on the active detail and handle two distinct Escape presses during a queued return.",
+    "webwigo": "fixed - Focus the visible Back control on keyboard entry. A second Escape can close only the original parent list.",
+    "explorer": "fixed - Use the same focus and return handling across compact pages, tablet sheets and desktop windows.",
+    "test": "From the second inventory entry, check keyboard focus on Back, return to that item and press Escape twice before the detail closes. Both screens must close with the game running."
   }
 ]

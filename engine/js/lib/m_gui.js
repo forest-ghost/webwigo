@@ -468,44 +468,47 @@ define([
     return screenidx === LOCATIONSCREEN
   }
 
-  // The engine can re-sort nearby objects on every GPS fix. Keep the
-  // opening order for this list only, without changing the live catalog.
+  // Foundation already supplies nearest-first order. Reapply its object
+  // number tie break only when one point differs by floating-point noise.
+  function nearbyOrder(items) {
+    function samePoint(a, b) {
+      return Number.isFinite(a.distance) && Number.isFinite(b.distance) &&
+        Math.abs(a.distance - b.distance) <= 1e-6 &&
+        Number.isFinite(a.location?.lat) && Number.isFinite(b.location?.lat) &&
+        Number.isFinite(a.location?.lng) && Number.isFinite(b.location?.lng) &&
+        Math.abs(a.location.lat - b.location.lat) <= 1e-8 &&
+        Math.abs(a.location.lng - b.location.lng) <= 1e-8
+    }
+
+    // Compare against the first row so a chain of near ties cannot
+    // swallow a real difference. Never mutate the engine's catalog.
+    let rows = items
+    for (let start = 0; start < items.length;) {
+      let end = start + 1
+      let ordered = true
+      while (end < items.length && samePoint(items[start], items[end])) {
+        if (items[end].idx < items[end - 1].idx) ordered = false
+        end++
+      }
+      if (!ordered) {
+        if (rows === items) rows = items.slice()
+        const tied = items.slice(start, end).sort((a, b) => a.idx - b.idx)
+        for (let i = start; i < end; i++) rows[i] = tied[i - start]
+      }
+      start = end
+    }
+    return rows
+  }
+
   function nearbyRows() {
     let previous = []
     return function(items) {
-      const remaining = new Map(items.map(item => [item.idx, item]))
-      if (!items.length || remaining.size !== items.length || items.some(item => !Number.isInteger(item.idx))) {
+      if (!items.length || items.some(item => !Number.isInteger(item.idx)) ||
+          new Set(items.map(item => item.idx)).size !== items.length) {
         previous = []
         return items
       }
-      const rows = []
-      for (const {idx} of previous) {
-        if (remaining.has(idx)) {
-          rows.push(remaining.get(idx))
-          remaining.delete(idx)
-        }
-      }
-      // A single zone point can round differently for its occupants.
-      // Use the engine's object-number tie break for adjacent arrivals
-      // at the same point. Do not sort the rest of the catalog.
-      function samePoint(a, b) {
-        return a.location && b.location && Number.isFinite(a.distance) && Number.isFinite(b.distance) &&
-          Math.abs(a.distance - b.distance) <= 1e-6 &&
-          Math.abs(a.location.lat - b.location.lat) <= 1e-8 &&
-          Math.abs(a.location.lng - b.location.lng) <= 1e-8
-      }
-      const arrivals = Array.from(remaining.values())
-      for (let start = 0; start < arrivals.length;) {
-        let end = start + 1
-        while (end < arrivals.length && samePoint(arrivals[start], arrivals[end])) end++
-        if (end === start + 1) rows.push(arrivals[start])
-        else {
-          const tied = arrivals.slice(start, end).sort((a, b) => a.idx - b.idx)
-          for (const item of tied) rows.push(item)
-        }
-        start = end
-      }
-
+      const rows = nearbyOrder(items)
       // Preserve the actual buttons (including focus and pending taps) if
       // nothing used by the row template or the click handler changed.
       if (rows.length === previous.length && rows.every((item, i) => {

@@ -404,5 +404,19 @@
     "webwigo": "fixed - The standalone player recovers only the active writer's contiguous positions. The simulator does not use this save store.",
     "explorer": "fixed - On pagehide retain only pending GPS fixes in session storage. Check the active writer, checkpoint and journal before appending missing fixes once. Never stage answers or skip commands.",
     "test": "Reload a real browser while the second receipt is still writing. Check each GPS point through the first command, read twice and verify the checkpoint. Explorer also tests replay through a crossing and answer, failed recovery, conflicts and replacement writers."
+  },
+  {
+    "id": "player-nearby-across-screens",
+    "change": "Preserve the relative order of continuously visible characters and items across detail and category changes during play.",
+    "webwigo": "fixed - Reconcile You see by object ID at every catalog update in the simulator and standalone player. Reset at a new game.",
+    "explorer": "fixed - Returning from a detail, map or another category keeps survivors in place. Departures leave immediately and arrivals join at the end. Locations and the live engine catalog keep their existing order.",
+    "test": "After a GPS reorder open the second of two identically named items. Verify the same list order on Back. Switch to Inventory, remove and reintroduce an item with a new arrival and verify both follow the objects that stayed."
+  },
+  {
+    "id": "player-foundation-precision-ties",
+    "change": "Supersede the fixed You see order, including the cross-screen trial. Follow Foundation on every update. Break only adjacent same-point rounding ties by object number.",
+    "webwigo": "fixed - The simulator and standalone player apply the same narrow correction at display time. Keep the engine catalog intact.",
+    "explorer": "fixed - Keep real distance order, including arrivals and re-entry. Reuse focused buttons for unchanged rows. Leave Locations, Inventory, Tasks and saved state alone.",
+    "test": "Walk past distinct points in both directions, compare tiny distances at separate coordinates, test the distance limit, retain focus on same-point GPS noise, select by ID, switch categories and check a nearer arrival."
   }
 ]

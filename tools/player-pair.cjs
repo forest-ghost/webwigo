@@ -65,6 +65,8 @@ function snapshot(p) {
     "foundation-preview/runtime.cjs","foundation-preview/list-offline-assets.cjs",
     "foundation-preview/use-published-runtime.cjs","foundation-preview/use-shared-engine.cjs",
     p.site+"_framework/dotnet.js","tests/runtime-package.cjs","tests/runtime-compatibility.cjs",
+    ...fs.readdirSync(p.local(p.site+"browse")).map(f=>p.site+"browse/"+f),
+    "functions/api/browse.js","tests/browse.cjs",
     "functions/api/report-alerts.js","tools/alert-access.sql","tools/sandbox-alerts.gs"] :
     ["tools/package-site.cjs","tools/include-engine.cjs","engine/files.json"]
   for (const d of ["css","js"]) {
@@ -173,7 +175,7 @@ function publish(output) {
   }
   // Keep the game, offline assets and engine on the static serving path.
   fs.writeFileSync(path.join(output,"_routes.json"),JSON.stringify({
-    version:1,include:here.site?["/api/problem-report","/api/report-alerts"]:["/api/problem-report"],exclude:[]
+    version:1,include:here.site?["/api/problem-report","/api/report-alerts","/api/browse"]:["/api/problem-report"],exclude:[]
   })+"\n")
   fs.writeFileSync(path.join(output,"player-pair.json"),JSON.stringify(stamp)+"\n")
 }

@@ -1,9 +1,9 @@
 {
-  "id": "explorer-idle-refresh",
-  "history": "847b89231b3666508e9c63b32173ca3273b0b72e7f63f6e1b56397f0e0560ae4",
+  "id": "explorer-browse-compact-landscape",
+  "history": "1f4512f647a530066d8c1c357eebfd0ad9a6f9620bd21a3c5ed7d3f9683219ca",
   "pair": {
-    "webwigo": "76b05da9eeeb86bdc9e3d1e5a399a40fa00fbcb06642a321f673c81aec91b24a",
-    "explorer": "94dbce76bbcb8151475a1fd6058e42e7f32cdd1ac4339918d371533be2d7c6f6"
+    "webwigo": "2ca9b2fc4c0f9124edf67f25a6bfeef458eb47d1402c29bc9730ea687ba345e4",
+    "explorer": "0fc21ddcdc2b92b7f9e6f1870d2ff73bff3525e1dea384bb6e761cf2253d1267"
   },
   "files": {
     ".github/workflows/player-pair.yml": "e52e489afea7f9cbf347524730a12fe61534f0f09be5f4f26d6d7b47d4e54aa3",
@@ -94,8 +94,8 @@
     "js/startup.js": "b175bfe44084477ee19f57947689d421ae1b10a775f611124c0b0791eaf33861",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "064fe5b89689b749a00b4dc5d45dee2da03d951d8d995b0ca28102f9057e334e",
-    "tools/player-fixes.json": "a640524d36e042c8f295cdb008fe6e49b120c7c7b3677eec76539781d3ac4b2c",
-    "tools/player-pair.cjs": "2da199f79e4ef2a5889c667470f7cd9742b3e3dd0b898c282adb1cd010f83343",
+    "tools/player-fixes.json": "1e612de7105cfe7b2d71598e379a45913988e19384b113c77dd820a0d4e95dbe",
+    "tools/player-pair.cjs": "08655d177faede25820537e9d457810a06bdcf8e7f1415ba0d9b37def7db0c60",
     "tools/player-tests.cjs": "1a68b0e7b17e57da779fd866bb6aadafc0dd119047e6b4d3125fcef2d82bdf63",
     "tools/problem-reports.sql": "c6d00c2fc2bc285a578bb5c53b481732bfc839461fda60e7371471ca5f843754",
     "tools/problem-tests.cjs": "ea1f0928992af9f2f60c8997a35be73c9324368acc6f853addfdd9b1d4c01d34"

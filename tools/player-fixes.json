@@ -439,5 +439,19 @@
     "webwigo": "specific - The simulator and standalone player do not use the Explorer offline service worker. Keep their loaders and saved games unchanged.",
     "explorer": "fixed - Require an idle previous page and confirmation from every other window. Keep engine workers on their tab's cached build. Use library metadata to display the saved title during refresh. Preserve active games. Do not wait for a download or interrupt GPS recovery.",
     "test": "Run idle-refresh, background-update, launch-intro and offline-updates in Chromium and WebKit. Exercise library and home, active and silent tabs, failed installs, offline resume and pending input."
+  },
+  {
+    "id": "explorer-lazy-browse",
+    "change": "Find public cartridges on demand and open the selected release through the existing player library.",
+    "webwigo": "specific - WebWigo is a simulator and source debugger. It has no Explorer catalog, device library or offline start page. Its existing load controls remain unchanged.",
+    "explorer": "fixed - Load Browse only on request, limit public release delivery to the catalog, verify bytes before import and reuse saved copies. Keep all browsing assets out of the offline shell.",
+    "test": "Run tests/browse.cjs against the packaged Explorer, verify both paired sandboxes and test the published catalog from isolated browser profiles."
+  },
+  {
+    "id": "explorer-browse-compact-landscape",
+    "change": "Keep Browse, file selection and the website shortcut in view on short landscape phones.",
+    "webwigo": "specific - The simulator uses a different starting panel without these Explorer controls.",
+    "explorer": "fixed - Extend the existing two-column phone layout to landscape widths starting at 560 pixels.",
+    "test": "Check the home actions at 568 by 320 before opening Browse in Chromium and WebKit in tests/browse.cjs."
   }
 ]

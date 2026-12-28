@@ -452,8 +452,26 @@ for(const engine of [webkit,chromium]) test(engine.name()+" "+deployment+" repor
   await page.locator("#id-start-choose").waitFor()
   await page.waitForFunction(()=>document.querySelector("#id-player-status").hidden)
   const notice=page.locator("#auto-report-notice")
-  assert.ok(await notice.isVisible())
-  assert.match(await notice.innerText(),/are on/)
+  async function checkNotice(state) {
+    if(explorer){
+      const footer=page.locator(".welcome-footer")
+      assert.deepEqual(await footer.locator(":scope > *").evaluateAll(nodes=>nodes.map(n=>n.id||n.className)),
+        ["id-offline-status","explorer-version"])
+      assert.match(await footer.locator(".explorer-version").innerText(),/^(?:Sandbox )?v[\d.]+\+(?:local|[a-f0-9]{7})$/)
+      await page.locator("#id-builder-tools").tap()
+      const about=page.locator("#id-webwigo-about-link")
+      if(!await about.isVisible())await page.locator("summary:text-is('Settings')").tap()
+      await about.tap()
+      await page.locator("#id-webwigo-about.in #auto-report-notice").waitFor()
+    }
+    assert.ok(await notice.isVisible())
+    assert.match(await notice.innerText(),state)
+    if(explorer){
+      await page.locator("#id-webwigo-about .close").tap()
+      await page.locator("#id-webwigo-about").waitFor({state:"hidden"})
+    }
+  }
+  await checkNotice(/are on/)
   assert.equal(received.length,0)
   const chooser=page.waitForEvent("filechooser")
   await page.locator("#id-start-choose").tap()
@@ -499,7 +517,7 @@ for(const engine of [webkit,chromium]) test(engine.name()+" "+deployment+" repor
   await page.reload({waitUntil:"domcontentloaded"})
   await page.locator("#id-start-choose").waitFor()
   await page.waitForFunction(()=>document.querySelector("#id-player-status").hidden)
-  assert.match(await page.locator("#auto-report-notice").innerText(),/are off/)
+  await checkNotice(/are off/)
   await fail()
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null)
   assert.equal(received.length,3)

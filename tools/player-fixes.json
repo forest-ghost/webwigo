@@ -292,5 +292,26 @@
     "webwigo": "specific - The simulator and pinned standalone player do not install the Explorer offline worker. Keep their launch and engine packages intact.",
     "explorer": "fixed - Confirm offline readiness from the installed worker, check for replacements in the background and leave activation to the browser after prior clients close. Keep the earlier launcher compatible and protect the compass reveal from a delayed first paint.",
     "test": "Exercise a stalled install, a waiting worker, interrupted downloads and a real game through offline resume on the next release. Check both generations of compass startup and paired player controls."
+  },
+  {
+    "id": "explorer-library-actions",
+    "change": "Simplify the Explorer welcome footer and library, request persistent storage automatically and confirm deletion of one cartridge at a time.",
+    "webwigo": "specific - The simulator and pinned standalone host do not use the Explorer library. Keep WebWigo reporting status on its welcome screen and verify both settings flows.",
+    "explorer": "fixed - Show offline status and version on welcome, with the date and reporting status in About. Request persistence after a cartridge is stored or revisited. Check the selected save and pending actions before removal in either view.",
+    "test": "Run library workflow, storage and concurrent save regressions, offline launch and update tests, and the paired reporting checks on both players."
+  },
+  {
+    "id": "explorer-continuous-entrance",
+    "change": "Start lifting the Explorer compass as the map opens and carry that motion into the welcome screen.",
+    "webwigo": "specific - WebWigo has an independent welcome screen with no Explorer compass sequence. Keep its startup and reduced motion behavior intact.",
+    "explorer": "fixed - Match the end of the map reveal to the travel of the artwork, preserving the full reveal, direct refresh and reduced motion.",
+    "test": "Measure the moving compass before and after the handoff in Chromium and WebKit. Check delayed paint, updates, refresh, linked cartridges, normal startup and reduced motion."
+  },
+  {
+    "id": "explorer-quick-launch-permissions",
+    "change": "Use the approved 2.09 second entrance and reduce repeated requests for sensors when switching Explorer cartridges.",
+    "webwigo": "specific - WebWigo uses simulated GPS and its own launcher. Its optional phone dial asks on direct player action. No changes to that dial or to the standalone engine.",
+    "explorer": "fixed - Open the map fully before lifting the compass. Match the moving map to the welcome map. Reuse compass requests by sensor scope within the page. Defer a repeat GPS preview that could prompt again after a good fix, while preserving explicit retry and live checks.",
+    "test": "Measure the complete entrance and map alignment in Chromium and WebKit. Exercise repeated cartridge switches, permission changes, live GPS, Skins instruments, background updates, offline restoration and both packaged players."
   }
 ]

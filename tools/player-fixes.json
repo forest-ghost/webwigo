@@ -502,5 +502,19 @@
     "webwigo": "specific - Only Explorer H4 has this drawer, catalog frame and welcome screen. No simulator UI, portable or engine files change.",
     "explorer": "fixed - Keep all drawer actions and guarded saves, retain map and list context under the detail page and anchor the download control. Set aside the offline label height and remove the filtered title layer. Verify the reported double paint on iPhone Safari.",
     "test": "Run tests/browse-navigation.cjs, tests/explorer-navigation.cjs and tests/browse.cjs in Chromium and WebKit. Check title geometry on reload, keyboard panning, menu and settings, distance changes, details on narrow phones and landscape, download and offline return."
+  },
+  {
+    "id": "explorer-h4-keyboard-overlay",
+    "change": "Keep H4 search, maps, results and text questions in place when a phone keyboard opens or closes. Use a full-width Scenic banner in Guide cartridge details.",
+    "webwigo": "specific - The simulator and its standalone player do not have the H4 catalog, library or phone navigation. Retain their existing answer layout. No portable source or engine changes.",
+    "explorer": "fixed - Keep Browse layout independent of the keyboard cutout. Allow scrolling to the last result, preserve row sizes and keep tabs, library status and gameplay Cancel at the bottom. Retain question scrolling, answer submission and dismissal. Show the complete cartridge cover with its colors filling the banner, retaining the Guide drawer and download controls.",
+    "test": "Run tests/browse-navigation.cjs, tests/explorer-navigation.cjs, tests/keyboard-input.cjs, tests/browse.cjs and tests/adventures-library-dom.cjs. Check keyboard pans, phone and tablet layouts, filtered return, real game answers and offline recovery. Confirm OS keyboard motion on a physical phone. Verify wide, square and portrait covers and the missing artwork fallback."
+  },
+  {
+    "id": "explorer-h4-outline-library",
+    "change": "Rename My Adventures to Library in H4 and use the Outline card for saved games.",
+    "webwigo": "specific - No H4 Library, welcome screen, Browse details or Explorer saved-game dialogs in the simulator. Its layout and portable code remain unchanged.",
+    "explorer": "fixed - Label the H4 Library consistently in navigation, search, accessibility and recovery messages. Display the last play time and uncropped artwork on an outlined Resume card. Default to a grid while preserving existing view preferences and filtered returns. No storage or save protocol changes.",
+    "test": "Run tests/explorer-navigation.cjs and tests/adventures-library-dom.cjs. Verify the label, empty state, list preference, compact screens, Edit, keyboard dismissal, save retry and offline resume. Check Outline in both themes and Scenic artwork in Browse only."
   }
 ]

@@ -544,5 +544,12 @@
     "webwigo": "specific - No H4 catalog iframe or Browse search in the simulator. No shared runtime change.",
     "explorer": "fixed - Restrict keyboard clipping to List and allow Map to scroll without shortening the frame or resizing Leaflet. Retain the footer layout.",
     "test": "Run tests/browse-navigation.cjs and tests/browse.cjs. Check frame edges and map geometry before, during and after search, swipes, result selection and list return. Verify on iPhone."
+  },
+  {
+    "id": "explorer-h4-map-coverage",
+    "change": "Keep map content beneath Browse search and hold the normal footer position through slow keyboard dismissal.",
+    "webwigo": "specific - No H4 Browse map, city search or Explorer tabs in WebWigo. No runtime changes.",
+    "explorer": "fixed - Replace the empty scroll spacer with actual map coverage, fit results to the visible area, wait for the viewport to recover instead of a blur timer and leave city results on the map.",
+    "test": "Run browse-navigation.cjs, browse.cjs and explorer-navigation.cjs. Check internal map coverage while scrolling, slow dismissal after Enter, single-location city results, tab position and row restoration. Check the native keyboard on iPhone."
   }
 ]

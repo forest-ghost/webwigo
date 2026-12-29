@@ -551,5 +551,12 @@
     "webwigo": "specific - No H4 Browse map, city search or Explorer tabs in WebWigo. No runtime changes.",
     "explorer": "fixed - Replace the empty scroll spacer with actual map coverage, fit results to the visible area, wait for the viewport to recover instead of a blur timer and leave city results on the map.",
     "test": "Run browse-navigation.cjs, browse.cjs and explorer-navigation.cjs. Check internal map coverage while scrolling, slow dismissal after Enter, single-location city results, tab position and row restoration. Check the native keyboard on iPhone."
+  },
+  {
+    "id": "explorer-h4-native-browse",
+    "change": "Open H4 Browse in the same document as the main tabs.",
+    "webwigo": "specific - WebWigo has no H4 catalog or Explorer navigation. No player changes.",
+    "explorer": "fixed - Mount Browse on demand with isolated styles and keep the selected Map or List view on Enter. Release map listeners on exit.",
+    "test": "Run browse-navigation.cjs, explorer-navigation.cjs and browse.cjs. Check document ownership, scroll coverage, city search, menus and offline resume. Confirm keyboard behavior on iPhone."
   }
 ]

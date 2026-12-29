@@ -523,5 +523,19 @@
     "webwigo": "specific - The simulator has no H4 Browse frame or Library search. No player code changes.",
     "explorer": "fixed - Scroll Browse search with its map or list and Library search with its rows. Keep tabs behind the keyboard and preserve map dimensions and list position on dismissal.",
     "test": "Run tests/browse-navigation.cjs and tests/explorer-navigation.cjs for simulated keyboard geometry, focus, touch swipes, last row access and cancellation. Verify native keyboard behavior on a phone."
+  },
+  {
+    "id": "explorer-h4-dock-height",
+    "change": "Reserve the full H4 page height before keyboard resize.",
+    "webwigo": "specific - No H4 tab bar or search surfaces in WebWigo. Compatibility records only.",
+    "explorer": "fixed - Record height on first contact and focus, account for layout viewport shrink as well as visual viewport changes, and preserve full-page scrolling while typing.",
+    "test": "Run browse-navigation.cjs and explorer-navigation.cjs including 35 and 205 pixel layout shrink and visual viewport pan. Confirm transitions on a physical iPhone."
+  },
+  {
+    "id": "explorer-h4-natural-footer",
+    "change": "Keep the H4 footer in normal flow through the entire keyboard transition, superseding the keyboard hiding rule.",
+    "webwigo": "specific - H4 pages and navigation exist only in Explorer. Shared player unchanged.",
+    "explorer": "fixed - Reserve the full stage, scroll the page above the existing tabs and constrain just the search area. No keyboard-dependent hiding, positioning or translation of tabs.",
+    "test": "Run tests/browse-navigation.cjs and tests/explorer-navigation.cjs. Compare actual visible tab coordinates before, during and after keyboard pan and both viewport resizes. Check on a real phone."
   }
 ]

@@ -565,5 +565,12 @@
     "webwigo": "specific - No Explorer catalog or H4 tabs. Review records only.",
     "explorer": "fixed - Remove Browse keyboard sizing, map stretching, focus height capture and deferred result selection. Keep Library and game inputs unchanged.",
     "test": "Browse navigation checks for stationary Map, List and tabs during visual viewport events, normal map gestures, window reflow and city search. Verify the native keyboard on iPhone."
+  },
+  {
+    "id": "explorer-h4-direct-page",
+    "change": "Use the approved standalone Browse page as the H4 catalog.",
+    "webwigo": "specific - No Explorer catalog or H4 tabs. Review records only.",
+    "explorer": "fixed - Keep the standalone document, search, keyboard and tab layout. Return a one-use selection to the existing checked import. Retain the embedded fallback for blocked tab storage.",
+    "test": "direct-browse.cjs and explorer-navigation.cjs cover phone layouts, return to Library, one-time import and saved prompts. browse-navigation.cjs covers the storage fallback. Verify hardware keyboard behavior on iPhone."
   }
 ]

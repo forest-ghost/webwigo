@@ -558,5 +558,12 @@
     "webwigo": "specific - WebWigo has no H4 catalog or Explorer navigation. No player changes.",
     "explorer": "fixed - Mount Browse on demand with isolated styles and keep the selected Map or List view on Enter. Release map listeners on exit.",
     "test": "Run browse-navigation.cjs, explorer-navigation.cjs and browse.cjs. Check document ownership, scroll coverage, city search, menus and offline resume. Confirm keyboard behavior on iPhone."
+  },
+  {
+    "id": "explorer-h4-plain-search",
+    "change": "Leave H4 Browse layout alone when the visual viewport changes.",
+    "webwigo": "specific - No Explorer catalog or H4 tabs. Review records only.",
+    "explorer": "fixed - Remove Browse keyboard sizing, map stretching, focus height capture and deferred result selection. Keep Library and game inputs unchanged.",
+    "test": "Browse navigation checks for stationary Map, List and tabs during visual viewport events, normal map gestures, window reflow and city search. Verify the native keyboard on iPhone."
   }
 ]

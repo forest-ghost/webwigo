@@ -593,5 +593,12 @@
     "webwigo": "specific - WebWigo has no H4 Browse. Compatibility records only.",
     "explorer": "fixed - Apply the approved viewport to the document during Browse and restore it on exit. Keep the direct map when tab storage is blocked.",
     "test": "Direct Browse viewport, storage and navigation regression tests. Compare on-screen Android keyboard geometry with the approved preview. Confirm physical iPhone Safari separately."
+  },
+  {
+    "id": "explorer-browse-map-start",
+    "change": "Open Browse without a selected cartridge and remove the yellow category highlight.",
+    "webwigo": "specific - No Explorer catalog in WebWigo. Review records only.",
+    "explorer": "fixed - Fit all mapped cartridges until permission is granted and a location is available. Avoid moving the map after user interaction. Preserve manual GPS and category controls.",
+    "test": "Run direct-browse, browse, browse-navigation and explorer-navigation in Chromium and WebKit with simulated location and permission states."
   }
 ]

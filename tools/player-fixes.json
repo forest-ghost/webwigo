@@ -586,5 +586,12 @@
     "webwigo": "covered - Keep standard panel and Cancel checks. No runtime changes.",
     "explorer": "covered - Check stationary Cancel in the H4 sandbox and keep standard production expectations. Verify the question clears the keyboard in both layouts.",
     "test": "Run tools/player-tests.cjs for packaged players and both named sandboxes with Chromium and WebKit."
+  },
+  {
+    "id": "explorer-browse-viewport",
+    "change": "Honor the standalone map viewport while H4 Browse is open.",
+    "webwigo": "specific - WebWigo has no H4 Browse. Compatibility records only.",
+    "explorer": "fixed - Apply the approved viewport to the document during Browse and restore it on exit. Keep the direct map when tab storage is blocked.",
+    "test": "Direct Browse viewport, storage and navigation regression tests. Compare on-screen Android keyboard geometry with the approved preview. Confirm physical iPhone Safari separately."
   }
 ]

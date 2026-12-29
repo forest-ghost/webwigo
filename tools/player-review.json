@@ -1,9 +1,9 @@
 {
-  "id": "h4-keyboard-layout-check",
-  "history": "5afeed8a845e80677af5d2f355a1ffed1b96eb69512a913e6c3b6ce2e0267cc6",
+  "id": "explorer-browse-viewport",
+  "history": "ec1bc82d1e7412b5d8c429f06e302bfde81be1c014f89ad81114894f13cc7760",
   "pair": {
-    "webwigo": "56887c0d3d0d03411f9ce16605b8269c0125a07f1448f4e832396284d3c329e8",
-    "explorer": "d22dbae11f25b584355f44220a898e3bd7b022b4b363a0ade206abcc0f7716ab"
+    "webwigo": "e6b2caddabb20074e5c8993dc7ee23e6287d2347c2014ffeb4c60adacf567167",
+    "explorer": "24f833f2e394d5ff34a83c18e15e0a6ce2b03f4aa2191fc091ff5f6e02b49ebb"
   },
   "files": {
     ".github/workflows/player-pair.yml": "e52e489afea7f9cbf347524730a12fe61534f0f09be5f4f26d6d7b47d4e54aa3",
@@ -94,7 +94,7 @@
     "js/startup.js": "b175bfe44084477ee19f57947689d421ae1b10a775f611124c0b0791eaf33861",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "064fe5b89689b749a00b4dc5d45dee2da03d951d8d995b0ca28102f9057e334e",
-    "tools/player-fixes.json": "2fefc6e14e43fe319b4cc59939adefc351e15ec6be94c832db14d170ae52db54",
+    "tools/player-fixes.json": "8cfc3b67bad3079bd32d6ba3fbfea0bbe0e7d0ba30d7bd2076555d05f4645d77",
     "tools/player-pair.cjs": "08655d177faede25820537e9d457810a06bdcf8e7f1415ba0d9b37def7db0c60",
     "tools/player-tests.cjs": "deb0597bd65abf9d5648619fe17d3a04e11de9ada6694fe1ebee09dce07c0cd9",
     "tools/problem-reports.sql": "c6d00c2fc2bc285a578bb5c53b481732bfc839461fda60e7371471ca5f843754",

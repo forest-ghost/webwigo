@@ -460,5 +460,12 @@
     "webwigo": "specific - WebWigo has no Browse release handler. Its simulator and loader remain unchanged.",
     "explorer": "fixed - Fetch the exact published lookup and cartridge without following redirects and require HTTP 200 at both steps.",
     "test": "Run tests/browse.cjs including both redirect paths, exercise the Pages handler in workerd and verify real downloads on the named Explorer sandbox."
+  },
+  {
+    "id": "explorer-h4-navigation",
+    "change": "Preview separate navigation and in-game menus on the Explorer sandbox.",
+    "webwigo": "specific - The simulator has its own toolbar and no Explorer library or Browse screen. Its controls and engine are unchanged.",
+    "explorer": "fixed - Keep the preview opt-in, reuse the original controls and require a confirmed durable save before leaving a game through the drawer.",
+    "test": "Run tests/explorer-navigation.cjs on Chromium and WebKit, including an interrupted save, a pending question and an offline resume, then check the named sandboxes."
   }
 ]

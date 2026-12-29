@@ -481,5 +481,19 @@
     "webwigo": "specific - The simulator does not have the Explorer library. No simulator or standalone player files changed.",
     "explorer": "fixed - Retain the short landscape row while using two title lines and a separate Resume row on compact portrait screens.",
     "test": "Run tests/explorer-navigation.cjs on both mobile browser profiles and check the one-save header and two-save controls at 320 by 568."
+  },
+  {
+    "id": "explorer-h4-map-city",
+    "change": "Remove the floating city selector from the Explorer H4 Browse map.",
+    "webwigo": "specific - WebWigo has no Explorer Browse map. No simulator, gameplay or standalone files change.",
+    "explorer": "fixed - Leave the map corner clear in H4. Keep city search, Search this area, Map and List, and the regular catalog area chooser.",
+    "test": "Run tests/explorer-navigation.cjs, tests/browse-navigation.cjs and tests/browse.cjs in Chromium and WebKit. Verify map controls and Seattle results after search, clearing and returning to Map."
+  },
+  {
+    "id": "explorer-h4-search-library",
+    "change": "Keep H4 search fields steady and preserve the chosen category. Separate removal from Resume, simplify first use and explain location access.",
+    "webwigo": "specific - H4 navigation, the discovery catalog, My Adventures and the GPS poster are Explorer features. The simulator, standalone player, game input and portable sources are unchanged.",
+    "explorer": "fixed - Follow keyboard pans immediately, reserve clear controls, provide Cancel and show compact results. Show a card after selection, time estimates when available and an explicit distance retry. Start with Browse or Open file and expose library removal through Edit with the existing confirmation.",
+    "test": "Run tests/browse-navigation.cjs, tests/explorer-navigation.cjs, tests/browse.cjs, tests/adventures-library-dom.cjs, tests/keyboard-input.cjs and tests/location-help.cjs. Verify narrow layouts, keyboard movement, filtered Edit, denied GPS, prompt recovery and offline resume in Chromium and WebKit. Confirm real keyboards on devices before release."
   }
 ]

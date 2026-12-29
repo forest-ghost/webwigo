@@ -379,6 +379,10 @@ async function run(engine,url) {
       return [sel, Math.round(r.y-visualViewport.offsetTop),Math.round(r.bottom-visualViewport.offsetTop),getComputedStyle(el).visibility]
     }))
     const start=await rect()
+    // H4 leaves Cancel at the screen edge. Only the question scrolls
+    // above the keyboard. The standard player lifts the entire panel.
+    const h4=new URL(url).hostname==="sandbox.wherigo-explorer.pages.dev"
+    assert.equal(await page.locator("html[data-h4]").count(),h4?1:0)
     const keyboard=async (height,top)=>{
       await page.evaluate(([height,top])=>{
         Object.defineProperties(visualViewport,{height:{configurable:true,value:height},offsetTop:{configurable:true,value:top}})
@@ -393,11 +397,12 @@ async function run(engine,url) {
       assert.equal(map[3],"hidden")
       assert.equal(header[1],0)
       assert.equal(panel[1],header[2])
-      assert.equal(panel[2],h)
+      assert.equal(panel[2],h4?start[1][2]:h)
       assert.deepEqual(input,start[2],"typed answers should stay still")
-      assert.ok(cancel[2]<=h,"Cancel must fit in a short question")
+      if(h4) assert.deepEqual(cancel,start[3],"H4 Cancel stays at the screen edge")
+      else assert.ok(cancel[2]<=h,"Cancel must fit in a short question")
       const question=await page.locator("#id-getinput-prompt").boundingBox()
-      assert.ok(question.y+question.height-y<=cancel[1],"two lines should clear Cancel")
+      assert.ok(question.y+question.height-y<=Math.min(h,cancel[1]),"two lines should clear Cancel")
       assert.equal(await field.inputValue(),"Pine")
     }
     // Done can blur the field before Safari sends a single resize event.
@@ -410,7 +415,10 @@ async function run(engine,url) {
     }
     await field.focus()
     await keyboard(325,0)
-    assert.ok((await rect())[3][2]<=325,"Cancel is reachable after reopening the keyboard")
+    if(h4) {
+      assert.deepEqual((await rect())[3],start[3],"H4 Cancel stays still when the keyboard reopens")
+      assert.ok(start[3][2]<=start[1][2],"Cancel must fit after dismissal")
+    } else assert.ok((await rect())[3][2]<=325,"Cancel is reachable after reopening the keyboard")
     // The keyboard, scrolling a long question and selecting a word must not
     // move the input. Only the question and its optional picture scroll.
     const prompt=page.locator("#id-getinput-prompt")

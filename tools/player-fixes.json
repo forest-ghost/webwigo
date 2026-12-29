@@ -579,5 +579,12 @@
     "webwigo": "specific - No H4 shell or Browse in WebWigo. Review records only.",
     "explorer": "fixed - Mount the approved catalog in the same document, use the existing file chooser and import flow, and keep the initial splash unchanged.",
     "test": "Run direct-browse.cjs and direct navigation cases of explorer-navigation.cjs. Confirm one document across Library, Home and import, then check the deployed sandbox root and startup."
+  },
+  {
+    "id": "h4-keyboard-layout-check",
+    "change": "Check the expected answer panel and Cancel position for each player layout.",
+    "webwigo": "covered - Keep standard panel and Cancel checks. No runtime changes.",
+    "explorer": "covered - Check stationary Cancel in the H4 sandbox and keep standard production expectations. Verify the question clears the keyboard in both layouts.",
+    "test": "Run tools/player-tests.cjs for packaged players and both named sandboxes with Chromium and WebKit."
   }
 ]

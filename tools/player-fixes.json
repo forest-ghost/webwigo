@@ -467,5 +467,19 @@
     "webwigo": "specific - The simulator has its own toolbar and no Explorer library or Browse screen. Its controls and engine are unchanged.",
     "explorer": "fixed - Keep the preview opt-in, reuse the original controls and require a confirmed durable save before leaving a game through the drawer.",
     "test": "Run tests/explorer-navigation.cjs on Chromium and WebKit, including an interrupted save, a pending question and an offline resume, then check the named sandboxes."
+  },
+  {
+    "id": "explorer-h4-browse",
+    "change": "Fix Save and choose in the Explorer preview and simplify navigation, search and distances in Browse.",
+    "webwigo": "specific - The simulator has no Explorer catalog, adventure library or Save and choose drawer. Its player, toolbar and pinned engine are unchanged.",
+    "explorer": "fixed - Require a committed save and stop before changing games, keep the selected Map or List view through search, restore results after keyboard dismissal and show distances using the preference in Settings.",
+    "test": "Run tests/browse-navigation.cjs, tests/explorer-navigation.cjs and tests/browse.cjs in Chromium and WebKit, including both failed save actions, then check the named sandboxes."
+  },
+  {
+    "id": "explorer-h4-library-fit",
+    "change": "Leave space for the saved title above Resume on small portrait phones and hide an empty section under a single save.",
+    "webwigo": "specific - The simulator does not have the Explorer library. No simulator or standalone player files changed.",
+    "explorer": "fixed - Retain the short landscape row while using two title lines and a separate Resume row on compact portrait screens.",
+    "test": "Run tests/explorer-navigation.cjs on both mobile browser profiles and check the one-save header and two-save controls at 320 by 568."
   }
 ]

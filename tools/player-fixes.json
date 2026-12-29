@@ -572,5 +572,12 @@
     "webwigo": "specific - No Explorer catalog or H4 tabs. Review records only.",
     "explorer": "fixed - Keep the standalone document, search, keyboard and tab layout. Return a one-use selection to the existing checked import. Retain the embedded fallback for blocked tab storage.",
     "test": "direct-browse.cjs and explorer-navigation.cjs cover phone layouts, return to Library, one-time import and saved prompts. browse-navigation.cjs covers the storage fallback. Verify hardware keyboard behavior on iPhone."
+  },
+  {
+    "id": "explorer-h4-one-site",
+    "change": "Make H4 the named Explorer sandbox default and navigate without reloading the player.",
+    "webwigo": "specific - No H4 shell or Browse in WebWigo. Review records only.",
+    "explorer": "fixed - Mount the approved catalog in the same document, use the existing file chooser and import flow, and keep the initial splash unchanged.",
+    "test": "Run direct-browse.cjs and direct navigation cases of explorer-navigation.cjs. Confirm one document across Library, Home and import, then check the deployed sandbox root and startup."
   }
 ]

@@ -451,6 +451,7 @@ for(const engine of [webkit,chromium]) test(engine.name()+" "+deployment+" repor
   await page.goto(site+"?private=PrivateURL",{waitUntil:"domcontentloaded"})
   await page.locator("#id-start-choose").waitFor()
   await page.waitForFunction(()=>document.querySelector("#id-player-status").hidden)
+  const drawer=explorer && deployment==="sandbox"
   const notice=page.locator("#auto-report-notice")
   async function checkNotice(state) {
     if(explorer){
@@ -459,8 +460,8 @@ for(const engine of [webkit,chromium]) test(engine.name()+" "+deployment+" repor
         ["id-offline-status","explorer-version"])
       assert.match(await footer.locator(".explorer-version").innerText(),/^(?:Sandbox )?v[\d.]+\+(?:local|[a-f0-9]{7})$/)
       await page.locator("#id-builder-tools").tap()
-      const about=page.locator("#id-webwigo-about-link")
-      if(!await about.isVisible())await page.locator("summary:text-is('Settings')").tap()
+      const about=page.locator(drawer ? "#explorer-drawer [data-route=about]" : "#id-webwigo-about-link")
+      if(!drawer && !await about.isVisible())await page.locator("summary:text-is('Settings')").tap()
       await about.tap()
       await page.locator("#id-webwigo-about.in #auto-report-notice").waitFor()
     }
@@ -505,9 +506,10 @@ for(const engine of [webkit,chromium]) test(engine.name()+" "+deployment+" repor
   await fail()
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null)
   const toggle=page.locator("#id-auto-reports")
-  const settings=page.locator("details").filter({has:toggle}).locator("summary")
-  await settings.waitFor({state:"attached"})
+  const settings=drawer ? page.locator("#explorer-drawer [data-route=settings]") :
+    page.locator("details").filter({has:toggle}).locator("summary")
   await page.locator("#id-builder-tools").tap()
+  await settings.waitFor({state:"attached"})
   if(!await toggle.isVisible())await settings.tap()
   await page.evaluate(()=>window.playerReport.failure("Save progress",new Error("private")))
   assert.ok(await page.evaluate(k=>localStorage.getItem(k),key))

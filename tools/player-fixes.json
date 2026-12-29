@@ -516,5 +516,12 @@
     "webwigo": "specific - No H4 Library, welcome screen, Browse details or Explorer saved-game dialogs in the simulator. Its layout and portable code remain unchanged.",
     "explorer": "fixed - Label the H4 Library consistently in navigation, search, accessibility and recovery messages. Display the last play time and uncropped artwork on an outlined Resume card. Default to a grid while preserving existing view preferences and filtered returns. No storage or save protocol changes.",
     "test": "Run tests/explorer-navigation.cjs and tests/adventures-library-dom.cjs. Verify the label, empty state, list preference, compact screens, Edit, keyboard dismissal, save retry and offline resume. Check Outline in both themes and Scenic artwork in Browse only."
+  },
+  {
+    "id": "explorer-h4-search-page",
+    "change": "Let players scroll the entire H4 search page while typing.",
+    "webwigo": "specific - The simulator has no H4 Browse frame or Library search. No player code changes.",
+    "explorer": "fixed - Scroll Browse search with its map or list and Library search with its rows. Keep tabs behind the keyboard and preserve map dimensions and list position on dismissal.",
+    "test": "Run tests/browse-navigation.cjs and tests/explorer-navigation.cjs for simulated keyboard geometry, focus, touch swipes, last row access and cancellation. Verify native keyboard behavior on a phone."
   }
 ]

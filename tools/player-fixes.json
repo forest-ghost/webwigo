@@ -537,5 +537,12 @@
     "webwigo": "specific - H4 pages and navigation exist only in Explorer. Shared player unchanged.",
     "explorer": "fixed - Reserve the full stage, scroll the page above the existing tabs and constrain just the search area. No keyboard-dependent hiding, positioning or translation of tabs.",
     "test": "Run tests/browse-navigation.cjs and tests/explorer-navigation.cjs. Compare actual visible tab coordinates before, during and after keyboard pan and both viewport resizes. Check on a real phone."
+  },
+  {
+    "id": "explorer-h4-full-browse-map",
+    "change": "Keep the full Browse map painted beneath the phone keyboard during search.",
+    "webwigo": "specific - No H4 catalog iframe or Browse search in the simulator. No shared runtime change.",
+    "explorer": "fixed - Restrict keyboard clipping to List and allow Map to scroll without shortening the frame or resizing Leaflet. Retain the footer layout.",
+    "test": "Run tests/browse-navigation.cjs and tests/browse.cjs. Check frame edges and map geometry before, during and after search, swipes, result selection and list return. Verify on iPhone."
   }
 ]

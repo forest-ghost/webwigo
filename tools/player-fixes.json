@@ -495,5 +495,12 @@
     "webwigo": "specific - H4 navigation, the discovery catalog, My Adventures and the GPS poster are Explorer features. The simulator, standalone player, game input and portable sources are unchanged.",
     "explorer": "fixed - Follow keyboard pans immediately, reserve clear controls, provide Cancel and show compact results. Show a card after selection, time estimates when available and an explicit distance retry. Start with Browse or Open file and expose library removal through Edit with the existing confirmation.",
     "test": "Run tests/browse-navigation.cjs, tests/explorer-navigation.cjs, tests/browse.cjs, tests/adventures-library-dom.cjs, tests/keyboard-input.cjs and tests/location-help.cjs. Verify narrow layouts, keyboard movement, filtered Edit, denied GPS, prompt recovery and offline resume in Chromium and WebKit. Confirm real keyboards on devices before release."
+  },
+  {
+    "id": "explorer-h4-guide-details",
+    "change": "Use a Guide-style Explorer drawer and full-page catalog details. Keep the Browse tabs below the keyboard and prevent a late cache label from shifting the welcome title.",
+    "webwigo": "specific - Only Explorer H4 has this drawer, catalog frame and welcome screen. No simulator UI, portable or engine files change.",
+    "explorer": "fixed - Keep all drawer actions and guarded saves, retain map and list context under the detail page and anchor the download control. Set aside the offline label height and remove the filtered title layer. Verify the reported double paint on iPhone Safari.",
+    "test": "Run tests/browse-navigation.cjs, tests/explorer-navigation.cjs and tests/browse.cjs in Chromium and WebKit. Check title geometry on reload, keyboard panning, menu and settings, distance changes, details on narrow phones and landscape, download and offline return."
   }
 ]

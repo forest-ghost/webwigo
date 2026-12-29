@@ -607,5 +607,12 @@
     "webwigo": "specific - No Explorer Browse tab. Compatibility records only.",
     "explorer": "fixed - Start the template and assets on tap, reuse the template and ignore late results after navigation away.",
     "test": "Run direct-browse, browse, browse-navigation and explorer-navigation in Chromium and WebKit. Hold catalog requests and navigate away before releasing them."
+  },
+  {
+    "id": "explorer-browse-library-view",
+    "change": "Restore the last Browse map after visiting Library.",
+    "webwigo": "specific - No Explorer Browse tab. Compatibility records only.",
+    "explorer": "fixed - Keep one view in tab memory, restore before the initial fit and respect the browser tile cache.",
+    "test": "Run direct-browse and explorer-navigation in Chromium and WebKit. Check pan, zoom, GPS, selected cartridge and repeat requests with cacheable tile fixtures."
   }
 ]

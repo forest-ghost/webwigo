@@ -840,6 +840,15 @@
     text-align: center;
   }
   #emulator-panel .mobile-back .fa { text-indent: -2px; }
+  [data-desktop-layout="sheet"][data-emulator-look="default"] #emulator-panel > .ui-dialog-titlebar:has(.mobile-back:not([hidden])) {
+    padding-block: 5px;
+  }
+  [data-emulator-look="default"] #emulator-panel .mobile-back:not([hidden]),
+  [data-emulator-look="default"] #emulator-panel .mobile-back .fa {
+    width: 46px;
+    height: 46px;
+    flex: none;
+  }
   #emulator-panel :is(.mobile-back, .mobile-close):active .fa { background: #e6edf7; }
   #emulator-panel .mobile-close { margin-right: -6px; }
   #emulator-panel:not(.mobile-player-hidden) .mobile-back:not([hidden]) ~ .mobile-title {
@@ -896,17 +905,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    margin-top: -20px;
+    width: 46px;
+    height: 46px;
+    transform: translateY(-50%);
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .21);
     color: #fff;
     font-size: 17px;
   }
-  #screen-bar .screen-back .fa { margin-left: -2px; }
   #screen-bar .screen-back:active { background: rgba(255, 255, 255, .32); }
   #screen-bar .screen-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   #screen-bar .screen-where {

@@ -42,6 +42,23 @@ html[data-theme="dark"] .zone-hidden .zone-name { color: #ff9a8f; }
 .zone-pin .zone-pin-svg { transform-origin: 50% 95%; }
 .zone-pin.zone-pin-aside .zone-pin-svg { transform: translateX(-21px) scale(.86); }
 
+/* Use the same centered path in the toolbar, window and sheet. */
+#screen-bar .screen-back .fa,
+[data-emulator-look="default"] #emulator-panel :is(.window-back, .mobile-back) .fa {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  text-indent: 0;
+}
+#screen-bar .screen-back .fa::before,
+[data-emulator-look="default"] #emulator-panel :is(.window-back, .mobile-back) .fa::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 3.5 7.5 12 16 20.5' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 /* The window's own Back and screen name (js/app/mobile.js) belong to the
    Default skin's desktop window only. */
 #emulator-panel :is(.window-back, .window-title) { display: none; }
@@ -94,8 +111,8 @@ html[data-theme="dark"] .zone-hidden .zone-name { color: #ff9a8f; }
     display: grid;
     place-items: center;
     flex: none;
-    width: 30px;
-    height: 30px;
+    width: 46px;
+    height: 46px;
     margin: 0 4px 0 0;
     padding: 0;
     border: 0;

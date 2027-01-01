@@ -1630,6 +1630,42 @@ test("Settings switches the emulator skin and remembers it", async ({ page }) =>
   await expect(root).toHaveAttribute("data-emulator-look", "cartographer")
 })
 
+for (const mode of ["window", "sheet", "phone"]) {
+  test("Play stays at the bottom and Back is centered in " + mode, async ({ page }) => {
+    if (mode === "phone") await page.setViewportSize({ width: 390, height: 844 })
+    if (mode === "sheet") await page.locator("#id-mobile-layout").evaluate(button => { button.click(); button.click() })
+    await load(page, "gameplay.lua", fixture("gameplay.lua"))
+    const panel = page.locator("#emulator-panel")
+    const play = page.locator("#id-splashscreen-play")
+    const bottom = async () => {
+      const button = await play.boundingBox()
+      const frame = await panel.boundingBox()
+      return Math.round(frame.y + frame.height - button.y - button.height)
+    }
+    await expect.poll(bottom).toBe(12)
+    await page.locator("#id-splashscreen-description").evaluate(el => {
+      const extra = document.createElement("p")
+      extra.textContent = "Trail description. ".repeat(500)
+      el.append(extra)
+      el.scrollTop = el.scrollHeight
+    })
+    await expect.poll(bottom).toBe(12)
+    await play.click()
+    await message(page).getByRole("button", { name: "Gameplay" }).click()
+    await message(page).getByRole("button", { name: "Ok" }).click()
+    const back = page.locator(mode === "phone" ? ".screen-back" : mode === "sheet" ? ".mobile-back" : ".window-back")
+    await expect(back).toBeVisible()
+    await expect(back).toHaveAccessibleName(/Back|Close/)
+    await expect.poll(() => back.evaluate(button => {
+      const r = button.getBoundingClientRect()
+      const h = button.parentElement.getBoundingClientRect()
+      return [r.width, r.height, Math.abs(r.top + r.height / 2 - h.top - h.height / 2) <= 1]
+    })).toEqual([46, 46, true])
+    await back.click()
+    await expect(page.locator("#id-detailscreen-desc")).toBeHidden()
+  })
+}
+
 test("the poster picture fills the width even when it is smaller", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)

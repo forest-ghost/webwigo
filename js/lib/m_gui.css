@@ -135,7 +135,9 @@
   max-height: calc(var(--webwigo-panel-height) - 1em);
 }
 
+/* Fill the space above Play even for a short description or no poster. */
 #id-splashscreen-description {
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;

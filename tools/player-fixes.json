@@ -614,5 +614,12 @@
     "webwigo": "specific - No Explorer Browse tab. Compatibility records only.",
     "explorer": "fixed - Keep one view in tab memory, restore before the initial fit and respect the browser tile cache.",
     "test": "Run direct-browse and explorer-navigation in Chromium and WebKit. Check pan, zoom, GPS, selected cartridge and repeat requests with cacheable tile fixtures."
+  },
+  {
+    "id": "simulator-play-back",
+    "change": "Keep Play at the foot of the simulator panel and center larger Back controls.",
+    "webwigo": "fixed - Grow the scrollable description, keep Play visible and center a 46px Back control in the toolbar, window and default sheet.",
+    "explorer": "specific - Separate player header and poster layouts remain unchanged. No shared runtime or interface changes.",
+    "test": "Run webwigo.spec.cjs Play stays at the bottom cases and both player checks."
   }
 ]

@@ -136,4 +136,5 @@ execFileSync("tar", [
 ])
 require("./include-engine.cjs")(output)
 if (process.env.CF_PAGES === "1") require("./player-pair.cjs").publish(output)
+require("./privacy.cjs").directory(output)
 console.log(output)

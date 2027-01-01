@@ -628,5 +628,12 @@
     "webwigo": "fixed - Reduce vertical toolbar padding on short desktop sheets.",
     "explorer": "specific - Separate toolbar layout remains unchanged.",
     "test": "Run field-media.spec.cjs desktop sheet cases at heights down to 360px."
+  },
+  {
+    "id": "public-package-privacy",
+    "change": "Remove personal attribution from stylesheet comments and scan the assembled distribution for private material.",
+    "webwigo": "fixed - Refresh stylesheet digests and fail packaging on private files or build paths.",
+    "explorer": "specific - Review records only. The player is unchanged.",
+    "test": "Run node --test tools/privacy-test.cjs, package the player and verify both sandboxes."
   }
 ]

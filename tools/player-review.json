@@ -1,9 +1,9 @@
 {
-  "id": "simulator-play-back",
-  "history": "869960b4b782e87341b78032a92861617e8516d5efc25c79383d4ac3d0a4318a",
+  "id": "simulator-short-sheet",
+  "history": "1db94e1f0106b35595ac46e19a88c3bcb1dec12b4ff168c044ccee661df78643",
   "pair": {
-    "webwigo": "3985c9f3d61900440c259d1e8f1c7852db0b3d8c5fb94a2b6528eec727f937f9",
-    "explorer": "4c479ced218cd8222d66b3489f19b1f0191131cf6a4153c44f648917131f6e9d"
+    "webwigo": "1514c2ede0a025f4511b4bff31a27ed185e71054176d000fe0b48282d086ca1b",
+    "explorer": "48329ce5ccf8dc65aa8452e0afc6bf03b0f209d358cd1b46fb8c8274bd9d15c5"
   },
   "files": {
     ".github/workflows/player-pair.yml": "e52e489afea7f9cbf347524730a12fe61534f0f09be5f4f26d6d7b47d4e54aa3",
@@ -11,7 +11,7 @@
     "css/embed.css": "4040942171a68b9e653b5e6501d06b66350418accdff1d25363356ab5dd12cdd",
     "css/field.css": "8cac50edcc091584d85f343e4574dfa87333f9a6385d07faec160ae0c72d3680",
     "css/looks.css": "df9d12fb789c34d147bd224472648a2b61d5224df5eadf3bf7232d4279dfe7aa",
-    "css/mobile.css": "17c1762f214435a466b388c6db33dff39314d8d5a58cd9374a6f2c49917692ad",
+    "css/mobile.css": "47701f4c05c61c76fb49bf796cc95b833616aa7b7bc7a1781d95823701fbec44",
     "css/phone-home.css": "9cd699e752d57c527e8766f5e63942ddc3d6fe36f455728cf9ab87c932bf05cb",
     "css/player-prompts.css": "bf230ef5105988ee9b6810a4fa77dbdd9d210989cfd886055c56f0cae8af0810",
     "css/polish.css": "61b4148fc0c565a8814f85582ca1f2e7e9479cdd2bfa94aa01fd009ee23b3b03",
@@ -94,7 +94,7 @@
     "js/startup.js": "b175bfe44084477ee19f57947689d421ae1b10a775f611124c0b0791eaf33861",
     "tools/include-engine.cjs": "d2297a0a7d11e020afd4ab811ce9389431a2b9827bc82a4b9815aabb2726ce2e",
     "tools/package-site.cjs": "064fe5b89689b749a00b4dc5d45dee2da03d951d8d995b0ca28102f9057e334e",
-    "tools/player-fixes.json": "fc650da8b55288092dbb3de0eab492c6a352a297e32c2861b947640c75748062",
+    "tools/player-fixes.json": "445f09969855acfe45e3d6ebec5dffc112890ef2c55622d571da3bbe12366563",
     "tools/player-pair.cjs": "08655d177faede25820537e9d457810a06bdcf8e7f1415ba0d9b37def7db0c60",
     "tools/player-tests.cjs": "deb0597bd65abf9d5648619fe17d3a04e11de9ada6694fe1ebee09dce07c0cd9",
     "tools/problem-reports.sql": "c6d00c2fc2bc285a578bb5c53b481732bfc839461fda60e7371471ca5f843754",

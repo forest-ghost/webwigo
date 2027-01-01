@@ -841,7 +841,8 @@
   }
   #emulator-panel .mobile-back .fa { text-indent: -2px; }
   [data-desktop-layout="sheet"][data-emulator-look="default"] #emulator-panel > .ui-dialog-titlebar:has(.mobile-back:not([hidden])) {
-    padding-block: 5px;
+    /* Leave room for instrument commands on short screens. */
+    padding-block: clamp(0px, (100vh - 410px) / 2, 5px);
   }
   [data-emulator-look="default"] #emulator-panel .mobile-back:not([hidden]),
   [data-emulator-look="default"] #emulator-panel .mobile-back .fa {

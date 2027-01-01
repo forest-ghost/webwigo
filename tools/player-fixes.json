@@ -621,5 +621,12 @@
     "webwigo": "fixed - Grow the scrollable description, keep Play visible and center a 46px Back control in the toolbar, window and default sheet.",
     "explorer": "specific - Separate player header and poster layouts remain unchanged. No shared runtime or interface changes.",
     "test": "Run webwigo.spec.cjs Play stays at the bottom cases and both player checks."
+  },
+  {
+    "id": "simulator-short-sheet",
+    "change": "Keep instrument commands visible with the larger Back button on short screens.",
+    "webwigo": "fixed - Reduce vertical toolbar padding on short desktop sheets.",
+    "explorer": "specific - Separate toolbar layout remains unchanged.",
+    "test": "Run field-media.spec.cjs desktop sheet cases at heights down to 360px."
   }
 ]
